@@ -5,10 +5,12 @@ node_modules/
 .env
 .env.local
 .env.*.local
+!.env.example
 
-# Build output
+# Build output & local DB data
 dist/
 build/
+data/
 
 # Logs
 *.log

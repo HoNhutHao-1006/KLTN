@@ -67,22 +67,22 @@ export default function EmployeeSetupModal({ contract, onClose, onConfirmed }) {
   const p = data?.proposal;
 
   const sectionStyle = { fontFamily: 'Outfit', fontWeight: 700, fontSize: '0.95rem', margin: '20px 0 10px', display: 'flex', alignItems: 'center', gap: 8 };
-  const cardStyle = { background: 'rgba(0,240,255,0.05)', borderRadius: 10, padding: '12px 16px' };
+  const cardStyle = { background: 'rgba(2, 132, 199, 0.05)', borderRadius: 10, padding: '12px 16px' };
   const labelStyle = { fontSize: '0.72rem', color: '#888', marginBottom: 3 };
 
   if (!contract) return null;
 
   return (
     <div style={{ position:'fixed',inset:0,background:'rgba(0,0,0,0.85)',zIndex:9999,display:'flex',alignItems:'center',justifyContent:'center',backdropFilter:'blur(6px)' }} onClick={onClose}>
-      <div style={{ width: '95vw', maxWidth: 800, maxHeight:'90vh', background:'var(--bg-panel,#16161e)', borderRadius:16, border:'1px solid rgba(0,240,255,0.2)', overflow:'hidden', display:'flex', flexDirection:'column' }} onClick={e=>e.stopPropagation()}>
+      <div style={{ width: '95vw', maxWidth: 800, maxHeight:'90vh', background:'var(--bg-panel,#16161e)', borderRadius:16, border:'1px solid rgba(2, 132, 199, 0.2)', overflow:'hidden', display:'flex', flexDirection:'column' }} onClick={e=>e.stopPropagation()}>
         {/* Header */}
-        <div style={{ background:'linear-gradient(135deg,rgba(16,185,129,0.12),rgba(0,240,255,0.08))', padding:'20px 28px 16px', borderBottom:'1px solid var(--border-color)' }}>
+        <div style={{ background:'linear-gradient(135deg,rgba(16,185,129,0.12),rgba(2, 132, 199, 0.08))', padding:'20px 28px 16px', borderBottom:'1px solid var(--border-color)' }}>
           <h2 style={{ margin:'0 0 4px', fontFamily:'Outfit', fontWeight:800, fontSize:'1.2rem' }}>🔧 Điều Phối & Vận Hành Sự Kiện</h2>
           <div style={{ color:'#aaa', fontSize:'0.85rem' }}>{contract.proposalTitle || `HĐ #${contract.id?.slice(-6)}`}</div>
           {/* Step indicator */}
           <div style={{ display:'flex', gap:6, marginTop:12 }}>
             {['📋 Brief','🔍 Kiểm tra','📊 Kết quả','⚙️ Tiến độ'].map((s,i) => (
-              <div key={i} style={{ flex:1, padding:'6px 0', textAlign:'center', borderRadius:8, fontSize:'0.75rem', fontWeight:700, background: step===i ? 'rgba(0,240,255,0.15)' : 'rgba(255,255,255,0.03)', color: step===i ? '#00F0FF' : '#666', border: step===i ? '1px solid rgba(0,240,255,0.3)' : '1px solid transparent' }}>{s}</div>
+              <div key={i} style={{ flex:1, padding:'6px 0', textAlign:'center', borderRadius:8, fontSize:'0.75rem', fontWeight:700, background: step===i ? 'rgba(2, 132, 199, 0.15)' : 'rgba(255,255,255,0.03)', color: step===i ? '#00F0FF' : '#666', border: step===i ? '1px solid rgba(2, 132, 199, 0.3)' : '1px solid transparent' }}>{s}</div>
             ))}
           </div>
         </div>

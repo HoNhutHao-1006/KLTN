@@ -1,25 +1,22 @@
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
-
-let mongoServer;
 
 const connectDB = async () => {
-    try {
-        let mongoUri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/eventbooking";
-        try {
-            await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 2000 });
-            console.log(`📦 Kết nối MongoDB Local thành công tại ${mongoUri}`);
-        } catch(e) {
-            console.log(`⚠️ Không tìm thấy MongoDB Local. Chuyển sang MongoDB Memory Server...`);
-            mongoServer = await MongoMemoryServer.create();
-            mongoUri = mongoServer.getUri();
-            await mongoose.connect(mongoUri);
-            console.log(`📦 Kết nối MongoDB Memory Server thành công tại ${mongoUri}`);
-        }
-    } catch (err) {
-        console.error('Lỗi kết nối MongoDB:', err);
-        process.exit(1);
-    }
+  const mongoUri = (process.env.MONGODB_URI || process.env.MONGO_URI || '').trim();
+  if (!mongoUri) {
+    console.error('❌ [CSDL] Thiếu biến môi trường MONGODB_URI. Dừng máy chủ.');
+    process.exit(1);
+  }
+
+  try {
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 10000
+    });
+    const maskedUri = mongoUri.replace(/:\/\/([^:]+):([^@]+)@/, '://$1:***@');
+    console.log(`📦 Đã kết nối MongoDB thành công: ${maskedUri}`);
+  } catch (err) {
+    console.error('❌ [CSDL] Không thể kết nối tới MongoDB:', err.message);
+    process.exit(1);
+  }
 };
 
 module.exports = connectDB;

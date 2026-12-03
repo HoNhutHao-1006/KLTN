@@ -3,6 +3,7 @@
  */
 require('dotenv').config();
 const mongoose = require('mongoose');
+const { assertSeedAllowed } = require('./src/seeds/seedGuard');
 const { connectDB } = require('./src/config/db');
 const { SeatZone, Seat } = require('./src/models/Floorplan');
 const Event = require('./src/models/Event');
@@ -44,6 +45,7 @@ function getZoneConfig(title) {
 }
 
 async function seedSeats() {
+    assertSeedAllowed('seed-seats.js');
     await connectDB();
 
     const events = await Event.find({ ticketingEnabled: true });
@@ -69,11 +71,11 @@ async function seedSeats() {
 
         for (const zd of zones) {
             const zone = await SeatZone.create({ eventId: event._id, ...zd });
-            let count = 0;
+            const seatsBatch = [];
             for (let rIdx = 0; rIdx < zd.rows; rIdx++) {
                 const rowChar = ROWS[rIdx];
                 for (let s = 1; s <= zd.seatsPerRow; s++) {
-                    await Seat.create({
+                    seatsBatch.push({
                         eventId: event._id,
                         zoneId: zone._id,
                         row: rowChar,
@@ -81,10 +83,12 @@ async function seedSeats() {
                         label: `${rowChar}${s}`,
                         status: 'available'
                     });
-                    count++;
                 }
             }
-            console.log(`  ✓ Zone "${zd.name}": ${count} ghế`);
+            if (seatsBatch.length > 0) {
+                await Seat.insertMany(seatsBatch);
+            }
+            console.log(`  ✓ Zone "${zd.name}": ${seatsBatch.length} ghế`);
         }
     }
 

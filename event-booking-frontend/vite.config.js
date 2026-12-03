@@ -15,6 +15,18 @@ export default defineConfig({
         changeOrigin: true,
         ws: true
       },
+      '/health': {
+        target: 'http://127.0.0.1:4000',
+        changeOrigin: true
+      },
+      '/upload-image': {
+        target: 'http://127.0.0.1:4000',
+        changeOrigin: true
+      },
+      '/api/upload-avatar': {
+        target: 'http://127.0.0.1:4000',
+        changeOrigin: true
+      },
       '/uploads': {
         target: 'http://127.0.0.1:4000',
         changeOrigin: true
@@ -31,6 +43,10 @@ export default defineConfig({
         target: 'http://127.0.0.1:4000',
         changeOrigin: true,
         ws: true
+      },
+      '/payments': {
+        target: 'http://127.0.0.1:4000',
+        changeOrigin: true
       }
     }
   },

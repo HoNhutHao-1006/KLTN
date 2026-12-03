@@ -29,7 +29,7 @@ const WEDDING_STEPS = [
 ];
 
 const inputStyle = { width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid #444', background: '#111', color: '#fff', fontSize: '0.88rem', fontFamily: 'Outfit', outline: 'none', boxSizing: 'border-box' };
-const labelStyle = { fontSize: '0.78rem', color: '#00F0FF', fontWeight: 600, display: 'block', marginBottom: 5 };
+const labelStyle = { fontSize: '0.78rem', color: 'var(--daylight)', fontWeight: 600, display: 'block', marginBottom: 5 };
 const sectionStyle = { marginBottom: 16 };
 
 export default function EventProposalWizard({ onClose, onSubmit, currentUser }) {
@@ -105,7 +105,7 @@ export default function EventProposalWizard({ onClose, onSubmit, currentUser }) 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
           {EVENT_CATEGORIES.map(c => (
             <div key={c.value} onClick={() => { setCategory(c.value); setStep(1); }}
-              style={{ padding: '20px 12px', borderRadius: 14, border: category === c.value ? '2px solid #00F0FF' : '1px solid #333', background: category === c.value ? 'rgba(0,240,255,0.08)' : 'rgba(255,255,255,0.02)', cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s' }}
+              style={{ padding: '20px 12px', borderRadius: 14, border: category === c.value ? '2px solid #00F0FF' : '1px solid #333', background: category === c.value ? 'rgba(2, 132, 199, 0.08)' : 'rgba(255,255,255,0.02)', cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s' }}
               onMouseEnter={e => e.currentTarget.style.borderColor = '#00F0FF'}
               onMouseLeave={e => { if (category !== c.value) e.currentTarget.style.borderColor = '#333'; }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{c.icon}</div>
@@ -142,8 +142,8 @@ export default function EventProposalWizard({ onClose, onSubmit, currentUser }) 
               <div style={sectionStyle}><label style={labelStyle}>⏰ Thời gian làm lễ</label><input type="time" style={inputStyle} value={form.ceremonyTime} onChange={e => set('ceremonyTime', e.target.value)} /></div>
             </div>
           </div>
-          <div style={{ padding: 14, borderRadius: 10, background: 'rgba(0,240,255,0.05)', border: '1px solid rgba(0,240,255,0.15)', marginBottom: 14 }}>
-            <div style={{ fontWeight: 700, color: '#00F0FF', fontSize: '0.85rem', marginBottom: 10 }}>🎊 Tiệc Cưới</div>
+          <div style={{ padding: 14, borderRadius: 10, background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.15)', marginBottom: 14 }}>
+            <div style={{ fontWeight: 700, color: 'var(--daylight)', fontSize: '0.85rem', marginBottom: 10 }}>🎊 Tiệc Cưới</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div style={sectionStyle}><label style={labelStyle}>📅 Ngày cưới *</label><input type="date" style={inputStyle} required value={form.expectedDate} onChange={e => set('expectedDate', e.target.value)} /></div>
               <div style={sectionStyle}><label style={labelStyle}>🏛️ Tên sảnh tiệc</label><input style={inputStyle} value={form.receptionVenue} onChange={e => set('receptionVenue', e.target.value)} placeholder="VD: Sảnh Diamond, GEM Center" /></div>
@@ -156,7 +156,7 @@ export default function EventProposalWizard({ onClose, onSubmit, currentUser }) 
               </select>
               <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontSize: '0.75rem', color: '#888' }}>Không tìm thấy?</span>
-                <button type="button" onClick={() => setShowLocationRequest(true)} style={{ background: 'none', border: '1px solid rgba(0,240,255,0.3)', color: '#00F0FF', borderRadius: 6, padding: '3px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'Outfit' }}>+ Yêu cầu mới</button>
+                <button type="button" onClick={() => setShowLocationRequest(true)} style={{ background: 'none', border: '1px solid rgba(2, 132, 199, 0.3)', color: 'var(--daylight)', borderRadius: 6, padding: '3px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'Outfit' }}>+ Yêu cầu mới</button>
               </div>
             </div>
           </div>
@@ -224,7 +224,7 @@ export default function EventProposalWizard({ onClose, onSubmit, currentUser }) 
               </select>
               <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontSize: '0.75rem', color: '#888' }}>Không tìm thấy?</span>
-                <button type="button" onClick={() => setShowLocationRequest(true)} style={{ background: 'none', border: '1px solid rgba(0,240,255,0.3)', color: '#00F0FF', borderRadius: 6, padding: '3px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'Outfit' }}>+ Yêu cầu địa điểm mới</button>
+                <button type="button" onClick={() => setShowLocationRequest(true)} style={{ background: 'none', border: '1px solid rgba(2, 132, 199, 0.3)', color: 'var(--daylight)', borderRadius: 6, padding: '3px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'Outfit' }}>+ Yêu cầu địa điểm mới</button>
               </div>
             </div>
             <div style={sectionStyle}><label style={labelStyle}>🌐 Hình thức</label>
@@ -252,8 +252,8 @@ export default function EventProposalWizard({ onClose, onSubmit, currentUser }) 
           <div style={sectionStyle}><label style={labelStyle}>📋 Lịch trình chi tiết</label><textarea style={{ ...inputStyle, minHeight: 60, resize: 'vertical' }} value={form.timeline} onChange={e => set('timeline', e.target.value)} placeholder="08:00 Đón khách → 09:00 Khai mạc → 12:00 Nghỉ trưa..." /></div>
         </>);
         case 3: return (<>
-          <div style={{ padding: 14, borderRadius: 10, background: 'rgba(0,240,255,0.05)', border: '1px solid rgba(0,240,255,0.15)', marginBottom: 14 }}>
-            <div style={{ fontWeight: 700, color: '#00F0FF', fontSize: '0.85rem', marginBottom: 10 }}>🎫 Cấu hình Vé</div>
+          <div style={{ padding: 14, borderRadius: 10, background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.15)', marginBottom: 14 }}>
+            <div style={{ fontWeight: 700, color: 'var(--daylight)', fontSize: '0.85rem', marginBottom: 10 }}>🎫 Cấu hình Vé</div>
             <div style={sectionStyle}><label style={labelStyle}>Các loại vé (mỗi dòng 1 loại)</label><textarea style={{ ...inputStyle, minHeight: 70, resize: 'vertical' }} value={form.ticketTiers} onChange={e => set('ticketTiers', e.target.value)} placeholder={"VIP - 2,000,000đ - 50 vé\nGA - 500,000đ - 200 vé\nEarly Bird - 350,000đ - 100 vé"} /></div>
           </div>
           <div style={{ padding: 14, borderRadius: 10, background: 'rgba(16,185,129,0.05)', border: '1px solid rgba(16,185,129,0.15)' }}>
@@ -295,7 +295,7 @@ export default function EventProposalWizard({ onClose, onSubmit, currentUser }) 
     <>
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 680, maxHeight: '88vh', overflowY: 'auto', padding: 0 }}>
-        <div style={{ padding: '20px 28px', borderBottom: '1px solid #333', background: 'linear-gradient(135deg, rgba(0,240,255,0.05), rgba(255,0,229,0.05))' }}>
+        <div style={{ padding: '20px 28px', borderBottom: '1px solid #333', background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.05), rgba(255,0,229,0.05))' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
             <div style={{ fontSize: 28 }}>{isWedding ? '💒' : '🎉'}</div>
             <div>
@@ -333,8 +333,8 @@ export default function EventProposalWizard({ onClose, onSubmit, currentUser }) 
 
     {showLocationRequest && (
       <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={() => setShowLocationRequest(false)}>
-        <div onClick={e => e.stopPropagation()} style={{ background: '#111118', border: '1px solid rgba(0,240,255,0.3)', borderRadius: 16, padding: 28, width: 440 }}>
-          <h3 style={{ fontFamily: 'Outfit', fontWeight: 800, marginBottom: 16, color: '#00F0FF' }}>📍 Yêu cầu thêm địa điểm mới</h3>
+        <div onClick={e => e.stopPropagation()} style={{ background: '#111118', border: '1px solid rgba(2, 132, 199, 0.3)', borderRadius: 16, padding: 28, width: 440 }}>
+          <h3 style={{ fontFamily: 'Outfit', fontWeight: 800, marginBottom: 16, color: 'var(--daylight)' }}>📍 Yêu cầu thêm địa điểm mới</h3>
           <div style={sectionStyle}><label style={labelStyle}>Tên địa điểm *</label><input style={inputStyle} value={locReqForm.name} onChange={e => setLocReqForm({...locReqForm, name: e.target.value})} placeholder="VD: Trung tâm Hội nghị ABC" /></div>
           <div style={sectionStyle}><label style={labelStyle}>Địa chỉ</label><input style={inputStyle} value={locReqForm.address} onChange={e => setLocReqForm({...locReqForm, address: e.target.value})} placeholder="Số nhà, đường, quận..." /></div>
           <div style={sectionStyle}><label style={labelStyle}>Lý do yêu cầu</label><textarea style={{...inputStyle, minHeight: 60, resize: 'vertical'}} value={locReqForm.reason} onChange={e => setLocReqForm({...locReqForm, reason: e.target.value})} placeholder="Tại sao cần địa điểm này..." /></div>

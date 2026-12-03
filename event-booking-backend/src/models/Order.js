@@ -15,7 +15,11 @@ const orderSchema = new mongoose.Schema({
     totalAmount: { type: Number, required: true },
     status: { type: String, enum: ['Held', 'Paid', 'Cancelled', 'CheckedIn'], default: 'Held' },
     qrCode: String,
-    holdExpiresAt: Date
+    holdExpiresAt: Date,
+    checkinMethod: { type: String, enum: ['QR', 'FACE', 'MANUAL'], default: 'QR' },
+    checkinAt: Date,
+    refundAmount: { type: Number, default: 0 },
+    cancelledAt: { type: Date }
 }, { timestamps: true });
 
 orderSchema.index({ memberId: 1 });

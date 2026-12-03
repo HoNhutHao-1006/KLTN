@@ -10,6 +10,7 @@ const internalRequestSchema = new mongoose.Schema({
     amount: { type: Number, default: 0 },
     status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' },
     managerNote: { type: String, default: '' },
+    organizationName: { type: String, default: '' },
     createdAt: { type: Date, default: Date.now }
 });
 

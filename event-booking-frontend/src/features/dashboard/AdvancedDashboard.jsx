@@ -1,47 +1,181 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { BarChart3, TrendingUp, PieChart, Target, Users, Calendar, FileText, Activity, DollarSign, ShoppingCart, Filter, RefreshCw, AlertTriangle, Zap, Clock, ArrowUp, ArrowDown } from 'lucide-react';
+import ExecutiveAnalyticsChartsGrid from './ExecutiveAnalyticsCharts';
+import {
+  BarChart3,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+  Sliders,
+  ShieldAlert,
+  DollarSign,
+  Ticket,
+  Calendar,
+  MapPin,
+  TrendingUp,
+  Info,
+  X,
+  ChevronRight,
+  RefreshCw,
+  Users,
+  FileText,
+  Check,
+  Eye,
+  HelpCircle,
+  Lock,
+  ArrowUpRight,
+  Layers,
+  Music,
+  Activity,
+  AlertCircle,
+  PieChart,
+  Wallet,
+  Receipt,
+  Scale
+} from 'lucide-react';
 
-const GaugeChart = ({ value, max, label, color }) => {
-  const pct = Math.min((value / (max || 1)) * 100, 100);
-  const angle = (pct / 100) * 180;
-  const rad = (angle * Math.PI) / 180;
-  const x = 50 + 40 * Math.cos(Math.PI - rad);
-  const y = 50 - 40 * Math.sin(Math.PI - rad);
-  const large = angle > 90 ? 1 : 0;
+// Format currency VND
+const formatVND = (num) => {
+  if (num === null || num === undefined) return '0 ₫';
+  return Number(num).toLocaleString('vi-VN') + ' ₫';
+};
+
+// SVG Interactive Bar Chart for Monthly Revenue
+const MonthlyRevenueBarChart = ({ data, isMasked }) => {
+  if (!data || data.length === 0) {
+    return (
+      <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+        Chưa có dữ liệu đơn hàng theo tháng
+      </div>
+    );
+  }
+
+  const maxVal = Math.max(...data.map(d => isMasked ? d.ticketsCount : d.revenue), 1);
+  const chartHeight = 160;
+
   return (
-    <div style={{ textAlign: 'center' }}>
-      <svg width="120" height="70" viewBox="0 0 100 60">
-        <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#333" strokeWidth="8" strokeLinecap="round" />
-        <path d={`M 10 50 A 40 40 0 ${large} 1 ${x} ${50 - (50 - y)}`} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" />
-        <text x="50" y="48" textAnchor="middle" fill={color} fontSize="14" fontWeight="900" fontFamily="Outfit">{pct.toFixed(0)}%</text>
-      </svg>
-      <div style={{ fontSize: '0.7rem', color: '#999', marginTop: -4 }}>{label}</div>
+    <div style={{ padding: '10px 0' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, height: chartHeight, paddingBottom: 24, borderBottom: '1px solid #E2E8F0', position: 'relative' }}>
+        {data.map((item, idx) => {
+          const val = isMasked ? item.ticketsCount : item.revenue;
+          const heightPercent = Math.max(12, Math.round((val / maxVal) * 100));
+
+          return (
+            <div key={idx} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', position: 'relative' }}>
+              {/* Tooltip on hover */}
+              <div style={{
+                position: 'absolute',
+                top: -28,
+                background: 'var(--ground)',
+                color: '#fff',
+                fontSize: '0.68rem',
+                padding: '2px 6px',
+                borderRadius: 4,
+                fontWeight: 700,
+                whiteSpace: 'nowrap'
+              }}>
+                {isMasked ? `${item.ticketsCount} vé` : `${(item.revenue / 1000000).toFixed(1)}M`}
+              </div>
+
+              {/* Bar */}
+              <div
+                style={{
+                  width: '70%',
+                  maxWidth: 42,
+                  height: `${heightPercent}%`,
+                  background: 'linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%)',
+                  borderRadius: '6px 6px 0 0',
+                  boxShadow: '0 2px 8px rgba(59,130,246,0.3)',
+                  transition: 'height 0.8s ease'
+                }}
+              />
+
+              {/* Month Label */}
+              <span style={{ position: 'absolute', bottom: -20, fontSize: '0.72rem', color: '#64748B', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                {item.month}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+        <span>Đơn vị: {isMasked ? 'Số lượng vé' : 'Triệu VNĐ (M)'}</span>
+        <span>{data.reduce((s, d) => s + d.ticketsCount, 0)} vé / {data.reduce((s, d) => s + d.ordersCount, 0)} đơn hàng</span>
+      </div>
     </div>
   );
 };
 
-const DonutChart = ({ data, colors }) => {
-  const total = data.reduce((s, d) => s + d.count, 0) || 1;
-  let cum = 0;
+// SVG Donut Chart for Event Revenue Share
+const EventRevenueDonutChart = ({ data, isMasked }) => {
+  if (!data || data.length === 0) {
+    return (
+      <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+        Chưa có dữ liệu phân bổ theo show
+      </div>
+    );
+  }
+
+  const colors = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4'];
+  const total = data.reduce((s, d) => s + (isMasked ? d.ticketsSold : d.revenue), 0) || 1;
+  let accumulatedPercent = 0;
+
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-      <svg width="100" height="100" viewBox="0 0 42 42">
-        <circle cx="21" cy="21" r="15.9" fill="none" stroke="#222" strokeWidth="5" />
-        {data.map((d, i) => {
-          const pct = (d.count / total) * 100;
-          const offset = 100 - cum + 25;
-          cum += pct;
-          return <circle key={i} cx="21" cy="21" r="15.9" fill="none" stroke={colors[i % colors.length]} strokeWidth="5" strokeDasharray={`${pct} ${100 - pct}`} strokeDashoffset={offset} />;
-        })}
-        <text x="21" y="22" textAnchor="middle" fill="#fff" fontSize="6" fontWeight="800">{total}</text>
-      </svg>
-      <div style={{ flex: 1 }}>
-        {data.map((d, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, fontSize: '0.78rem' }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: colors[i % colors.length], flexShrink: 0 }} />
-            <span style={{ color: '#ccc', flex: 1 }}>{d.name}</span>
-            <span style={{ color: colors[i % colors.length], fontWeight: 700 }}>{d.count}</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap', padding: '10px 0' }}>
+      {/* SVG Donut */}
+      <div style={{ width: 130, height: 130, position: 'relative', flexShrink: 0 }}>
+        <svg width="130" height="130" viewBox="0 0 42 42">
+          <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#F1F5F9" strokeWidth="6" />
+          {data.map((item, idx) => {
+            const val = isMasked ? item.ticketsSold : item.revenue;
+            const pct = (val / total) * 100;
+            const strokeDash = `${pct} ${100 - pct}`;
+            const strokeOffset = 100 - accumulatedPercent + 25;
+            accumulatedPercent += pct;
+
+            return (
+              <circle
+                key={idx}
+                cx="21"
+                cy="21"
+                r="15.9"
+                fill="transparent"
+                stroke={colors[idx % colors.length]}
+                strokeWidth="6"
+                strokeDasharray={strokeDash}
+                strokeDashoffset={strokeOffset}
+                style={{ transition: 'stroke-dasharray 0.8s ease' }}
+              />
+            );
+          })}
+        </svg>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 600 }}>Tổng show</span>
+          <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0F172A' }}>{data.length}</span>
+        </div>
+      </div>
+
+      {/* Legend list */}
+      <div style={{ flex: 1, minWidth: 200, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {data.slice(0, 4).map((item, idx) => (
+          <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, maxWidth: '65%', overflow: 'hidden' }}>
+              <div style={{ width: 8, height: 8, borderRadius: 2, background: colors[idx % colors.length], flexShrink: 0 }} />
+              <span style={{ color: '#334155', fontWeight: 600, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                {item.eventTitle}
+              </span>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <span style={{ fontWeight: 800, color: '#0F172A' }}>
+                {isMasked ? `${item.ticketsSold} vé` : `${item.percentage}%`}
+              </span>
+              {!isMasked && (
+                <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
+                  {(item.revenue / 1000000).toFixed(1)}M ₫
+                </div>
+              )}
+            </div>
           </div>
         ))}
       </div>
@@ -49,872 +183,2024 @@ const DonutChart = ({ data, colors }) => {
   );
 };
 
-const FunnelChart = ({ data, colors }) => {
-  const max = Math.max(...data.map(d => d.count), 1);
-  return (
-    <div>
-      {data.map((d, i) => {
-        const w = Math.max((d.count / max) * 100, 15);
-        return (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-            <span style={{ width: 60, fontSize: '0.75rem', color: '#999', textAlign: 'right', flexShrink: 0 }}>{d.name}</span>
-            <div style={{ flex: 1, position: 'relative', height: 28 }}>
-              <div style={{ width: `${w}%`, height: '100%', background: `linear-gradient(90deg, ${colors[i % colors.length]}cc, ${colors[i % colors.length]}44)`, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'width 0.8s', margin: '0 auto' }}>
-                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#fff' }}>{d.count}</span>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
+export default function AdvancedDashboard({ currentUser, setView, onSelectEvent, onOpenWorkspace }) {
+  const role = (currentUser?.role || 'BUSINESS_ADMINISTRATOR').toUpperCase();
+  const userId = currentUser?.id || currentUser?._id || '';
 
-const SVGLineChartForecast = ({ history, forecast }) => {
-  const actualPoints = history || [];
-  const predictedPoints = forecast || [];
-  
-  const allPoints = [
-    ...actualPoints.map(p => ({ month: p.month, val: p.revenue, isForecast: false })),
-    ...predictedPoints.map(p => ({ month: p.month, val: p.projectedRevenue, isForecast: true }))
-  ];
-
-  if (allPoints.length === 0) return <div style={{ height: 140, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#666' }}>Không có dữ liệu biểu đồ</div>;
-
-  const maxVal = Math.max(...allPoints.map(p => p.val), 1);
-  const w = 500;
-  const h = 160;
-  const paddingX = 45;
-  const paddingY = 20;
-
-  const getX = (idx) => paddingX + (idx / (allPoints.length - 1)) * (w - 2 * paddingX);
-  const getY = (val) => h - paddingY - (val / maxVal) * (h - 2 * paddingY);
-
-  let actualPath = '';
-  let forecastPath = '';
-  const lastActualIdx = actualPoints.length - 1;
-
-  actualPoints.forEach((p, idx) => {
-    const x = getX(idx);
-    const y = getY(p.revenue);
-    if (idx === 0) actualPath = `M ${x} ${y}`;
-    else actualPath += ` L ${x} ${y}`;
-  });
-
-  if (lastActualIdx >= 0 && predictedPoints.length > 0) {
-    const startX = getX(lastActualIdx);
-    const startY = getY(actualPoints[lastActualIdx].revenue);
-    forecastPath = `M ${startX} ${startY}`;
-    predictedPoints.forEach((p, idx) => {
-      const globalIdx = lastActualIdx + 1 + idx;
-      const x = getX(globalIdx);
-      const y = getY(p.projectedRevenue);
-      forecastPath += ` L ${x} ${y}`;
-    });
-  }
-
-  return (
-    <div style={{ width: '100%' }}>
-      <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} style={{ overflow: 'visible' }}>
-        {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
-          const y = getY(maxVal * ratio);
-          return (
-            <g key={i}>
-              <line x1={paddingX} y1={y} x2={w - paddingX} y2={y} stroke="#222" strokeDasharray="3 3" />
-              <text x={paddingX - 8} y={y + 3} fill="#555" fontSize="8" textAnchor="end">{(maxVal * ratio / 1000000).toFixed(1)}M</text>
-            </g>
-          );
-        })}
-
-        {actualPath && (
-          <path d={actualPath} fill="none" stroke="#00F0FF" strokeWidth="2.5" strokeLinecap="round" />
-        )}
-        {forecastPath && (
-          <path d={forecastPath} fill="none" stroke="#FF00E5" strokeWidth="2.5" strokeDasharray="4 4" strokeLinecap="round" />
-        )}
-
-        {allPoints.map((p, idx) => {
-          const x = getX(idx);
-          const y = getY(p.val);
-          return (
-            <g key={idx}>
-              <circle cx={x} cy={y} r="3.5" fill={p.isForecast ? '#FF00E5' : '#00F0FF'} stroke="#111" strokeWidth="1.5" />
-              <circle cx={x} cy={y} r="8" fill="transparent" style={{ cursor: 'pointer' }}>
-                <title>{`${p.month}: ${(p.val).toLocaleString()}đ ${p.isForecast ? '(Dự báo)' : '(Thực tế)'}`}</title>
-              </circle>
-              <text x={x} y={h - 5} fill={p.isForecast ? '#FF00E5' : '#666'} fontSize="7" textAnchor="middle">{p.month.slice(5)}</text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
-};
-
-export default function AdvancedDashboard() {
-  const [stats, setStats] = useState(null);
-  const [analytics, setAnalytics] = useState(null);
-  const [contracts, setContracts] = useState([]);
-  const [timeFilter, setTimeFilter] = useState('all');
-  const [drillDown, setDrillDown] = useState(null);
+  // State
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [lastUpdate, setLastUpdate] = useState(new Date());
-  const [aiInsights, setAiInsights] = useState(null);
-  const [aiLoading, setAiLoading] = useState(false);
-  const [feedbackStates, setFeedbackStates] = useState({});
-  const [devInsightsOpen, setDevInsightsOpen] = useState(false);
-  const [drillDownData, setDrillDownData] = useState(null);
-  const [drillDownLoading, setDrillDownLoading] = useState(false);
-  const [drillDownTab, setDrillDownTab] = useState('revenue');
+  const [overviewData, setOverviewData] = useState(null);
+  const [insights, setInsights] = useState([]);
+  const [thresholds, setThresholds] = useState(null);
 
-  const loadData = useCallback(() => {
-    setRefreshing(true);
-    Promise.all([
-      fetchGraphQL(`query { getSystemStats { totalRevenue totalTicketsSold activeUsers totalEvents pendingProposals totalContracts totalRefunded cancelledCount approvedEventsCount } }`),
-      fetchGraphQL(`query { getAnalyticsDashboard { monthlyRevenue { month revenue orders } eventTypeStats { name count } contractStatusStats { name count amount } orderStatusStats { name count } totalMembers newMembersThisMonth avgOrderValue conversionRate } }`),
-      fetchGraphQL(`query { getAllContracts(limit: 10) { id details totalAmount status createdAt proposalTitle } }`)
-    ]).then(([s, a, c]) => {
-      setStats(s.getSystemStats);
-      setAnalytics(a.getAnalyticsDashboard);
-      setContracts(c.getAllContracts || []);
-      setLastUpdate(new Date());
-      setRefreshing(false);
-    }).catch(() => setRefreshing(false));
-  }, []);
+  // Filters
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const loadAiInsights = useCallback((forceRefresh = false) => {
-    setAiLoading(true);
-    fetchGraphQL(`query GetAIInsightsV2($force: Boolean) {
-      getAIInsightsV2(forceRefresh: $force) {
-        businessHealth {
-          score
-          revenueStatus
-          conversionRate
-          retentionRate
-          cancellationRate
-          marketCompetitiveness
-        }
-        systemHealth {
-          status
-          slowestApis {
-            endpoint
-            responseTime
-            errorRate
-          }
-          databaseInsights {
-            collectionName
-            suggestedIndexes
-            reason
-          }
-          errorModules
-        }
-        forecasts {
-          month
-          historicalAverage
-          projectedRevenue
-          trendDirection
-        }
-        actionItems {
-          id
-          action
-          reason
-          category
-          confidence
-          impactScore
-          priority
-        }
-        executiveSummary
-        generatedAt
-        isCached
-      }
-    }`, { force: forceRefresh })
-      .then(d => {
-        if (d && d.getAIInsightsV2) {
-          setAiInsights(d.getAIInsightsV2);
-        }
-        setAiLoading(false);
-      })
-      .catch(() => setAiLoading(false));
-  }, []);
+  // Modals
+  const [activeWhyInsight, setActiveWhyInsight] = useState(null);
+  const [dismissingInsight, setDismissingInsight] = useState(null);
+  const [dismissReason, setDismissReason] = useState('');
+  const [showThresholdModal, setShowThresholdModal] = useState(false);
+  const [thresholdForm, setThresholdForm] = useState(null);
+  const [toastMessage, setToastMessage] = useState(null);
 
-  const handleFeedback = (actionId, isUseful) => {
-    fetchGraphQL(`mutation SubmitFeedback($id: String!, $val: Boolean!) {
-      submitActionFeedback(actionId: $id, isUseful: $val)
-    }`, { id: actionId, val: isUseful })
-      .then(() => {
-        setFeedbackStates(prev => ({
-          ...prev,
-          [actionId]: isUseful ? 'useful' : 'useless'
-        }));
-      })
-      .catch(err => console.error('Feedback submission failed:', err));
+  const showToast = (msg, type = 'success') => {
+    setToastMessage({ msg, type });
+    setTimeout(() => setToastMessage(null), 4000);
   };
 
-  useEffect(() => { loadData(); const iv = setInterval(loadData, 30000); return () => clearInterval(iv); }, [loadData]);
-  useEffect(() => {
-    loadAiInsights(false);
-  }, [loadAiInsights]);
+  // 1. Fetch Overview, Financials & KPIs
+  const loadDashboardData = useCallback(async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
+    else setLoading(true);
 
-  const loadDrillDown = useCallback(() => {
-    setDrillDownLoading(true);
-    fetchGraphQL(`query { getRevenueBreakdown {
-      revenueByEvent { eventId eventTitle ticketRevenue contractRevenue totalRevenue ticketCount orderCount }
-      recentTickets { orderId eventTitle memberName quantity totalAmount status createdAt seatLabels zoneName }
-      topMembers { memberId memberName totalSpent orderCount }
-      contractBreakdown { contractId proposalTitle totalAmount status createdAt }
-      totalTicketRevenue totalContractRevenue
-    } }`)
-    .then(res => {
-      setDrillDownData(res.getRevenueBreakdown);
-      setDrillDownLoading(false);
-    })
-    .catch(() => setDrillDownLoading(false));
-  }, []);
+    try {
+      const overviewRes = await fetchGraphQL(`
+        query GetMusicOverview($role: String, $userId: String) {
+          getMusicEventsDashboardOverview(role: $role, userId: $userId) {
+            kpis {
+              activeMusicEventsCount
+              overdueTasksCount
+              pendingApprovalsCount
+              ticketsSoldToday
+              ticketRevenueToday
+              isMaskedForSales
+            }
+            financialOverview {
+              totalGrossRevenue
+              totalTicketRevenue
+              totalContractValue
+              totalDepositConfirmed
+              totalCostBudget
+              estimatedGrossProfit
+              grossProfitMarginPercent
+              avgOrderValue
+              totalOrdersCount
+              totalTicketsSold
+              monthlyRevenueTrend {
+                month
+                revenue
+                ordersCount
+                ticketsCount
+              }
+              eventRevenueShare {
+                eventId
+                eventTitle
+                revenue
+                ticketsSold
+                percentage
+              }
+              topTicketTiers {
+                tierName
+                sold
+                total
+                price
+                revenue
+                occupancyPercent
+              }
+              isMaskedForSales
+              dailyRevenueOrdersTrend {
+                date
+                revenue
+                ordersCount
+                ticketsCount
+              }
+              channelDistribution {
+                channel
+                label
+                count
+                revenue
+                percentage
+                color
+              }
+              topItemsByRevenue {
+                name
+                revenue
+                color
+              }
+              topCustomers {
+                customerName
+                spentAmount
+                color
+              }
+              peakHoursTrend {
+                hour
+                ordersCount
+                revenue
+              }
+              dayOfWeekRevenue {
+                day
+                dayLabel
+                revenue
+                ordersCount
+                color
+              }
+            }
+            urgentActions {
+              id
+              eventId
+              eventTitle
+              title
+              category
+              urgency
+              deadline
+              actionRoute
+              actionLabel
+            }
+            eventProgressList {
+              id
+              eventCode
+              title
+              date
+              rawDate
+              location
+              venueCapacity
+              ticketsSold
+              daysToDDay
+              lifecyclePhase
+              readinessScore
+              readinessBreakdown {
+                permitsScore
+                contractsScore
+                ticketsScore
+                venueScore
+                tasksScore
+              }
+              projectLeadName
+              actionRoute
+            }
+          }
+        }
+      `, { role, userId });
 
-  if (!stats) return <div style={{ padding: 60, textAlign: 'center' }}><div style={{ fontSize: 40, marginBottom: 10 }}>📊</div><div style={{ color: '#888', fontFamily: 'Outfit' }}>Đang tải dữ liệu phân tích...</div></div>;
+      if (overviewRes?.getMusicEventsDashboardOverview) {
+        setOverviewData(overviewRes.getMusicEventsDashboardOverview);
+      }
 
-  const kpiCards = [
-    { label: 'Tổng Doanh Thu', value: (stats.totalRevenue || 0), fmt: v => `${v.toLocaleString()}đ`, icon: <DollarSign size={20} />, color: '#00F0FF', trend: '+12%', up: true },
-    { label: 'Vé Đã Bán', value: stats.totalTicketsSold, fmt: v => v.toLocaleString(), icon: <ShoppingCart size={20} />, color: '#FF00E5', trend: `${stats.cancelledCount || 0} hủy`, up: false },
-    { label: 'Thành Viên', value: analytics?.totalMembers || stats.activeUsers, fmt: v => v.toLocaleString(), icon: <Users size={20} />, color: '#10B981', trend: `+${analytics?.newMembersThisMonth || 0} mới`, up: true },
-    { label: 'Sự Kiện', value: stats.totalEvents, fmt: v => v.toLocaleString(), icon: <Calendar size={20} />, color: '#F59E0B', trend: `${stats.pendingProposals} chờ`, up: false },
-    { label: 'TB/Đơn Hàng', value: Math.round(analytics?.avgOrderValue || 0), fmt: v => `${v.toLocaleString()}đ`, icon: <Target size={20} />, color: '#8B5CF6', trend: `CR: ${(analytics?.conversionRate || 0).toFixed(0)}%`, up: true },
-    { label: 'Hợp Đồng', value: stats.totalContracts, fmt: v => v.toLocaleString(), icon: <FileText size={20} />, color: '#FF6B35', trend: 'Toàn hệ thống', up: true },
-  ];
+      // Fetch AI Insights
+      const insightsRes = await fetchGraphQL(`
+        query GetAiInsights($role: String, $userId: String, $status: String, $category: String) {
+          getAiInsights(role: $role, userId: $userId, status: $status, category: $category) {
+            id
+            insightCode
+            eventId
+            eventTitle
+            category
+            severity
+            finding
+            evidence
+            suggestedAction
+            actionRoute
+            actionPayload
+            whyExplanation
+            tier1RuleId
+            status
+            dismissReason
+            resolvedBy
+            resolvedAt
+            targetRoles
+            createdAt
+          }
+        }
+      `, { role, userId, status: statusFilter, category: categoryFilter });
 
-  const mr = analytics?.monthlyRevenue || [];
-  const maxRev = Math.max(...mr.map(m => m.revenue), 1);
-  const etColors = ['#00F0FF', '#FF00E5', '#F59E0B', '#10B981', '#8B5CF6', '#FF6B35'];
-  const csColors = { Pending: '#F59E0B', Approved: '#00F0FF', Deposited: '#8B5CF6', Paid: '#10B981', Cancelled: '#EF4444' };
-  const osData = analytics?.orderStatusStats || [];
-  const funnelColors = ['#00F0FF', '#FF00E5', '#10B981', '#EF4444'];
+      if (insightsRes?.getAiInsights) {
+        setInsights(insightsRes.getAiInsights);
+      }
 
-  // Forecasting - simple linear projection
-  const forecast = [];
-  if (mr.length >= 2) {
-    const last2 = mr.slice(-2);
-    const growth = last2[1].revenue - last2[0].revenue;
-    for (let i = 1; i <= 3; i++) {
-      const lastM = mr[mr.length - 1];
-      const [y, m] = lastM.month.split('-').map(Number);
-      const nm = m + i > 12 ? m + i - 12 : m + i;
-      const ny = m + i > 12 ? y + 1 : y;
-      forecast.push({ month: `${ny}-${String(nm).padStart(2, '0')}`, revenue: Math.max(0, lastM.revenue + growth * i), orders: Math.max(0, Math.round(lastM.orders + i * 2)), predicted: true });
+      // Fetch Thresholds
+      const threshRes = await fetchGraphQL(`
+        query {
+          getInsightThresholds {
+            id
+            permitDeadlineDays
+            ticketPaceD7Percent
+            ticketPaceD14Percent
+            shiftMaxOvertimeHours
+            costOverrunTolerancePercent
+            depositDeadlineDays
+            updatedBy
+            updatedAt
+          }
+        }
+      `);
+
+      if (threshRes?.getInsightThresholds) {
+        setThresholds(threshRes.getInsightThresholds);
+        setThresholdForm(threshRes.getInsightThresholds);
+      }
+    } catch (err) {
+      console.error('Lỗi khi tải dữ liệu dashboard:', err);
+      showToast('Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại.', 'error');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
     }
-  }
-  const allMonths = [...mr, ...forecast];
-  const allMaxRev = Math.max(...allMonths.map(m => m.revenue), 1);
+  }, [role, userId, statusFilter, categoryFilter]);
 
-  // Anomaly detection
-  const anomalies = [];
-  if (stats.totalRefunded > stats.totalRevenue * 0.2) anomalies.push({ msg: 'Tỷ lệ hoàn tiền cao bất thường (>20% doanh thu)', severity: 'high' });
-  if (stats.cancelledCount > stats.totalTicketsSold * 0.3) anomalies.push({ msg: 'Tỷ lệ hủy vé vượt ngưỡng cảnh báo (>30%)', severity: 'high' });
-  if (stats.pendingProposals > 5) anomalies.push({ msg: `${stats.pendingProposals} đề xuất đang chờ duyệt`, severity: 'medium' });
+  useEffect(() => {
+    loadDashboardData();
+  }, [loadDashboardData]);
 
-  const healthScore = aiInsights?.businessHealth?.score || 80;
-  const systemHealth = aiInsights?.systemHealth || { status: 'Healthy', databaseInsights: [], slowestApis: [], errorModules: [] };
-  const actionItems = aiInsights?.actionItems || [];
+  // Navigate handler with eventId
+  const handleNavigate = (route, eventId) => {
+    if (eventId) {
+      localStorage.setItem('selectedEventId', eventId);
+      sessionStorage.setItem('activeEventId', eventId);
+      if (onSelectEvent) {
+        onSelectEvent(eventId);
+      }
+    }
+    if (setView && route) {
+      setView(route);
+    }
+  };
+
+  // Status transitions
+  const handleUpdateInsightStatus = async (insightId, newStatus, reason = '') => {
+    try {
+      const res = await fetchGraphQL(`
+        mutation UpdateInsight($id: ID!, $status: String!, $dismissReason: String, $resolvedBy: String) {
+          updateAiInsightStatus(id: $id, status: $status, dismissReason: $dismissReason, resolvedBy: $resolvedBy) {
+            id
+            status
+            dismissReason
+          }
+        }
+      `, {
+        id: insightId,
+        status: newStatus,
+        dismissReason: reason,
+        resolvedBy: currentUser?.name || 'Quản lý'
+      });
+
+      if (res?.updateAiInsightStatus) {
+        showToast(
+          newStatus === 'RESOLVED'
+            ? 'Đã ghi nhận xử lý cảnh báo thành công!'
+            : newStatus === 'DISMISSED'
+              ? 'Đã bỏ qua cảnh báo thành công.'
+              : 'Đã cập nhật trạng thái cảnh báo.'
+        );
+        loadDashboardData(true);
+      }
+    } catch (err) {
+      console.error('Lỗi cập nhật trạng thái insight:', err);
+      showToast('Lỗi khi cập nhật trạng thái.', 'error');
+    } finally {
+      setDismissingInsight(null);
+      setDismissReason('');
+    }
+  };
+
+  // Save Threshold Config
+  const handleSaveThresholds = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetchGraphQL(`
+        mutation UpdateThresholds($input: InsightThresholdConfigInput!, $updatedBy: String) {
+          updateInsightThresholds(input: $input, updatedBy: $updatedBy) {
+            id
+            permitDeadlineDays
+            ticketPaceD7Percent
+            ticketPaceD14Percent
+            shiftMaxOvertimeHours
+            costOverrunTolerancePercent
+            depositDeadlineDays
+          }
+        }
+      `, {
+        input: {
+          permitDeadlineDays: Number(thresholdForm.permitDeadlineDays),
+          ticketPaceD7Percent: Number(thresholdForm.ticketPaceD7Percent),
+          ticketPaceD14Percent: Number(thresholdForm.ticketPaceD14Percent),
+          shiftMaxOvertimeHours: Number(thresholdForm.shiftMaxOvertimeHours),
+          costOverrunTolerancePercent: Number(thresholdForm.costOverrunTolerancePercent),
+          depositDeadlineDays: Number(thresholdForm.depositDeadlineDays)
+        },
+        updatedBy: currentUser?.name || 'Quản trị viên'
+      });
+
+      if (res?.updateInsightThresholds) {
+        setThresholds(res.updateInsightThresholds);
+        setShowThresholdModal(false);
+        showToast('Đã lưu cấu hình ngưỡng rủi ro Tầng 1 và tính toán lại!');
+        loadDashboardData(true);
+      }
+    } catch (err) {
+      console.error('Lỗi lưu cấu hình ngưỡng:', err);
+      showToast('Không thể lưu cấu hình ngưỡng.', 'error');
+    }
+  };
+
+  // Filtered Events
+  const filteredEvents = (overviewData?.eventProgressList || []).filter(ev => {
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      ev.title?.toLowerCase().includes(q) ||
+      ev.eventCode?.toLowerCase().includes(q) ||
+      ev.location?.toLowerCase().includes(q)
+    );
+  });
+
+  const kpis = overviewData?.kpis || {
+    activeMusicEventsCount: 0,
+    overdueTasksCount: 0,
+    pendingApprovalsCount: 0,
+    ticketsSoldToday: 0,
+    ticketRevenueToday: 0,
+    isMaskedForSales: role === 'SALES'
+  };
+
+  const financials = overviewData?.financialOverview || {
+    totalGrossRevenue: 0,
+    totalTicketRevenue: 0,
+    totalContractValue: 0,
+    totalDepositConfirmed: 0,
+    totalCostBudget: 0,
+    estimatedGrossProfit: 0,
+    grossProfitMarginPercent: 0,
+    avgOrderValue: 0,
+    totalOrdersCount: 0,
+    totalTicketsSold: 0,
+    monthlyRevenueTrend: [],
+    eventRevenueShare: [],
+    topTicketTiers: [],
+    isMaskedForSales: role === 'SALES'
+  };
+
+  const urgentActions = overviewData?.urgentActions || [];
 
   return (
-    <div>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 25 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 16, background: 'linear-gradient(135deg,rgba(0,240,255,0.2),rgba(255,0,229,0.2))', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(0,240,255,0.3)' }}>
-            <BarChart3 size={28} color="#00F0FF" />
-          </div>
-          <div>
-            <h2 className="page-title" style={{ marginBottom: 0 }}>Thống Kê & Báo Cáo Toàn Cầu V2</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0 }}>Dashboard phân tích dữ liệu & Business Engine | Cập nhật: {lastUpdate.toLocaleTimeString('vi-VN')}</p>
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          {['all', '7d', '30d', '90d'].map(f => (
-            <button key={f} onClick={() => setTimeFilter(f)} style={{ padding: '6px 14px', borderRadius: 8, border: `1px solid ${timeFilter === f ? '#00F0FF' : '#333'}`, background: timeFilter === f ? 'rgba(0,240,255,0.15)' : 'transparent', color: timeFilter === f ? '#00F0FF' : '#888', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600 }}>
-              {f === 'all' ? 'Tất cả' : f === '7d' ? '7 ngày' : f === '30d' ? '30 ngày' : '90 ngày'}
-            </button>
-          ))}
-          <button onClick={loadData} style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #333', background: 'transparent', color: '#888', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-            <RefreshCw size={14} className={refreshing ? 'spin' : ''} /> Làm mới
-          </button>
-        </div>
-      </div>
-
-      {/* AI Business Health Score Panel (Widget #1) */}
-      <div className="panel" style={{ padding: '20px', marginBottom: '22px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(0, 240, 255, 0.05))', border: '1px solid rgba(16, 185, 129, 0.2)', borderRadius: '14px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'center' }}>
-          {/* Circular Gauge Chart */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '150px' }}>
-            <h4 style={{ margin: '0 0 10px 0', fontSize: '0.82rem', color: '#10B981', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 700 }}>Sức khỏe Doanh nghiệp</h4>
-            <div style={{ position: 'relative', width: '100px', height: '100px' }}>
-              <svg width="100" height="100" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#222" strokeWidth="8" />
-                <circle 
-                  cx="50" cy="50" r="40" fill="none" 
-                  stroke={healthScore >= 80 ? '#10B981' : healthScore >= 50 ? '#F59E0B' : '#EF4444'} 
-                  strokeWidth="8" 
-                  strokeDasharray="251.2" 
-                  strokeDashoffset={251.2 - (251.2 * healthScore) / 100}
-                  strokeLinecap="round"
-                  transform="rotate(-90 50 50)" 
-                  style={{ transition: 'stroke-dashoffset 1s ease-in-out' }}
-                />
-                <text x="50" y="56" textAnchor="middle" fill="#fff" fontSize="20" fontWeight="900" fontFamily="Outfit">{healthScore}</text>
-              </svg>
-            </div>
-            <span style={{ fontSize: '0.75rem', color: '#ccc', fontWeight: 600, marginTop: '8px' }}>Cạnh tranh: <strong style={{ color: '#00F0FF' }}>{aiInsights?.businessHealth?.marketCompetitiveness || 'Trung bình'}</strong></span>
-          </div>
-
-          {/* Sub-metrics info */}
-          <div style={{ flex: 1, minWidth: '280px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
-              <div style={{ background: 'rgba(255,255,255,0.01)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <div style={{ fontSize: '0.68rem', color: '#888' }}>Doanh thu tháng này</div>
-                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff', marginTop: '3px' }}>{aiInsights?.businessHealth?.revenueStatus || 'N/A'}</div>
-              </div>
-              <div style={{ background: 'rgba(255,255,255,0.01)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <div style={{ fontSize: '0.68rem', color: '#888' }}>Tỷ lệ Chuyển đổi</div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#10B981', fontFamily: 'Outfit', marginTop: '3px' }}>{aiInsights?.businessHealth?.conversionRate || 0}%</div>
-              </div>
-              <div style={{ background: 'rgba(255,255,255,0.01)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <div style={{ fontSize: '0.68rem', color: '#888' }}>Tỷ lệ Giữ chân</div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#00F0FF', fontFamily: 'Outfit', marginTop: '3px' }}>{aiInsights?.businessHealth?.retentionRate || 0}%</div>
-              </div>
-              <div style={{ background: 'rgba(255,255,255,0.01)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <div style={{ fontSize: '0.68rem', color: '#888' }}>Tỷ lệ Hủy vé</div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#EF4444', fontFamily: 'Outfit', marginTop: '3px' }}>{aiInsights?.businessHealth?.cancellationRate || 0}%</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Executive Summary */}
-          <div style={{ flex: '1.5 1 300px', borderLeft: '1px solid rgba(255,255,255,0.1)', paddingLeft: '24px' }}>
-            <h4 style={{ margin: '0 0 8px 0', fontSize: '0.85rem', color: '#00F0FF', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>🔮 Tóm tắt Phân tích Điều hành (AI Narrative)</span>
-              {aiInsights?.isCached && <span style={{ fontSize: '0.65rem', background: 'rgba(0,240,255,0.15)', color: '#00F0FF', padding: '2px 8px', borderRadius: '10px' }}>Cached</span>}
-            </h4>
-            <p style={{ fontSize: '0.78rem', color: '#ddd', lineHeight: '1.6', margin: 0 }}>
-              {aiInsights?.executiveSummary || (aiLoading ? 'AI đang lập luận báo cáo...' : 'Chưa có phân tích. Nhấp vào "Phân tích lại" để yêu cầu AI lập luận.')}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Anomaly Alerts */}
-      {anomalies.length > 0 && (
-        <div style={{ marginBottom: 20 }}>
-          {anomalies.map((a, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', borderRadius: 10, marginBottom: 8, background: a.severity === 'high' ? 'rgba(239,68,68,0.1)' : 'rgba(245,158,11,0.1)', border: `1px solid ${a.severity === 'high' ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.3)'}` }}>
-              <AlertTriangle size={16} color={a.severity === 'high' ? '#EF4444' : '#F59E0B'} />
-              <span style={{ fontSize: '0.82rem', color: a.severity === 'high' ? '#EF4444' : '#F59E0B' }}>{a.msg}</span>
-              <Zap size={12} color="#F59E0B" style={{ marginLeft: 'auto' }} />
-            </div>
-          ))}
+    <div style={{ padding: '24px 32px', maxWidth: 1440, margin: '0 auto', color: '#1E293B' }}>
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div style={{
+          position: 'fixed',
+          top: 24,
+          right: 24,
+          zIndex: 9999,
+          background: toastMessage.type === 'error' ? '#EF4444' : '#10B981',
+          color: '#fff',
+          padding: '12px 20px',
+          borderRadius: 10,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.18)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          fontWeight: 600,
+          fontSize: '0.9rem',
+          animation: 'fadeIn 0.2s ease-in-out'
+        }}>
+          {toastMessage.type === 'error' ? <AlertCircle size={20} /> : <Check size={20} />}
+          <span>{toastMessage.msg}</span>
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6,1fr)', gap: 12, marginBottom: 22 }}>
-        {kpiCards.map((s, i) => (
-          <div key={i} className="panel" style={{ padding: '16px', position: 'relative', overflow: 'hidden', cursor: 'pointer', transition: 'transform 0.2s' }} onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseLeave={e => e.currentTarget.style.transform = ''} onClick={() => { setDrillDownTab(i === 0 ? 'revenue' : i === 1 ? 'tickets' : i === 2 ? 'members' : i === 5 ? 'contracts' : 'revenue'); loadDrillDown(); }}>
-            <div style={{ position: 'absolute', top: -15, right: -15, width: 60, height: 60, borderRadius: '50%', background: `${s.color}08` }} />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <div style={{ width: 32, height: 32, borderRadius: 8, background: `${s.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: s.color }}>{s.icon}</div>
-            </div>
-            <div style={{ color: '#777', fontSize: '0.7rem', fontWeight: 500, marginBottom: 3 }}>{s.label}</div>
-            <div style={{ color: s.color, fontSize: '1.3rem', fontFamily: 'Outfit', fontWeight: 900, lineHeight: 1 }}>{s.fmt(s.value)}</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginTop: 6, fontSize: '0.65rem', color: s.up ? '#10B981' : '#F59E0B' }}>
-              {s.up ? <ArrowUp size={10} /> : <ArrowDown size={10} />}{s.trend}
-            </div>
-            <div style={{ fontSize: '0.58rem', color: '#555', marginTop: 4, textAlign: 'right' }}>🔍 Chi tiết</div>
-          </div>
-        ))}
-      </div>
+      {/* ══════════════════════════════════════════════════════════
+          HEADER COMMAND BAR
+          ══════════════════════════════════════════════════════════ */}
+      <div style={{
+        background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
+        borderRadius: 16,
+        padding: '28px 32px',
+        color: '#fff',
+        marginBottom: 28,
+        boxShadow: '0 8px 30px rgba(15,23,42,0.15)',
+        position: 'relative',
+        overflow: 'hidden'
+      }}>
+        {/* Glow decoration */}
+        <div style={{
+          position: 'absolute',
+          top: -40,
+          right: -40,
+          width: 240,
+          height: 240,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(245,158,11,0.2) 0%, rgba(0,0,0,0) 70%)',
+          pointerEvents: 'none'
+        }} />
 
-      {/* Main Charts */}
-      <div style={{ display: 'grid', gridTemplateColumns: '5fr 2fr', gap: 16, marginBottom: 22 }}>
-        {/* SVG Line Chart Forecast (Moving Average V2) */}
-        <div className="panel">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><TrendingUp size={18} color="#00F0FF" /><h3 style={{ margin: 0, fontSize: '0.9rem' }}>Doanh Thu & Dự Báo (Moving Average V2)</h3></div>
-            <div style={{ display: 'flex', gap: 12, fontSize: '0.7rem' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><div style={{ width: 10, height: 4, borderRadius: 2, background: '#00F0FF' }} /> Thực tế</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><div style={{ width: 10, height: 4, borderRadius: 2, background: '#FF00E5', strokeDasharray: '2 2' }} /> Dự báo MA</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <span style={{
+                background: 'rgba(239, 68, 68, 0.2)',
+                color: '#FCA5A5',
+                border: '1px solid rgba(239, 68, 68, 0.4)',
+                padding: '3px 10px',
+                borderRadius: 999,
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase'
+              }}>
+                Lumina EMS • Vietnam Music Industry Edition
+              </span>
+              <span style={{
+                background: 'rgba(59, 130, 246, 0.2)',
+                color: '#93C5FD',
+                border: '1px solid rgba(59, 130, 246, 0.4)',
+                padding: '3px 10px',
+                borderRadius: 999,
+                fontSize: '0.72rem',
+                fontWeight: 700
+              }}>
+                Vai trò: {role === 'SALES' ? 'Nhân viên bán vé' : role === 'ORGANIZER' ? 'Nhân viên tổ chức' : role === 'ACCOUNTANT' ? 'Kế toán' : 'Quản lý điều hành'}
+              </span>
             </div>
-          </div>
-          <div style={{ padding: '10px 0' }}>
-            <SVGLineChartForecast history={mr} forecast={aiInsights?.forecasts} />
-          </div>
-          {drillDown && <div style={{ padding: '10px 14px', background: 'rgba(0,240,255,0.05)', borderRadius: 8, border: '1px solid rgba(0,240,255,0.15)', fontSize: '0.8rem', color: '#ccc', marginTop: '10px' }}>📋 Drill-down: Tháng {drillDown} — {mr.find(m => m.month === drillDown)?.orders || 0} đơn hàng, doanh thu {(mr.find(m => m.month === drillDown)?.revenue || 0).toLocaleString()}đ</div>}
-        </div>
 
-        {/* Donut - Event Types */}
-        <div className="panel">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}><PieChart size={18} color="#FF00E5" /><h3 style={{ margin: 0, fontSize: '0.9rem' }}>Loại Sự Kiện</h3></div>
-          <DonutChart data={analytics?.eventTypeStats || []} colors={etColors} />
-          <div style={{ marginTop: 16, borderTop: '1px solid #333', paddingTop: 12 }}>
-            <div style={{ fontSize: '0.75rem', color: '#999', marginBottom: 6 }}>Trạng thái đơn hàng (Funnel)</div>
-            {osData.length === 0 ? (
-              <div style={{ padding: '20px 0', fontSize: '0.75rem', color: '#666', textAlign: 'center' }}>Chưa có dữ liệu đơn hàng</div>
-            ) : (
-              <FunnelChart data={osData} colors={funnelColors} />
+            <h1 style={{ fontSize: '1.9rem', fontWeight: 800, margin: 0, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 12 }}>
+              <BarChart3 size={30} color="#F59E0B" />
+              Tổng Quan Tài Chính, Doanh Thu & AI Insights
+            </h1>
+            <p style={{ margin: '8px 0 0 0', color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+              Bảng điều hành thời gian thực: Dòng tiền, Biểu đồ doanh thu vé & hợp đồng, Tiến độ D-Day, và AI Radar giám sát 2 tầng.
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            {['BUSINESS_ADMINISTRATOR', 'MANAGER', 'ADMIN', 'EXECUTIVE'].includes(role) && (
+              <button
+                onClick={() => setShowThresholdModal(true)}
+                style={{
+                  background: 'rgba(255,255,255,0.08)',
+                  color: '#fff',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  padding: '9px 16px',
+                  borderRadius: 8,
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+                onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
+                onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
+              >
+                <Sliders size={16} />
+                Cấu hình ngưỡng Tầng 1
+              </button>
             )}
+
+            <button
+              onClick={() => loadDashboardData(true)}
+              disabled={refreshing}
+              style={{
+                background: '#3B82F6',
+                color: '#fff',
+                border: 'none',
+                padding: '9px 18px',
+                borderRadius: 8,
+                fontSize: '0.85rem',
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                cursor: refreshing ? 'not-allowed' : 'pointer',
+                boxShadow: '0 2px 10px rgba(59,130,246,0.3)',
+                transition: 'all 0.2s'
+              }}
+            >
+              <RefreshCw size={16} style={{ animation: refreshing ? 'spin 1s linear infinite' : 'none' }} />
+              {refreshing ? 'Đang cập nhật...' : 'Làm mới số liệu'}
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Middle Grid - Contracts, Transactions, and Developer Insights */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 2.5fr 1.5fr', gap: 16, marginBottom: 22 }}>
-        {/* Contract Status */}
-        <div className="panel">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}><FileText size={16} color="#8B5CF6" /><h3 style={{ margin: 0, fontSize: '0.88rem' }}>Hợp Đồng</h3></div>
-          {(analytics?.contractStatusStats || []).map((cs, i) => {
-            const total = (analytics?.contractStatusStats || []).reduce((s, c) => s + c.count, 0) || 1;
-            const pct = Math.round((cs.count / total) * 100);
-            return (
-              <div key={i} style={{ marginBottom: 10 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', marginBottom: 4 }}>
-                  <span style={{ color: '#ccc' }}>{cs.name}</span>
-                  <span style={{ color: csColors[cs.name] || '#888', fontWeight: 700 }}>{cs.count} ({pct}%)</span>
+      {loading ? (
+        <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748B' }}>
+          <RefreshCw size={36} style={{ animation: 'spin 1s linear infinite', margin: '0 auto 16px auto', display: 'block' }} />
+          <p style={{ fontWeight: 600, fontSize: '1rem' }}>Đang tính toán số liệu tài chính & dòng tiền từ cơ sở dữ liệu Lumina...</p>
+        </div>
+      ) : (
+        <>
+          {/* ══════════════════════════════════════════════════════════
+              KHU VỰC 1: TỔNG QUAN TÀI CHÍNH & DÒNG TIỀN (FINANCIAL CARDS)
+              ══════════════════════════════════════════════════════════ */}
+          <div style={{ marginBottom: 28 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Wallet size={20} color="#059669" />
+                <h2 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#0F172A' }}>
+                  Tổng Quan Tài Chính & Dòng Tiền Âm Nhạc
+                </h2>
+              </div>
+              <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                Tổng hợp từ Hợp đồng, Đặt cọc Escrow, Đơn hàng thanh toán thực tế
+              </span>
+            </div>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+              gap: 14
+            }}>
+              {/* Thẻ 1: Tổng Doanh Thu Gộp */}
+              <div style={{
+                background: '#fff',
+                padding: '18px 20px',
+                borderRadius: 14,
+                border: '1px solid #E2E8F0',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Tổng Doanh Thu Gộp</span>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <DollarSign size={17} color="#059669" />
+                  </div>
                 </div>
-                <div style={{ height: 6, background: '#222', borderRadius: 3 }}>
-                  <div style={{ width: `${pct}%`, height: '100%', background: csColors[cs.name] || '#888', borderRadius: 3, transition: 'width 0.8s' }} />
+                {financials.isMaskedForSales ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600, padding: '4px 0' }}>
+                    <Lock size={14} /> Ẩn với vai trò Bán vé
+                  </div>
+                ) : (
+                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#059669' }}>
+                    {formatVND(financials.totalGrossRevenue)}
+                  </div>
+                )}
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
+                  Gồm Vé B2C & Hợp Đồng B2B
                 </div>
               </div>
-            );
-          })}
-        </div>
 
-        {/* Recent Contracts Table */}
-        <div className="panel">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}><Activity size={16} color="var(--accent-color)" /><h3 style={{ margin: 0, fontSize: '0.88rem' }}>Bảng Giao Dịch Gần Đây</h3></div>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid #444' }}>
-                  <th style={{ padding: '8px 10px', textAlign: 'left', color: '#00F0FF', fontWeight: 600, fontSize: '0.72rem', textTransform: 'uppercase' }}>Ngày</th>
-                  <th style={{ padding: '8px 10px', textAlign: 'left', color: '#00F0FF', fontWeight: 600, fontSize: '0.72rem', textTransform: 'uppercase' }}>Dự án</th>
-                  <th style={{ padding: '8px 10px', textAlign: 'right', color: '#00F0FF', fontWeight: 600, fontSize: '0.72rem', textTransform: 'uppercase' }}>Giá trị</th>
-                  <th style={{ padding: '8px 10px', textAlign: 'center', color: '#00F0FF', fontWeight: 600, fontSize: '0.72rem', textTransform: 'uppercase' }}>Trạng thái</th>
-                </tr>
-              </thead>
-              <tbody>
-                {contracts.slice(0, 6).map((c, i) => (
-                  <tr key={i} style={{ borderBottom: '1px solid #2a2a2a' }} onMouseEnter={e => e.currentTarget.style.background = 'rgba(0,240,255,0.03)'} onMouseLeave={e => e.currentTarget.style.background = ''}>
-                    <td style={{ padding: '8px 10px', color: '#999' }}>{c.createdAt ? new Date(c.createdAt).toLocaleDateString('vi-VN') : '—'}</td>
-                    <td style={{ padding: '8px 10px', color: '#ddd', maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.proposalTitle || c.details?.slice(0, 30) || '—'}</td>
-                    <td style={{ padding: '8px 10px', textAlign: 'right', color: '#fff', fontWeight: 600, fontFamily: 'Outfit' }}>{(c.totalAmount || 0).toLocaleString()}đ</td>
-                    <td style={{ padding: '8px 10px', textAlign: 'center' }}>
-                      <span className={`badge ${c.status === 'Paid' ? 'success' : c.status === 'Approved' ? 'blue' : c.status === 'Pending' ? 'warning' : 'error'}`}>{c.status}</span>
-                    </td>
-                  </tr>
-                ))}
-                {contracts.length === 0 && <tr><td colSpan={4} style={{ padding: 30, textAlign: 'center', color: '#666' }}>Chưa có dữ liệu</td></tr>}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Developer Insights (System Health) - Collapsible */}
-        <div className="panel" style={{ border: '1px solid rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.01)', overflow: 'hidden' }}>
-          <div 
-            onClick={() => setDevInsightsOpen(prev => !prev)} 
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', userSelect: 'none' }}
-          >
-            <span style={{ fontSize: '1.2rem' }}>🛠️</span>
-            <h3 style={{ margin: 0, fontSize: '0.88rem', fontFamily: 'Outfit', color: '#fff' }}>Developer Insights</h3>
-            <span style={{ 
-              fontSize: '0.65rem', 
-              padding: '2px 8px', 
-              borderRadius: '10px', 
-              fontWeight: 700,
-              background: systemHealth?.status === 'Critical' ? 'rgba(239,68,68,0.2)' : systemHealth?.status === 'Warning' ? 'rgba(245,158,11,0.2)' : 'rgba(16,185,129,0.2)',
-              color: systemHealth?.status === 'Critical' ? '#EF4444' : systemHealth?.status === 'Warning' ? '#F59E0B' : '#10B981'
-            }}>
-              {systemHealth?.status || 'Healthy'}
-            </span>
-            <span style={{ 
-              marginLeft: 'auto', 
-              fontSize: '0.75rem', 
-              color: '#888', 
-              transition: 'transform 0.3s ease',
-              transform: devInsightsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-              display: 'inline-block'
-            }}>▼</span>
-          </div>
-
-          <div style={{ 
-            maxHeight: devInsightsOpen ? '500px' : '0px', 
-            overflow: 'hidden', 
-            transition: 'max-height 0.35s ease, opacity 0.3s ease, margin-top 0.3s ease',
-            opacity: devInsightsOpen ? 1 : 0,
-            marginTop: devInsightsOpen ? '14px' : '0px'
-          }}>
-            {/* Missing index alerts */}
-            {systemHealth?.databaseInsights && systemHealth.databaseInsights.length > 0 ? (
-              <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', padding: '8px 10px', borderRadius: '8px', marginBottom: '12px' }}>
-                <div style={{ color: '#EF4444', fontSize: '0.72rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <span>🔴</span> CẢNH BÁO MONGODB THIẾU INDEX
+              {/* Thẻ 2: Doanh Thu Vé Concert */}
+              <div
+                onClick={() => handleNavigate('ticket-management')}
+                style={{
+                  background: '#fff',
+                  padding: '18px 20px',
+                  borderRadius: 14,
+                  border: '1px solid #E2E8F0',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                  cursor: 'pointer',
+                  transition: 'transform 0.15s'
+                }}
+                onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+                onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Doanh Thu Bán Vé</span>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Ticket size={17} color="#2563EB" />
+                  </div>
                 </div>
-                {systemHealth.databaseInsights.map((insight, idx) => (
-                  <div key={idx} style={{ fontSize: '0.68rem', color: '#ccc', marginTop: '6px', lineHeight: '1.4' }}>
-                    • Collection <strong style={{ color: '#fff' }}>{insight.collectionName}</strong>: Thiếu index trên <strong>{insight.suggestedIndexes.join(', ')}</strong>.
+                {financials.isMaskedForSales ? (
+                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#2563EB' }}>
+                    {financials.totalTicketsSold.toLocaleString()} <span style={{ fontSize: '0.9rem' }}>vé</span>
+                  </div>
+                ) : (
+                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#2563EB' }}>
+                    {formatVND(financials.totalTicketRevenue)}
+                  </div>
+                )}
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
+                  {financials.totalOrdersCount} đơn đã thanh toán ({financials.totalTicketsSold} vé)
+                </div>
+              </div>
+
+              {/* Thẻ 3: Giá Trị Hợp Đồng Đối Tác */}
+              <div
+                onClick={() => {
+                  if (!financials.isMaskedForSales) handleNavigate('contracts');
+                }}
+                style={{
+                  background: '#fff',
+                  padding: '18px 20px',
+                  borderRadius: 14,
+                  border: '1px solid #E2E8F0',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                  cursor: financials.isMaskedForSales ? 'default' : 'pointer'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Giá Trị Hợp Đồng</span>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: '#FAF5FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FileText size={17} color="#7C3AED" />
+                  </div>
+                </div>
+                {financials.isMaskedForSales ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600, padding: '4px 0' }}>
+                    <Lock size={14} /> Ẩn theo RBAC
+                  </div>
+                ) : (
+                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#7C3AED' }}>
+                    {formatVND(financials.totalContractValue)}
+                  </div>
+                )}
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
+                  Hợp đồng tổ chức & tài trợ B2B
+                </div>
+              </div>
+
+              {/* Thẻ 4: Quỹ Ký Quỹ & Cọc Bảo Chứng */}
+              <div
+                onClick={() => {
+                  if (!financials.isMaskedForSales) handleNavigate('deposit-confirm');
+                }}
+                style={{
+                  background: '#fff',
+                  padding: '18px 20px',
+                  borderRadius: 14,
+                  border: '1px solid #E2E8F0',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                  cursor: financials.isMaskedForSales ? 'default' : 'pointer'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Quỹ Cọc Đã Vào (Escrow)</span>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: '#FFFBEB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <ShieldAlert size={17} color="#D97706" />
+                  </div>
+                </div>
+                {financials.isMaskedForSales ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600, padding: '4px 0' }}>
+                    <Lock size={14} /> Ẩn theo RBAC
+                  </div>
+                ) : (
+                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#D97706' }}>
+                    {formatVND(financials.totalDepositConfirmed)}
+                  </div>
+                )}
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
+                  Tiền cọc ngân hàng đã đối soát
+                </div>
+              </div>
+
+              {/* Thẻ 5: Giá Trị Đơn Trung Bình (AOV) */}
+              <div style={{
+                background: '#fff',
+                padding: '18px 20px',
+                borderRadius: 14,
+                border: '1px solid #E2E8F0',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Giá Trị Đơn TB (AOV)</span>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <TrendingUp size={17} color="#475569" />
+                  </div>
+                </div>
+                {financials.isMaskedForSales ? (
+                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#0F172A' }}>
+                    {(financials.totalTicketsSold / (financials.totalOrdersCount || 1)).toFixed(1)} <span style={{ fontSize: '0.85rem' }}>vé/đơn</span>
+                  </div>
+                ) : (
+                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#0F172A' }}>
+                    {formatVND(financials.avgOrderValue)}
+                  </div>
+                )}
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
+                  Trung bình mỗi giao dịch vé
+                </div>
+              </div>
+
+              {/* Thẻ 6: Lợi Nhuận Gộp Ước Tính */}
+              <div style={{
+                background: '#fff',
+                padding: '18px 20px',
+                borderRadius: 14,
+                border: '1px solid #E2E8F0',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Biên Lợi Nhuận Gộp</span>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: '#F0FDF4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Scale size={17} color="#16A34A" />
+                  </div>
+                </div>
+                {financials.isMaskedForSales ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600, padding: '4px 0' }}>
+                    <Lock size={14} /> Ẩn theo RBAC
+                  </div>
+                ) : (
+                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#16A34A' }}>
+                    {financials.grossProfitMarginPercent}%
+                  </div>
+                )}
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
+                  {financials.isMaskedForSales ? 'Bảo mật biên lợi nhuận' : `Lãi gộp: ${formatVND(financials.estimatedGrossProfit)}`}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════
+              KHU VỰC 2: HỆ THỐNG 6 BIỂU ĐỒ BÁO CÁO TOÀN DIỆN (EXECUTIVE CHARTS)
+              ══════════════════════════════════════════════════════════ */}
+          <ExecutiveAnalyticsChartsGrid financials={financials} />
+
+          {/* KHU VỰC PHÂN TÍCH BỔ TRỢ: TỶ LỆ LẤP ĐẦY VÉ & DÒNG TIỀN */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))',
+            gap: 20,
+            marginBottom: 32
+          }}>
+
+            {/* Biểu Đồ 3: Hiệu Suất Bán Hạng Vé (Ticket Tier Progress Bars) */}
+            <div style={{
+              background: '#fff',
+              borderRadius: 16,
+              border: '1px solid #E2E8F0',
+              padding: '22px 24px',
+              boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Ticket size={18} color="#7C3AED" />
+                    Tỷ Lệ Lấp Đầy & Hiệu Suất Theo Hạng Vé
+                  </h3>
+                  <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: 2 }}>
+                    Số vé đã bán ra so với tổng sức chứa phân khu
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {financials.topTicketTiers.map((tier, idx) => (
+                  <div key={idx}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', marginBottom: 4 }}>
+                      <span style={{ fontWeight: 700, color: '#0F172A' }}>{tier.tierName}</span>
+                      <span style={{ color: '#64748B' }}>
+                        <strong style={{ color: tier.occupancyPercent >= 70 ? '#10B981' : '#3B82F6' }}>{tier.sold.toLocaleString()}</strong> / {tier.total.toLocaleString()} vé ({tier.occupancyPercent}%)
+                      </span>
+                    </div>
+                    <div style={{ width: '100%', height: 7, background: '#E2E8F0', borderRadius: 999, overflow: 'hidden' }}>
+                      <div style={{
+                        width: `${tier.occupancyPercent}%`,
+                        height: '100%',
+                        background: tier.occupancyPercent >= 70 ? '#10B981' : tier.occupancyPercent >= 50 ? '#3B82F6' : '#F59E0B',
+                        borderRadius: 999,
+                        transition: 'width 0.8s ease'
+                      }} />
+                    </div>
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* Biểu Đồ 4: Cân Đối Dòng Tiền & P&L (Waterfall Breakdown) */}
+            <div style={{
+              background: '#fff',
+              borderRadius: 16,
+              border: '1px solid #E2E8F0',
+              padding: '22px 24px',
+              boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Receipt size={18} color="#D97706" />
+                    Cơ Cấu Dòng Tiền: Doanh Thu vs Dự Toán Chi Phí
+                  </h3>
+                  <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: 2 }}>
+                    Cân đối tài chính giữa tổng nguồn thu và chi phí sản xuất
+                  </div>
+                </div>
+              </div>
+
+              {financials.isMaskedForSales ? (
+                <div style={{ height: 160, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                  <Lock size={16} style={{ marginRight: 6 }} /> Báo cáo chi phí được bảo mật theo phân quyền vai trò
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 4 }}>
+                      <span style={{ fontWeight: 600, color: '#475569' }}>Tổng nguồn thu (Vé + Hợp đồng)</span>
+                      <strong style={{ color: '#059669' }}>{formatVND(financials.totalGrossRevenue)}</strong>
+                    </div>
+                    <div style={{ width: '100%', height: 10, background: '#ECFDF5', borderRadius: 6, overflow: 'hidden' }}>
+                      <div style={{ width: '100%', height: '100%', background: '#10B981' }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 4 }}>
+                      <span style={{ fontWeight: 600, color: '#475569' }}>Dự toán chi phí sản xuất sân khấu/AV</span>
+                      <strong style={{ color: '#DC2626' }}>{formatVND(financials.totalCostBudget)}</strong>
+                    </div>
+                    <div style={{ width: '100%', height: 10, background: '#FEE2E2', borderRadius: 6, overflow: 'hidden' }}>
+                      <div style={{
+                        width: `${financials.totalGrossRevenue > 0 ? Math.min(100, (financials.totalCostBudget / financials.totalGrossRevenue) * 100) : 10}%`,
+                        height: '100%',
+                        background: '#EF4444'
+                      }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 4 }}>
+                      <span style={{ fontWeight: 700, color: '#0F172A' }}>Lợi nhuận gộp giữ lại (Gross Profit)</span>
+                      <strong style={{ color: '#2563EB' }}>{formatVND(financials.estimatedGrossProfit)}</strong>
+                    </div>
+                    <div style={{ width: '100%', height: 10, background: '#EFF6FF', borderRadius: 6, overflow: 'hidden' }}>
+                      <div style={{
+                        width: `${financials.totalGrossRevenue > 0 ? Math.min(100, (financials.estimatedGrossProfit / financials.totalGrossRevenue) * 100) : 90}%`,
+                        height: '100%',
+                        background: '#3B82F6'
+                      }} />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════
+              KHU VỰC 3: THẺ KPI VẬN HÀNH & HÀNG CHỜ
+              ══════════════════════════════════════════════════════════ */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: 14,
+            marginBottom: 28
+          }}>
+            {/* KPI 1: Sự kiện âm nhạc đang chạy */}
+            <div
+              onClick={() => {
+                const el = document.getElementById('music-events-progress-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+              style={{
+                background: '#fff',
+                padding: '18px 20px',
+                borderRadius: 14,
+                border: '1px solid #E2E8F0',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                cursor: 'pointer'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Sự kiện đang chạy</span>
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Music size={17} color="#2563EB" />
+                </div>
+              </div>
+              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0F172A' }}>
+                {kpis.activeMusicEventsCount}
+              </div>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
+                Đang vận hành trong chu trình
+              </div>
+            </div>
+
+            {/* KPI 2: Nhiệm vụ quá hạn */}
+            <div
+              onClick={() => handleNavigate('assignment-progress')}
+              style={{
+                background: '#fff',
+                padding: '18px 20px',
+                borderRadius: 14,
+                border: kpis.overdueTasksCount > 0 ? '1px solid #FECACA' : '1px solid #E2E8F0',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                cursor: 'pointer'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Nhiệm vụ quá hạn</span>
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: kpis.overdueTasksCount > 0 ? '#FEE2E2' : '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Clock size={17} color={kpis.overdueTasksCount > 0 ? '#DC2626' : '#64748B'} />
+                </div>
+              </div>
+              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: kpis.overdueTasksCount > 0 ? '#DC2626' : '#0F172A' }}>
+                {kpis.overdueTasksCount}
+              </div>
+              <div style={{ fontSize: '0.72rem', color: kpis.overdueTasksCount > 0 ? '#DC2626' : '#64748B', marginTop: 4 }}>
+                {kpis.overdueTasksCount > 0 ? 'Cần xử lý bù tiến độ' : 'Tất cả đúng hạn'}
+              </div>
+            </div>
+
+            {/* KPI 3: Mục chờ duyệt */}
+            <div
+              onClick={() => handleNavigate('approvals')}
+              style={{
+                background: '#fff',
+                padding: '18px 20px',
+                borderRadius: 14,
+                border: kpis.pendingApprovalsCount > 0 ? '1px solid #FED7AA' : '1px solid #E2E8F0',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                cursor: 'pointer'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Hồ sơ chờ duyệt</span>
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: '#FFEDD5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <CheckCircle2 size={17} color="#D97706" />
+                </div>
+              </div>
+              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: kpis.pendingApprovalsCount > 0 ? '#D97706' : '#0F172A' }}>
+                {kpis.pendingApprovalsCount}
+              </div>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
+                Hàng chờ duyệt tập trung
+              </div>
+            </div>
+
+            {/* KPI 4: Vé bán hôm nay */}
+            <div
+              onClick={() => handleNavigate('ticket-management')}
+              style={{
+                background: '#fff',
+                padding: '18px 20px',
+                borderRadius: 14,
+                border: '1px solid #E2E8F0',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                cursor: 'pointer'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Vé bán hôm nay</span>
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: '#F5F3FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Ticket size={17} color="#7C3AED" />
+                </div>
+              </div>
+              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0F172A' }}>
+                {kpis.ticketsSoldToday} <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#64748B' }}>vé</span>
+              </div>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
+                Giao dịch hoàn tất trong ngày
+              </div>
+            </div>
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════
+              KHU VỰC 4: DANH SÁCH "CẦN XỬ LÝ NGAY" (SẮP THEO MỨC KHẨN)
+              ══════════════════════════════════════════════════════════ */}
+          <div style={{
+            background: '#fff',
+            borderRadius: 16,
+            border: '1px solid #E2E8F0',
+            padding: '24px 28px',
+            marginBottom: 32,
+            boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <ShieldAlert size={18} color="#DC2626" />
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#0F172A' }}>
+                    Cần Xử Lý Ngay (Sắp xếp theo mức độ khẩn cấp)
+                  </h2>
+                  <div style={{ fontSize: '0.8rem', color: '#64748B', marginTop: 2 }}>
+                    Tự động lọc các nhiệm vụ quá hạn, giấy phép sát ngày diễn và hồ sơ chờ duyệt
+                  </div>
+                </div>
+              </div>
+              <span style={{
+                background: urgentActions.length > 0 ? '#FEE2E2' : '#EFF6FF',
+                color: urgentActions.length > 0 ? '#DC2626' : '#2563EB',
+                padding: '4px 12px',
+                borderRadius: 999,
+                fontSize: '0.8rem',
+                fontWeight: 700
+              }}>
+                {urgentActions.length} mục hành động
+              </span>
+            </div>
+
+            {urgentActions.length === 0 ? (
+              <div style={{
+                textAlign: 'center',
+                padding: '36px 20px',
+                background: '#F8FAFC',
+                borderRadius: 12,
+                border: '1px dashed #CBD5E1'
+              }}>
+                <CheckCircle2 size={36} color="#10B981" style={{ margin: '0 auto 10px auto' }} />
+                <div style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.95rem' }}>
+                  Hiện tại không có mục nào cần xử lý khẩn cấp!
+                </div>
+                <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
+                  Tất cả giấy phép, nhiệm vụ và phê duyệt của các sự kiện âm nhạc đang được vận hành đúng tiến độ.
+                </div>
+              </div>
             ) : (
-              <div style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', padding: '8px 12px', borderRadius: '8px', fontSize: '0.72rem', color: '#10B981', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span>✅</span> MongoDB Indexes đã được tối ưu hóa
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {urgentActions.map((item) => {
+                  const isCritical = item.urgency === 'CRITICAL';
+                  const isHigh = item.urgency === 'HIGH';
+
+                  return (
+                    <div
+                      key={item.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 16,
+                        padding: '14px 18px',
+                        borderRadius: 10,
+                        border: isCritical ? '1px solid #FCA5A5' : isHigh ? '1px solid #FDBA74' : '1px solid #E2E8F0',
+                        background: isCritical ? '#FEF2F2' : isHigh ? '#FFF7ED' : '#F8FAFC',
+                        flexWrap: 'wrap'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 1, minWidth: 280 }}>
+                        <span style={{
+                          background: isCritical ? '#DC2626' : isHigh ? '#EA580C' : '#CA8A04',
+                          color: '#fff',
+                          padding: '3px 9px',
+                          borderRadius: 6,
+                          fontSize: '0.7rem',
+                          fontWeight: 800,
+                          flexShrink: 0
+                        }}>
+                          {isCritical ? 'RẤT GẤP' : isHigh ? 'ƯU TIÊN CAO' : 'CẦN XỬ LÝ'}
+                        </span>
+
+                        <div>
+                          <div style={{ fontSize: '0.78rem', color: '#64748B', fontWeight: 600 }}>
+                            {item.eventTitle}
+                          </div>
+                          <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
+                            {item.title}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                        <div style={{ textAlign: 'right', fontSize: '0.78rem', color: '#64748B' }}>
+                          <span style={{ display: 'block', fontWeight: 600 }}>Hạn chót:</span>
+                          <span style={{ color: isCritical ? '#DC2626' : '#0F172A', fontWeight: 700 }}>
+                            {item.deadline}
+                          </span>
+                        </div>
+
+                        <button
+                          onClick={() => handleNavigate(item.actionRoute, item.eventId)}
+                          style={{
+                            background: isCritical ? '#DC2626' : isHigh ? '#EA580C' : '#2563EB',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            padding: '8px 16px',
+                            borderRadius: 8,
+                            fontSize: '0.82rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            transition: 'background 0.2s, transform 0.1s',
+                            boxShadow: isCritical ? '0 2px 6px rgba(220,38,38,0.25)' : isHigh ? '0 2px 6px rgba(234,88,12,0.25)' : '0 2px 6px rgba(37,99,235,0.25)'
+                          }}
+                          onMouseOver={(e) => {
+                            e.currentTarget.style.background = isCritical ? '#B91C1C' : isHigh ? '#C2410C' : '#1D4ED8';
+                            e.currentTarget.style.transform = 'translateY(-1px)';
+                          }}
+                          onMouseOut={(e) => {
+                            e.currentTarget.style.background = isCritical ? '#DC2626' : isHigh ? '#EA580C' : '#2563EB';
+                            e.currentTarget.style.transform = 'translateY(0)';
+                          }}
+                        >
+                          <span style={{ color: 'var(--text-headline)', fontWeight: 700 }}>{item.actionLabel}</span>
+                          <ChevronRight size={14} color="#FFFFFF" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
+          </div>
 
-            {/* Slowest APIs */}
-            <div style={{ marginBottom: '12px' }}>
-              <div style={{ fontSize: '0.72rem', color: '#aaa', fontWeight: 600, marginBottom: '6px' }}>⚠️ API phản hồi chậm nhất:</div>
-              {systemHealth?.slowestApis?.map((api, idx) => (
-                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.68rem', padding: '5px 8px', background: 'rgba(255,255,255,0.02)', borderRadius: '4px', marginBottom: '4px', border: '1px solid rgba(255,255,255,0.04)' }}>
-                  <span style={{ color: '#ccc', fontFamily: 'monospace', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '140px' }} title={api.endpoint}>{api.endpoint}</span>
-                  <span style={{ color: api.responseTime > 2.0 ? '#EF4444' : '#F59E0B', fontWeight: 700 }}>{api.responseTime}s</span>
+          {/* ══════════════════════════════════════════════════════════
+              KHU VỰC 5: TIẾN ĐỘ TỪNG SỰ KIỆN ÂM NHẠC & ĐIỂM SẴN SÀNG
+              ══════════════════════════════════════════════════════════ */}
+          <div
+            id="music-events-progress-section"
+            style={{
+              background: '#fff',
+              borderRadius: 16,
+              border: '1px solid #E2E8F0',
+              padding: '24px 28px',
+              marginBottom: 32,
+              boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 14 }}>
+              <div>
+                <h2 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Activity size={20} color="#3B82F6" />
+                  Tiến Độ Từng Sự Kiện Âm Nhạc & Điểm Sẵn Sàng (Readiness Score)
+                </h2>
+                <div style={{ fontSize: '0.8rem', color: '#64748B', marginTop: 2 }}>
+                  Điểm sẵn sàng tính thực tế 100% từ: Giấy phép (20đ) + Hợp đồng/Cọc (20đ) + Vé (20đ) + Mặt bằng (20đ) + Checklist (20đ)
                 </div>
-              ))}
-            </div>
+              </div>
 
-            {/* Error Modules */}
-            <div>
-              <div style={{ fontSize: '0.72rem', color: '#aaa', fontWeight: 600, marginBottom: '6px' }}>❌ Modules lỗi nhiều nhất:</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                {systemHealth?.errorModules?.map((mod, idx) => (
-                  <span key={idx} style={{ fontSize: '0.62rem', background: 'rgba(239,68,68,0.15)', color: '#EF4444', padding: '3px 8px', borderRadius: '4px', border: '1px solid rgba(239,68,68,0.2)' }}>
-                    {mod}
-                  </span>
-                ))}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <input
+                  type="text"
+                  placeholder="Tìm theo tên sự kiện, mã..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: 8,
+                    border: '1px solid #CBD5E1',
+                    fontSize: '0.85rem',
+                    width: 240,
+                    outline: 'none'
+                  }}
+                />
               </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Action Board V2 (AI Action items with feedback loop) */}
-      <div style={{ padding: '20px 24px', background: 'linear-gradient(135deg,rgba(139,92,246,0.08),rgba(255,0,229,0.05))', borderRadius: 14, border: '1px solid rgba(139,92,246,0.2)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(139,92,246,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🔮</div>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontFamily: 'Outfit' }}>Bảng Hành Động Đề Xuất & Chiến Lược AI (V2)</h3>
-              <div style={{ fontSize: '0.72rem', color: '#888' }}>Gemini AI | Phân tích giải thích lý do & lập luận {aiInsights?.generatedAt ? `| Cập nhật: ${new Date(aiInsights.generatedAt).toLocaleString('vi-VN')}` : ''}</div>
-            </div>
-          </div>
-          <button 
-            onClick={() => loadAiInsights(true)} 
-            disabled={aiLoading}
-            style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(139,92,246,0.4)', background: 'rgba(139,92,246,0.15)', color: '#8B5CF6', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
-          >
-            {aiLoading ? '⏳ AI đang phân tích...' : '🤖 Phân tích lại bằng AI'}
-          </button>
-        </div>
-
-        {aiLoading && !aiInsights ? (
-          <div style={{ textAlign: 'center', padding: 40 }}><div style={{ fontSize: 30, marginBottom: 10 }}>🤖</div><div style={{ color: '#8B5CF6', fontFamily: 'Outfit' }}>Gemini AI đang phân tích dữ liệu hệ thống...</div></div>
-        ) : (
-          <div>
-            <div className="panel" style={{ padding: '16px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '10px' }}>
+            {filteredEvents.length === 0 ? (
+              <div style={{
+                textAlign: 'center',
+                padding: '40px 20px',
+                background: '#F8FAFC',
+                borderRadius: 12,
+                border: '1px dashed #CBD5E1'
+              }}>
+                <Music size={40} color="#94A3B8" style={{ margin: '0 auto 10px auto' }} />
+                <div style={{ fontWeight: 700, color: '#0F172A' }}>
+                  {searchQuery ? 'Không tìm thấy sự kiện âm nhạc phù hợp với từ khóa' : 'Chưa có sự kiện âm nhạc nào trong hệ thống'}
+                </div>
+                <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
+                  Vui lòng tạo kế hoạch sự kiện mới để bắt đầu theo dõi tiến độ vận hành.
+                </div>
+              </div>
+            ) : (
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
                   <thead>
-                    <tr style={{ borderBottom: '1px solid #444', textAlign: 'left' }}>
-                      <th style={{ padding: '8px 10px', color: '#00F0FF', fontWeight: 600 }}>Phân loại</th>
-                      <th style={{ padding: '8px 10px', color: '#00F0FF', fontWeight: 600 }}>Đề xuất hành động</th>
-                      <th style={{ padding: '8px 10px', color: '#00F0FF', fontWeight: 600 }}>Lập luận & Lý do của AI</th>
-                      <th style={{ padding: '8px 10px', color: '#00F0FF', fontWeight: 600, textAlign: 'center' }}>Độ tin cậy</th>
-                      <th style={{ padding: '8px 10px', color: '#00F0FF', fontWeight: 600, textAlign: 'center' }}>Tác động</th>
-                      <th style={{ padding: '8px 10px', color: '#00F0FF', fontWeight: 600, textAlign: 'center' }}>Ưu tiên</th>
-                      <th style={{ padding: '8px 10px', color: '#00F0FF', fontWeight: 600, textAlign: 'center' }}>Đánh giá</th>
+                    <tr style={{ borderBottom: '2px solid #E2E8F0', color: '#64748B', fontSize: '0.78rem', textTransform: 'uppercase' }}>
+                      <th style={{ padding: '12px 14px' }}>Sự kiện âm nhạc</th>
+                      <th style={{ padding: '12px 14px' }}>Ngày diễn & Giờ G</th>
+                      <th style={{ padding: '12px 14px' }}>Giai đoạn</th>
+                      <th style={{ padding: '12px 14px' }}>Điểm sẵn sàng (0-100)</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'right' }}>Thao tác</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {actionItems.map((item) => (
-                      <tr key={item.id} style={{ borderBottom: '1px solid #222' }} onMouseEnter={e => e.currentTarget.style.background = 'rgba(0,240,255,0.02)'} onMouseLeave={e => e.currentTarget.style.background = ''}>
-                        <td style={{ padding: '10px' }}>
-                          <span style={{ 
-                            fontSize: '0.65rem', 
-                            padding: '3px 8px', 
-                            borderRadius: '4px', 
-                            fontWeight: 700,
-                            background: item.category === 'Pricing' ? 'rgba(139,92,246,0.15)' : item.category === 'Marketing' ? 'rgba(0,240,255,0.15)' : 'rgba(245,158,11,0.15)',
-                            color: item.category === 'Pricing' ? '#8B5CF6' : item.category === 'Marketing' ? '#00F0FF' : '#F59E0B'
-                          }}>
-                            {item.category}
-                          </span>
-                        </td>
-                        <td style={{ padding: '10px', fontWeight: 600, color: '#fff', width: '180px' }}>{item.action}</td>
-                        <td style={{ padding: '10px', color: '#aaa', fontStyle: 'italic', maxWidth: '300px', lineHeight: '1.4' }}>{item.reason}</td>
-                        <td style={{ padding: '10px', textAlign: 'center' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}>
-                            <div style={{ width: '40px', height: '4px', background: '#222', borderRadius: '2px' }}>
-                              <div style={{ width: `${item.confidence || 50}%`, height: '100%', background: '#10B981', borderRadius: '2px' }} />
+                    {filteredEvents.map((ev) => {
+                      const score = ev.readinessScore || 0;
+                      const scoreColor = score >= 80 ? '#10B981' : score >= 50 ? '#F59E0B' : '#EF4444';
+
+                      return (
+                        <tr
+                          key={ev.id}
+                          style={{
+                            borderBottom: '1px solid #F1F5F9',
+                            transition: 'background 0.15s'
+                          }}
+                          onMouseOver={(e) => e.currentTarget.style.background = '#F8FAFC'}
+                          onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                        >
+                          <td style={{ padding: '14px' }}>
+                            <div style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.93rem' }}>
+                              {ev.title}
                             </div>
-                            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#10B981' }}>{item.confidence || 50}%</span>
-                          </div>
-                        </td>
-                        <td style={{ padding: '10px', textAlign: 'center', color: '#10B981', fontWeight: 700 }}>+{item.impactScore || 0}%</td>
-                        <td style={{ padding: '10px', textAlign: 'center' }}>
-                          <span style={{ 
-                            fontSize: '0.65rem', 
-                            padding: '2px 6px', 
-                            borderRadius: '4px', 
-                            fontWeight: 700,
-                            background: item.priority === 'Cao' ? 'rgba(239,68,68,0.15)' : item.priority === 'Trung bình' ? 'rgba(245,158,11,0.15)' : 'rgba(16,185,129,0.15)',
-                            color: item.priority === 'Cao' ? '#EF4444' : item.priority === 'Trung bình' ? '#F59E0B' : '#10B981'
-                          }}>
-                            {item.priority}
-                          </span>
-                        </td>
-                        <td style={{ padding: '10px', textAlign: 'center' }}>
-                          {feedbackStates[item.id] ? (
-                            <span style={{ fontSize: '0.7rem', color: feedbackStates[item.id] === 'useful' ? '#10B981' : '#EF4444', fontWeight: 600 }}>
-                              {feedbackStates[item.id] === 'useful' ? '👍 Hữu ích' : '👎 Không hữu ích'}
+                            <div style={{ fontSize: '0.75rem', color: '#64748B', display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                              <span style={{ fontWeight: 600 }}>{ev.eventCode}</span>
+                              <span>•</span>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                                <MapPin size={12} /> {ev.location}
+                              </span>
+                            </div>
+                          </td>
+
+                          <td style={{ padding: '14px' }}>
+                            <div style={{ fontWeight: 600, color: '#1E293B' }}>
+                              {ev.date}
+                            </div>
+                            {ev.daysToDDay !== null && (
+                              <div style={{ marginTop: 3 }}>
+                                <span style={{
+                                  fontSize: '0.72rem',
+                                  fontWeight: 800,
+                                  padding: '2px 8px',
+                                  borderRadius: 4,
+                                  background: ev.daysToDDay <= 3 ? '#FEE2E2' : ev.daysToDDay <= 14 ? '#FEF3C7' : '#EFF6FF',
+                                  color: ev.daysToDDay <= 3 ? '#DC2626' : ev.daysToDDay <= 14 ? '#D97706' : '#2563EB'
+                                }}>
+                                  {ev.daysToDDay === 0 ? 'HÔM NAY D-DAY' : ev.daysToDDay > 0 ? `D-${ev.daysToDDay} ngày` : `Đã diễn ra (${Math.abs(ev.daysToDDay)}d)`}
+                                </span>
+                              </div>
+                            )}
+                          </td>
+
+                          <td style={{ padding: '14px' }}>
+                            <span style={{
+                              fontSize: '0.75rem',
+                              fontWeight: 700,
+                              background: '#F1F5F9',
+                              color: '#334155',
+                              padding: '4px 10px',
+                              borderRadius: 6,
+                              display: 'inline-block'
+                            }}>
+                              {ev.lifecyclePhase}
                             </span>
-                          ) : (
-                            <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
-                              <button 
-                                onClick={() => handleFeedback(item.id, true)} 
-                                style={{ background: 'transparent', border: '1px solid #333', color: '#888', cursor: 'pointer', padding: '4px 8px', borderRadius: '4px', fontSize: '0.72rem', transition: 'all 0.2s' }}
-                                onMouseEnter={e => { e.currentTarget.style.borderColor = '#10B981'; e.currentTarget.style.color = '#10B981'; }}
-                                onMouseLeave={e => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.color = '#888'; }}
-                              >
-                                👍
-                              </button>
-                              <button 
-                                onClick={() => handleFeedback(item.id, false)} 
-                                style={{ background: 'transparent', border: '1px solid #333', color: '#888', cursor: 'pointer', padding: '4px 8px', borderRadius: '4px', fontSize: '0.72rem', transition: 'all 0.2s' }}
-                                onMouseEnter={e => { e.currentTarget.style.borderColor = '#EF4444'; e.currentTarget.style.color = '#EF4444'; }}
-                                onMouseLeave={e => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.color = '#888'; }}
-                              >
-                                👎
-                              </button>
+                          </td>
+
+                          <td style={{ padding: '14px', minWidth: 220 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
+                              <span style={{ fontSize: '0.92rem', fontWeight: 900, color: scoreColor }}>
+                                {score}/100 điểm
+                              </span>
+                              <span style={{
+                                fontSize: '0.76rem',
+                                fontWeight: 800,
+                                color: score >= 80 ? '#059669' : score >= 50 ? '#D97706' : '#DC2626',
+                                background: score >= 80 ? '#ECFDF5' : score >= 50 ? '#FFFBEB' : '#FEF2F2',
+                                padding: '2px 8px',
+                                borderRadius: 6,
+                                border: `1px solid ${score >= 80 ? '#A7F3D0' : score >= 50 ? '#FDE68A' : '#FECACA'}`
+                              }}>
+                                {score >= 80 ? 'Sẵn sàng cao' : score >= 50 ? 'Đang hoàn thiện' : 'Cần bổ sung'}
+                              </span>
                             </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                    {actionItems.length === 0 && (
-                      <tr><td colSpan={7} style={{ padding: 20, textAlign: 'center', color: '#666' }}>Không có đề xuất hành động nào được tạo.</td></tr>
-                    )}
+                            {/* Progress bar */}
+                            <div style={{ width: '100%', height: 8, background: '#E2E8F0', borderRadius: 999, overflow: 'hidden' }}>
+                              <div style={{
+                                width: `${score}%`,
+                                height: '100%',
+                                background: scoreColor,
+                                borderRadius: 999,
+                                transition: 'width 0.6s ease'
+                              }} />
+                            </div>
+                            {/* Score breakdown tooltip text */}
+                            {ev.readinessBreakdown && (
+                              <div style={{ fontSize: '0.78rem', color: '#334155', fontWeight: 600, marginTop: 6, lineHeight: 1.4 }}>
+                                GP: {ev.readinessBreakdown.permitsScore}/20 • HĐ: {ev.readinessBreakdown.contractsScore}/20 • Vé: {ev.readinessBreakdown.ticketsScore}/20 • ĐĐ: {ev.readinessBreakdown.venueScore}/20 • CL: {ev.readinessBreakdown.tasksScore}/20
+                              </div>
+                            )}
+                          </td>
+
+                          <td style={{ padding: '14px', textAlign: 'right' }}>
+                            <button
+                              onClick={() => {
+                                if (onOpenWorkspace) {
+                                  onOpenWorkspace(ev.id);
+                                } else {
+                                  handleNavigate('event-plans', ev.id);
+                                }
+                              }}
+                              style={{
+                                background: '#EFF6FF',
+                                border: '1.5px solid #3B82F6',
+                                color: '#1D4ED8',
+                                padding: '7px 15px',
+                                borderRadius: 8,
+                                fontSize: '0.82rem',
+                                fontWeight: 800,
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 6,
+                                transition: 'all 0.15s',
+                                boxShadow: '0 1px 3px rgba(37,99,235,0.1)'
+                              }}
+                              onMouseOver={(e) => {
+                                e.currentTarget.style.background = '#2563EB';
+                                e.currentTarget.style.borderColor = '#2563EB';
+                                e.currentTarget.style.color = '#FFFFFF';
+                                const span = e.currentTarget.querySelector('span');
+                                if (span) span.style.color = '#FFFFFF';
+                              }}
+                              onMouseOut={(e) => {
+                                e.currentTarget.style.background = '#EFF6FF';
+                                e.currentTarget.style.borderColor = '#3B82F6';
+                                e.currentTarget.style.color = '#1D4ED8';
+                                const span = e.currentTarget.querySelector('span');
+                                if (span) span.style.color = '#1D4ED8';
+                              }}
+                            >
+                              <span style={{ color: 'inherit', fontWeight: 800 }}>Vào Workspace</span>
+                              <ArrowUpRight size={14} color="currentColor" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
-            </div>
+            )}
           </div>
-        )}
 
-        {/* Data Mining Tools */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10, marginTop: 16 }}>
-          {[
-            { name: 'SimilarWeb', desc: 'Lưu lượng & nguồn KH', icon: '🌐', color: '#00F0FF' },
-            { name: 'SEMrush', desc: 'SEO & Quảng cáo', icon: '🔍', color: '#FF00E5' },
-            { name: 'BuzzSumo', desc: 'Nội dung viral', icon: '📱', color: '#F59E0B' },
-            { name: 'Gemini AI V2', desc: 'Phân tích tự động', icon: '🤖', color: '#10B981' },
-          ].map((tool, i) => (
-            <div key={i} style={{ padding: '12px 14px', borderRadius: 10, background: `${tool.color}08`, border: `1px solid ${tool.color}20`, textAlign: 'center', cursor: 'pointer', transition: 'transform 0.2s' }} onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.03)'} onMouseLeave={e => e.currentTarget.style.transform = ''}>
-              <div style={{ fontSize: 22, marginBottom: 4 }}>{tool.icon}</div>
-              <div style={{ fontSize: '0.78rem', color: tool.color, fontWeight: 700 }}>{tool.name}</div>
-              <div style={{ fontSize: '0.65rem', color: '#888' }}>{tool.desc}</div>
-            </div>
-          ))}
-        </div>
-
-        <div style={{ marginTop: 14, padding: '10px 16px', background: 'rgba(245,158,11,0.06)', borderRadius: 8, border: '1px solid rgba(245,158,11,0.15)', fontSize: '0.72rem', color: '#999', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <AlertTriangle size={14} color="#F59E0B" />
-          Lưu ý: Phân tích sức khỏe doanh nghiệp, sức khỏe hệ thống và hành động được thiết lập bởi thuật toán Business Engine kết hợp cùng lập luận giải thích của Gemini AI.
-        </div>
-      </div>
-
-      {/* Footer info */}
-      <div style={{ marginTop: 20, padding: '12px 18px', background: 'rgba(0,240,255,0.03)', borderRadius: 10, border: '1px solid rgba(0,240,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', color: '#666' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Clock size={12} /> Tự động cập nhật mỗi 30 giây | Đa nền tảng (Responsive) | Phân quyền Admin</div>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <span>🔗 Real-time WebSocket</span>
-          <span>📊 {mr.length} tháng dữ liệu</span>
-          <span>🔮 {aiInsights?.forecasts?.length || 3} tháng dự báo</span>
-        </div>
-      </div>
-
-      {/* ====== DRILL-DOWN MODAL ====== */}
-      {drillDownData && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }} onClick={() => setDrillDownData(null)}>
-          <div style={{ background: '#111', borderRadius: 16, border: '1px solid rgba(0,240,255,0.2)', width: '90%', maxWidth: '1000px', maxHeight: '85vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }} onClick={e => e.stopPropagation()}>
-            {/* Modal Header */}
-            <div style={{ padding: '18px 24px', borderBottom: '1px solid #222', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          {/* ══════════════════════════════════════════════════════════
+              KHU VỰC 6: AI INSIGHTS 2 TẦNG (TẦNG 1: QUY TẮC + TẦNG 2: AI)
+              ══════════════════════════════════════════════════════════ */}
+          <div style={{
+            background: '#fff',
+            borderRadius: 16,
+            border: '1px solid #E2E8F0',
+            padding: '24px 28px',
+            boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
               <div>
-                <h3 style={{ margin: 0, fontFamily: 'Outfit', fontSize: '1.1rem', color: '#fff' }}>📊 Chi Tiết Doanh Thu & Giao Dịch</h3>
-                <div style={{ fontSize: '0.72rem', color: '#888', marginTop: 4 }}>
-                  Vé: <strong style={{ color: '#00F0FF' }}>{(drillDownData.totalTicketRevenue || 0).toLocaleString()}đ</strong> | Hợp đồng: <strong style={{ color: '#8B5CF6' }}>{(drillDownData.totalContractRevenue || 0).toLocaleString()}đ</strong>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#FAF5FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Sparkles size={20} color="#9333EA" />
+                  </div>
+                  <div>
+                    <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#0F172A' }}>
+                      AI Insights & Radar Điều Hành 2 Tầng (Lumina Engine)
+                    </h2>
+                    <div style={{ fontSize: '0.8rem', color: '#64748B', marginTop: 2 }}>
+                      Tầng 1: Backend tính toán toán học từ ngưỡng cấu hình • Tầng 2: AI diễn giải & gợi ý hành động chính xác
+                    </div>
+                  </div>
                 </div>
               </div>
-              <button onClick={() => setDrillDownData(null)} style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.3)', color: '#EF4444', borderRadius: 8, padding: '6px 14px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700 }}>✕ Đóng</button>
+
+              {/* Status & Category Tabs */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {/* Category selector */}
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  style={{
+                    padding: '7px 12px',
+                    borderRadius: 8,
+                    border: '1px solid #CBD5E1',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    outline: 'none',
+                    background: '#fff'
+                  }}
+                >
+                  <option value="ALL">Tất cả phân loại</option>
+                  <option value="PERMIT">Giấy phép Sở VHTT</option>
+                  <option value="TICKETING">Vé & Tốc độ bán</option>
+                  <option value="WORKFORCE">Nhân sự & Ca kíp</option>
+                  {!financials.isMaskedForSales && <option value="FINANCE">Chi phí & Ngân sách</option>}
+                </select>
+
+                {/* Status selector */}
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  style={{
+                    padding: '7px 12px',
+                    borderRadius: 8,
+                    border: '1px solid #CBD5E1',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    outline: 'none',
+                    background: '#fff'
+                  }}
+                >
+                  <option value="ALL">Tất cả trạng thái</option>
+                  <option value="NEW">Mới (Chưa xem)</option>
+                  <option value="VIEWED">Đã xem</option>
+                  <option value="RESOLVED">Đã xử lý (Resolved)</option>
+                  <option value="DISMISSED">Đã bỏ qua (Dismissed)</option>
+                </select>
+              </div>
             </div>
 
-            {/* Tabs */}
-            <div style={{ padding: '0 24px', borderBottom: '1px solid #222', display: 'flex', gap: 0 }}>
-              {[
-                { key: 'revenue', label: '🎯 Doanh thu theo Sự kiện' },
-                { key: 'tickets', label: '🎫 Vé gần đây' },
-                { key: 'members', label: '👑 Top Khách hàng' },
-                { key: 'contracts', label: '📝 Hợp đồng' },
-              ].map(tab => (
-                <button key={tab.key} onClick={() => setDrillDownTab(tab.key)} style={{
-                  padding: '12px 18px', background: 'transparent', border: 'none', borderBottom: drillDownTab === tab.key ? '2px solid #00F0FF' : '2px solid transparent',
-                  color: drillDownTab === tab.key ? '#00F0FF' : '#888', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600, transition: 'all 0.2s'
-                }}>{tab.label}</button>
-              ))}
+            {insights.length === 0 ? (
+              <div style={{
+                textAlign: 'center',
+                padding: '48px 24px',
+                background: '#F8FAFC',
+                borderRadius: 12,
+                border: '1px dashed #CBD5E1'
+              }}>
+                <Sparkles size={40} color="#A855F7" style={{ margin: '0 auto 12px auto' }} />
+                <div style={{ fontWeight: 800, color: '#0F172A', fontSize: '1rem' }}>
+                  Chưa phát hiện rủi ro vượt ngưỡng cảnh báo
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#64748B', marginTop: 4, maxWidth: 520, margin: '6px auto 0 auto' }}>
+                  Hệ thống Radar 2 tầng đang giám sát liên tục theo cấu hình ngưỡng hiện tại (Giấy phép: {thresholds?.permitDeadlineDays || 14} ngày, Tốc độ bán vé D-7: {thresholds?.ticketPaceD7Percent || 50}%, Làm thêm giờ: {thresholds?.shiftMaxOvertimeHours || 4}h).
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
+                {insights.map((ins) => {
+                  const isCritical = ins.severity === 'CRITICAL';
+                  const isHigh = ins.severity === 'HIGH';
+                  const isResolved = ins.status === 'RESOLVED';
+                  const isDismissed = ins.status === 'DISMISSED';
+
+                  return (
+                    <div
+                      key={ins.id}
+                      style={{
+                        borderRadius: 14,
+                        border: isCritical ? '1px solid #FCA5A5' : isHigh ? '1px solid #FED7AA' : '1px solid #E2E8F0',
+                        background: isResolved ? '#F8FAFC' : isDismissed ? '#F1F5F9' : '#fff',
+                        padding: '20px 22px',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                        opacity: isResolved || isDismissed ? 0.75 : 1,
+                        transition: 'all 0.2s'
+                      }}
+                    >
+                      {/* Top bar: Code, Severity, Category, Status */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span style={{
+                            background: isCritical ? '#DC2626' : isHigh ? '#EA580C' : '#CA8A04',
+                            color: '#fff',
+                            padding: '3px 8px',
+                            borderRadius: 6,
+                            fontSize: '0.7rem',
+                            fontWeight: 800
+                          }}>
+                            {ins.severity}
+                          </span>
+
+                          <span style={{
+                            background: '#EFF6FF',
+                            color: '#1D4ED8',
+                            padding: '3px 8px',
+                            borderRadius: 6,
+                            fontSize: '0.72rem',
+                            fontWeight: 700
+                          }}>
+                            {ins.category === 'PERMIT' ? 'Giấy Phép Sở VHTT' : ins.category === 'TICKETING' ? 'Vé & Doanh Thu' : ins.category === 'WORKFORCE' ? 'Nhân Sự Hiện Trường' : 'Tài Chính & Chi Phí'}
+                          </span>
+
+                          <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 600 }}>
+                            Mã: {ins.insightCode}
+                          </span>
+                        </div>
+
+                        {/* Status Badge */}
+                        <div>
+                          <span style={{
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            padding: '3px 8px',
+                            borderRadius: 6,
+                            background: isResolved ? '#DCFCE7' : isDismissed ? '#E2E8F0' : ins.status === 'VIEWED' ? '#FEF3C7' : '#EFF6FF',
+                            color: isResolved ? '#15803D' : isDismissed ? '#475569' : ins.status === 'VIEWED' ? '#B45309' : '#1D4ED8'
+                          }}>
+                            {isResolved ? '✓ ĐÃ XỬ LÝ' : isDismissed ? '✕ ĐÃ BỎ QUA' : ins.status === 'VIEWED' ? 'ĐÃ XEM' : 'MỚI'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Event Title */}
+                      <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#3B82F6', marginBottom: 4 }}>
+                        {ins.eventTitle}
+                      </div>
+
+                      {/* Finding */}
+                      <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#0F172A', marginBottom: 8, lineHeight: 1.4 }}>
+                        {ins.finding}
+                      </div>
+
+                      {/* Evidence */}
+                      <div style={{
+                        background: '#F8FAFC',
+                        borderRadius: 8,
+                        padding: '10px 14px',
+                        borderLeft: '3px solid #3B82F6',
+                        fontSize: '0.82rem',
+                        color: '#334155',
+                        marginBottom: 14,
+                        lineHeight: 1.5
+                      }}>
+                        <strong style={{ color: '#0F172A' }}>Bằng chứng & Số liệu:</strong> {ins.evidence}
+                      </div>
+
+                      {/* Action & Dismiss Details if resolved */}
+                      {isDismissed && ins.dismissReason && (
+                        <div style={{ fontSize: '0.75rem', color: '#64748B', fontStyle: 'italic', marginBottom: 12 }}>
+                          Lý do bỏ qua: "{ins.dismissReason}" (bởi {ins.resolvedBy || 'Quản lý'})
+                        </div>
+                      )}
+
+                      {/* Footer Action Buttons */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingTop: 10, borderTop: '1px solid #F1F5F9' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <button
+                            onClick={() => handleNavigate(ins.actionRoute, ins.eventId)}
+                            style={{
+                              background: '#2563EB',
+                              color: '#FFFFFF',
+                              border: 'none',
+                              padding: '8px 16px',
+                              borderRadius: 8,
+                              fontSize: '0.82rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              boxShadow: '0 2px 6px rgba(37,99,235,0.25)',
+                              transition: 'background 0.2s'
+                            }}
+                            onMouseOver={(e) => e.currentTarget.style.background = '#1D4ED8'}
+                            onMouseOut={(e) => e.currentTarget.style.background = '#2563EB'}
+                          >
+                            <span style={{ color: 'var(--text-headline)', fontWeight: 700 }}>Hành động: {ins.suggestedAction}</span>
+                            <ArrowUpRight size={14} color="#FFFFFF" />
+                          </button>
+
+                          <button
+                            onClick={() => setActiveWhyInsight(ins)}
+                            style={{
+                              background: '#F8FAFC',
+                              color: '#3B82F6',
+                              border: '1px solid #BFDBFE',
+                              padding: '8px 12px',
+                              borderRadius: 8,
+                              fontSize: '0.82rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6
+                            }}
+                            onMouseOver={(e) => e.currentTarget.style.background = '#EFF6FF'}
+                            onMouseOut={(e) => e.currentTarget.style.background = '#F8FAFC'}
+                          >
+                            <HelpCircle size={15} />
+                            Vì sao có cảnh báo này?
+                          </button>
+                        </div>
+
+                        {!isResolved && !isDismissed && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            {ins.status === 'NEW' && (
+                              <button
+                                onClick={() => handleUpdateInsightStatus(ins.id, 'VIEWED')}
+                                style={{
+                                  background: 'transparent',
+                                  color: '#64748B',
+                                  border: '1px solid #CBD5E1',
+                                  padding: '6px 10px',
+                                  borderRadius: 6,
+                                  fontSize: '0.75rem',
+                                  fontWeight: 600,
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                Đánh dấu đã xem
+                              </button>
+                            )}
+
+                            <button
+                              onClick={() => handleUpdateInsightStatus(ins.id, 'RESOLVED')}
+                              style={{
+                                background: '#10B981',
+                                color: '#fff',
+                                border: 'none',
+                                padding: '6px 12px',
+                                borderRadius: 6,
+                                fontSize: '0.75rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 4
+                              }}
+                            >
+                              <Check size={13} />
+                              Đã xử lý xong
+                            </button>
+
+                            <button
+                              onClick={() => setDismissingInsight(ins)}
+                              style={{
+                                background: 'transparent',
+                                color: '#EF4444',
+                                border: '1px solid #FCA5A5',
+                                padding: '6px 10px',
+                                borderRadius: 6,
+                                fontSize: '0.75rem',
+                                fontWeight: 600,
+                                cursor: 'pointer'
+                              }}
+                            >
+                              Bỏ qua...
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════
+          MODAL: "VÌ SAO CÓ CẢNH BÁO NÀY?"
+          ══════════════════════════════════════════════════════════ */}
+      {activeWhyInsight && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(15,23,42,0.6)',
+          backdropFilter: 'blur(4px)',
+          zIndex: 10000,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 20
+        }}>
+          <div style={{
+            background: '#fff',
+            borderRadius: 16,
+            maxWidth: 580,
+            width: '100%',
+            padding: '28px 30px',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.25)',
+            position: 'relative'
+          }}>
+            <button
+              onClick={() => setActiveWhyInsight(null)}
+              style={{
+                position: 'absolute',
+                top: 18,
+                right: 18,
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                color: '#64748B'
+              }}
+            >
+              <X size={20} />
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+              <div style={{ width: 36, height: 36, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <HelpCircle size={22} color="#2563EB" />
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0F172A' }}>
+                  Cơ Chế Đánh Giá & Lý Do Kích Hoạt Cảnh Báo
+                </h3>
+                <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                  Mã: {activeWhyInsight.insightCode} • Quy tắc Tầng 1: {activeWhyInsight.tier1RuleId}
+                </div>
+              </div>
             </div>
 
-            {/* Tab Content */}
-            <div style={{ padding: '16px 24px', overflowY: 'auto', flex: 1 }}>
+            <div style={{ background: '#F8FAFC', borderRadius: 10, padding: '14px 16px', marginBottom: 16, border: '1px solid #E2E8F0' }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0F172A', marginBottom: 4 }}>
+                Phát hiện thực tế:
+              </div>
+              <div style={{ fontSize: '0.88rem', color: '#334155', lineHeight: 1.45 }}>
+                {activeWhyInsight.finding}
+              </div>
+            </div>
 
-              {/* Tab: Revenue by Event */}
-              {drillDownTab === 'revenue' && (
-                <div>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
-                    <thead>
-                      <tr style={{ borderBottom: '1px solid #333' }}>
-                        <th style={{ textAlign: 'left', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Sự kiện</th>
-                        <th style={{ textAlign: 'right', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Vé</th>
-                        <th style={{ textAlign: 'right', padding: '10px 8px', color: '#888', fontWeight: 600 }}>DT Vé</th>
-                        <th style={{ textAlign: 'right', padding: '10px 8px', color: '#888', fontWeight: 600 }}>DT HĐ</th>
-                        <th style={{ textAlign: 'right', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Tổng</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {drillDownData.revenueByEvent?.map((r, idx) => (
-                        <tr key={idx} style={{ borderBottom: '1px solid #1a1a1a' }}>
-                          <td style={{ padding: '10px 8px', color: '#fff', fontWeight: 600 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              <div style={{ width: 6, height: 6, borderRadius: '50%', background: etColors[idx % etColors.length], flexShrink: 0 }} />
-                              <span style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'inline-block' }}>{r.eventTitle}</span>
-                            </div>
-                          </td>
-                          <td style={{ textAlign: 'right', padding: '10px 8px', color: '#ccc' }}>{r.ticketCount} vé ({r.orderCount} đơn)</td>
-                          <td style={{ textAlign: 'right', padding: '10px 8px', color: '#00F0FF', fontWeight: 700, fontFamily: 'Outfit' }}>{(r.ticketRevenue || 0).toLocaleString()}đ</td>
-                          <td style={{ textAlign: 'right', padding: '10px 8px', color: '#8B5CF6', fontWeight: 700, fontFamily: 'Outfit' }}>{(r.contractRevenue || 0).toLocaleString()}đ</td>
-                          <td style={{ textAlign: 'right', padding: '10px 8px', color: '#10B981', fontWeight: 800, fontFamily: 'Outfit', fontSize: '0.85rem' }}>{(r.totalRevenue || 0).toLocaleString()}đ</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {(!drillDownData.revenueByEvent || drillDownData.revenueByEvent.length === 0) && <div style={{ textAlign: 'center', color: '#666', padding: 30 }}>Chưa có dữ liệu doanh thu</div>}
-                </div>
-              )}
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0F172A', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <Layers size={16} color="#7C3AED" />
+                Giải thích căn cứ từ bảng ngưỡng cấu hình:
+              </div>
+              <p style={{ fontSize: '0.86rem', color: '#334155', lineHeight: 1.5, background: '#FAF5FF', padding: '12px 14px', borderRadius: 8, margin: 0 }}>
+                {activeWhyInsight.whyExplanation}
+              </p>
+            </div>
 
-              {/* Tab: Recent Tickets */}
-              {drillDownTab === 'tickets' && (
-                <div>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' }}>
-                    <thead>
-                      <tr style={{ borderBottom: '1px solid #333' }}>
-                        <th style={{ textAlign: 'left', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Người mua</th>
-                        <th style={{ textAlign: 'left', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Sự kiện</th>
-                        <th style={{ textAlign: 'center', padding: '10px 8px', color: '#888', fontWeight: 600 }}>SL</th>
-                        <th style={{ textAlign: 'right', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Tiền</th>
-                        <th style={{ textAlign: 'center', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Ghế/Khu</th>
-                        <th style={{ textAlign: 'center', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Trạng thái</th>
-                        <th style={{ textAlign: 'right', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Ngày</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {drillDownData.recentTickets?.map((t, idx) => {
-                        const statusColors = { Paid: '#10B981', CheckedIn: '#00F0FF', Held: '#F59E0B', Cancelled: '#EF4444' };
-                        return (
-                          <tr key={idx} style={{ borderBottom: '1px solid #1a1a1a' }}>
-                            <td style={{ padding: '8px', color: '#fff', fontWeight: 600 }}>{t.memberName}</td>
-                            <td style={{ padding: '8px', color: '#ccc', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.eventTitle}</td>
-                            <td style={{ padding: '8px', textAlign: 'center', color: '#ccc' }}>{t.quantity}</td>
-                            <td style={{ padding: '8px', textAlign: 'right', color: '#00F0FF', fontWeight: 700, fontFamily: 'Outfit' }}>{(t.totalAmount || 0).toLocaleString()}đ</td>
-                            <td style={{ padding: '8px', textAlign: 'center', color: '#999', fontSize: '0.68rem' }}>{t.seatLabels?.join(', ') || '-'} {t.zoneName ? `(${t.zoneName})` : ''}</td>
-                            <td style={{ padding: '8px', textAlign: 'center' }}>
-                              <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.65rem', fontWeight: 700, background: `${statusColors[t.status] || '#666'}18`, color: statusColors[t.status] || '#666', border: `1px solid ${statusColors[t.status] || '#666'}30` }}>{t.status}</span>
-                            </td>
-                            <td style={{ padding: '8px', textAlign: 'right', color: '#888', fontSize: '0.68rem' }}>{t.createdAt ? new Date(t.createdAt).toLocaleDateString('vi-VN') : '-'}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                  {(!drillDownData.recentTickets || drillDownData.recentTickets.length === 0) && <div style={{ textAlign: 'center', color: '#666', padding: 30 }}>Chưa có vé nào</div>}
-                </div>
-              )}
+            <div style={{ background: '#ECFDF5', borderRadius: 8, padding: '10px 14px', marginBottom: 20, borderLeft: '3px solid #10B981', fontSize: '0.78rem', color: '#065F46' }}>
+              <strong>Nguyên tắc 2 Tầng:</strong> Toàn bộ số liệu trên được tính toán tự động từ cơ sở dữ liệu thật của Lumina EMS. AI chỉ giữ vai trò tổng hợp, phân tích mức độ ưu tiên và tuyệt đối không tự bịa đặt hay làm sai lệch con số.
+            </div>
 
-              {/* Tab: Top Members */}
-              {drillDownTab === 'members' && (
-                <div>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
-                    <thead>
-                      <tr style={{ borderBottom: '1px solid #333' }}>
-                        <th style={{ textAlign: 'center', padding: '10px 8px', color: '#888', fontWeight: 600, width: 40 }}>#</th>
-                        <th style={{ textAlign: 'left', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Khách hàng</th>
-                        <th style={{ textAlign: 'right', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Tổng chi</th>
-                        <th style={{ textAlign: 'center', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Số đơn</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {drillDownData.topMembers?.map((m, idx) => (
-                        <tr key={idx} style={{ borderBottom: '1px solid #1a1a1a' }}>
-                          <td style={{ padding: '10px 8px', textAlign: 'center', fontSize: '0.85rem' }}>{idx < 3 ? ['🥇', '🥈', '🥉'][idx] : idx + 1}</td>
-                          <td style={{ padding: '10px 8px', color: '#fff', fontWeight: 600 }}>{m.memberName}</td>
-                          <td style={{ padding: '10px 8px', textAlign: 'right', color: '#10B981', fontWeight: 800, fontFamily: 'Outfit' }}>{(m.totalSpent || 0).toLocaleString()}đ</td>
-                          <td style={{ padding: '10px 8px', textAlign: 'center', color: '#ccc' }}>{m.orderCount} đơn</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {(!drillDownData.topMembers || drillDownData.topMembers.length === 0) && <div style={{ textAlign: 'center', color: '#666', padding: 30 }}>Chưa có dữ liệu</div>}
-                </div>
-              )}
-
-              {/* Tab: Contracts */}
-              {drillDownTab === 'contracts' && (
-                <div>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
-                    <thead>
-                      <tr style={{ borderBottom: '1px solid #333' }}>
-                        <th style={{ textAlign: 'left', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Hợp đồng</th>
-                        <th style={{ textAlign: 'right', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Giá trị</th>
-                        <th style={{ textAlign: 'center', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Trạng thái</th>
-                        <th style={{ textAlign: 'right', padding: '10px 8px', color: '#888', fontWeight: 600 }}>Ngày tạo</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {drillDownData.contractBreakdown?.map((c, idx) => {
-                        const cColors = { Paid: '#10B981', Deposited: '#8B5CF6', Pending: '#F59E0B', Approved: '#00F0FF', Cancelled: '#EF4444' };
-                        return (
-                          <tr key={idx} style={{ borderBottom: '1px solid #1a1a1a' }}>
-                            <td style={{ padding: '10px 8px', color: '#fff', fontWeight: 600, maxWidth: 250, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.proposalTitle}</td>
-                            <td style={{ padding: '10px 8px', textAlign: 'right', color: '#8B5CF6', fontWeight: 800, fontFamily: 'Outfit' }}>{(c.totalAmount || 0).toLocaleString()}đ</td>
-                            <td style={{ padding: '10px 8px', textAlign: 'center' }}>
-                              <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.65rem', fontWeight: 700, background: `${cColors[c.status] || '#666'}18`, color: cColors[c.status] || '#666', border: `1px solid ${cColors[c.status] || '#666'}30` }}>{c.status}</span>
-                            </td>
-                            <td style={{ padding: '10px 8px', textAlign: 'right', color: '#888', fontSize: '0.72rem' }}>{c.createdAt ? new Date(c.createdAt).toLocaleDateString('vi-VN') : '-'}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                  {(!drillDownData.contractBreakdown || drillDownData.contractBreakdown.length === 0) && <div style={{ textAlign: 'center', color: '#666', padding: 30 }}>Chưa có hợp đồng</div>}
-                </div>
-              )}
-
+            <div style={{ textAlign: 'right' }}>
+              <button
+                onClick={() => setActiveWhyInsight(null)}
+                style={{
+                  background: 'var(--ground)',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '9px 20px',
+                  borderRadius: 8,
+                  fontSize: '0.85rem',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                Đã hiểu
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Loading overlay for drill-down */}
-      {drillDownLoading && !drillDownData && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 40, marginBottom: 10 }}>📊</div>
-            <div style={{ color: '#00F0FF', fontFamily: 'Outfit', fontSize: '1rem' }}>Đang tải chi tiết doanh thu...</div>
+      {/* ══════════════════════════════════════════════════════════
+          MODAL: "BỎ QUA CẢNH BÁO" (KÈM LÝ DO BẮT BUỘC)
+          ══════════════════════════════════════════════════════════ */}
+      {dismissingInsight && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(15,23,42,0.6)',
+          backdropFilter: 'blur(4px)',
+          zIndex: 10000,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 20
+        }}>
+          <div style={{
+            background: '#fff',
+            borderRadius: 16,
+            maxWidth: 480,
+            width: '100%',
+            padding: '24px 26px',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.25)',
+            position: 'relative'
+          }}>
+            <button
+              onClick={() => setDismissingInsight(null)}
+              style={{
+                position: 'absolute',
+                top: 16,
+                right: 16,
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                color: '#64748B'
+              }}
+            >
+              <X size={18} />
+            </button>
+
+            <h3 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', fontWeight: 800, color: '#0F172A' }}>
+              Bỏ Qua Cảnh Báo Điều Hành
+            </h3>
+            <p style={{ fontSize: '0.82rem', color: '#64748B', margin: '0 0 16px 0' }}>
+              Để đảm bảo tính minh bạch kiểm toán (Audit Trail), vui lòng nhập lý do quyết định bỏ qua cảnh báo này:
+            </p>
+
+            <div style={{ marginBottom: 16 }}>
+              <textarea
+                rows={3}
+                placeholder="Ví dụ: Đã có thỏa thuận phụ lục hợp đồng bằng văn bản riêng; đối tác xin nộp giấy phép trực tiếp tại Sở..."
+                value={dismissReason}
+                onChange={(e) => setDismissReason(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  border: '1px solid #CBD5E1',
+                  fontSize: '0.85rem',
+                  outline: 'none',
+                  boxSizing: 'border-box'
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button
+                onClick={() => setDismissingInsight(null)}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid #CBD5E1',
+                  color: '#475569',
+                  padding: '8px 14px',
+                  borderRadius: 8,
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  cursor: 'pointer'
+                }}
+              >
+                Hủy bỏ
+              </button>
+              <button
+                disabled={!dismissReason.trim()}
+                onClick={() => handleUpdateInsightStatus(dismissingInsight.id, 'DISMISSED', dismissReason)}
+                style={{
+                  background: dismissReason.trim() ? '#EF4444' : '#CBD5E1',
+                  border: 'none',
+                  color: '#fff',
+                  padding: '8px 18px',
+                  borderRadius: 8,
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  cursor: dismissReason.trim() ? 'pointer' : 'not-allowed'
+                }}
+              >
+                Xác nhận bỏ qua
+              </button>
+            </div>
           </div>
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════
+          MODAL: CẤU HÌNH NGƯỠNG RỦI RO TẦNG 1 (KHÔNG HARDCODE)
+          ══════════════════════════════════════════════════════════ */}
+      {showThresholdModal && thresholdForm && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(15,23,42,0.6)',
+          backdropFilter: 'blur(4px)',
+          zIndex: 10000,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 20
+        }}>
+          <form
+            onSubmit={handleSaveThresholds}
+            style={{
+              background: '#fff',
+              borderRadius: 16,
+              maxWidth: 560,
+              width: '100%',
+              padding: '28px 30px',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.25)',
+              position: 'relative',
+              maxHeight: '90vh',
+              overflowY: 'auto'
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setShowThresholdModal(false)}
+              style={{
+                position: 'absolute',
+                top: 18,
+                right: 18,
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                color: '#64748B'
+              }}
+            >
+              <X size={20} />
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+              <div style={{ width: 36, height: 36, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Sliders size={20} color="#2563EB" />
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+                  Cấu Hình Ngưỡng Rủi Ro Tầng 1
+                </h3>
+                <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                  Lưu trữ tập trung trong bảng CSDL • Backend dùng tính toán toán học xác định
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 24 }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  Hạn nộp giấy phép Sở VHTT (Số ngày trước D-Day):
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="60"
+                  value={thresholdForm.permitDeadlineDays}
+                  onChange={(e) => setThresholdForm({ ...thresholdForm, permitDeadlineDays: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: '0.88rem' }}
+                  required
+                />
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 2 }}>
+                  Mặc định: 14 ngày. Cảnh báo sẽ kích hoạt nếu còn dưới số ngày này mà giấy phép chưa được duyệt.
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  Tỷ lệ bán vé tối thiểu tại mốc D-7 (%):
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={thresholdForm.ticketPaceD7Percent}
+                  onChange={(e) => setThresholdForm({ ...thresholdForm, ticketPaceD7Percent: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: '0.88rem' }}
+                  required
+                />
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 2 }}>
+                  Mặc định: 50%. Cảnh báo đỏ kích hoạt nếu tỷ lệ lấp đầy dưới mức này tại D-7.
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  Tỷ lệ bán vé tối thiểu tại mốc D-14 (%):
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={thresholdForm.ticketPaceD14Percent}
+                  onChange={(e) => setThresholdForm({ ...thresholdForm, ticketPaceD14Percent: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: '0.88rem' }}
+                  required
+                />
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 2 }}>
+                  Mặc định: 30%. Cảnh báo vàng kích hoạt nếu tốc độ bán vé mốc 2 tuần chậm.
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  Giới hạn số giờ làm thêm tối đa / ca trực (Giờ OT):
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="12"
+                  value={thresholdForm.shiftMaxOvertimeHours}
+                  onChange={(e) => setThresholdForm({ ...thresholdForm, shiftMaxOvertimeHours: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: '0.88rem' }}
+                  required
+                />
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 2 }}>
+                  Mặc định: 4 giờ. Đảm bảo tuân thủ Luật Lao động và sức khỏe kỹ thuật viên/an ninh.
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  Dung sai chi phí thực tế vượt dự toán ban đầu (%):
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="50"
+                  value={thresholdForm.costOverrunTolerancePercent}
+                  onChange={(e) => setThresholdForm({ ...thresholdForm, costOverrunTolerancePercent: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: '0.88rem' }}
+                  required
+                />
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 2 }}>
+                  Mặc định: 5%. Nếu chi phí thực tế vượt quá 5% dự toán, hệ thống kích hoạt cảnh báo vượt chi.
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  Hạn chót thu cọc đối tác sau khi ký hợp đồng (Ngày):
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="30"
+                  value={thresholdForm.depositDeadlineDays}
+                  onChange={(e) => setThresholdForm({ ...thresholdForm, depositDeadlineDays: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: '0.88rem' }}
+                  required
+                />
+                <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 2 }}>
+                  Mặc định: 3 ngày. Sau 3 ngày chưa nhận cọc, hệ thống kích hoạt rủi ro hợp đồng.
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button
+                type="button"
+                onClick={() => setShowThresholdModal(false)}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid #CBD5E1',
+                  color: '#475569',
+                  padding: '9px 16px',
+                  borderRadius: 8,
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  cursor: 'pointer'
+                }}
+              >
+                Đóng
+              </button>
+              <button
+                type="submit"
+                style={{
+                  background: '#2563EB',
+                  border: 'none',
+                  color: '#fff',
+                  padding: '9px 20px',
+                  borderRadius: 8,
+                  fontSize: '0.85rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(37,99,235,0.3)'
+                }}
+              >
+                Lưu cấu hình ngưỡng & Kích hoạt lại
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

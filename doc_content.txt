@@ -1,0 +1,434 @@
+Kế hoạch triển khai Lumina EMS cho AI lập trình
+3 thg 11, 2026 · @Hushu
+1. Bối cảnh và nguyên tắc bắt buộc
+Lumina EMS (Vietnam Edition) chỉ làm một việc: tổ chức nhạc hội và sự kiện bán vé, cho khách thuê Lumina tổ chức hoặc cho chính Lumina tự sản xuất. Tài liệu này mô tả đủ để AI lập trình làm từng đợt, không cần hỏi lại quy trình.
+Phạm vi. Loại hình sự kiện chỉ còn: Đại nhạc hội, Concert, Liveshow, Fan meeting, Sự kiện bán vé khác. Bỏ đám cưới, hội thảo, gala, triển lãm, sinh nhật khỏi biểu mẫu, dữ liệu mẫu và kịch bản thử.
+Công nghệ giữ nguyên. React 19 + Vite, Apollo Client và Apollo Server (GraphQL), Node/Express, MongoDB/Mongoose, Socket.io, Gemini, face-api.js, html5-qrcode, JWT/bcrypt, Nodemailer. Không đổi stack, chỉ thêm model, resolver và màn hình.
+Tám nguyên tắc không được vi phạm:
+1. Mọi chữ trên giao diện (menu, nút, nhãn, trạng thái, thông báo lỗi) viết bằng tiếng Việt. Không để chữ tiếng Anh như Floorplan, Timeline, Task, RFQ, Incident.
+2. Code tính số, AI chỉ giải thích. Điểm khả thi, chi phí, doanh thu, hòa vốn, đối soát đều do hàm thuần tính; Gemini chỉ viết lời giải thích dựa trên số đã tính.
+3. Không bịa số. Mỗi con số hiển thị có nguồn và ngày cập nhật. Không đủ dữ liệu thì hiện "Chưa đủ dữ liệu", không đoán, không điền giá trị mặc định cho đẹp.
+4. AI chỉ gợi ý và cảnh báo, không bao giờ tự duyệt hay tự chuyển trạng thái.
+5. Mọi quyền kiểm tra ở backend (resolver), không chỉ ẩn nút trên giao diện.
+6. Người tạo một chứng từ không được tự duyệt chính chứng từ đó.
+7. Một kho vé duy nhất cho mọi mô hình bán vé. Hai mô hình khác nhau ở chủ tài khoản nhận tiền, bên xuất hóa đơn và cách đối soát, không khác ở hệ thống vé.
+8. Sổ dòng tiền chỉ thêm, không sửa, không xóa. Mọi thay đổi dữ liệu quan trọng ghi nhật ký: ai, lúc nào, giá trị cũ, giá trị mới, lý do.
+Các con số như hạn mức, tỷ lệ ứng trước, mức quỹ hoàn vé, số ngày nhắc việc đều là tham số cấu hình, không viết cứng trong code.
+2. Vai trò và quyền hạn
+Hệ thống có 10 vai trò có tài khoản (thêm Nhà cung cấp, mỗi nhà cung cấp một tài khoản riêng, chỉ thấy phần của mình), cộng khách vãng lai chưa đăng nhập. Quản lý là cấp duyệt duy nhất.
+Vai trò (tên hiển thị)
+Mã trong code
+Làm được
+Không được
+Khách (bên thuê)
+b2b
+Gửi yêu cầu, xem kế hoạch và bảng giá của chính mình, duyệt hoặc yêu cầu chỉnh, ký hợp đồng, đặt cọc, xem tiến độ chung, nghiệm thu, đánh giá
+Thấy phân công nội bộ, nhà cung cấp, giá nhập, biên lợi nhuận
+Khán giả
+member
+Tìm sự kiện, giữ chỗ 10 phút, thanh toán, nhận vé QR, xem lịch sử, yêu cầu hoàn vé, đánh giá
+Thấy dữ liệu nội bộ bất kỳ
+Nhân viên tổ chức
+employee
+Tiếp nhận yêu cầu, sàng lọc, khảo sát địa điểm, lập kế hoạch, gửi duyệt, gửi khách, phân công triển khai, hỏi giá và nhập báo giá nhà cung cấp, so sánh, tạo đơn mua hàng, xác nhận đủ điều kiện mở bán, chỉ huy ngày diễn, nghiệm thu
+Tự duyệt kế hoạch hoặc đơn mua hàng của mình, đăng bài bán vé, nhập hóa đơn, thanh toán
+Nhân viên bán vé
+sales
+Đăng bài bán vé, đặt lịch mở và đóng bán, quản lý kho vé, theo dõi doanh thu vé, hoàn và đổi vé, vé đoàn, cảnh báo bán chậm
+Lập kế hoạch, báo giá, hợp đồng, mua hàng, đăng bài khi sự kiện chưa đủ điều kiện mở bán
+Quản lý
+manager
+Duyệt kế hoạch, duyệt đơn mua hàng, duyệt thanh toán nhà cung cấp, duyệt bảng đối soát, duyệt quỹ khẩn cấp, xác nhận văn bản pháp lý, duyệt điều kiện bật mô hình B
+Duyệt chứng từ do chính mình tạo
+Kế toán
+accountant
+Xác nhận cọc, kiểm tra ngân sách đơn mua hàng, nhập hóa đơn nhà cung cấp, đối soát, thanh toán, đối soát vé, quyết toán lãi lỗ, xác nhận cách xuất hóa đơn
+Duyệt thanh toán do chính mình lập
+Nhân sự
+hr
+Lập lịch ca, phân công nhân sự trực, giám sát điểm danh khuôn mặt
+Duyệt nghiệp vụ kinh doanh
+Quản trị kinh doanh
+bizadmin
+Quản lý danh mục: địa điểm, thiết bị, dịch vụ, nhà cung cấp, bảng giá kỹ thuật; xem AI Insights
+Duyệt kế hoạch, hợp đồng, thanh toán
+Quản trị hệ thống
+admin
+Tài khoản, phân quyền, đặt lại mật khẩu, nhật ký hệ thống
+Mọi việc duyệt nghiệp vụ
+Nhà cung cấp có tài khoản riêng. Quản trị kinh doanh tạo tài khoản cho từng nhà cung cấp trong danh mục. Nhà cung cấp đăng nhập để xem yêu cầu hỏi giá gửi cho mình, tự nhập báo giá và cập nhật tiến độ giao hàng; không thấy báo giá của nhà cung cấp khác, không thấy kế hoạch, giá bán cho khách hay dữ liệu sự kiện khác (backend lọc theo mã nhà cung cấp của tài khoản). Nhân viên tổ chức vẫn có thể nhập hộ khi nhà cung cấp trả lời qua điện thoại hoặc Zalo, và ghi rõ người nhập. Kế toán nhập hóa đơn. Pháp chế không phải vai trò: văn bản chấp thuận do Nhân viên tổ chức tải lên, Quản lý xác nhận. Production là nhà cung cấp. Trưởng ca là một chức danh trong lịch ca, không phải vai trò.
+Đã bỏ. Giám đốc điều hành và ngưỡng 100.000.000đ. Mọi chứng từ chỉ có một cấp duyệt là Quản lý. Lương và bảng lương không nằm trong đợt triển khai này.
+3. Mô hình dữ liệu
+Cần thêm khoảng 20 model Mongoose, tên đặt tiếng Anh theo code hiện có, nhãn hiển thị tiếng Việt. Tiền lưu bằng số nguyên đồng, không dùng số thập phân. Mọi model có createdBy, createdAt, updatedAt.
+Nhóm
+Model
+Trường chính
+Ghi chú
+Yêu cầu
+EventRequest
+clientId, type, expectedAudience, budget, date, area, venueHint, freeText, parsedFields[{field, value, status, sourceText, locked}], status
+parsedFields là bảng đọc hiểu; trường đã khóa thì AI không ghi đè
+Sự kiện
+Event
+requestId, name, type, venueId, date, status, isOwnProduction, ticketModel (A, B, C), modelLockedAt, ownerStaffId
+isOwnProduction là cờ cấu hình để bật mô hình C
+Kế hoạch
+Plan
+eventId, version, timeline, ticketTiers, financialPlan, status, aiFeasibility (bản chụp), visibleToClient
+Mỗi lần gửi duyệt tăng version; bản đã duyệt không sửa được
+Kế hoạch
+PlanItem
+planId, parentId, name, estimatedCost, leaderId, assigneeIds, progress, risk, planB
+Cây hạng mục công việc; leaderId, assigneeIds, planB chỉ nội bộ
+Hợp đồng
+Quotation
+planId, lines[{item, amount}], total, techCost, feeOrCommission
+Gửi cho khách; không chứa giá nhập
+Hợp đồng
+Contract
+eventId, quotationId, ticketModel, fixedFee hoặc commissionRate, deposit, signedAt, signedBy, status
+Mô hình khóa khi signedAt có giá trị
+Danh mục
+Supplier, Venue, Equipment, Service, TechPriceList
+Supplier: tên, mã số thuế, liên hệ, loại dịch vụ, điểm đánh giá
+TechPriceList là nguồn số cho chi phí kỹ thuật, có ngày cập nhật
+Mua sắm
+PurchaseRequest, Rfq, SupplierQuote, PurchaseOrder, GoodsReceipt, SupplierInvoice, PaymentRequest
+Rfq: danh sách nhà cung cấp mời, hạn trả lời, điều kiện (chất lượng, đóng gói, thanh toán, giao hàng); SupplierQuote: rfqId, supplierId, lines, điều kiện, enteredBy
+Chứng từ sau sinh bằng nút "Chép" từ chứng từ trước
+Bán vé
+TicketListing, Ticket, TicketOrder
+TicketListing: eventId, tiers[{name, price, quantity, openAt, closeAt}], status; Ticket: code QR duy nhất, tierId, orderId, status (giữ chỗ, đã trả tiền, đã dùng, đã hoàn)
+Một kho vé cho mọi mô hình
+Tiền
+PaymentAccount, ModelBCondition, LedgerEntry, Settlement
+PaymentAccount: eventId, ownerType (khách hoặc Lumina), accountRef, isEscrow; ModelBCondition: 7 dòng điều kiện, mỗi dòng có trạng thái, file, người xác nhận; LedgerEntry: eventId, type, amount, direction, accountId, refType, refId
+LedgerEntry chỉ thêm, không sửa, không xóa; đảo bút toán bằng dòng mới
+Vận hành
+LegalDocument, Roster, Incident, EmergencyFundRequest
+LegalDocument: eventId, loại, file, confirmedBy
+Điểm danh khuôn mặt dùng model hiện có
+Hệ thống
+AuditLog
+actorId, action, entity, entityId, oldValue, newValue, reason, at
+Ghi tự động mỗi lần đổi trạng thái, sửa tiền, đổi mô hình
+4. Vòng đời sự kiện và cổng kiểm soát
+Sự kiện đi qua 10 giai đoạn, mỗi giai đoạn có một cổng; chưa đủ điều kiện cổng thì backend từ chối chuyển trạng thái. Khách phải duyệt kế hoạch chi tiết rồi mới ký hợp đồng, nên kế hoạch nằm trước hợp đồng (khác thứ tự trong bảng 10 giai đoạn ban đầu). Bán vé chạy song song nên không phải một trạng thái của sự kiện, mà là TicketListing.status riêng.
+Trạng thái Event.status, theo thứ tự:
+1. REQUESTED (đã tiếp nhận), SCREENED (đã sàng lọc đạt), REJECTED (không nhận).
+2. PLAN_DRAFT, PLAN_PENDING_MANAGER, PLAN_APPROVED_INTERNAL, PLAN_SENT_CLIENT.
+3. CLIENT_APPROVED (khách đã duyệt, đã ký, đã cọc), rồi EXECUTING (phân công, mua hàng, chuẩn bị).
+4. READY (qua cổng D-1), ONGOING (ngày diễn), COMPLETED, SETTLEMENT, CLOSED. Đường phụ: CANCELLED.
+Sự kiện Lumina tự sản xuất (isOwnProduction) bỏ bước gửi khách, hợp đồng và cọc: sau PLAN_APPROVED_INTERNAL đi thẳng sang EXECUTING.
+Giai đoạn
+Phụ trách
+Phối hợp
+Cổng để qua
+0. Tiếp nhận
+Nhân viên tổ chức (được phân công theo từng yêu cầu)
+
+Đủ thông tin tối thiểu, ngày hợp lệ (không ở quá khứ)
+1. Sàng lọc khả thi
+Nhân viên tổ chức
+AI chạy kiểm tra nhanh
+Đạt địa điểm (lịch trống, sức chứa), nghệ sĩ, ngân sách, thời gian xin phép; không đạt thì báo khách không nhận
+2. Kế hoạch chi tiết và duyệt nội bộ
+Nhân viên tổ chức (kể cả hạng vé, giá vé, mô hình bán vé)
+Quản lý duyệt; AI tự chạy khi bấm Gửi duyệt
+Quản lý duyệt, ngân sách được khóa
+3. Khách duyệt, hợp đồng, đặt cọc
+Nhân viên tổ chức (làm việc với khách)
+Kế toán xác nhận cọc
+Khách bấm Duyệt, đã ký, đã cọc, đã chốt mô hình bán vé và người bán
+4. Pháp lý (song song từ 3 đến 5)
+Nhân viên tổ chức tải văn bản
+Quản lý xác nhận
+Có văn bản chấp thuận trước khi thi công lớn và trước khi mở bán
+5. Mở bán
+Nhân viên bán vé (đăng bài, lịch, đợt bán theo cấu hình đã duyệt)
+Nhân viên tổ chức xác nhận "đủ điều kiện mở bán"
+Đủ điều kiện mở bán (mục 8)
+5b. Bán vé và theo dõi (song song 5 đến 9)
+Nhân viên bán vé (doanh thu, tiến độ, hoàn đổi, vé đoàn, cảnh báo bán chậm)
+Báo cáo định kỳ cho Nhân viên tổ chức
+Không có cổng; có ngưỡng cảnh báo cấu hình được
+6. Sản xuất và chuẩn bị
+Nhân viên tổ chức (điều phối, hỏi giá, mua hàng)
+Nhà cung cấp (tự nhập báo giá, tiến độ giao), Nhân sự (lịch ca), Kế toán, Quản lý duyệt đơn
+Checklist D-7 đủ
+7. Lắp dựng và tổng duyệt
+Nhân viên tổ chức
+Nhà cung cấp
+Checklist D-1, nghiệm thu an toàn
+8. Ngày diễn
+Nhân viên tổ chức (chỉ huy hiện trường)
+Trưởng ca, nhân sự thời vụ; Nhân viên bán vé hỗ trợ vé cổng
+Quyết định Go/No-go giờ G
+9. Hậu kỳ
+Nhân viên tổ chức (nghiệm thu, báo cáo cho khách)
+Kế toán (đối soát, quyết toán); Nhân viên bán vé chốt doanh thu vé và hoàn vé còn lại; Quản lý duyệt
+Đóng sự kiện
+Sơ đồ vẽ sẵn 5 hình cho toàn bộ luồng này nằm ở trang Quy Trình Tổ Chức Sự Kiện; code phải khớp với sơ đồ đó.
+5. Phân hệ 1: màn hình tạo yêu cầu
+Khách điền biểu mẫu trước, AI đọc thêm phần ghi chú sau cùng, nên màn hình có 3 khối từ trên xuống: biểu mẫu, bảng đọc hiểu, rồi ô yêu cầu thêm kèm nút Phân tích bằng AI. Khách có thể tự gửi yêu cầu mà không cần bấm AI.
+Khối 1: biểu mẫu (trên cùng). Loại hình (5 loại chỉ nhạc hội và sự kiện bán vé), số khán giả dự kiến, ngày tổ chức (hiện thứ trong tuần và âm lịch), khu vực ưu tiên, địa điểm cụ thể (không bắt buộc), ngân sách, hạng vé và giá dự kiến, mô hình bán vé mong muốn (tự bán, nhờ Lumina bán, chưa chọn), nhu cầu kỹ thuật đánh dấu ô (sân khấu, âm thanh, ánh sáng, màn LED, điện và máy phát, an ninh). Thông tin liên hệ tách 4 ô riêng: họ tên người đại diện, số điện thoại, tên công ty, email, thêm mã số thuế. Không được điền tên công ty vào ô họ tên.
+Khối 2: bảng đọc hiểu (ở giữa). Mỗi dòng là một trường: tên trường, giá trị AI hiểu, trạng thái (Đã hiểu, Cần hỏi), đoạn gốc trong câu, nút Khóa. Trường đã khóa hoặc khách đã sửa tay thì AI không ghi đè khi phân tích lại. Trường thiếu thì hiện "Cần hỏi", không tự điền.
+Khối 3: ô yêu cầu thêm và Phân tích bằng AI (dưới cùng). Khách gõ thêm yêu cầu bằng lời. Khi bấm nút, AI trích thông tin từ ghi chú, cập nhật bảng đọc hiểu, rồi hệ thống chạy các kiểm tra bên dưới và hiện kết quả.
+Kết quả phân tích, mỗi mục do code tính:
+1. Chi phí kỹ thuật. Hiện ngay khi khách đánh dấu một hạng mục, không cần bấm AI. Số tiền lấy từ TechPriceList, số lượng theo quy tắc có sẵn (ví dụ diện tích màn LED theo sức chứa). Ghi rõ nguồn và ngày cập nhật giá. Có tổng chi phí kỹ thuật.
+2. Gợi ý địa điểm. Lọc Venue theo khu vực, sức chứa lớn hơn hoặc bằng số khán giả và lịch trống (tính từ các sự kiện đã có trong hệ thống). Mỗi gợi ý liệt kê điều kiện đạt hay không đạt. Không có địa điểm phù hợp thì ghi "Chưa có địa điểm phù hợp trong danh mục". Khu vực kết quả phải đúng khu vực khách nhập.
+3. Xung đột lịch, ba mức. Cùng địa điểm cùng ngày: chặn, không cho chọn. Cùng ngày khác địa điểm: cảnh báo (tranh thiết bị, kỹ thuật viên, khán giả). Cùng địa điểm ngày liền kề (trước hoặc sau 1 ngày): lưu ý thời gian dựng và tháo sân khấu. Danh sách sự kiện loại trùng theo eventId, số cảnh báo phải bằng số dòng liệt kê. Chưa có sự kiện nào thì ghi "Chưa có sự kiện nào trong hệ thống", không ghi là an toàn.
+4. Doanh thu và hòa vốn. Doanh thu dự kiến bằng tổng (giá vé nhân số lượng) của các hạng vé. Số vé cần bán để hòa vốn bằng tổng chi phí chia giá vé trung bình. Hiện chuẩn khi khách có nhập hạng vé và giá, không thì "Chưa đủ dữ liệu".
+5. Lời giải thích. Gemini viết 2 đến 3 câu từ các kết quả trên, không thêm số mới.
+Các lỗi phải tránh (thấy ở bản thử hiện tại):
+• Dự toán chia theo tỷ lệ cố định (50, 20, 15, 10, 5 phần trăm) do AI đặt: bỏ, thay bằng số tính từ bảng giá.
+• Tổng phương án bằng đúng ngân sách khách nhập: không ép cho khớp, hiển thị chênh lệch thật.
+• Loại hình, khu vực, ngày ở các khối phải cùng một nguồn dữ liệu (đã gặp: biểu mẫu ghi đám cưới Quận 12, phần sau ghi Concert Tân Bình).
+• Cảnh báo trùng sự kiện lặp cùng một dòng nhiều lần.
+Quyền xem. Tên sự kiện của khách khác là dữ liệu nội bộ. Khách chỉ thấy "ngày này địa điểm đã có lịch" hoặc "còn trống"; Nhân viên tổ chức mới thấy tên sự kiện và địa điểm cụ thể.
+6. Phân hệ 2: kế hoạch chi tiết và duyệt
+Khách chỉ duyệt được khi đã thấy kế hoạch chi tiết, và chỉ sau khi khách duyệt hệ thống mới mở khóa phân công, mua hàng và chi tiền. Đây là quy tắc quan trọng nhất của phân hệ này.
+Nội dung bắt buộc của một kế hoạch (thiếu mục nào thì không cho bấm Gửi duyệt):
+1. Cây hạng mục công việc (PlanItem): sân khấu, âm thanh, ánh sáng, cát-xé nghệ sĩ, truyền thông, an ninh, dựng và tháo; mỗi nhánh có mục con, rủi ro và phương án dự phòng.
+2. Dự toán từng hạng mục, có tổng.
+3. Thời gian và địa điểm cụ thể.
+4. Hạng vé, giá vé, số lượng; doanh thu dự kiến và số vé hòa vốn do code tính.
+5. Mô hình bán vé (A, B) và dòng tiền: ai thu tiền vé, vào tài khoản nào, Lumina nhận gì.
+Luồng trạng thái kế hoạch. Bản nháp, chờ Quản lý duyệt, cần chỉnh sửa, đã duyệt nội bộ, đã gửi khách, khách yêu cầu chỉnh, khách đã duyệt.
+• Khi Nhân viên tổ chức bấm Gửi duyệt, hệ thống tự chạy AI kiểm tra tính khả thi và đính kết quả vào kế hoạch. Quản lý xem kế hoạch cùng kết quả đó rồi Duyệt hoặc Trả lại (bắt buộc ghi lý do).
+• Kiểm tra khả thi chỉ dùng dữ liệu thật: thời tiết (chỉ khi sự kiện cách hôm nay không quá 7 ngày), quy luật giao thông khu vực, lịch sử bán vé nội bộ, xung đột lịch sự kiện, ngày lễ Việt Nam (chỉ ghi chú), thứ trong tuần, và với mô hình B thêm mức bán vé cần đạt để hòa vốn. Điểm là trung bình có trọng số của những yếu tố có dữ liệu, hiện dạng "X trên Y yếu tố". Không dùng dữ liệu độ tuổi hay dân số theo quận vì chưa có nguồn đáng tin.
+• Sau khi Quản lý duyệt, Nhân viên tổ chức bấm Gửi khách. Khách có 3 lựa chọn: Duyệt, Yêu cầu chỉnh (ghi nội dung), Từ chối. Khách yêu cầu chỉnh thì kế hoạch quay về Nhân viên tổ chức, sửa xong phải qua Quản lý duyệt lại trước khi gửi khách lần nữa.
+• Khách bấm Duyệt rồi ký hợp đồng điện tử và đặt cọc. Kế toán xác nhận đã nhận cọc thì sự kiện sang CLIENT_APPROVED và mô hình bán vé bị khóa.
+• Không được nhảy từ tiếp nhận sang phân công. Backend từ chối mọi hành động phân công, tạo yêu cầu mua hàng, chi tiền nếu sự kiện chưa ở CLIENT_APPROVED (trừ sự kiện Lumina tự sản xuất, chỉ cần PLAN_APPROVED_INTERNAL).
+Tách góc nhìn khách và nội bộ. Cùng một kế hoạch, hai góc nhìn, chặn ở resolver:
+
+Khách thấy
+Chỉ nội bộ thấy
+Nội dung
+Tổng quan sự kiện, bảng giá chi tiết theo hạng mục, mô hình bán và dòng tiền, tiến độ chung, kết quả bàn giao, báo cáo
+Phân công trưởng nhóm, đầu việc con, nhà cung cấp được chọn, giá nhập, biên lợi nhuận, kết quả AI chi tiết, phương án dự phòng
+Việc làm được
+Tạo yêu cầu, xem kế hoạch và báo giá, duyệt hay yêu cầu chỉnh, ký hợp đồng, đặt cọc, xem báo cáo, nghiệm thu
+Lập kế hoạch, phân công, giám sát, chọn nhà cung cấp, quyết toán
+• Truy vấn của khách chỉ trả về nhóm trường dành cho khách (visibleToClient), khách chỉ xem được yêu cầu và kế hoạch của chính mình.
+• "Tiến độ chung" là con số tổng hợp từ tiến độ nội bộ (ví dụ "Chuẩn bị 60%"), không lộ từng đầu việc.
+7. Phân hệ 3: mua sắm và nhà cung cấp
+Mỗi nhà cung cấp có tài khoản riêng: nhân viên nội bộ gửi hỏi giá, nhà cung cấp tự đăng nhập trả giá (nếu họ trả lời qua điện thoại hoặc Zalo thì nhân viên nhập hộ), theo mô hình ERP mẫu (mỗi bước sau được sinh từ bước trước bằng nút "Chép"). Chỉ bắt đầu khi sự kiện đã ở CLIENT_APPROVED.
+Chuỗi chứng từ:
+1. Yêu cầu mua hàng (Nhân viên tổ chức): hạng mục chép từ cây hạng mục của kế hoạch, số lượng, lý do. Không được vượt dự toán của hạng mục đó trong kế hoạch.
+2. Hỏi giá (Nhân viên tổ chức): chép hạng mục từ yêu cầu mua hàng; chọn nhiều nhà cung cấp từ danh mục; thẻ Điều kiện chọn từ danh sách cài sẵn (chất lượng, đóng gói, phương thức thanh toán, điều kiện giao hàng); đặt hạn trả lời; nút In thư hỏi giá cho từng nhà cung cấp.
+3. Báo giá nhà cung cấp (nhà cung cấp tự nhập bằng tài khoản của mình, hoặc Nhân viên tổ chức nhập hộ): mỗi nhà cung cấp một bản chép từ hỏi giá, chỉ điền giá và điều kiện của họ, gửi lên là khóa, muốn sửa phải mở lại qua Nhân viên tổ chức. Ghi enteredBy, ngày nhận.
+4. So sánh báo giá (Nhân viên tổ chức): chọn số hỏi giá, hệ thống tải các báo giá lên bảng so sánh. Mỗi cột là một nhà cung cấp, mỗi hàng là một hạng mục, có tổng tiền và các điều kiện. Ô giá thấp nhất tô nổi. Nhà cung cấp chưa trả lời hiện "Chưa trả lời". Bảng vẫn dùng được khi chỉ có một phần nhà cung cấp trả lời. Chọn nhà cung cấp không phải giá thấp nhất thì bắt buộc ghi lý do.
+5. Đơn mua hàng: chọn dòng báo giá rồi bấm "Tạo đơn hàng" (chép toàn bộ). Kiểm tra ngân sách: Kế toán xác nhận đơn nằm trong ngân sách kế hoạch, rồi Quản lý duyệt. Giá vượt dự toán thì quay lại chỉnh kế hoạch (nếu đổi giá bán cho khách thì phải qua duyệt lại) hoặc hỏi giá lại.
+6. Nhận hàng (Nhân viên tổ chức): chọn nhà cung cấp và số đơn, bấm Tìm, hạng mục tự tải xuống. Ghi số thực nhận, cập nhật tiến độ giao hàng và checklist D-7, D-1. Nghiệm thu không đạt thì ghi yêu cầu nhà cung cấp sửa rồi nghiệm thu lại.
+7. Hóa đơn nhà cung cấp (Kế toán): nhập hóa đơn, đối soát với đơn mua hàng và biên bản nhận hàng; lệch thì chặn và báo.
+8. Đề nghị thanh toán (Kế toán lập): chọn nhà cung cấp, bấm Lấy hóa đơn để tải công nợ, nhập số tiền. Chuyển duyệt cho Quản lý (hệ thống gửi thông báo); Quản lý duyệt xong Kế toán mới được chi. Không chi quá số còn nợ trên hóa đơn. Tài khoản nhận tiền lấy tự động từ hồ sơ nhà cung cấp (mỗi nhà cung cấp một tài khoản ngân hàng riêng), không cho gõ tay lúc lập đề nghị; tên chủ tài khoản phải khớp tên pháp lý trên hóa đơn, lệch thì chặn.
+Nhắc nhà cung cấp chưa trả lời. Mỗi nhà cung cấp trong một hỏi giá có trạng thái: Đã gửi, Đã nhập báo giá, Quá hạn. Một tác vụ định kỳ so hạn trả lời với giờ hiện tại và nhắc Nhân viên tổ chức qua thông báo trong hệ thống (số ngày nhắc là tham số). Nhân viên tổ chức gọi lại, gia hạn hoặc mời thêm nhà cung cấp khác.
+Danh mục nhà cung cấp. Quản trị kinh doanh thêm, sửa, ngưng dùng; mỗi nhà cung cấp có hồ sơ riêng gồm tên pháp lý, mã số thuế, người liên hệ, kênh liên lạc (email, điện thoại hoặc Zalo), tài khoản ngân hàng nhận tiền (tên chủ tài khoản, số tài khoản, ngân hàng), điểm đánh giá chất lượng và theo dõi giao đúng hạn. Đổi tài khoản ngân hàng của nhà cung cấp phải ghi lý do, Quản trị kinh doanh sửa và Kế toán xác nhận lại (hai người khác nhau) để tránh chuyển nhầm hoặc bị lừa đổi số tài khoản; mọi lần đổi đều ghi nhật ký. Nhà cung cấp tự xem và sửa hồ sơ liên hệ của mình, riêng tài khoản ngân hàng thì chỉ đổi theo quy trình trên, không tự đổi trực tiếp. Nhà cung cấp đã ngưng dùng không được chọn khi hỏi giá mới.
+8. Phân hệ 4: bán vé và mô hình tài chính
+Một sự kiện chỉ có một mô hình bán vé, chọn ở Giai đoạn 2 (lập kế hoạch) và khóa sau khi hợp đồng ký. Muốn đổi phải ghi lý do và có Quản lý duyệt. Dù mô hình nào, tồn kho vé chỉ có một nguồn duy nhất trong hệ thống.
+
+Mô hình A: Khách tự bán
+Mô hình B: Lumina bán hộ
+Mô hình C: Lumina tự bán
+Ai bán, ai thu tiền
+Khách (pháp nhân hoặc hộ kinh doanh có mã số thuế) bán và thu vào tài khoản của khách
+Lumina bán và thu vào tài khoản thu hộ riêng
+Lumina bán và thu vào tài khoản của Lumina
+Lumina được gì
+Phí hệ thống và phí dịch vụ, tính theo hợp đồng
+Hoa hồng trên số vé bán được (có thể thêm tùy chọn bao doanh thu cố định, xem mục 13)
+Toàn bộ doanh thu, tự chịu lãi lỗ
+Điều kiện bật
+Khách nhập đủ thông tin pháp lý
+7 điều kiện bên dưới
+Sự kiện có cờ "Lumina tự sản xuất"
+Đối soát
+Khách xem báo cáo bán vé, Lumina đối chiếu số lượng với phí
+Bắt buộc, theo kỳ, có sổ cái
+Nội bộ, kế toán xem
+Hóa đơn
+Khách xuất hóa đơn vé
+Bên xuất hóa đơn ghi rõ theo thỏa thuận, kế toán xác nhận
+Lumina xuất
+8.1. Bảy điều kiện để bật mô hình B
+Nút chọn mô hình B bị khóa ở backend cho đến khi cả 7 mục đều đạt. Giao diện hiện từng điều kiện với trạng thái Đạt hoặc Chưa đạt, kèm tệp đính kèm nếu có.
+1. Đã tải lên hợp đồng đại lý bán vé.
+2. Đã ghi nhận quỹ hoàn tiền hoặc bảo lãnh (mức do Kế toán và Quản lý quyết định, lưu như tham số cấu hình).
+3. Có tài khoản thu riêng, tách khỏi tài khoản vận hành.
+4. Kế toán đã xác nhận bên xuất hóa đơn.
+5. Hồ sơ bên bán đầy đủ (tên pháp lý, mã số thuế, người đại diện).
+6. Đã thỏa thuận ai làm thủ tục xin giấy phép biểu diễn.
+7. Quản lý và Kế toán cùng duyệt, có ghi lý do.
+8.2. Vận hành tiền của mô hình B
+• Sổ cái: mỗi lần có tiền vào, hoàn vé, phí, chi trả là một dòng mới. Chỉ thêm, không sửa, không xóa. Sai thì ghi dòng điều chỉnh có lý do.
+• Màn hình đối soát: chọn sự kiện và kỳ, hiện số vé bán, tiền thu theo cổng thanh toán, hoàn, hoa hồng, số còn giữ hộ. Số liệu do code tính. AI chỉ giải thích chênh lệch khi được hỏi.
+• Chi trả cho khách: sau ngày diễn. Có thể ứng một phần có điều kiện (tỷ lệ cấu hình, có Quản lý duyệt và có bảo lãnh). Không tự động chi.
+• Hủy sự kiện: hoàn tiền người mua từ số tiền đang giữ hộ. Nếu thiếu thì phần thiếu ghi thành khoản phải thu từ khách.
+• Cổng thanh toán: mỗi sự kiện gắn một tài khoản thu. Với A là tài khoản của khách, với B là tài khoản thu hộ, với C là tài khoản Lumina. Màn hình thanh toán của khán giả hiện tên bên thu để họ biết tiền đi đâu.
+8.3. Đăng bán và giữ chỗ
+• Nhân viên bán vé tạo loại vé, số lượng, giá, và đặt ngày giờ mở bán (có thể hẹn giờ). Tổng số vé không vượt sức chứa địa điểm.
+• Chỉ mở bán khi sự kiện đã ở trạng thái CLIENT_APPROVED trở lên và pháp lý đạt (xem mục 10).
+• Giữ chỗ 10 phút khi khán giả vào thanh toán, hết hạn thì trả chỗ về kho.
+• Bán vé chạy song song với giai đoạn 6 và 7, không chờ nhau.
+9. Phân hệ 5: ngày diễn và hậu kỳ
+9.1. Ngày diễn
+• Vào cổng: nhân viên quét mã QR vé bằng camera. Mỗi vé chỉ vào một lần, quét lại báo "Vé đã sử dụng" kèm giờ vào lần đầu.
+• Chấm công nhân sự: nhân viên điểm danh bằng nhận diện khuôn mặt. Nếu nhận diện lỗi thì cho phép điểm danh tay kèm lý do để Nhân sự xem lại.
+• Sự cố: nhân viên ghi sự cố (loại, mô tả, giờ, ảnh nếu có). Quản lý nhận thông báo tức thì qua Socket.io.
+• Quỹ khẩn cấp: khi cần chi gấp, nhân viên tạo đề nghị chi, Quản lý duyệt, Kế toán ghi nhận. Không có ngoại lệ tự duyệt.
+• Go/No-go giờ G: Quản lý xem danh sách kiểm tra cuối (an ninh, âm thanh, ánh sáng, cổng soát vé, y tế) rồi bấm Cho diễn hoặc Hoãn kèm lý do. Hệ thống không cho chuyển sang ONGOING nếu chưa có quyết định này.
+9.2. Hậu kỳ
+1. Bàn giao mặt bằng: nhân viên tổ chức xác nhận đã dọn dẹp và trả địa điểm, có ảnh.
+2. Nghiệm thu nhà cung cấp: nhân viên nội bộ đánh dấu từng nhà cung cấp Đạt hoặc Chưa đạt, ghi nhận xét. Chỉ nhà cung cấp Đạt mới đi tiếp sang thanh toán (đề nghị thanh toán, Quản lý duyệt, Kế toán chi).
+3. Quyết toán: Kế toán đối chiếu doanh thu bán vé, chi phí thực tế và ngân sách đã duyệt. Với mô hình B, chi trả cho khách chỉ sau bước này.
+4. Khảo sát khán giả: gửi biểu mẫu ngắn sau sự kiện. Chỉ thống kê trên số phản hồi thật.
+5. Bài học kinh nghiệm bằng AI: hệ thống đưa số liệu thật (số vé bán, tỷ lệ vào cổng, chi phí so với kế hoạch, sự cố, điểm khảo sát) cho AI để viết nhận xét. AI so sánh với mục tiêu ban đầu của khách. Thiếu dữ liệu thì ghi "Chưa đủ dữ liệu", không bịa số.
+6. Đóng sự kiện: Quản lý đóng khi quyết toán xong, trạng thái chuyển CLOSED.
+10. Quy tắc chặn ở backend
+Tất cả quy tắc dưới đây phải kiểm tra trong resolver GraphQL. Ẩn nút ở giao diện chỉ là phần phụ, không được coi là bảo vệ. Khi chặn, trả lỗi tiếng Việt nói rõ thiếu gì.
+#
+Quy tắc
+Chặn khi
+1
+Quyền theo vai trò
+Vai trò không nằm trong danh sách cho phép của thao tác
+2
+Người tạo không tự duyệt
+Người duyệt trùng người lập kế hoạch, đơn mua, đề nghị thanh toán
+3
+Chỉ Quản lý duyệt
+Vai trò khác Quản lý cố duyệt kế hoạch, đơn mua, thanh toán, quỹ khẩn cấp
+4
+AI không duyệt
+Mọi thao tác duyệt phải do tài khoản người thật gọi
+5
+Không nhảy bước trạng thái
+Chuyển trạng thái ngoài ma trận cho phép (ví dụ PLAN_DRAFT sang EXECUTING)
+6
+Không triển khai khi khách chưa duyệt
+Phân công, tạo đơn mua, mở bán khi chưa CLIENT_APPROVED
+7
+Khóa mô hình bán vé
+Đổi mô hình sau khi ký hợp đồng mà thiếu lý do hoặc người duyệt
+8
+Điều kiện bật mô hình B
+Chọn B khi 7 điều kiện chưa đạt đủ
+9
+Mô hình C
+Chọn C khi sự kiện chưa bật cờ "Lumina tự sản xuất"
+10
+Tổng vé không vượt sức chứa
+Tổng số lượng các loại vé lớn hơn sức chứa địa điểm
+11
+Góc nhìn khách
+Khách xem dữ liệu nội bộ (giá vốn, nhà cung cấp, lương) hoặc sự kiện của khách khác
+12
+Sổ cái chỉ thêm
+Sửa hoặc xóa dòng sổ cái đã ghi
+13
+Nhật ký thao tác
+Mọi lần duyệt, từ chối, đổi trạng thái, đổi mô hình đều ghi người, giờ, lý do. Không ghi được thì thao tác thất bại
+14
+Dữ liệu thật
+Kết quả AI hoặc kiểm tra khả thi chứa số không có nguồn. Thiếu thì ghi "Chưa đủ dữ liệu"
+15
+Giữ chỗ
+Giữ chỗ quá 10 phút mà chưa thanh toán thì tự nhả
+11. Thứ tự triển khai
+Làm theo đúng thứ tự. Xong bước nào thì chạy kiểm tra của bước đó rồi mới sang bước sau. Mỗi bước tự chạy được, không phụ thuộc giao diện bước sau.
+Bước
+Nội dung
+Sản phẩm
+Kiểm tra đạt
+1
+Nền tảng: 10 vai trò có tài khoản, phân quyền ở resolver, nhật ký thao tác, toàn bộ nhãn tiếng Việt
+Schema vai trò, middleware quyền, bảng audit
+Gọi sai vai trò bị chặn, mọi thao tác duyệt đều có nhật ký
+2
+Sự kiện và máy trạng thái 15 trạng thái, ma trận chuyển, các cổng chặn
+Model Event, hàm chuyển trạng thái duy nhất
+Không chuyển được ngoài ma trận, người tạo không tự duyệt được
+3
+Màn hình 1: biểu mẫu yêu cầu của khách (biểu mẫu trên đầu, bảng đọc hiểu ở giữa, tạo yêu cầu AI ở cuối)
+Form, báo giá sơ bộ theo thiết bị, kiểm tra trùng sự kiện
+Dữ liệu nhập khớp báo giá, không còn lệch loại sự kiện
+4
+Sàng lọc khả thi (thời tiết, giao thông, lịch sử vé, trùng sự kiện, ngày lễ, ngày trong tuần, hòa vốn)
+Hàm tính điểm "X trên Y yếu tố", nguồn và ngày cập nhật
+Thiếu dữ liệu hiện "Chưa đủ dữ liệu", Quản lý mới quyết định được
+5
+Kế hoạch chi tiết: WBS, dự toán từng khoản, thời gian, địa điểm, phân phối vé, dòng tiền; duyệt nội bộ
+Form kế hoạch, hàng chờ Quản lý
+Tổng kế hoạch không bị ép bằng ngân sách khách, không chia theo tỷ lệ cố định
+6
+Gửi khách duyệt: góc nhìn khách, hợp đồng, đặt cọc
+View khách, phản hồi chấp nhận, yêu cầu sửa
+Khách không thấy dữ liệu nội bộ, chưa duyệt thì không làm tiếp được
+7
+Mua sắm và nhà cung cấp: chuỗi 8 bước, tài khoản nhà cung cấp tự báo giá và chỉ thấy dữ liệu của mình
+Yêu cầu mua, hỏi giá, so sánh, đơn mua, nhận hàng, thanh toán
+Sao chép từ phiếu trước, ngân sách vượt thì bị chặn
+8
+Bán vé và mô hình A, B, C, sổ cái, đối soát
+Đăng bán, giữ chỗ, thanh toán, màn hình đối soát
+Không bán vượt sức chứa, không bật được B khi thiếu điều kiện
+9
+Ngày diễn: quét QR, khuôn mặt, sự cố, Go/No-go
+Màn hình cổng, danh sách kiểm tra
+Vé dùng rồi không vào lại, không Go thì không ONGOING
+10
+Hậu kỳ: nghiệm thu, quyết toán, khảo sát, bài học AI, đóng sự kiện
+Màn hình quyết toán, báo cáo
+Chi trả chỉ sau nghiệm thu Đạt, bài học dùng số thật
+12. Tiêu chí nghiệm thu và kịch bản kiểm thử
+Mỗi kịch bản ghi theo dạng: làm gì, kết quả đúng. Chỉ coi là xong khi cả bốn nhóm dưới đây đều đạt.
+12.1. Luồng chính (concert)
+1. Khách điền biểu mẫu concert ở Tân Bình. Kết quả: báo giá sơ bộ hiện đúng khoản thiết bị kỹ thuật, không lấy dữ liệu đám cưới.
+2. Nhập cùng một ngày giờ địa điểm với một sự kiện đã có. Kết quả: chỉ một cảnh báo trùng, không lặp. Khách không thấy tên sự kiện của khách khác.
+3. Nhân viên tổ chức lập kế hoạch chi tiết, gửi duyệt. Kết quả: người lập tự duyệt bị chặn, Quản lý duyệt được, trạng thái sang PLAN_APPROVED_INTERNAL.
+4. Gửi khách. Kết quả: khách thấy WBS, dự toán, thời gian, địa điểm, phân phối vé, dòng tiền; không thấy giá vốn hay nhà cung cấp. Khách chưa duyệt thì tạo đơn mua bị chặn.
+5. Khách duyệt, ký hợp đồng, đặt cọc. Kết quả: trạng thái EXECUTING, mô hình bán vé bị khóa.
+6. Chuỗi mua sắm đủ 8 bước. Kết quả: đơn mua được Kế toán kiểm ngân sách rồi Quản lý duyệt; thanh toán chỉ sau nghiệm thu Đạt.
+7. Mở bán vé, giữ chỗ, thanh toán, vào cổng. Kết quả: không bán vượt sức chứa, giữ chỗ hết 10 phút tự nhả, vé dùng rồi không vào lại.
+8. Hậu kỳ và đóng sự kiện. Kết quả: bài học AI chỉ dùng số thật, thiếu dữ liệu thì ghi rõ.
+12.2. Ba mô hình bán vé
+• A: khách nhập thông tin pháp lý, bán vé vào tài khoản khách, Lumina chỉ thấy số để tính phí.
+• B: thiếu một trong 7 điều kiện thì không bật được; đủ thì bật được khi cả Quản lý và Kế toán duyệt. Hủy sự kiện thì hoàn tiền đúng từ số đang giữ, thiếu ghi thành khoản phải thu.
+• C: chỉ chọn được khi sự kiện là do Lumina tự sản xuất.
+12.3. Góp ý của giảng viên
+• Dòng tiền: mỗi sự kiện nói rõ ai thu tiền, vào tài khoản nào, có màn hình đối soát.
+• Kế hoạch chi tiết gửi khách duyệt trước khi ký hợp đồng và triển khai.
+• Tách góc nhìn khách và nội bộ hoàn toàn ở backend.
+12.4. Lỗi hiện tại phải hết
+• Không còn chia ngân sách cố định 50, 20, 15, 10, 5 phần trăm.
+• Tổng kế hoạch không bị ép bằng ngân sách khách.
+• Bảng báo giá khớp biểu mẫu (hết lệch đám cưới Quận 12 với concert Tân Bình).
+• Cảnh báo trùng sự kiện chỉ hiện một lần.
+• Tên công ty nằm đúng ô tên công ty, không nằm ở ô người đại diện.
+13. Việc cần bạn quyết định
+AI lập trình đang tạm làm theo cột "Mặc định trong tài liệu". Bạn đổi thì sửa đúng dòng đó.
+#
+Vấn đề
+Mặc định trong tài liệu
+1
+Ai duyệt kế hoạch nội bộ: Quản lý hay Quản trị kinh doanh (trước đây bạn có nói busadmin) busadmin là quản lí duy nhất
+Quản lý, là người duyệt duy nhất
+2
+Có thêm tùy chọn "bán cái" (Lumina bao doanh thu cố định cho khách, tự chịu lãi lỗ, phần giảng viên nêu) vào mô hình B không
+Chưa làm, chỉ chia hoa hồng. Nếu thêm thì cần thêm màn hình hòa vốn: doanh thu hòa vốn bằng tiền bao cộng chi phí
+3
+Đổi thứ tự: kế hoạch chi tiết và khách duyệt đứng trước hợp đồng (khác bảng 10 giai đoạn ban đầu của bạn)
+Đổi thứ tự theo góp ý giảng viên
+4
+"Quản lý sự kiện" trong bảng của bạn có phải là Nhân viên tổ chức
+Đúng, dùng một vai trò Nhân viên tổ chức
+5
+Mức quỹ hoàn tiền hoặc bảo lãnh và tỷ lệ ứng trước khi chi trả cho khách (mô hình B)
+Để thành tham số cấu hình, chốt với kế toán. Không gán số cứng trong code
+6
+Yêu cầu mã số thuế và tư cách pháp lý của bên bán vé
+Yêu cầu. Nên hỏi giảng viên hoặc kế toán để chốt quy định đúng
+7
+Việc đã bỏ: Giám đốc điều hành, ngưỡng 100 triệu, bảng lương
+Quản lý gánh việc duyệt. Bảng lương ngoài phạm vi đợt này

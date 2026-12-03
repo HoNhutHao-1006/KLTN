@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { API_URL } from '../../api/config';
+import { createAppSocket } from '../../api/config';
+import { normalizeRole } from '../../utils/roleUtils';
+import SeatMap3D from './SeatMap3D';
+import ConcertStadium2DSeatingMap from './ConcertStadium2DSeatingMap';
 
 function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
   const [hov, setHov] = useState(null);
@@ -41,7 +44,8 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
         <h2 style={{ fontFamily:'Outfit', fontWeight:900, fontSize:'1.25rem', margin:0, color:'#fff', letterSpacing:4, textTransform:'uppercase' }}>SƠ ĐỒ KHU VỰC SÂN KHẤU</h2>
       </div>
 
-      <div style={{ maxWidth:780, margin:'0 auto', background:'#060610', borderRadius:'0 0 14px 14px', border:'1px solid rgba(0,160,255,0.12)', borderTop:'none', padding:'12px 14px 16px' }}>
+      <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
+        <div style={{ minWidth: 520, maxWidth:780, margin:'0 auto', background:'#060610', borderRadius:'0 0 14px 14px', border:'1px solid rgba(0,160,255,0.12)', borderTop:'none', padding:'12px 14px 16px' }}>
         {/* F&B */}
         <div style={{ border:'1px solid rgba(0,160,255,0.15)', borderRadius:6, padding:'6px', textAlign:'center', marginBottom:10, background:'rgba(0,160,255,0.03)' }}>
           <span style={{ ...cs, letterSpacing:2, fontSize:'0.5rem' }}>KHU VỰC F&B VÀ NHÀ TÀI TRỢ</span>
@@ -128,6 +132,7 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
           </div>
           <span style={{ ...cs, writingMode:'vertical-rl', fontSize:'0.35rem', letterSpacing:1, color:'rgba(100,180,255,0.3)' }}>ĐƯỜNG N12</span>
         </div>
+        </div>
       </div>
 
       {/* Legend */}
@@ -149,13 +154,116 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
   );
 }
 
-export default function SeatMapUI({ eventId, currentUser, onSeatHeld }) {
+export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
   const [zones, setZones] = useState([]);
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [holding, setHolding] = useState(false);
   const [activeZoneId, setActiveZoneId] = useState(null);
-  const [showOverview, setShowOverview] = useState(true);
+  const [viewMode, setViewMode] = useState('2D_OVERVIEW'); // '2D_OVERVIEW' | '2D_GRID' | '3D_VIEW'
+
+  const isConcert = (event?.title || '').toLowerCase().includes('anh trai') || 
+                    (event?.title || '').toLowerCase().includes('say hi') || 
+                    (event?.title || '').toLowerCase().includes('concert') || 
+                    (event?.title || '').toLowerCase().includes('kosmik') ||
+                    (event?.title || '').toLowerCase().includes('nhạc') ||
+                    event?.eventType === 'CONCERT' || 
+                    event?.eventType === 'MUSIC_FESTIVAL';
+
+  // Xác định mẫu khán đài theo đúng đặc thù sự kiện & địa điểm tổ chức thực tế
+  const getInitialTemplate = () => {
+    if (event?.stageTemplate) return event.stageTemplate;
+    if (event?.seatingTemplate) return event.seatingTemplate;
+
+    const titleLower = (event?.title || '').toLowerCase();
+    const locLower = (event?.location || '').toLowerCase();
+
+    // Sự kiện Sân Vận Động (Quân Khu 7, Mỹ Đình, Phú Thọ...) -> Mẫu Sân Vận Động Chữ T
+    if (locLower.includes('quân khu 7') || locLower.includes('mỹ đình') || locLower.includes('phú thọ') || locLower.includes('sân vận động') || titleLower.includes('quân khu') || titleLower.includes('mừng xuân')) {
+      return 'T_STAGE_STADIUM';
+    }
+    // Sự kiện EDM / 360 độ (KOSMIK...) -> Mẫu Sân Khấu Tròn 360°
+    if (titleLower.includes('kosmik') || titleLower.includes('360') || titleLower.includes('edm') || titleLower.includes('tròn')) {
+      return 'CENTER_360';
+    }
+
+    // Mặc định cho Sân khấu Ca nhạc Lan Anh / Nhà hát / End-Stage -> Mẫu End-Stage
+    return 'END_STAGE';
+  };
+
+  const getActiveMember = () => {
+    let mem = currentUser;
+    if (!mem || normalizeRole(mem.role) !== 'MEMBER') {
+      try {
+        const stored = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (stored && normalizeRole(stored.role) === 'MEMBER') mem = stored;
+      } catch (_) {}
+    }
+    return mem && normalizeRole(mem.role) === 'MEMBER' ? mem : null;
+  };
+
+  // Đặt vé trực tiếp từ sơ đồ 2D (Tự động giữ số lượng vé và chuyển ngay sang mã QR thanh toán)
+  const handleDirectBookFrom2DMap = async (zoneObj, quantity = 1) => {
+    const mem = getActiveMember();
+    if (!mem) {
+      alert('⚠️ Vui lòng đăng nhập với tài khoản Khách hàng (MEMBER) để tiến hành giữ chỗ và xuất mã QR thanh toán!');
+      return;
+    }
+    const memberId = mem.id || mem._id;
+
+    // Tìm phân khu tương ứng
+    const targetZone = zones.find(z => 
+      (zoneObj.backendZoneId && z.id === zoneObj.backendZoneId) ||
+      z.name.toLowerCase().includes((zoneObj.tier || '').toLowerCase()) || 
+      (zoneObj.tier && (zoneObj.tier || '').toLowerCase().includes(z.name.toLowerCase())) ||
+      z.name.toLowerCase().includes((zoneObj.name || '').toLowerCase()) || 
+      (zoneObj.name || '').toLowerCase().includes(z.name.toLowerCase())
+    ) || zones[0];
+
+    if (!targetZone) {
+      alert('Không tìm thấy thông tin phân khu vé.');
+      return;
+    }
+
+    const availableSeats = (targetZone.seats || []).filter(s => s.status === 'available');
+    if (availableSeats.length < quantity) {
+      alert(`Phân khu "${targetZone.name}" hiện chỉ còn ${availableSeats.length} ghế trống!`);
+      return;
+    }
+
+    const seatsToHold = availableSeats.slice(0, quantity);
+    const seatIdsStr = seatsToHold.map(s => `"${s.id}"`).join(',');
+
+    setHolding(true);
+    try {
+      const res = await fetchGraphQL(`mutation { holdMultipleSeats(memberId: "${memberId}", seatIds: [${seatIdsStr}]) { id status totalAmount seatLabel seatLabels zoneName zoneColor holdExpiresAt quantity } }`);
+      if (res?.holdMultipleSeats) {
+        onSeatHeld(res.holdMultipleSeats);
+      } else {
+        throw new Error('Máy chủ không phản hồi phiên giữ chỗ.');
+      }
+    } catch (e) {
+      alert('❌ Lỗi đặt vé: ' + e.message);
+    } finally {
+      setHolding(false);
+    }
+  };
+
+  // Chuyển sang chế độ chọn từng vị trí số ghế chi tiết
+  const handlePickSpecificSeats = (zoneObj) => {
+    if (!zoneObj) return;
+    const match = zones.find(z => 
+      (zoneObj.backendZoneId && z.id === zoneObj.backendZoneId) ||
+      z.name.toLowerCase().includes((zoneObj.tier || '').toLowerCase()) || 
+      (zoneObj.tier && (zoneObj.tier || '').toLowerCase().includes(z.name.toLowerCase())) ||
+      z.name.toLowerCase().includes((zoneObj.name || '').toLowerCase()) || 
+      (zoneObj.name || '').toLowerCase().includes(z.name.toLowerCase())
+    ) || zones[0];
+    if (match) {
+      setActiveZoneId(match.id);
+      setViewMode('2D_GRID');
+    }
+  };
 
   useEffect(() => {
     fetchGraphQL(`query { getEventSeatMap(eventId: "${eventId}") { id name zoneColor price rows seatsPerRow seats { id label row number status } } }`)
@@ -164,15 +272,13 @@ export default function SeatMapUI({ eventId, currentUser, onSeatHeld }) {
   }, [eventId]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.io) {
-      const socket = window.io(API_URL);
-      socket.on('seat-updated', ({ seatId, status, eventId: evtId }) => {
-        if (evtId && evtId !== eventId) return;
-        setZones(prev => prev.map(z => ({ ...z, seats: z.seats.map(s => s.id === seatId ? { ...s, status } : s) })));
-        setSelectedSeats(prev => prev.filter(s => s.id !== seatId || status === 'available'));
-      });
-      return () => socket.disconnect();
-    }
+    const socket = createAppSocket();
+    socket.on('seat-updated', ({ seatId, status, eventId: evtId }) => {
+      if (evtId && String(evtId) !== String(eventId)) return;
+      setZones(prev => prev.map(z => ({ ...z, seats: z.seats.map(s => s.id === seatId ? { ...s, status } : s) })));
+      setSelectedSeats(prev => prev.filter(s => s.id !== seatId || status === 'available'));
+    });
+    return () => socket.disconnect();
   }, [eventId]);
 
   const toggleSeat = (seat) => {
@@ -185,12 +291,13 @@ export default function SeatMapUI({ eventId, currentUser, onSeatHeld }) {
   };
 
   const handleHoldSeats = async () => {
-    const mem = JSON.parse(localStorage.getItem('currentUser'));
-    if (!mem || mem.role !== 'MEMBER') { alert('Vui lòng đăng nhập với tài khoản MEMBER để mua vé!'); return; }
+    const mem = getActiveMember();
+    if (!mem) { alert('Vui lòng đăng nhập với tài khoản MEMBER để mua vé!'); return; }
+    const memberId = mem.id || mem._id;
     setHolding(true);
     try {
       const seatIdsStr = selectedSeats.map(s => `"${s.id}"`).join(',');
-      const res = await fetchGraphQL(`mutation { holdMultipleSeats(memberId: "${mem.id}", seatIds: [${seatIdsStr}]) { id status totalAmount seatLabel seatLabels zoneName zoneColor holdExpiresAt quantity } }`);
+      const res = await fetchGraphQL(`mutation { holdMultipleSeats(memberId: "${memberId}", seatIds: [${seatIdsStr}]) { id status totalAmount seatLabel seatLabels zoneName zoneColor holdExpiresAt quantity } }`);
       setSelectedSeats([]); onSeatHeld(res.holdMultipleSeats);
     } catch (e) { alert('❌ ' + e.message); }
     setHolding(false);
@@ -207,21 +314,55 @@ export default function SeatMapUI({ eventId, currentUser, onSeatHeld }) {
   const bookedSeats = (activeZone?.seats || []).filter(s => s.status === 'booked').length;
 
   return (
-    <div style={{ padding:'30px 40px' }}>
-      {(!currentUser || currentUser.role !== 'MEMBER') && (
+    <div className="seatmap-container" style={{ padding:'30px 40px' }}>
+      {!getActiveMember() && (
         <div style={{ background:'rgba(245,158,11,0.1)', border:'1px solid var(--warning)', borderRadius:12, padding:'14px 24px', marginBottom:20, textAlign:'center' }}>
           <span style={{ fontWeight:600, color:'var(--warning)' }}>⚠️ Đăng nhập MEMBER để đặt vé</span>
         </div>
       )}
 
-      <div style={{ display:'flex', justifyContent:'center', gap:10, marginBottom:20 }}>
-        <button className={showOverview ? 'btn' : 'btn outline'} onClick={() => setShowOverview(true)} style={{ fontSize:'0.85rem', padding:'8px 20px' }}>🏟️ Sơ Đồ Khán Đài</button>
-        <button className={!showOverview ? 'btn' : 'btn outline'} onClick={() => setShowOverview(false)} style={{ fontSize:'0.85rem', padding:'8px 20px' }}>💺 Chọn Ghế Chi Tiết</button>
+      <div style={{ display:'flex', justifyContent:'center', gap:12, marginBottom:24, flexWrap:'wrap' }}>
+        <button className={viewMode === '3D_VIEW' ? 'btn' : 'btn outline'} onClick={() => setViewMode('3D_VIEW')} style={{ fontSize:'0.9rem', padding:'10px 24px', borderRadius:100, background: viewMode === '3D_VIEW' ? 'linear-gradient(135deg, #F59E0B, #DC2626)' : 'var(--ground)', border: viewMode === '3D_VIEW' ? 'none' : '1.5px solid var(--spotlight)', color: viewMode === '3D_VIEW' ? '#fff' : 'var(--spotlight)', fontWeight: 800, boxShadow: viewMode === '3D_VIEW' ? '0 4px 20px rgba(245, 158, 11, 0.45)' : 'none' }}>
+          ✨ Sân Khấu 3D Mega Concert (Đỉnh Cao)
+        </button>
+        <button className={viewMode === '2D_OVERVIEW' ? 'btn' : 'btn outline'} onClick={() => setViewMode('2D_OVERVIEW')} style={{ fontSize:'0.88rem', padding:'10px 22px', borderRadius:100 }}>
+          🏟️ Sơ Đồ Đấu Trường 2D
+        </button>
+        <button className={viewMode === '2D_GRID' ? 'btn' : 'btn outline'} onClick={() => setViewMode('2D_GRID')} style={{ fontSize:'0.88rem', padding:'10px 22px', borderRadius:100 }}>
+          💺 Chi Tiết Ghế Ngồi 2D
+        </button>
       </div>
 
-      {showOverview && <StadiumOverview zones={zones} activeZoneId={activeZoneId} onSelectZone={(id) => { setActiveZoneId(id); setShowOverview(false); }} />}
+      {viewMode === '2D_OVERVIEW' && (
+        isConcert ? (
+          <div style={{ marginBottom: 20 }}>
+            <ConcertStadium2DSeatingMap
+              eventTitle={event?.title || 'SƠ ĐỒ SÂN KHẤU CONCERT 2D'}
+              activeTemplate={getInitialTemplate()}
+              backendZones={zones}
+              onDirectBook={handleDirectBookFrom2DMap}
+              onPickSpecificSeats={handlePickSpecificSeats}
+              isOrganizerMode={false}
+            />
+          </div>
+        ) : (
+          <StadiumOverview zones={zones} activeZoneId={activeZoneId} onSelectZone={(id) => { setActiveZoneId(id); setViewMode('2D_GRID'); }} />
+        )
+      )}
 
-      {!showOverview && (
+      {viewMode === '3D_VIEW' && (
+        <React.Suspense fallback={<div style={{ textAlign:'center', padding:'60px 0', color:'#888', fontFamily:'Outfit' }}>⌛ Đang khởi tạo mô hình 3D Khán phòng...</div>}>
+          <SeatMap3D
+            zones={zones}
+            selectedSeats={selectedSeats}
+            activeZoneId={activeZoneId}
+            onSelectZone={setActiveZoneId}
+            toggleSeat={toggleSeat}
+          />
+        </React.Suspense>
+      )}
+
+      {viewMode === '2D_GRID' && (
         <>
           {/* Zone info header */}
           <div style={{ maxWidth:900, margin:'0 auto 20px', background:`linear-gradient(135deg, ${activeZone.zoneColor}12, rgba(0,0,0,0.4))`, borderRadius:16, border:`1px solid ${activeZone.zoneColor}30`, padding:'20px 28px', display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:16 }}>
@@ -257,7 +398,7 @@ export default function SeatMapUI({ eventId, currentUser, onSeatHeld }) {
           </div>
 
           {/* Seat grid cinema style */}
-          <div style={{ background:'rgba(0,0,0,0.5)', borderRadius:24, padding:'30px 24px', maxWidth:900, margin:'0 auto', border:'1px solid rgba(255,255,255,0.06)', position:'relative' }}>
+          <div className="seatmap-grid-box" style={{ background:'rgba(0,0,0,0.5)', borderRadius:24, padding:'30px 24px', maxWidth:900, margin:'0 auto', border:'1px solid rgba(255,255,255,0.06)', position:'relative' }}>
             {/* Screen / Stage indicator */}
             <div style={{ position:'relative', marginBottom:30, textAlign:'center' }}>
               <div style={{ height:4, borderRadius:4, background:`linear-gradient(90deg, transparent 5%, ${activeZone.zoneColor} 30%, ${activeZone.zoneColor} 70%, transparent 95%)`, marginBottom:8 }} />
@@ -271,8 +412,9 @@ export default function SeatMapUI({ eventId, currentUser, onSeatHeld }) {
               <div style={{ position:'absolute', top:-8, right:'20%', width:1, height:12, background:`${activeZone.zoneColor}40`, transform:'rotate(20deg)' }}/>
             </div>
 
-            {/* Seat rows */}
-            <div style={{ display:'flex', flexDirection:'column', gap:6, alignItems:'center' }}>
+            {/* Seat rows (cuộn ngang mượt trên điện thoại) */}
+            <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%', paddingBottom: 8 }}>
+              <div style={{ display:'flex', flexDirection:'column', gap:6, alignItems:'center', minWidth: 'max-content', margin: '0 auto' }}>
               {Object.keys(seatsByRow).sort().map((row, rowIdx) => {
                 const seats = seatsByRow[row].sort((a, b) => a.number - b.number);
                 const rowCount = Object.keys(seatsByRow).length;
@@ -301,9 +443,9 @@ export default function SeatMapUI({ eventId, currentUser, onSeatHeld }) {
                         }
 
                         return (
-                          <div key={seat.id} onClick={() => isAvail && toggleSeat(seat)} title={`${seat.label} — ${isAvail?'Trống':isHeld?'Đang giữ':'Đã bán'}`}
-                            style={{ width:30, height:30, borderRadius:6, background:bg, border:`1.5px solid ${bd}`, cursor:cur, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.6rem', color:clr, transition:'all 0.2s', transform:isSel?'scale(1.2)':'scale(1)', fontWeight:isSel?800:500, boxShadow:shadow, position:'relative' }}>
-                            {isBooked ? '✕' : seat.number}
+                          <div key={seat.id} onClick={() => isAvail && toggleSeat(seat)} title={`${seat.label} — ${isAvail ? 'Trống (nhấn để chọn)' : isHeld ? '🔒 Đang được giữ chỗ (khóa 10 phút)' : '✕ Đã bán'}`}
+                            style={{ width:32, height:32, borderRadius:6, background:bg, border:`1.5px solid ${bd}`, cursor:cur, display:'flex', alignItems:'center', justifyContent:'center', fontSize: isHeld ? '0.68rem' : '0.62rem', color:clr, transition:'all 0.2s', transform:isSel?'scale(1.18)':'scale(1)', fontWeight:isSel?800:600, boxShadow:shadow, position:'relative' }}>
+                            {isBooked ? '✕' : isHeld ? '🔒' : seat.number}
                             {/* Seat top decoration */}
                             {isAvail && !isSel && <div style={{ position:'absolute', top:0, left:'20%', right:'20%', height:2, borderRadius:'2px 2px 0 0', background:'rgba(255,255,255,0.08)' }}/>}
                           </div>
@@ -314,32 +456,33 @@ export default function SeatMapUI({ eventId, currentUser, onSeatHeld }) {
                   </div>
                 );
               })}
+              </div>
             </div>
 
             {/* Legend inside grid */}
-            <div style={{ display:'flex', gap:24, justifyContent:'center', marginTop:24, padding:'14px 0', borderTop:'1px solid rgba(255,255,255,0.05)' }}>
+            <div style={{ display:'flex', gap:16, justifyContent:'center', flexWrap:'wrap', marginTop:24, padding:'14px 0', borderTop:'1px solid rgba(255,255,255,0.05)' }}>
               {[
-                { bg:'rgba(255,255,255,0.04)', bd:'rgba(255,255,255,0.12)', label:'Trống', text:'1' },
-                { bg:`${activeZone.zoneColor}30`, bd:activeZone.zoneColor, label:'Đang chọn', text:'1' },
-                { bg:'rgba(245,158,11,0.12)', bd:'#F59E0B', label:'Đang giữ', text:'1' },
-                { bg:'rgba(0,0,0,0.3)', bd:'rgba(255,255,255,0.03)', label:'Đã bán', text:'✕' },
+                { bg:'rgba(255,255,255,0.04)', bd:'rgba(255,255,255,0.12)', label:'Trống (chọn được)', text:'1', clr:'#cbd5e1' },
+                { bg:`${activeZone.zoneColor}30`, bd:activeZone.zoneColor, label:'Bạn đang chọn', text:'1', clr:activeZone.zoneColor },
+                { bg:'rgba(245,158,11,0.12)', bd:'#F59E0B', label:'Đang khóa giữ (10p)', text:'🔒', clr:'#F59E0B' },
+                { bg:'rgba(0,0,0,0.3)', bd:'rgba(255,255,255,0.08)', label:'Đã bán', text:'✕', clr:'#64748B' },
               ].map(l => (
                 <div key={l.label} style={{ display:'flex', alignItems:'center', gap:8 }}>
-                  <div style={{ width:24, height:24, borderRadius:5, background:l.bg, border:`1.5px solid ${l.bd}`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.55rem', color:l.bd==='#F59E0B'?'#F59E0B':(l.label==='Đã bán'?'#2a2a2a':'#777') }}>{l.text}</div>
-                  <span style={{ fontSize:'0.78rem', color:'#888' }}>{l.label}</span>
+                  <div style={{ width:24, height:24, borderRadius:5, background:l.bg, border:`1.5px solid ${l.bd}`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.62rem', color:l.clr }}>{l.text}</div>
+                  <span style={{ fontSize:'0.78rem', color:'#94A3B8' }}>{l.label}</span>
                 </div>
               ))}
             </div>
           </div>
 
           <div style={{ textAlign:'center', marginTop:18 }}>
-            <button className="btn outline" style={{ fontSize:'0.85rem', padding:'10px 24px', borderRadius:100 }} onClick={() => setShowOverview(true)}>🏟️ Quay lại Sơ Đồ Khán Đài</button>
+            <button className="btn outline" style={{ fontSize:'0.85rem', padding:'10px 24px', borderRadius:100 }} onClick={() => setViewMode('2D_OVERVIEW')}>🏟️ Quay lại Sơ Đồ Khán Đài</button>
           </div>
         </>
       )}
 
       {selectedSeats.length > 0 && (
-        <div style={{ position:'sticky', bottom:20, maxWidth:900, margin:'20px auto 0', background:'rgba(10,10,15,0.97)', backdropFilter:'blur(20px)', border:`1px solid ${activeZone.zoneColor}`, borderRadius:16, padding:'16px 24px', display:'flex', alignItems:'center', justifyContent:'space-between', boxShadow:`0 0 30px ${activeZone.zoneColor}30`, gap: 16 }}>
+        <div className="seatmap-sticky-bar" style={{ position:'sticky', bottom:14, maxWidth:900, margin:'20px auto 0', background:'rgba(10,10,15,0.97)', backdropFilter:'blur(20px)', border:`1px solid ${activeZone.zoneColor}`, borderRadius:16, padding:'14px 18px', display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', boxShadow:`0 0 30px ${activeZone.zoneColor}30`, gap: 12 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontFamily:'Outfit', fontWeight:700, marginBottom: 4 }}>
               <span style={{ color: activeZone.zoneColor, fontSize:'1.1rem' }}>{selectedSeats.length}</span> ghế đã chọn — {activeZone.name}

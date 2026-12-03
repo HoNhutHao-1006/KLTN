@@ -41,7 +41,7 @@ export function ProjectManager({ currentUser }) {
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, rgba(255,0,229,0.2), rgba(0,240,255,0.2))', border: '1px solid rgba(255,0,229,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, rgba(255,0,229,0.2), rgba(2, 132, 199, 0.2))', border: '1px solid rgba(255,0,229,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <PlusCircle size={26} color="#FF00E5" />
           </div>
           <div>
@@ -53,7 +53,7 @@ export function ProjectManager({ currentUser }) {
       </div>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
-        <StatCard icon={<Users size={20} />} label="Tổng đề xuất" value={proposals.length} color="#00F0FF" />
+        <StatCard icon={<Users size={20} />} label="Tổng đề xuất" value={proposals.length} color="var(--daylight)" />
         <StatCard icon={<CheckCircle size={20} />} label="Đã duyệt" value={approved} color="#10B981" />
         <StatCard icon={<Clock size={20} />} label="Chờ duyệt" value={pending} color="#F59E0B" />
         <StatCard icon={<XCircle size={20} />} label="Từ chối" value={rejected} color="#EF4444" />
@@ -107,7 +107,7 @@ export function ProjectManager({ currentUser }) {
               <div><label style={{ fontSize: '0.78rem', color: '#888' }}>Trạng thái</label><div><span className={`badge ${detail.status === 'Approved' ? 'success' : detail.status === 'Rejected' ? 'error' : 'warning'}`}>{detail.status}</span></div></div>
             </div>
             <div style={{ marginTop: 16 }}><label style={{ fontSize: '0.78rem', color: '#888' }}>Mô tả</label><div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-color)', borderRadius: 10, padding: 14, marginTop: 6, fontSize: '0.9rem', lineHeight: 1.6 }}>{detail.description}</div></div>
-            {detail.reviewNote && <div style={{ marginTop: 16 }}><label style={{ fontSize: '0.78rem', color: '#888' }}>Ghi chú từ Admin</label><div style={{ background: 'rgba(0,240,255,0.05)', border: '1px solid rgba(0,240,255,0.2)', borderRadius: 10, padding: 14, marginTop: 6, fontSize: '0.9rem' }}>{detail.reviewNote}</div></div>}
+            {detail.reviewNote && <div style={{ marginTop: 16 }}><label style={{ fontSize: '0.78rem', color: '#888' }}>Ghi chú từ Admin</label><div style={{ background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.2)', borderRadius: 10, padding: 14, marginTop: 6, fontSize: '0.9rem' }}>{detail.reviewNote}</div></div>}
             <button className="btn outline" style={{ marginTop: 20, width: '100%' }} onClick={() => setDetail(null)}>Đóng</button>
           </div>
         </div>
@@ -178,14 +178,14 @@ export function InvitationManager({ currentUser }) {
     load();
   };
 
-  const statusConfig = { Pending: { color: '#F59E0B', label: '⏳ Chờ gửi' }, Sent: { color: '#3B82F6', label: '📨 Đã gửi' }, Confirmed: { color: '#10B981', label: '✅ Xác nhận' }, Declined: { color: '#EF4444', label: '❌ Từ chối' }, CheckedIn: { color: '#00F0FF', label: '🎫 Đã check-in' } };
+  const statusConfig = { Pending: { color: '#F59E0B', label: '⏳ Chờ gửi' }, Sent: { color: '#3B82F6', label: '📨 Đã gửi' }, Confirmed: { color: '#10B981', label: '✅ Xác nhận' }, Declined: { color: '#EF4444', label: '❌ Từ chối' }, CheckedIn: { color: 'var(--daylight)', label: '🎫 Đã check-in' } };
 
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, rgba(0,240,255,0.2), rgba(16,185,129,0.2))', border: '1px solid rgba(0,240,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Mail size={26} color="#00F0FF" />
+          <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(16,185,129,0.2))', border: '1px solid rgba(2, 132, 199, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Mail size={26} color="var(--daylight)" />
           </div>
           <div>
             <h2 className="page-title" style={{ marginBottom: 0 }}>📧 Quản Lý Thư Mời & RSVP</h2>
@@ -199,7 +199,7 @@ export function InvitationManager({ currentUser }) {
       </div>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
-        <StatCard icon={<Users size={20} />} label="Tổng khách" value={stats.total} color="#00F0FF" />
+        <StatCard icon={<Users size={20} />} label="Tổng khách" value={stats.total} color="var(--daylight)" />
         <StatCard icon={<Clock size={20} />} label="Chờ gửi" value={stats.pending} color="#F59E0B" />
         <StatCard icon={<Send size={20} />} label="Đã gửi" value={stats.sent} color="#3B82F6" />
         <StatCard icon={<CheckCircle size={20} />} label="Xác nhận" value={stats.confirmed} color="#10B981" />

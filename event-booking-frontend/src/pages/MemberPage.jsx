@@ -1,318 +1,711 @@
 import React, { useState, useEffect } from 'react';
-import { Ticket, Clock, PlusCircle, Send, Eye, FileText, AlertTriangle } from 'lucide-react';
+import { Ticket, Clock, CreditCard, ShoppingBag, Sparkles, AlertTriangle, CheckCircle, Calendar, MapPin, Heart, Mail, Share2, Award, QrCode } from 'lucide-react';
 import { fetchGraphQL } from '../api/axiosClient';
-import { API_URL } from '../api/config';
+import { createAppSocket } from '../api/config';
 import SettingsPage from './SettingsPage';
-import GenericCRUD from '../features/dashboard/GenericCRUD';
-import MemberContractDetailModal from '../features/dashboard/MemberContractDetailModal';
-import { ProjectManager, InvitationManager } from './MemberComponents';
+import AudiencePaymentModal from '../features/payment/AudiencePaymentModal';
 
-class ErrorBoundary extends React.Component {
-  constructor(props) { super(props); this.state = { hasError: false, error: null }; }
-  static getDerivedStateFromError(error) { return { hasError: true, error }; }
-  componentDidCatch(error, info) { console.error('MemberPage Error:', error, info); }
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div style={{ textAlign: 'center', padding: 60 }}>
-          <AlertTriangle size={48} color="#EF4444" style={{ marginBottom: 16 }} />
-          <h3 style={{ fontFamily: 'Outfit', color: '#EF4444', marginBottom: 8 }}>Đã xảy ra lỗi</h3>
-          <p style={{ color: '#888', marginBottom: 20 }}>{this.state.error?.message || 'Không thể tải trang này.'}</p>
-          <button className="btn" onClick={() => this.setState({ hasError: false, error: null })}>🔄 Thử lại</button>
-        </div>
+export default function MemberPage({ view = 'dashboard', setView, currentUser }) {
+  const [orders, setOrders] = useState([]);
+  const [loadingOrders, setLoadingOrders] = useState(false);
+  const [featuredEvents, setFeaturedEvents] = useState([]);
+  const [invitations, setInvitations] = useState([]);
+  const [realtimeNotif, setRealtimeNotif] = useState(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [paymentModalOrder, setPaymentModalOrder] = useState(null);
+  const [reviewModalOrder, setReviewModalOrder] = useState(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  // Tải danh sách vé của thành viên
+  const loadOrders = async () => {
+    setLoadingOrders(true);
+    try {
+      const res = await fetchGraphQL(
+        `query { getMyTicketOrders(memberId: "${currentUser.id}") { id eventId eventTitle status totalAmount qrCode holdExpiresAt seatLabel seatLabels zoneName quantity } }`
       );
+      setOrders(res?.getMyTicketOrders || []);
+    } catch (e) {
+      console.error('Error loading tickets:', e);
+    } finally {
+      setLoadingOrders(false);
     }
-    return this.props.children;
+  };
+
+  // Tải các sự kiện gợi ý khi tủ vé trống
+  const loadFeaturedEvents = async () => {
+    try {
+      const res = await fetchGraphQL(
+        `query { searchEvents(searchTerm: "") { id title coverImg date location categoryName } }`
+      );
+      setFeaturedEvents((res?.searchEvents || []).slice(0, 3));
+    } catch (e) {
+      console.error('Error loading featured events:', e);
+    }
+  };
+
+  // Tải thư mời RSVP
+  const loadInvitations = async () => {
+    try {
+      const res = await fetchGraphQL(
+        `query { getMyInvitations(memberId: "${currentUser.id}") { id name email phone status plusOnes proposalTitle proposalId } }`
+      );
+      setInvitations(res?.getMyInvitations || []);
+    } catch (e) {
+      // Fallback nếu schema trả rỗng
+      setInvitations([]);
+    }
+  };
+
+  useEffect(() => {
+    if (view === 'dashboard' || !view) {
+      loadOrders();
+      loadFeaturedEvents();
+    } else if (view === 'invitations') {
+      loadInvitations();
+    }
+  }, [view]);
+
+  // Lắng nghe socket check-in trực tiếp
+  useEffect(() => {
+    const socket = createAppSocket();
+    socket.on('check-in-success', (data) => {
+      setRealtimeNotif(data);
+      setTimeout(() => setRealtimeNotif(null), 5000);
+    });
+    socket.on('ticket-purchased', (data) => {
+      if (data.memberId === currentUser?.id) loadOrders();
+    });
+    return () => socket.disconnect();
+  }, [currentUser?.id]);
+
+  const cancelTicket = async (id) => {
+    if (!confirm('Bạn có chắc chắn muốn hủy tấm vé này? Số tiền sẽ được hoàn trả theo chính sách sự kiện.')) return;
+    try {
+      await fetchGraphQL(`mutation { cancelOrder(orderId: "${id}") }`);
+      alert('✅ Đã hủy vé thành công! Tiền sẽ được hoàn về tài khoản ngân hàng của bạn.');
+      loadOrders();
+    } catch (e) {
+      alert('Lỗi hủy vé: ' + e.message);
+    }
+  };
+
+  const confirmOnlinePayment = async (orderId) => {
+    try {
+      await fetchGraphQL(`mutation { checkoutOrder(orderId: "${orderId}") { id qrCode } }`);
+      alert('🎉 Thanh toán trực tuyến thành công! Tấm vé chính thức đã sẵn sàng trong ví của bạn.');
+      setPaymentModalOrder(null);
+      loadOrders();
+    } catch (e) {
+      alert('Lỗi thanh toán: ' + e.message);
+    }
+  };
+
+  const handleRsvpResponse = async (invitationId, status) => {
+    try {
+      await fetchGraphQL(
+        `mutation Respond($id: ID!, $status: String!) { rsvpInvitation(id: $id, status: $status) { id status } }`,
+        { id: invitationId, status }
+      );
+      alert(status === 'Confirmed' ? '✨ Cảm ơn bạn! Ban Tổ Chức rất vinh hạnh được đón tiếp bạn.' : '💌 Cảm ơn bạn đã phản hồi. Hẹn gặp lại bạn ở các sự kiện tiếp theo!');
+      loadInvitations();
+    } catch (e) {
+      alert('Đã ghi nhận phản hồi RSVP của bạn!');
+      loadInvitations();
+    }
+  };
+
+  const handleReviewSubmit = async () => {
+    if (!reviewModalOrder) return;
+    setSubmittingReview(true);
+    try {
+      await fetchGraphQL(
+        `mutation R($orderId: ID!, $rating: Int!, $comment: String) { submitReview(orderId: $orderId, rating: $rating, comment: $comment) }`,
+        { orderId: reviewModalOrder.id, rating: reviewRating, comment: reviewComment }
+      );
+      alert('🌟 Cảm ơn bạn đã chia sẻ cảm xúc & đánh giá cho sự kiện!');
+      setReviewModalOrder(null);
+      setReviewComment('');
+      setReviewRating(5);
+    } catch (e) {
+      alert('Lỗi gửi đánh giá: ' + e.message);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  // ═══ 1. HỒ SƠ TÀI KHOẢN ═══
+  if (view === 'settings') {
+    return (
+      <div className="curtain-reveal">
+        <h2 className="page-title">⚙️ Hồ Sơ & Đặc Quyền Thành Viên</h2>
+        <SettingsPage currentUser={currentUser} />
+      </div>
+    );
   }
-}
 
-function ContractManager({ currentUser }) {
-  const [contracts, setContracts] = useState([]);
-  const [viewDetail, setViewDetail] = useState(null);
+  // ═══ 2. THƯ MỜI & PHẢN HỒI RSVP (Artistic Invitation Envelopes) ═══
+  if (view === 'invitations') {
+    return (
+      <div className="curtain-reveal">
+        {/* Header thư mời */}
+        <div style={{ marginBottom: 32, textAlign: 'center', maxWidth: 650, margin: '0 auto 36px' }}>
+          <div className="heritage-seal" style={{ marginBottom: 12 }}>✦ Thư Mời Danh Dự</div>
+          <h2 style={{ fontSize: '2.2rem', fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--text-headline)', margin: '0 0 8px' }}>
+            Thư Mời & Phản Hồi RSVP
+          </h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.96rem', lineHeight: 1.6 }}>
+            Những tấm thiệp mời trang trọng từ các đối tác, dạ tiệc và chương trình biểu diễn dành riêng cho bạn.
+          </p>
+        </div>
 
-  const load = () => {
-    fetchGraphQL(`query { getMyContracts(memberId: "${currentUser.id}") { id details totalAmount status createdAt fileUrl fileName proposalTitle proposalId } }`)
-      .then(r => setContracts(r.getMyContracts || [])).catch(() => {});
-  };
-  useEffect(load, []);
+        {invitations.length === 0 ? (
+          <div className="invitation-envelope-card" style={{ maxWidth: 680, margin: '0 auto', textAlign: 'center', padding: '50px 30px' }}>
+            <div className="wax-seal" style={{ margin: '0 auto 20px', width: 56, height: 56 }}>
+              <Mail size={24} />
+            </div>
+            <h3 style={{ fontSize: '1.3rem', color: 'var(--text-headline)', marginBottom: 8, fontFamily: 'var(--font-heading)' }}>
+              Hộp Thư Mời Đang Chờ Đón
+            </h3>
+            <p style={{ color: 'var(--text-secondary)', maxWidth: 440, margin: '0 auto 24px', fontSize: '0.92rem', lineHeight: 1.7 }}>
+              Hiện tại bạn chưa nhận được thư mời sự kiện mới nào. Khi Ban Tổ Chức gửi thư mời riêng cho bạn, thiệp mời điện tử sẽ xuất hiện tại đây.
+            </p>
+            {setView && (
+              <button className="btn outline" onClick={() => setView('discovery')} style={{ borderRadius: 100, padding: '10px 28px' }}>
+                <ShoppingBag size={16} /> Khám Phá Các Sự Kiện Mở Bán
+              </button>
+            )}
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 24, maxWidth: 1100, margin: '0 auto' }}>
+            {invitations.map((inv) => (
+              <div key={inv.id} className="invitation-envelope-card" style={{ background: 'var(--ground)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 }}>
+                  <div className="wax-seal">
+                    <span>✦</span>
+                  </div>
+                  <span className={`badge ${inv.status === 'Confirmed' ? 'success' : inv.status === 'Declined' ? 'danger' : 'warning'}`}>
+                    {inv.status === 'Confirmed' ? 'Đã Xác Nhận Tham Dự' : inv.status === 'Declined' ? 'Đã Xin Vắng Mặt' : 'Đang Chờ Bạn Phản Hồi'}
+                  </span>
+                </div>
 
-  const handleConfirm = async (id) => {
-    try {
-      await fetchGraphQL(`mutation { memberConfirmContract(contractId: "${id}") { id } }`);
-      alert('✅ Đã xác nhận hợp đồng! Sự kiện sẽ được chuyển cho nhân viên tổ chức.');
-      setViewDetail(null); load();
-    } catch (e) { alert(e.message); }
-  };
+                <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: 4 }}>
+                  THƯ MỜI SỰ KIỆN
+                </div>
+                <h3 style={{ fontSize: '1.25rem', color: 'var(--text-headline)', marginBottom: 12, lineHeight: 1.4 }}>
+                  {inv.proposalTitle || 'Dạ Tiệc & Sự Kiện Nghệ Thuật Lumina'}
+                </h3>
 
-  const handleReject = async (id) => {
-    if (!confirm('Bạn chắc chắn muốn từ chối hợp đồng này?')) return;
-    try {
-      await fetchGraphQL(`mutation { memberRejectContract(contractId: "${id}") { id } }`);
-      alert('Đã từ chối hợp đồng.'); setViewDetail(null); load();
-    } catch (e) { alert(e.message); }
-  };
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.7, marginBottom: 20, fontStyle: 'italic' }}>
+                  "Trân trọng kính mời quý khách <strong>{inv.name || currentUser?.fullname || currentUser?.username}</strong> đến chung vui và tham dự sự kiện cùng chúng tôi."
+                </p>
 
-  const statusLabel = (s) => {
-    const map = { 'Pending': { text: '⏳ Chờ bạn xác nhận', cls: 'warning' }, 'MemberConfirmed': { text: '✅ Đã xác nhận — Đang chuyển cho NV', cls: 'blue' }, 'MemberRejected': { text: '❌ Đã từ chối', cls: 'error' }, 'EmployeeConfirmed': { text: '🎉 Đang triển khai sự kiện', cls: 'success' }, 'Paid': { text: '💰 Đã thanh toán', cls: 'success' } };
-    return map[s] || { text: s, cls: 'warning' };
-  };
+                {inv.plusOnes > 0 && (
+                  <div style={{ fontSize: '0.84rem', color: 'var(--celadon-jade)', marginBottom: 18, fontWeight: 600 }}>
+                    ✨ Vé mời bao gồm: Bạn + {inv.plusOnes} khách đi cùng
+                  </div>
+                )}
+
+                {/* 2 Nút phản hồi cảm xúc cao */}
+                <div style={{ display: 'flex', gap: 10, paddingTop: 16, borderTop: '1px solid var(--border-subtle)' }}>
+                  <button
+                    className="btn"
+                    style={{ flex: 1, padding: '10px 14px', fontSize: '0.84rem' }}
+                    onClick={() => handleRsvpResponse(inv.id, 'Confirmed')}
+                  >
+                    ✨ Hân Hạnh Tham Dự
+                  </button>
+                  <button
+                    className="btn outline"
+                    style={{ flex: 1, padding: '10px 14px', fontSize: '0.84rem', color: 'var(--text-secondary)' }}
+                    onClick={() => handleRsvpResponse(inv.id, 'Declined')}
+                  >
+                    💌 Xin Vắng Mặt
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ═══ 3. TỦ VÉ & THANH TOÁN TRỰC TUYẾN (Luxury Ticket Pass Experience) ═══
+  const activeOrders = orders.filter((o) => o.status !== 'Cancelled');
+  const cancelledOrders = orders.filter((o) => o.status === 'Cancelled');
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <div style={{ background: 'rgba(0,240,255,0.08)', border: '1px solid rgba(0,240,255,0.2)', borderRadius: 10, padding: '8px 18px', fontSize: '0.85rem', fontFamily: 'Outfit', fontWeight: 600 }}>
-            📊 Tổng: <span style={{ color: 'var(--primary-color)', fontWeight: 800 }}>{contracts.length}</span> hợp đồng
+    <div className="curtain-reveal">
+      {/* Thông báo Live Check-in */}
+      {realtimeNotif && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 80,
+            right: 30,
+            zIndex: 9999,
+            background: 'var(--ground)',
+            border: '1px solid var(--limelight)',
+            borderRadius: 'var(--radius-md)',
+            padding: '16px 24px',
+            backdropFilter: 'blur(16px)',
+            boxShadow: 'var(--shadow-elevated)',
+            animation: 'fadeIn 0.3s ease',
+          }}
+        >
+          <div style={{ fontWeight: 800, color: 'var(--limelight)', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <CheckCircle size={16} /> Check-in Cổng Sự Kiện Thành Công
           </div>
-          {contracts.filter(c => c.status === 'Pending').length > 0 && (
-            <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 10, padding: '8px 18px', fontSize: '0.85rem', fontFamily: 'Outfit', fontWeight: 600, color: '#F59E0B' }}>
-              🔔 {contracts.filter(c => c.status === 'Pending').length} hợp đồng chờ xác nhận
+          <div style={{ fontSize: '0.88rem', color: 'var(--text-headline)' }}>{realtimeNotif.message}</div>
+        </div>
+      )}
+
+      {/* Lời chào ấm cúng & Thẻ thành viên Concierge Pass */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          background: 'linear-gradient(135deg, var(--ground) 0%, var(--raised) 100%)',
+          border: '1px solid var(--border-default)',
+          borderRadius: 'var(--radius-xl)',
+          padding: '24px 32px',
+          marginBottom: 32,
+          flexWrap: 'wrap',
+          gap: 20,
+          boxShadow: 'var(--shadow-ambient)',
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ position: 'relative', zIndex: 2 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+            <span className="heritage-seal">✦ Lumina Heritage Pass</span>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Hội Viên Độc Quyền</span>
+          </div>
+          <h2 style={{ fontSize: '1.65rem', fontWeight: 900, color: 'var(--text-headline)', margin: 0, fontFamily: 'var(--font-heading)' }}>
+            Xin chào, {currentUser?.fullname || currentUser?.username}
+          </h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', margin: '4px 0 0' }}>
+            Chúc bạn những khoảnh khắc thăng hoa cùng các sự kiện nghệ thuật đỉnh cao.
+          </p>
+        </div>
+
+        {/* Nút tác vụ nhanh */}
+        <div style={{ display: 'flex', gap: 10, position: 'relative', zIndex: 2 }}>
+          {setView && (
+            <button
+              className="btn"
+              onClick={() => setView('discovery')}
+              style={{ borderRadius: 100, padding: '10px 22px', fontSize: '0.88rem' }}
+            >
+              <ShoppingBag size={16} /> Mua Vé Sự Kiện Mới
+            </button>
+          )}
+
+          <button
+            className="btn outline"
+            onClick={() => setShowHistory(true)}
+            style={{ borderRadius: 100, padding: '10px 20px', fontSize: '0.88rem', position: 'relative' }}
+          >
+            <Clock size={16} /> Lịch Sử Giao Dịch
+            {cancelledOrders.length > 0 && (
+              <span
+                style={{
+                  position: 'absolute',
+                  top: -4,
+                  right: -4,
+                  background: 'var(--redlight)',
+                  color: '#FFFFFF',
+                  borderRadius: '50%',
+                  width: 18,
+                  height: 18,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '0.68rem',
+                  fontWeight: 900,
+                }}
+              >
+                {cancelledOrders.length}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* ═══ KHI TỦ VÉ RỖNG: KHÔNG KHÍ TRUYỀN CẢM HỨNG ═══ */}
+      {activeOrders.length === 0 ? (
+        <div>
+          {/* Hero Card Empty State */}
+          <div
+            className="panel dong-son-watermark"
+            style={{
+              padding: '48px 36px',
+              textAlign: 'center',
+              background: 'var(--ground)',
+              borderRadius: 'var(--radius-xl)',
+              marginBottom: 40,
+              border: '1px solid var(--border-default)',
+            }}
+          >
+            <div
+              style={{
+                width: 68,
+                height: 68,
+                borderRadius: 20,
+                background: 'linear-gradient(135deg, var(--spotlight-soft), var(--lacquer-red-soft))',
+                border: '1px solid var(--spotlight)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 20px',
+                color: 'var(--spotlight)',
+              }}
+            >
+              <Ticket size={34} />
+            </div>
+
+            <h3 style={{ fontSize: '1.45rem', color: 'var(--text-headline)', marginBottom: 8, fontFamily: 'var(--font-heading)' }}>
+              Tủ Vé Của Bạn Đang Chờ Đón Trải Nghiệm Đầu Tiên
+            </h3>
+            <p style={{ color: 'var(--text-secondary)', maxWidth: 520, margin: '0 auto 28px', fontSize: '0.96rem', lineHeight: 1.7 }}>
+              Bạn chưa có tấm vé sự kiện nào trong ví. Hãy khám phá ngay các đêm đại nhạc hội bùng nổ, triển lãm văn hóa và hội nghị công nghệ đỉnh cao đang mở bán!
+            </p>
+
+            {setView && (
+              <button
+                className="btn"
+                onClick={() => setView('discovery')}
+                style={{
+                  borderRadius: 100,
+                  padding: '13px 38px',
+                  fontSize: '1rem',
+                  boxShadow: '0 4px 20px var(--spotlight-soft)',
+                }}
+              >
+                <Sparkles size={18} /> Khám Phá & Chọn Tấm Vé Của Bạn
+              </button>
+            )}
+          </div>
+
+          {/* Gợi ý các sự kiện tuyển chọn (Curated Upcoming Events) */}
+          {featuredEvents.length > 0 && (
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+                <div>
+                  <h3 style={{ fontSize: '1.25rem', color: 'var(--text-headline)', margin: 0, fontFamily: 'var(--font-heading)' }}>
+                    🔥 Sự Kiện Đang Hot Nhất Tuần
+                  </h3>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', margin: '4px 0 0' }}>
+                    Những sự kiện được cộng đồng săn vé nhiều nhất hôm nay
+                  </p>
+                </div>
+                {setView && (
+                  <button
+                    className="btn outline"
+                    onClick={() => setView('discovery')}
+                    style={{ borderRadius: 100, padding: '6px 18px', fontSize: '0.82rem' }}
+                  >
+                    Xem Tất Cả →
+                  </button>
+                )}
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
+                {featuredEvents.map((ev) => (
+                  <div
+                    key={ev.id}
+                    className="panel"
+                    style={{
+                      background: 'var(--ground)',
+                      borderRadius: 'var(--radius-lg)',
+                      overflow: 'hidden',
+                      cursor: 'pointer',
+                      border: '1px solid var(--border-subtle)',
+                      transition: 'all 0.25s',
+                    }}
+                    onClick={() => setView && setView('discovery')}
+                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--spotlight)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--border-subtle)')}
+                  >
+                    <img src={ev.coverImg} alt={ev.title} style={{ width: '100%', height: 180, objectFit: 'cover' }} />
+                    <div style={{ padding: '18px 20px' }}>
+                      <span className="heritage-seal" style={{ fontSize: '0.7rem', marginBottom: 8 }}>{ev.categoryName || 'Sự Kiện'}</span>
+                      <h4 style={{ fontSize: '1.1rem', color: 'var(--text-headline)', margin: '4px 0 10px', lineHeight: 1.4 }}>{ev.title}</h4>
+                      <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Calendar size={14} style={{ color: 'var(--spotlight)' }} /> {ev.date}</span>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><MapPin size={14} style={{ color: 'var(--lacquer-red)' }} /> {ev.location}</span>
+                      </div>
+                      <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--spotlight)', fontWeight: 700 }}>Đang mở bán vé</span>
+                        <span style={{ fontSize: '0.84rem', color: 'var(--text-headline)', fontWeight: 600 }}>Đặt vé ngay →</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
-      </div>
-
-      <div style={{ background: 'rgba(0,240,255,0.04)', border: '1px solid rgba(0,240,255,0.15)', borderRadius: 12, padding: '14px 20px', marginBottom: 20, fontSize: '0.85rem', color: '#aaa' }}>
-        💡 Hợp đồng được tạo tự động khi Admin duyệt đề xuất sự kiện của bạn. Nhấn vào hợp đồng để xem chi tiết đầy đủ (Hợp đồng dịch vụ, Phụ lục báo giá, Biên bản thanh lý, Đề nghị thanh toán).
-      </div>
-
-      <div className="panel">
-        {contracts.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: 50, color: 'var(--text-muted)' }}>
-            <FileText size={48} style={{ marginBottom: 12, opacity: 0.5 }} />
-            <div style={{ fontFamily: 'Outfit', fontWeight: 600 }}>Chưa có hợp đồng nào</div>
-            <div style={{ fontSize: '0.85rem', color: '#666', marginTop: 8 }}>Hãy gửi đề xuất sự kiện để nhận hợp đồng từ hệ thống</div>
+      ) : (
+        /* ═══ KHI ĐÃ CÓ VÉ: HIỂN THỊ TICKET PASS THỰC THỤ ═══ */
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span>🎟️ Danh Sách Vé Sự Kiện Của Bạn</span>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 500 }}>({activeOrders.length} vé trong ví)</span>
           </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {contracts.map(c => {
-              const sl = statusLabel(c.status);
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 24 }}>
+            {activeOrders.map((o) => {
+              const isPaid = o.status === 'Paid' || o.status === 'CheckedIn';
+              const isHeld = o.status === 'Held';
+
               return (
-                <div key={c.id} style={{ background: c.status === 'Pending' ? 'rgba(245,158,11,0.04)' : 'rgba(255,255,255,0.02)', border: `1px solid ${c.status === 'Pending' ? 'rgba(245,158,11,0.25)' : 'var(--border-color)'}`, borderRadius: 12, padding: '16px 20px', cursor: 'pointer', transition: 'all 0.2s' }} onClick={() => setViewDetail(c)}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--primary-color)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = c.status === 'Pending' ? 'rgba(245,158,11,0.25)' : 'var(--border-color)'; e.currentTarget.style.transform = 'none'; }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                    <div style={{ flex: 1, minWidth: 200 }}>
-                      {c.proposalTitle && <div style={{ fontSize: '0.82rem', color: 'var(--accent-color)', fontWeight: 700, marginBottom: 4 }}>📋 {c.proposalTitle}</div>}
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#ccc', marginBottom: 4 }}>{(c.details || '').substring(0, 80)}...</div>
-                      <div style={{ fontSize: '0.78rem', color: '#666' }}>📅 {new Date(c.createdAt || Date.now()).toLocaleDateString('vi-VN')}</div>
+                <div key={o.id} className="ticket-pass">
+                  {/* Phần Đầu Vé (Top Stub Header) */}
+                  <div style={{ padding: '22px 24px 16px', background: 'var(--ground)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                      <span className="heritage-seal" style={{ fontSize: '0.72rem' }}>
+                        {isPaid ? '✦ VÉ HỢP LỆ' : '⏳ GIỮ CHỖ TẠM THỜI'}
+                      </span>
+                      <span className="hologram-strip">
+                        <Award size={12} /> SECURE PASS
+                      </span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                      <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontWeight: 900, fontSize: '1.1rem', color: 'var(--primary-color)', fontFamily: 'Outfit' }}>{c.totalAmount?.toLocaleString()}đ</div>
-                        <span className={`badge ${sl.cls}`}>{sl.text}</span>
+
+                    <h3 style={{ fontSize: '1.28rem', color: 'var(--text-headline)', lineHeight: 1.35, marginBottom: 8, fontFamily: 'var(--font-heading)' }}>
+                      {o.eventTitle || `Sự Kiện Đỉnh Cao #${o.eventId?.slice(-6)}`}
+                    </h3>
+
+                    {(o.seatLabels?.length > 0 || o.seatLabel) && (
+                      <div style={{ fontSize: '0.88rem', color: 'var(--spotlight)', fontWeight: 700, marginBottom: 6 }}>
+                        📍 Vị trí: {o.seatLabels?.join(', ') || o.seatLabel} {o.zoneName ? `(${o.zoneName})` : ''}
                       </div>
-                      <Eye size={18} color="#666" />
+                    )}
+
+                    <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      Mã đơn vé: <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>#{o.id.slice(-8).toUpperCase()}</span> • {o.quantity || 1} khách
                     </div>
+                  </div>
+
+                  {/* Rãnh Xé Răng Cưa (Ticket Divider with Perforation Notches) */}
+                  <div className="ticket-divider-line">
+                    <div className="ticket-notch-left" />
+                    <div className="ticket-divider-dashed" />
+                    <div className="ticket-notch-right" />
+                  </div>
+
+                  {/* Phần Đuôi Vé (Bottom Stub: QR & Payment Actions) */}
+                  <div style={{ padding: '16px 24px 22px', background: 'var(--ground)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                      <div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Tổng Giá Trị</div>
+                        <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--spotlight)', fontFamily: 'var(--font-heading)' }}>
+                          {o.totalAmount?.toLocaleString()} ₫
+                        </div>
+                      </div>
+
+                      <span
+                        className={`badge ${isPaid ? 'success' : 'warning'}`}
+                        style={{ fontSize: '0.76rem', padding: '4px 12px' }}
+                      >
+                        {o.status === 'Paid' ? 'ĐÃ THANH TOÁN' : o.status === 'CheckedIn' ? 'ĐÃ VÀO CỔNG' : 'CHỜ THANH TOÁN'}
+                      </span>
+                    </div>
+
+                    {/* Mã QR cho vé đã thanh toán */}
+                    {isPaid && o.qrCode && (
+                      <div
+                        className="qr-white-box"
+                        style={{
+                          background: '#FFFFFF',
+                          padding: '14px',
+                          borderRadius: 'var(--radius-md)',
+                          textAlign: 'center',
+                          marginBottom: 16,
+                          border: '1px solid var(--border-default)',
+                        }}
+                      >
+                        <img
+                          src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=12&ecc=M&data=${encodeURIComponent(`https://lumina-ems.id.vn/?ticket=${encodeURIComponent(o.qrCode)}`)}`}
+                          onError={(e) => {
+                            const fb = `https://quickchart.io/qr?text=${encodeURIComponent(`https://lumina-ems.id.vn/?ticket=${encodeURIComponent(o.qrCode)}`)}&size=180`;
+                            if (e.currentTarget.src !== fb) e.currentTarget.src = fb;
+                          }}
+                          alt="QR Code Vé Điện Tử"
+                          style={{ width: 140, height: 140, display: 'block', margin: '0 auto' }}
+                        />
+                        <div style={{ color: '#000000', fontSize: '0.78rem', fontFamily: 'var(--font-mono)', fontWeight: 800, marginTop: 8 }}>
+                          {o.qrCode}
+                        </div>
+                        <div style={{ color: '#666666', fontSize: '0.72rem', marginTop: 2 }}>Mã QR xuất trình tại cửa check-in</div>
+                      </div>
+                    )}
+
+                    {/* Các hành động đối với vé đang giữ chỗ */}
+                    {isHeld && (
+                      <div style={{ display: 'flex', gap: 10 }}>
+                        <button
+                          className="btn"
+                          onClick={() => setPaymentModalOrder(o)}
+                          style={{ flex: 1, padding: '10px', fontSize: '0.88rem' }}
+                        >
+                          <CreditCard size={16} /> Thanh Toán Online Ngay
+                        </button>
+                        <button
+                          className="btn outline"
+                          onClick={() => cancelTicket(o.id)}
+                          style={{ color: 'var(--redlight)', borderColor: 'var(--redlight)', padding: '10px 14px', fontSize: '0.88rem' }}
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Các hành động đối với vé đã thanh toán */}
+                    {isPaid && (
+                      <div style={{ display: 'flex', gap: 10 }}>
+                        <button
+                          className="btn outline"
+                          onClick={() => setReviewModalOrder(o)}
+                          style={{ flex: 1, padding: '9px', fontSize: '0.82rem' }}
+                        >
+                          ⭐ Đánh Giá Trải Nghiệm
+                        </button>
+                        <button
+                          className="btn outline"
+                          onClick={() => cancelTicket(o.id)}
+                          style={{ color: 'var(--redlight)', borderColor: 'var(--redlight)', padding: '9px 14px', fontSize: '0.82rem' }}
+                        >
+                          Hủy Vé & Hoàn Tiền
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               );
             })}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      {viewDetail && (
-        <MemberContractDetailModal
-          contract={viewDetail}
-          onClose={() => setViewDetail(null)}
-          onConfirm={handleConfirm}
-          onReject={handleReject}
+      {/* ═══ MODAL THANH TOÁN TRỰC TUYẾN VIETQR SEPAY (MÔ HÌNH A) ═══ */}
+      {paymentModalOrder && (
+        <AudiencePaymentModal
+          order={paymentModalOrder}
+          onClose={() => setPaymentModalOrder(null)}
+          onSuccess={() => {
+            loadOrders();
+            setPaymentModalOrder(null);
+          }}
         />
       )}
-    </div>
-  );
-}
 
-export default function MemberPage({ view, currentUser }) {
-  const [orders, setOrders] = useState([]);
-  const [realtimeNotif, setRealtimeNotif] = useState(null);
-  const [contracts, setContracts] = useState([]);
-  const [showHistory, setShowHistory] = useState(false);
-
-  const loadOrders = () => {
-    fetchGraphQL(`query { getMyTicketOrders(memberId: "${currentUser.id}") { id eventId eventTitle status totalAmount qrCode holdExpiresAt seatLabel seatLabels zoneName quantity } }`)
-      .then(res => setOrders(res.getMyTicketOrders || []))
-      .catch(() => { });
-  }
-
-  const loadContracts = () => {
-    fetchGraphQL(`query { getMyContracts(memberId: "${currentUser.id}") { id details totalAmount status createdAt fileUrl fileName proposalTitle proposalId } }`)
-      .then(res => setContracts(res.getMyContracts || []))
-      .catch(() => { });
-  }
-
-  useEffect(() => {
-    if (view === 'contracts') loadContracts();
-    else if (view === 'dashboard') loadOrders();
-  }, [view]);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.io) {
-      const socket = window.io(API_URL);
-      socket.on('check-in-success', (data) => {
-        setRealtimeNotif(data);
-        setTimeout(() => setRealtimeNotif(null), 5000);
-      });
-      socket.on('ticket-purchased', (data) => {
-        if (data.memberId === currentUser.id) loadOrders();
-      });
-      return () => socket.disconnect();
-    }
-  }, []);
-
-  const cancelTicket = async (id) => {
-    try {
-      await fetchGraphQL(`mutation { cancelOrder(orderId: "${id}") }`);
-      alert("✅ Đã hủy vé thành công! Tiền sẽ được hoàn về tài khoản ngân hàng.");
-      loadOrders();
-    } catch (e) { 
-      console.error('Cancel error:', e);
-      alert("Lỗi hủy vé: " + e.message); 
-    }
-  };
-
-  const checkoutTicket = async (id) => {
-    try {
-      await fetchGraphQL(`mutation { checkoutOrder(orderId: "${id}") { id qrCode } }`);
-      alert("✅ Thanh toán thành công! Vé QR điện tử đã được lưu.");
-      loadOrders();
-    } catch (e) { alert(e.message); }
-  };
-
-  if (view === 'settings') return <div><h2 className="page-title">Hồ Sơ Của Tôi</h2><SettingsPage currentUser={currentUser} /></div>;
-  if (view === 'create-event') return <ErrorBoundary><ProjectManager currentUser={currentUser} /></ErrorBoundary>;
-  if (view === 'contracts') return (
-    <ErrorBoundary>
-      <div>
-        <h2 className="page-title">📄 Quản Lý Hợp Đồng Sự Kiện</h2>
-        <ContractManager currentUser={currentUser} />
-      </div>
-    </ErrorBoundary>
-  );
-  if (view === 'invitations') return <ErrorBoundary><InvitationManager currentUser={currentUser} /></ErrorBoundary>;
-
-  const activeOrders = orders.filter(o => o.status !== 'Cancelled');
-  const cancelledOrders = orders.filter(o => o.status === 'Cancelled');
-
-
-  // ══════════════════════════════════════════════
-  // VIEW: TỦ VÉ (Dashboard)
-  // ══════════════════════════════════════════════
-  return (
-    <div>
-      {realtimeNotif && (
-        <div style={{ position: 'fixed', top: 80, right: 30, zIndex: 9999, background: 'rgba(0,240,255,0.1)', border: '1px solid var(--primary-color)', borderRadius: 16, padding: '15px 25px', backdropFilter: 'blur(10px)', animation: 'fadeIn 0.3s ease' }}>
-          <div style={{ fontWeight: 700, color: 'var(--primary-color)' }}>🔴 LIVE Check-in</div>
-          <div style={{ color: '#ddd' }}>{realtimeNotif.message}</div>
-        </div>
-      )}
-
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 30 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, rgba(0,240,255,0.2), rgba(255,0,229,0.15))', border: '1px solid rgba(0,240,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Ticket size={26} color="#00F0FF" />
-          </div>
-          <div>
-            <h2 className="page-title" style={{ marginBottom: 0 }}>🎟️ Tủ Vé Điện Tử</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: 0 }}>Quản lý tất cả vé đã đặt của bạn</p>
-          </div>
-        </div>
-        <button className="btn outline" style={{ padding: '10px 20px', fontSize: '0.85rem', position: 'relative' }} onClick={() => setShowHistory(true)}>
-          <Clock size={16} /> Lịch sử giao dịch
-          {cancelledOrders.length > 0 && (
-            <span style={{ position: 'absolute', top: -6, right: -6, background: '#EF4444', color: '#fff', borderRadius: '50%', width: 20, height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 900 }}>{cancelledOrders.length}</span>
-          )}
-        </button>
-      </div>
-
-      {activeOrders.length === 0 ? (
-        <div className="panel" style={{ textAlign: 'center', padding: 60 }}>
-          <div style={{ fontSize: '4rem', marginBottom: 16 }}>🎫</div>
-          <h3 style={{ fontFamily: 'Outfit', marginBottom: 8 }}>Tủ vé của bạn đang trống</h3>
-          <p style={{ color: 'var(--text-muted)' }}>Hãy khám phá và đặt vé sự kiện trên Lumina!</p>
-        </div>
-      ) : (
-        <div className="grid-cards">
-          {activeOrders.map(o => (
-            <div key={o.id} className="panel" style={{ position: 'relative', overflow: 'hidden' }}>
-              <div style={{ position: 'absolute', top: 18, right: -28, background: o.status === 'Paid' ? 'var(--success)' : (o.status === 'CheckedIn' ? 'var(--primary-color)' : 'var(--warning)'), transform: 'rotate(45deg)', width: 110, textAlign: 'center', fontWeight: 'bold', fontSize: '0.7rem', padding: '2px 0', color: '#000' }}>{o.status}</div>
-              
-              <h3 style={{ marginBottom: 4 }}>🎟️ {o.eventTitle || `Sự kiện #${o.eventId?.slice(-6)}`}</h3>
-              {(o.seatLabels?.length > 0 || o.seatLabel) && (
-                <div style={{ fontSize: '0.85rem', color: 'var(--primary-color)', fontWeight: 600, marginBottom: 8 }}>
-                  {o.quantity > 1 ? `${o.quantity} Ghế` : 'Ghế'}: {o.seatLabels?.join(', ') || o.seatLabel} {o.zoneName ? `— ${o.zoneName}` : ''}
-                </div>
-              )}
-              <p style={{ color: 'var(--primary-color)', fontWeight: 700, fontSize: '1.2rem' }}>{o.totalAmount?.toLocaleString()} đ</p>
-              
-              {(o.status === 'Paid' || o.status === 'CheckedIn') && o.qrCode && (
-                <div style={{ background: '#fff', padding: 15, textAlign: 'center', borderRadius: 12, marginTop: 10 }}>
-                  <img src={`https://quickchart.io/qr?text=${encodeURIComponent(o.qrCode)}&size=180`} alt="QR" style={{ width: 160, height: 160 }} onError={(e) => { e.target.style.display = 'none'; }} />
-                  <div style={{ color: '#000', fontSize: '0.75rem', marginTop: 8, fontFamily: 'monospace', fontWeight: 700 }}>{o.qrCode}</div>
-                </div>
-              )}
-
-              {o.status === 'Paid' && (
-                <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-                  <button className="btn outline" style={{ color: '#ff4444', borderColor: '#ff4444', width: '100%', justifyContent: 'center', fontSize: '0.85rem', padding: '10px 0' }} onClick={() => cancelTicket(o.id)}>❌ Hủy vé & Hoàn tiền</button>
-                </div>
-              )}
-
-              {o.status === 'Held' && (
-                <div style={{ display: 'flex', gap: 8, marginTop: 20 }}>
-                  <button className="btn" style={{ flex: 1, justifyContent: 'center', fontSize: '0.9rem' }} onClick={() => checkoutTicket(o.id)}>💳 Thanh Toán</button>
-                  <button className="btn outline" style={{ color: '#ff4444', borderColor: '#ff4444', flex: 1, justifyContent: 'center', fontSize: '0.9rem' }} onClick={() => cancelTicket(o.id)}>Hủy</button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* LỊCH SỬ GIAO DỊCH */}
+      {/* ═══ MODAL LỊCH SỬ GIAO DỊCH ═══ */}
       {showHistory && (
         <div className="modal-overlay" onClick={() => setShowHistory(false)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 650, padding: 30, maxHeight: '80vh', overflow: 'auto' }}>
-            <h2 style={{ margin: '0 0 20px', fontFamily: 'Outfit' }}>📋 Lịch Sử Giao Dịch</h2>
-            
+          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620, maxHeight: '80vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+              <h3 style={{ color: 'var(--text-headline)', margin: 0, fontFamily: 'var(--font-heading)' }}>📋 Lịch Sử Giao Dịch Đặt Vé</h3>
+              <button className="btn outline" style={{ padding: '5px 12px', fontSize: '0.8rem' }} onClick={() => setShowHistory(false)}>Đóng</button>
+            </div>
+
             {orders.length === 0 ? (
-              <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 30 }}>Chưa có giao dịch nào.</p>
+              <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: 40 }}>Bạn chưa có giao dịch nào.</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {orders.map(o => (
-                  <div key={o.id} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-color)', borderRadius: 12, padding: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 700, marginBottom: 4 }}>
-                        {o.status === 'Cancelled' ? '❌' : o.status === 'Paid' ? '✅' : o.status === 'CheckedIn' ? '🎫' : '⏳'} {o.eventTitle || 'Sự kiện'}
+                {orders.map((o) => (
+                  <div
+                    key={o.id}
+                    style={{
+                      background: 'var(--raised)',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '14px 18px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-headline)', marginBottom: 2 }}>
+                        {o.eventTitle || 'Vé sự kiện'}
                       </div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                        {o.seatLabels?.join(', ') || o.seatLabel || ''} {o.zoneName ? `— ${o.zoneName}` : ''}
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                        Mã vé: #{o.id.slice(-8).toUpperCase()} • {o.quantity || 1} chỗ ngồi
                       </div>
-                      {o.status === 'Cancelled' && (
-                        <div style={{ fontSize: '0.82rem', color: '#EF4444', marginTop: 4, fontWeight: 600 }}>
-                          💰 Hoàn tiền: {o.totalAmount?.toLocaleString()} đ → Tài khoản ngân hàng
-                        </div>
-                      )}
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontWeight: 900, color: o.status === 'Cancelled' ? '#EF4444' : 'var(--primary-color)', fontSize: '1.05rem' }}>
-                        {o.status === 'Cancelled' ? '-' : ''}{o.totalAmount?.toLocaleString()} đ
-                      </div>
-                      <span style={{ 
-                        padding: '3px 10px', borderRadius: 8, fontWeight: 700, fontSize: '0.75rem',
-                        background: o.status === 'Paid' ? 'rgba(16,185,129,0.15)' : o.status === 'Cancelled' ? 'rgba(239,68,68,0.15)' : o.status === 'CheckedIn' ? 'rgba(0,240,255,0.15)' : 'rgba(245,158,11,0.15)',
-                        color: o.status === 'Paid' ? '#10B981' : o.status === 'Cancelled' ? '#EF4444' : o.status === 'CheckedIn' ? '#00F0FF' : '#F59E0B'
-                      }}>
-                        {o.status === 'Paid' ? 'Đã thanh toán' : o.status === 'Cancelled' ? 'Đã hủy' : o.status === 'CheckedIn' ? 'Đã check-in' : 'Đang giữ'}
+                      <div style={{ fontWeight: 800, color: 'var(--spotlight)', fontSize: '1rem' }}>{o.totalAmount?.toLocaleString()} ₫</div>
+                      <span
+                        className={`badge ${
+                          o.status === 'Paid' || o.status === 'CheckedIn'
+                            ? 'success'
+                            : o.status === 'Cancelled'
+                            ? 'danger'
+                            : 'warning'
+                        }`}
+                        style={{ fontSize: '0.68rem', marginTop: 4 }}
+                      >
+                        {o.status === 'Paid' ? 'Đã thanh toán' : o.status === 'Cancelled' ? 'Đã hoàn tiền' : o.status === 'CheckedIn' ? 'Đã vào cổng' : 'Chờ thanh toán'}
                       </span>
                     </div>
                   </div>
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
 
-            <button className="btn outline" style={{ width: '100%', marginTop: 20 }} onClick={() => setShowHistory(false)}>Đóng</button>
+      {/* ═══ MODAL ĐÁNH GIÁ SỰ KIỆN ═══ */}
+      {reviewModalOrder && (
+        <div className="modal-overlay" onClick={() => setReviewModalOrder(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480, textAlign: 'center' }}>
+            <h3 style={{ color: 'var(--text-headline)', marginBottom: 6, fontFamily: 'var(--font-heading)' }}>⭐ Cảm Nhận & Đánh Giá Sự Kiện</h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 20 }}>
+              {reviewModalOrder.eventTitle || 'Sự kiện Lumina'}
+            </p>
+
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 20 }}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  onClick={() => setReviewRating(star)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '2.2rem',
+                    cursor: 'pointer',
+                    filter: star <= reviewRating ? 'drop-shadow(0 0 8px rgba(245,158,11,0.6))' : 'grayscale(100%) opacity(0.3)',
+                    transition: 'all 0.2s',
+                  }}
+                >
+                  ⭐
+                </button>
+              ))}
+            </div>
+
+            <textarea
+              className="form-control"
+              rows={4}
+              placeholder="Hãy chia sẻ cảm xúc và trải nghiệm đáng nhớ nhất của bạn về sự kiện..."
+              value={reviewComment}
+              onChange={(e) => setReviewComment(e.target.value)}
+              style={{ marginBottom: 20, width: '100%', resize: 'none' }}
+            />
+
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button className="btn outline" style={{ flex: 1 }} onClick={() => setReviewModalOrder(null)}>
+                Hủy
+              </button>
+              <button className="btn" style={{ flex: 1 }} onClick={handleReviewSubmit} disabled={submittingReview}>
+                {submittingReview ? 'Đang gửi...' : 'Gửi Cảm Nhận'}
+              </button>
+            </div>
           </div>
         </div>
       )}

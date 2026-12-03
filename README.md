@@ -1,22 +1,1213 @@
-# BÁO CÁO ĐỀ TÀI CUỐI KỲ CÔNG NGHỆ MỚI NĂM 2026
+# 🎓 BÁO CÁO KHÓA LUẬN TỐT NGHIỆP ĐẠI HỌC
 ## TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP THÀNH PHỐ HỒ CHÍ MINH (IUH)
 ### KHOA CÔNG NGHỆ THÔNG TIN — BỘ MÔN HỆ THỐNG THÔNG TIN
 
 ---
 
-# LUMINA EMS — HỆ THỐNG TỔ CHỨC QUẢN LÝ SỰ KIỆN VÀ ĐẶT VÉ
-*(Đề tài cuối kỳ ngành Hệ thống Thông tin)*
+# LUMINA EMS (VIETNAM EDITION)
+## HỆ THỐNG QUẢN LÝ TỔ CHỨC ĐẠI NHẠC HỘI VÀ ĐẶT VÉ TRỰC TUYẾN THÔNG MINH TÍCH HỢP TRÍ TUỆ NHÂN TẠO (AI)
+*(Khóa Luận Tốt Nghiệp Ngành Hệ Thống Thông Tin — Năm Học 2025 - 2026)*
 
-**Sinh viên thực hiện:** Cao Hoàng Minh Cơ & Hồ Nhựt Hào  
-**Giảng viên hướng dẫn:** TS. Võ Ngọc Tấn Phước  
-**Thời gian hoàn thành:** Tháng 6 Năm 2026  
-**[TẢI XUỐNG QUYỂN BÁO CÁO ĐỀ TÀI FULL (PDF)](./Final_Q1.pdf)**
+* **Sinh viên thực hiện:**
+  * **Cao Hoàng Minh Cơ**
+  * **Hồ Nhựt Hào**
+* **Giảng viên hướng dẫn:** **TS. Trần Thị Kim Chi**
+* **Đơn vị đào tạo:** Bộ môn Hệ Thống Thông Tin — Khoa Công Nghệ Thông Tin — Trường Đại học Công Nghiệp TP.HCM
+* **Thời gian bảo vệ:** Tháng 12 Năm 2026
+
+---
+
+# 📋 MỤC LỤC TỔNG QUAN (TABLE OF CONTENTS)
+
+| STT | Nội Dung | Mô Tả Trọng Tâm |
+| :---: | :--- | :--- |
+| **I** | [Tổng Quan Khóa Luận & Bối Cảnh Nghiệp Vụ](#-i-tổng-quan-khóa-luận--bối-cảnh-nghiệp-vụ) | Lý do chọn đề tài, mục tiêu, phạm vi chuyên sâu Vietnam Edition |
+| **II** | [8 Nguyên Tắc Nghiệp Vụ Cốt Lõi](#-ii-8-nguyên-tắc-nghiệp-vụ-cốt-lõi-không-thể-vi-phạm) | Determinism over Hallucination, 4-Eyes Principle, Append-only Ledger |
+| **III** | [Cơ Chế Nhà Cung Cấp & Quản Trị Báo Giá](#-iii-cơ-chế-nhà-cung-cấp-ncc--quản-trị-báo-giá) | NCC tự quản lý danh mục giá, 3 phương án báo giá, cổng chặn cọc & tài khoản NH |
+| **IV** | [3 Mô Hình Kinh Doanh Bán Vé (A - B - C)](#-iv-3-mô-hình-kinh-doanh-và-bán-vé) | Mô hình A (Thuê trọn gói), B (Đồng tổ chức chia sẻ doanh thu), C (Tự sản xuất) |
+| **V** | [Kiến Trúc Công Nghệ & Cơ Sở Dữ Liệu](#️-v-kiến-trúc-công-nghệ-technology-architecture) | React 19, Node/Express, Apollo GraphQL, MongoDB, Gemini AI, face-api.js |
+| **VI** | [Ma Trận Vai Trò Hệ Thống (Actor Matrix)](#-vi-ma-trận-actor-hệ-thống-actor-matrix) | Phân quyền RBAC 10 vai trò chính và nguyên tắc kiểm soát quyền độc lập |
+| **VII** | [Quy Trình Nghiệp Vụ End-to-End (BPMN Swimlane)](#-vii-quy-trình-nghiệp-vụ-end-to-end-bpmn-swimlane) | Sơ đồ luồng tổng thể và 10 giai đoạn vòng đời sự kiện |
+| **VIII** | [Quy Tắc Phân Quyền & Kiểm Soát Phê Duyệt](#-viii-quy-tắc-phân-quyền--phê-duyệt-approval-rules) | Approval Workflow, ma trận tương tác, phân định trách nhiệm Kế toán - Quản lý |
+| **IX** | [Kế Hoạch Triển Khai & Kiểm Thử Hệ Thống](#-ix-kế-hoạch-triển-khai-dự-án-deployment-roadmap) | Kịch bản kiểm thử tự động, xác thực dữ liệu và độ tin cậy |
+| **X** | [Hướng Dẫn Cài Đặt & Triển Khai Vận Hành](#-hướng-dẫn-cài-đặt-và-triển-khai-hệ-thống-lumina-ems-web-deployment-guide) | Hướng dẫn môi trường, khởi chạy Backend/Frontend và danh mục tài khoản mẫu |
+
+---
+
+# 🏢 I. TỔNG QUAN KHÓA LUẬN & BỐI CẢNH NGHIỆP VỤ
+
+## 1.1 Tính Cấp Thiết Của Đề Tài
+
+Ngành công nghiệp biểu diễn âm nhạc, đại nhạc hội (Mega Concerts) và sự kiện bán vé tại Việt Nam đang có bước phát triển bùng nổ vượt bậc trong giai đoạn 2024 - 2026. Tuy nhiên, phần lớn các đơn vị tổ chức sự kiện hiện nay vẫn quản lý bằng các phương thức thủ công, rời rạc:
+* **Giao tiếp phân mảnh:** Trao đổi qua email, Zalo, bảng tính Excel phân tán dẫn đến thất thoát dữ liệu, sai sót đơn giá và xung đột lịch thi công.
+* **Rủi ro tài chính & pháp lý:** Chưa có cơ chế cổng chặn tài chính (Financial Gates) nghiêm ngặt giữa khâu báo giá, đặt cọc đối tác và ký hợp đồng thuê đơn vị cung ứng (NCC). Nguy cơ thất thoát tiền cọc hoặc chịu chi phí phát sinh bất thường do thiếu quy trình đối soát 3 bên (3-Way Matching).
+* **Quản trị gian lận vé và chấm công:** Tình trạng vé giả mạo, đầu cơ vé chợ đen, cũng như gian lận trong công tác điểm danh nhân sự phục vụ hiện trường ngày diễn.
+
+Để giải quyết toàn diện các bài toán thực tiễn nêu trên, đề tài **LUMINA EMS (Vietnam Edition)** được nghiên cứu và hiện thực hóa như một **Nền tảng Quản trị Doanh nghiệp & Vận hành Sự kiện Âm nhạc Hợp nhất (Enterprise Event Management Platform)**, số hóa khép kín 100% vòng đời sự kiện từ khâu tiếp nhận yêu cầu đối tác đến quyết toán lãi lỗ (P&L).
+
+## 1.2 Mục Tiêu Nghiên Cứu & Đóng Góp Của Khóa Luận
+
+1. **Chuẩn hóa quy trình mua sắm & chuỗi cung ứng P2P (Procurement-to-Pay):** Thiết kế cổng thông tin riêng cho Nhà cung cấp (Supplier Portal), cho phép NCC tự niêm yết danh mục sân bãi / thiết bị, kiểm tra lịch bận thời gian thực, tự động gắn cờ giá bất thường và bắt buộc xác thực tài khoản ngân hàng nhận tiền thanh toán qua Kế toán (KT-06).
+2. **Thuật toán đề xuất 3 phương án báo giá tối ưu:** Hệ thống tự động so khớp yêu cầu của đối tác với danh mục NCC bằng quy tắc thuần túy (Deterministic Rules); tích hợp Google Gemini AI để giải thích chuyên sâu lý do lựa chọn thay vì để AI tự sinh số liệu ảo.
+3. **Cơ chế kiểm soát tài chính 4 mắt (Four-Eyes Principle):** Cổng chặn bắt buộc Kế toán xác nhận nhận cọc từ đối tác mới cho phép Nhân viên tổ chức ký thuê chính thức NCC; đối soát 3-Way Match (Đơn mua PO - Biên bản giao nhận hàng hóa QC - Hóa đơn tài chính) trước khi chi tiền.
+4. **Hệ thống bán vé thông minh thời gian thực (Real-time Ticketing Engine):** Cơ chế giữ chỗ tạm thời (Hold Seat) 10 phút chống xung đột phiên, tạo vé điện tử E-ticket bảo mật với mã QR động và hỗ trợ bán vé đoàn B2B.
+5. **Chấm công nhân sự hiện trường bằng Trí tuệ Nhân tạo:** Tích hợp mô hình thị giác máy tính `face-api.js` (SSD MobileNet V1 + Face Landmark 68 + ResNet Recognition) nhận diện khuôn mặt nhân viên tại cổng sự kiện không cần chạm.
+
+## 1.3 Phạm Vi Nghiệp Vụ Chuyên Sâu (Vietnam Edition)
+
+Hệ thống tập trung chuyên biệt vào ngành giải trí và âm nhạc biểu diễn tại thị trường Việt Nam:
+* **Loại hình sự kiện chuẩn hóa:** Đại nhạc hội ngoài trời, Concert sân vận động, Liveshow nhà thi đấu, Fan meeting quốc tế, Lễ hội âm nhạc điện tử (EDM Festival).
+* **Ngôn ngữ & Chuẩn mực kế toán:** Toàn bộ giao diện, biểu mẫu, thuật ngữ được Việt hóa 100% theo quy chuẩn vận hành và chế độ kế toán doanh nghiệp Việt Nam.
+
+---
+
+# 🛡️ II. 8 NGUYÊN TẮC NGHIỆP VỤ CỐT LÕI (KHÔNG THỂ VI PHẠM)
+
+Để đảm bảo tính tin cậy cấp doanh nghiệp (Enterprise-Grade Reliability), Lumina EMS tuân thủ nghiêm ngặt 8 nguyên tắc kiến trúc:
+
+| STT | Nguyên Tắc | Đặc Tả Chi Tiết & Cơ Chế Thực Thi |
+| :---: | :--- | :--- |
+| **1** | **100% Tiếng Việt Chuẩn Hóa** | Mọi nhãn, menu, trạng thái chứng từ và thông báo lỗi hiển thị bằng tiếng Việt chuẩn mực. Tuyệt đối không sử dụng từ ngữ lai tạp gây hiểu nhầm (VD: Không dùng RFQ, Task, Incident, Rundown trên giao diện người dùng). |
+| **2** | **Code Tính Số — AI Giải Thích** | Tính toán điểm khả thi, chi phí kỹ thuật, doanh thu, hòa vốn và đối soát tài chính hoàn toàn do các hàm nghiệp vụ thuần túy (Deterministic Functions) xử lý. Google Gemini AI chỉ đóng vai trò phân tích định tính và giải thích ngữ cảnh, **tuyệt đối không tự bịa đặt số liệu**. |
+| **3** | **Minh Bạch & Nguồn Gốc Dữ Liệu** | Mọi con số hiển thị trên báo cáo và màn hình đều có nguồn dữ liệu (Source Reference) và dấu thời gian cập nhật. Khi chưa đủ dữ liệu, hệ thống hiển thị rõ *"Chưa đủ dữ liệu"*, không suy đoán hay điền số mặc định ảo. |
+| **4** | **AI Không Tự Phê Duyệt** | AI chỉ đưa ra gợi ý, đề xuất và cảnh báo rủi ro. Mọi quyết định phê duyệt chứng từ, chuyển trạng thái vòng đời sự kiện phải do con người (Nhân viên, Kế toán, Quản lý) trực tiếp xác nhận. |
+| **5** | **Bảo Mật Quyền Hạn Tại Backend** | Phân quyền truy cập dựa trên vai trò (RBAC) được kiểm tra chặt chẽ tại tầng Backend GraphQL Resolver. Việc ẩn nút trên giao diện Frontend chỉ là hỗ trợ trải nghiệm người dùng, không thể dùng làm lớp bảo mật duy nhất. |
+| **6** | **Nguyên Tắc Kiểm Soát 4 Mắt** | Người lập một chứng từ (Kế hoạch sơ bộ, Đơn mua PO, Đề nghị chi tiền...) **tuyệt đối không được tự phê duyệt** chính chứng từ đó. Mọi chứng từ tài chính và kế hoạch đều cần cấp thẩm quyền độc lập thẩm định. |
+| **7** | **Một Kho Vé Duy Nhất Cho Mọi Mô Hình** | Cả 3 mô hình kinh doanh (Mô hình A, B, C) dùng chung một cấu trúc kho vé và cơ chế giữ chỗ thời gian thực. Sự khác biệt chỉ nằm ở tài khoản thụ hưởng, bên chịu trách nhiệm xuất hóa đơn GTGT và phương thức đối soát hoa hồng. |
+| **8** | **Sổ Dòng Tiền Bất Biến & Audit Log** | Sổ theo dõi dòng tiền và nhật ký thu/chi chỉ cho phép ghi thêm (Append-only Ledger), tuyệt đối không sửa hoặc xóa giao dịch cũ. Mọi biến động trạng thái chứng từ quan trọng đều được ghi vết tự động (Ai thao tác, thời điểm, giá trị trước/sau, lý do). |
+
+---
+
+# 📦 III. CƠ CHẾ NHÀ CUNG CẤP (NCC) & QUẢN TRỊ BÁO GIÁ
+
+Một trong những đóng góp học thuật và kỹ thuật trọng tâm của đề tài là việc giải quyết bài toán chuỗi cung ứng thiết bị và địa điểm sự kiện thông qua cơ chế tự phục vụ an toàn (Secure Self-Service):
+
+### 3.1 Nhà Cung Cấp Tự Quản Lý Danh Mục & Lịch Bận
+* **Phân quyền dữ liệu độc lập:** Mỗi Nhà cung cấp được cấp tài khoản Portal riêng biệt (`supplier_venue`, `supplier_sound`, `supplier_lighting`). Nhà cung cấp A tuyệt đối không thể xem danh mục, đơn giá hay đơn hàng của Nhà cung cấp B. Khách hàng B2B cũng không thể truy cập API giá nhập của NCC.
+* **Quản trị danh mục:** NCC tự nhập sân bãi (diện tích, sức chứa, trạm biến áp, mặt cỏ) và thiết bị (âm thanh Line Array, đèn Moving Head, màn hình LED, giàn khung Truss), đơn vị tính, đơn giá niêm yết và thời gian hiệu lực của giá.
+* **Gắn cờ biến động giá bất thường:** Khi NCC điều chỉnh đơn giá niêm yết, hệ thống tự động lưu trữ toàn bộ lịch sử giá cũ (`priceHistory`). Nếu biên độ thay đổi vượt ngưỡng cấu hình ($\ge 15\%$), hệ thống tự động gắn cờ cảnh báo `isAnomalyFlagged = true` kèm lý do chi tiết để Nhân viên tổ chức xem xét trước khi chọn vào gói dịch vụ.
+
+### 3.2 Quy Trình Đề Xuất 3 Phương Án Báo Giá Đối Tác
+Khi Nhân viên tổ chức tiếp nhận yêu cầu từ đối tác doanh nghiệp, hệ thống thực hiện thuật toán so khớp tự động:
+1. **Lọc kỹ thuật:** Sàng lọc sân bãi theo sức chứa yêu cầu, kiểm tra lịch rảnh (Available) của NCC và chủng loại thiết bị âm thanh/ánh sáng tương thích.
+2. **Xếp hạng & Tối ưu hóa:** Tạo ra 3 phương án lựa chọn:
+   * **Phương án Tiết kiệm (Economy Tier):** Tối ưu hóa chi phí, sử dụng cấu hình thiết bị tiêu chuẩn đủ công suất.
+   * **Phương án Tiêu chuẩn (Standard Tier):** Cân bằng hoàn hảo giữa chi phí và chất lượng âm thanh/ánh sáng hàng đầu.
+   * **Phương án Cao cấp (VIP/Pro Tier):** Sử dụng các địa điểm danh tiếng (như SVĐ Quân Khu 7, SECC) và thiết bị chuẩn quốc tế (d&b audiotechnik, DiGiCo Quantum).
+3. **Công thức định giá minh bạch:**
+   $$\text{Giá Bán Cho Khách} = \text{Giá Nhập NCC} + \text{Chi Phí Vận Hành Khác} + \text{Biên Lợi Nhuận (Configured Margin)}$$
+4. **Giữ chỗ tạm thời có thời hạn (Temporary Slot Reservation):**
+   * Trong giai đoạn báo giá: **Chỉ kiểm tra lịch rảnh**, hoàn toàn không khóa lịch của NCC để tránh đóng băng tài nguyên vô lý.
+   * Khi khách hàng đồng ý chọn 1 trong 3 phương án: Hệ thống tự động **giữ chỗ tạm có thời hạn** trên lịch NCC. Nếu quá hạn quy định mà hợp đồng chưa được ký và cọc chưa được Kế toán xác nhận, hệ thống sẽ tự động giải phóng vị trí (Auto-release).
+
+### 3.3 Cổng Chặn Cọc & Đối Soát Hóa Đơn 3-Way Match
+* **Cổng chặn cọc bắt buộc:** Nhân viên tổ chức chỉ được phép liên hệ và tạo đơn thuê chính thức (PO) gửi cho NCC sau khi **Kế toán đã bấm xác nhận tiền cọc** từ đối tác thành công trên hệ thống.
+* **Đối soát 3 chiều (3-Way Matching):** Sau sự kiện, NCC gửi hóa đơn tài chính. Kế toán tiến hành đối soát 3 yếu tố: **Đơn đặt hàng PO đã chốt giá** $\leftrightarrow$ **Biên bản kiểm tra nghiệm thu hiện trường (QC Pass)** $\leftrightarrow$ **Hóa đơn tài chính NCC**. Chỉ khi khớp 100%, Kế toán mới được phép lập lệnh ủy nhiệm chi (UNC) thanh toán.
+* **Kiểm soát tài khoản ngân hàng NCC (KT-06):** Để ngăn chặn gian lận chuyển tiền vào tài khoản mạo danh, khi NCC gửi yêu cầu thay đổi số tài khoản nhận tiền, trạng thái ban đầu là `PENDING_CONFIRMATION`. Hệ thống vẫn áp dụng số tài khoản cũ cho các giao dịch hiện hữu cho đến khi Kế toán kiểm tra giấy xác nhận ngân hàng và bấm duyệt thì số tài khoản mới mới chính thức có hiệu lực (`ACTIVE`).
+
+---
+
+# 📊 IV. 3 MÔ HÌNH KINH DOANH VÀ BÁN VÉ
+
+Hệ thống Lumina EMS hỗ trợ toàn diện 3 mô hình hợp tác tổ chức sự kiện âm nhạc phổ biến tại Việt Nam:
+
+```mermaid
+graph TD
+    subgraph "Mô Hình A: Thuê Trọn Gói (Fixed Fee / Turnkey)"
+        A1["Đối Tác Doanh Nghiệp (B2B)"] -->|"Thanh toán 100% chi phí + Phí tổ chức"| A2["Lumina EMS"]
+        A2 -->|"Tổ chức toàn bộ sự kiện & Bàn giao"| A1
+        A1 -->|"Tự phân phối vé hoặc tặng vé nội bộ"| A3["Khán Giả / Nhân Viên"]
+    end
+
+    subgraph "Mô Hình B: Đồng Tổ Chức & Chia Doanh Thu (Co-Production)"
+        B1["Đối Tác Âm Nhạc / Nghệ Sĩ"] <-->|"Hợp đồng hợp tác phân chia doanh thu"| B2["Lumina EMS"]
+        B2 -->|"Mở bán vé trực tuyến trên sàn Lumina"| B3["Khán Giả Đại Chúng (B2C)"]
+        B3 -->|"Tiền vé vào tài khoản trung gian Lumina"| B2
+        B2 -->|"Đối soát & Quyết toán phân chia theo tỷ lệ %"| B1
+    end
+
+    subgraph "Mô Hình C: Lumina Tự Sản Xuất (Own Production)"
+        C1["Ban Giám Đốc Lumina (Executive)"] -->|"Cấp vốn tự sản xuất Mega Concert"| C2["Lumina EMS"]
+        C2 -->|"Thuê địa điểm, kỹ thuật, nghệ sĩ & Truyền thông"| C3["Nhà Cung Cấp & Nghệ Sĩ"]
+        C2 -->|"Bán vé thu lợi nhuận trực tiếp"| C4["Khán Giả Đại Chúng (B2C)"]
+    end
+```
+
+---
+
+# ⚙️ V. KIẾN TRÚC CÔNG NGHỆ (TECHNOLOGY ARCHITECTURE)
+
+## 2.1 Sơ Đồ Kiến Trúc Tổng Thể
+
+```mermaid
+graph TB
+    subgraph "Frontend — React + Vite"
+        UI["🖥️ React 19 + Vite 8<br/>Vanilla CSS Design System"]
+        FACE["📷 face-api.js<br/>AI Face Recognition"]
+        QR["📱 html5-qrcode<br/>QR Scanner"]
+        THREE["🎨 React Three Fiber<br/>3D Seating Visualization"]
+        SOCKET_C["🔌 Socket.io Client<br/>Realtime Updates"]
+        APOLLO_C["🚀 Apollo Client 4<br/>GraphQL Queries"]
+    end
+
+    subgraph "Backend — Node.js + Express"
+        SERVER["🖧 Express Server<br/>REST + GraphQL Gateway"]
+        APOLLO_S["🚀 Apollo Server 4<br/>GraphQL Schema"]
+        SOCKET_S["🔌 Socket.io Server<br/>Realtime Broadcast"]
+        AI_SVC["🤖 Gemini AI Service<br/>google/generative-ai"]
+        EMAIL["📧 Nodemailer<br/>Email Notification"]
+        QR_SVC["🔲 QRCode Service<br/>E-ticket Generation"]
+        AUTH["🔐 JWT + bcrypt<br/>Auth"]
+        UPLOAD["📁 Multer<br/>File Upload"]
+    end
+
+    subgraph "Database & Monitoring"
+        MONGO["🍃 MongoDB / Mongoose 9<br/>45 Collections"]
+        PROM["📊 Prometheus<br/>Metrics"]
+    end
+
+    subgraph "External Services"
+        GEMINI["🤖 Google Gemini API"]
+        PAYMENT["💳 Payment Gateway"]
+    end
+
+    UI --> APOLLO_C --> APOLLO_S
+    UI --> SOCKET_C --> SOCKET_S
+    UI --> FACE
+    UI --> QR
+    UI --> THREE
+    SERVER --> MONGO
+    SERVER --> PROM
+    AI_SVC --> GEMINI
+    SERVER --> AI_SVC
+    SERVER --> EMAIL
+    SERVER --> QR_SVC
+    SERVER --> AUTH
+    SERVER --> UPLOAD
+```
+
+## 2.2 Bảng Công Nghệ Sử Dụng
+
+| Tầng | Công Nghệ | Phiên Bản | Mục Đích |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | React | 19.2.4 | Xây dựng giao diện SPA |
+| | Vite | 8.0.4 | Bundler & Dev Server |
+| | Apollo Client | 4.1.7 | GraphQL client |
+| | Socket.io Client | 4.8.3 | Realtime communication |
+| | face-api.js | 0.22.2 | AI nhận diện khuôn mặt |
+| | html5-qrcode | 2.3.8 | Quét mã QR soát vé |
+| | React Three Fiber | 9.6.0 | 3D sơ đồ ghế ngồi |
+| | Lucide React | 1.8.0 | Icon library |
+| **Backend** | Node.js + Express | 4.21.2 | Web server & REST API |
+| | Apollo Server | 4.13.0 | GraphQL API gateway |
+| | Socket.io | 4.8.3 | WebSocket realtime |
+| | Mongoose | 9.5.0 | MongoDB ODM |
+| | @google/generative-ai | 0.24.1 | Tích hợp Gemini AI |
+| | jsonwebtoken + bcrypt | 9.0.3 / 6.0.0 | Auth & mã hóa |
+| | Nodemailer | 8.0.6 | Gửi email thông báo |
+| | qrcode | 1.5.4 | Sinh QR E-ticket |
+| | Multer | 2.1.1 | Upload file |
+| | prom-client | 15.1.3 | Prometheus metrics |
+| **Database** | MongoDB | ≥ 6.0 | NoSQL database |
+| **DevOps** | Docker Compose | — | Container orchestration |
+| | Prometheus | — | Monitoring |
+| | PM2 | — | Process manager |
+
+## 2.3 Cơ Sở Dữ Liệu — 45 Models
+
+| Nhóm Nghiệp Vụ | Models | Mô Tả |
+| :--- | :--- | :--- |
+| **Người dùng & Quyền** | `User`, `UserFace`, `MemberProfile`, `PartnerProfile`, `Employee` | Tài khoản, nhận diện khuôn mặt, hồ sơ |
+| **Sự kiện** | `Event`, `Category`, `Location`, `Floorplan`, `TicketTier` | Sự kiện, danh mục, địa điểm, sơ đồ, hạng vé |
+| **B2B Kinh doanh** | `Contract`, `EventProposal`, `B2BTable`, `Organization` | Hợp đồng, đề xuất, bàn B2B, tổ chức |
+| **Đơn hàng & Thanh toán** | `Order`, `Payment`, `Transaction`, `RefundRequest` | Đơn vé, thanh toán, giao dịch, hoàn tiền |
+| **Nhà cung cấp** | `VendorContract`, `Service`, `Device`, `InternalRequest` | Hợp đồng NCC, dịch vụ, thiết bị |
+| **Nhân sự** | `StaffAssignment`, `Task` | Phân công nhân sự, nhiệm vụ |
+| **Tài chính** | `EventBudget`, `EventSettlement` | Ngân sách, quyết toán |
+| **Vận hành** | `LiveRundown`, `OperationalChecklist`, `Incident`, `ChangeRequest` | Rundown, checklist, sự cố |
+| **AI & Phân tích** | `AIRecommendation`, `AIInsightsCache`, `EventBenchmark`, `LessonLearned`, `MarketSnapshot` | AI insights, benchmark |
+| **Tương tác** | `Rsvp`, `Review`, `Poll`, `Survey`, `Notification` | RSVP, đánh giá, khảo sát |
+| **Hệ thống** | `AuditLog`, `SystemLog`, `AdminRequest`, `ActionFeedback`, `EventDocument` | Nhật ký, log hệ thống |
+
+---
+
+# 👥 VI. MA TRẬN VAI TRÒ HỆ THỐNG (ACTOR MATRIX)
+
+## 3.1 Sơ Đồ Tổ Chức Actor
+
+```mermaid
+graph TD
+    subgraph "🌐 Khách Hàng và Đối Tác Bên Ngoài"
+        Guest["👤 Guest — Khách vãng lai"]
+        Member["👤 Member — Khách hàng B2C"]
+        B2BClient["🏢 B2B Client — Đối tác thuê sự kiện"]
+        Supplier["🚚 Supplier — Nhà cung cấp"]
+    end
+
+    subgraph "🏛️ Nhân Sự và Quản Lý Nội Bộ LUMINA"
+        Exec["👑 Executive — Tổng Giám Đốc"]
+        Manager["📋 Manager — Quản lý phòng ban"]
+        Sales["💼 Sales — Kinh doanh B2B"]
+        EventStaff["🎪 Event Staff — Vận hành sự kiện"]
+        HR["👥 HR Staff — Nhân sự"]
+        Fin["💰 Accountant — Kế toán"]
+        SysAdmin["⚡ System Admin — Quản trị HT"]
+        BizAdmin["📊 Business Admin — Quản trị NV"]
+    end
+
+    subgraph "🤖 Secondary Actors"
+        PG["💳 Payment Gateway"]
+        Notif["📩 Notification Service"]
+        FaceSer["📷 Face Recognition"]
+        ExtAI["🤖 Google Gemini AI"]
+    end
+
+    Exec -->|"Phê duyệt vượt mốc"| Manager
+    Manager -->|"Kiểm soát phòng ban"| Sales
+    Manager -->|"Kiểm soát phòng ban"| EventStaff
+    Manager -->|"Kiểm soát phòng ban"| HR
+    Manager -->|"Kiểm soát phòng ban"| Fin
+    B2BClient -->|"Gửi RFP"| Sales
+    EventStaff -->|"Gửi RFQ"| Supplier
+    Member -->|"Thanh toán"| PG
+    HR -->|"Chấm công AI"| FaceSer
+```
+
+## 3.2 Nguyên Tắc Phân Chia Actor
+
+> **⚠️ QUY TẮC BẮT BUỘC:**
+>
+> 1. **KHÔNG gộp Admin và Quản lý**: `Executive` quản lý **NGHIỆP VỤ**. `System Admin` quản trị **HỆ THỐNG** và **KHÔNG** có quyền phê duyệt kinh doanh.
+> 2. **KHÔNG gộp B2C và B2B**: `Member` mua vé cá nhân. `B2B Client` thuê LUMINA tổ chức sự kiện trọn gói.
+> 3. **KHÔNG gộp nhân sự thực thi**: `Sales`, `Event Staff`, `HR`, `Accountant` có trách nhiệm riêng.
+> 4. **Supplier là nhà cung cấp**: Hoàn toàn khác khách hàng.
+> 5. **AI chỉ hỗ trợ**: AI phân tích/đề xuất, **KHÔNG** tự phê duyệt nghiệp vụ.
+
+## 3.3 Bảng 12 Actor Chi Tiết
+
+| STT | Actor | Username | Nhóm | Vai Trò & Trách Nhiệm Chính |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | **Guest** (Khách vãng lai) | `guest` | Khách B2C | Tìm kiếm sự kiện, xem chi tiết, đăng ký tài khoản |
+| 2 | **Member** (Khách hàng B2C) | `member` | Khách B2C | Chọn vé/giữ chỗ, thanh toán, E-ticket QR, hoàn vé, feedback |
+| 3 | **B2B Client / Partner** | `org`, `org2` | Khách B2B | Gửi RFP, xem proposal/quotation, ký e-sign, đặt cọc, theo dõi tiến độ |
+| 4 | **Sales Staff** | `sales` | Nội bộ | CRM đối tác, RFP, proposal, quotation, hợp đồng, AI Lead Scoring |
+| 5 | **Event Staff** | `employee` | Nội bộ | Event plan, timeline, task, Smart Seating, RFQ, QR Check-in, Incident |
+| 6 | **HR Staff** | `hr` | Nội bộ | Roster/shift, duyệt phép, Face Check-in AI, payroll input |
+| 7 | **Accountant** | `accountant` | Nội bộ | Budget, hóa đơn, AP/AR, thanh toán NCC, lương, P&L |
+| 8 | **Supplier** | `supplier` | Bên ngoài | Nhận RFQ, gửi báo giá, xác nhận PO, hóa đơn |
+| 9 | **Department Manager** | `manager` | Quản lý | Duyệt event plan, báo giá/margin, B2B proposal, RFQ ngoại lệ, KPI, leo thang Executive (không CRUD master data) |
+| 10 | **Executive** | `executive` | Quản lý | Executive Dashboard, duyệt hợp đồng lớn, quỹ khẩn cấp, P&L |
+| 11 | **System Admin** | `admin` | Kỹ thuật | User lifecycle, RBAC, Audit log. **Không duyệt nghiệp vụ** |
+| 12 | **Business Admin** | `bizadmin` | Quản trị NV | CRUD Venue/Service/Equipment, Đánh giá NCC, Theo dõi HĐ B2B, AI Insights, Hộp thư (Không duyệt sự kiện/proposal) |
+
+---
+
+## 6.4 Bảng Chức Năng Chi Tiết Theo Actor (Feature Matrix)
+
+## 4.1 Guest (Khách Vãng Lai)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Tìm kiếm sự kiện | Tìm theo tên, danh mục, ngày, địa điểm |
+| 2 | Xem chi tiết sự kiện | Thông tin, lịch trình, sơ đồ chỗ ngồi, giá vé |
+| 3 | Xem địa điểm & giá vé | Thông tin venue, các hạng vé |
+| 4 | Đăng ký tài khoản | Tạo tài khoản Member mới |
+
+## 4.2 Member / B2C Customer (Khách Hàng Thành Viên)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Chọn vé & giữ chỗ (Hold Seat) | Chọn hạng vé, chỗ ngồi cụ thể, giữ chỗ có thời hạn |
+| 2 | Thanh toán trực tuyến | Thanh toán qua Payment Gateway (QR Code) |
+| 3 | Nhận E-ticket QR | Vé điện tử kèm mã QR soát vé |
+| 4 | Xem lịch sử đơn hàng | Tra cứu tất cả đơn vé đã mua |
+| 5 | Yêu cầu hoàn vé (Refund) | Gửi yêu cầu hoàn tiền |
+| 6 | Feedback & đánh giá | Đánh giá sao và nhận xét |
+| 7 | AI Chatbot tư vấn 24/7 | Chat với Gemini AI tư vấn sự kiện |
+| 8 | RSVP sự kiện | Phản hồi xác nhận tham dự |
+
+## 4.3 B2B Client / Partner (Đối Tác Thuê Sự Kiện)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Gửi RFP / Booking Request | Yêu cầu tổ chức sự kiện trọn gói |
+| 2 | Xem xét Proposal & Quotation | Review đề xuất, bảng báo giá |
+| 3 | Đàm phán hợp đồng | Trao đổi, điều chỉnh điều khoản |
+| 4 | Ký hợp đồng điện tử (E-sign) | Ký kết trực tuyến |
+| 5 | Thanh toán đặt cọc (Deposit) | Đặt cọc theo hợp đồng |
+| 6 | Theo dõi tiến độ sự kiện | Dashboard giám sát chuẩn bị |
+| 7 | Đánh giá chất lượng dịch vụ | Feedback tổ chức |
+| 8 | Chat AI tư vấn 24/7 | AI hỗ trợ tư vấn |
+| 9 | Xem doanh thu sự kiện | Theo dõi doanh thu bán vé B2B |
+
+## 4.4 Sales Staff (Nhân Viên Kinh Doanh)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Quản lý hồ sơ đối tác (CRM) | Thông tin đối tác, lịch sử giao dịch |
+| 2 | Điểm danh / Check-in ca (Face AI) | Chấm công nhận diện khuôn mặt |
+| 3 | Tiếp nhận & xử lý RFP | Nhận yêu cầu B2B, làm rõ nhu cầu |
+| 4 | Lập Proposal & Quotation | Đề xuất và báo giá (AI Pricing) |
+| 5 | Đàm phán & chuẩn bị hợp đồng | Thương lượng, chuẩn bị contract |
+| 6 | Quản lý hợp đồng | Theo dõi trạng thái hợp đồng |
+| 7 | Duyệt yêu cầu từ khách hàng | Xử lý change request |
+| 8 | Quản lý doanh số bán vé | Báo cáo doanh số |
+| 9 | AI Lead Scoring | AI đánh giá tiềm năng KH |
+
+## 4.5 Event Staff / Event Manager (Nhân Viên Tổ Chức)
+
+Hệ thống phân hệ của Nhân Viên Tổ Chức (Organizer / Event Staff) được cơ cấu lại một cách khoa học thành **4 nhánh nghiệp vụ (menu con)** rõ ràng theo đúng vòng đời triển khai sự kiện:
+
+```
+📋 Thiết Lập Sự Kiện (Event Setup)
+   ├─ Tạo / Sửa Sự Kiện
+   ├─ Loại Hình Sự Kiện
+   ├─ Sơ Đồ Chỗ Ngồi (Floorplan)
+   └─ Xếp Chỗ Thông Minh (AI Smart Seating)
+
+📦 Kế Hoạch & Mua Sắm (Planning & Procurement)
+   ├─ Lịch Trình & Danh Sách Kiểm Tra (Timeline & Checklist)
+   ├─ Theo Dõi Tiến Độ Công Việc (Task Management)
+   ├─ Yêu Cầu Báo Giá & So Sánh Báo Giá NCC (RFQ Quotation Comparison)
+   ├─ Phân Công Nhân Sự
+   └─ Điều Phối Thiết Bị
+
+🎪 Vận Hành Hiện Trường (Event Day Operations)
+   ├─ Soát Vé Bằng Mã QR (QR Ticket Scanner)
+   └─ Xử Lý Sự Cố (Incident Management)
+
+👤 Cá Nhân (Personal)
+   └─ Điểm Danh Khuôn Mặt (Face Check-in AI)
+```
+
+### Bảng Chi Tiết Chức Năng Theo 4 Nhánh:
+
+| Nhánh Nghiệp Vụ | STT | Chức Năng | Mã View | Mô Tả Nghiệp Vụ & Lý Do Phân Nhóm |
+| :--- | :---: | :--- | :--- | :--- |
+| **Nhánh 1: Thiết Lập Sự Kiện** *(Event Setup)* | 1 | Tạo & Chỉnh Sửa Sự Kiện | `events` | Thiết lập thông tin sự kiện cơ bản, ngày giờ, địa điểm, hạng vé |
+| | 2 | Quản Lý Loại Hình Sự Kiện | `event-types` | Phân loại danh mục sự kiện (Hội nghị, Concert, Gala, Triển lãm...) |
+| | 3 | Cấu Hình Sơ Đồ (Floorplan) | `seating` | Thiết kế layout khu vực, sân khấu, sơ đồ bàn tiệc |
+| | 4 | Xếp Chỗ Thông Minh (AI) | `smart-seating` | AI tự động gợi ý và tối ưu hóa vị trí chỗ ngồi cho khách mời |
+| *(Lý do gộp: Các tác vụ cấu hình tĩnh làm một lần khi mới dựng sự kiện, trước khi phát sinh tương tác với khách hàng hay nhà cung cấp)* | | | | |
+| **Nhánh 2: Kế Hoạch & Mua Sắm** *(Planning & Procurement)* | 5 | Lịch Trình & Checklist | `rundown` | Master Live Rundown, bảng kiểm tra tiến độ theo từng mốc thời gian |
+| | 6 | Theo Dõi Tiến Độ Công Việc | `task-assign` | Phân công đầu việc, giám sát trạng thái hoàn thành của từng nhân sự |
+| | 7 | **Yêu Cầu Báo Giá & So Sánh Báo Giá NCC** | `rfq-comparison` | **Độc quyền Organizer**: So sánh đa NCC khối ngang, đối chiếu điều kiện thương mại, Best Price badge, clone Hợp đồng nháp & kiểm tra ngân sách |
+| | 8 | Phân Công Nhân Sự | `personnel` | Tra cứu đội ngũ nhân sự, phân bổ nhân viên vào ca trực sự kiện |
+| | 9 | Điều Phối Thiết Bị | `equipment` | Quản lý tình trạng thiết bị âm thanh, ánh sáng, màn LED, bảo trì |
+| *(Lý do gộp: Nhóm tác vụ chuẩn bị tiền sự kiện — xoay quanh bài toán "cần gì, ai làm, lấy ở đâu"; RFQ là một mắt xích chuẩn bị mua sắm của sự kiện)* | | | | |
+| **Nhánh 3: Vận Hành Hiện Trường** *(Event Day Operations)* | 10 | Soát Vé Bằng Mã QR | `scanner` | Quét mã QR hoặc nhập mã vé để xác thực check-in khách mời vào cổng |
+| | 11 | Xử Lý Sự Cố Khẩn Cấp | `incidents` | Ghi nhận và ứng phó các sự cố phát sinh tại hiện trường thời gian thực |
+| *(Lý do gộp: Chỉ kích hoạt và sử dụng vào đúng ngày diễn ra sự kiện, tách biệt hoàn toàn với giai đoạn chuẩn bị)* | | | | |
+| **Nhánh 4: Cá Nhân** *(Personal)* | 12 | Điểm Danh Khuôn Mặt (Face AI) | `face-checkin` | Chấm công cá nhân bằng AI nhận diện khuôn mặt khi nhận ca làm việc |
+| *(Lý do tách riêng: Tác vụ tự chấm công cho chính nhân viên, không thuộc về quản lý sự kiện và là tính năng dùng chung của toàn hệ thống)* | | | | |
+
+## 4.6 HR Staff (Nhân Sự)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Phân lịch ca làm (Roster/Shift) | Sắp xếp ca nhân viên |
+| 2 | Xác nhận tham gia ca | Duyệt đăng ký ca |
+| 3 | Employee Face Check-in | Điểm danh AI khuôn mặt |
+| 4 | QR Soát vé | Hỗ trợ soát vé tại sự kiện |
+| 5 | Duyệt nghỉ phép | Xử lý yêu cầu phép |
+| 6 | Payroll input | Tổng hợp công, phụ cấp, KPI |
+| 7 | Đánh giá nhân sự | Đánh giá hiệu quả |
+
+## 4.7 Accountant (Kế Toán)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Điểm danh Face AI | Chấm công khuôn mặt |
+| 2 | Quản lý thanh toán | Theo dõi dòng tiền thu/chi |
+| 3 | Lập dự toán ngân sách | Budget từng sự kiện |
+| 4 | Theo dõi chi phí thực tế | So sánh thực vs dự toán |
+| 5 | Quản lý doanh thu | Tổng hợp doanh thu bán vé, B2B |
+| 6 | Tính lợi nhuận (P&L) | Đối soát doanh thu – chi phí |
+| 7 | Công nợ AP/AR | Phải thu, phải trả |
+| 8 | Quản lý lương | Tính toán bảng lương |
+| 9 | Thanh toán NCC | Xử lý hóa đơn NCC |
+| 10 | Rà soát hoàn tiền | Kiểm tra refund |
+
+## 4.8 Supplier (Nhà Cung Cấp)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Xem yêu cầu RFQ | Nhận yêu cầu báo giá |
+| 2 | Gửi báo giá | Phản hồi báo giá chi tiết |
+| 3 | Xác nhận PO | Chấp nhận đơn đặt hàng |
+| 4 | Cập nhật tiến độ | Trạng thái giao hàng/dịch vụ |
+| 5 | Gửi yêu cầu thanh toán | Hóa đơn & yêu cầu TT |
+
+## 4.9 Department Manager (Quản Lý Phòng Ban)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Duyệt kế hoạch sự kiện & ngân sách | Phê duyệt kế hoạch tổng thể sự kiện và phân bổ ngân sách |
+| 2 | Duyệt Báo giá & Margin từ Sales | Kiểm tra biên lợi nhuận, chiết khấu và phê duyệt Quotation (< 100M VND) |
+| 3 | Duyệt Yêu cầu sự kiện B2B (Proposals) | Thẩm định và phê duyệt các đề xuất tổ chức sự kiện từ khách hàng doanh nghiệp |
+| 4 | Phê duyệt RFQ ngoại lệ | Phê duyệt lựa chọn NCC khi giá vượt ngân sách ban đầu hoặc không phải giá thấp nhất |
+| 5 | Quản lý & Đánh giá KPI nhân viên | Giám sát KPI, hiệu suất làm việc và phân công nhiệm vụ nội bộ phòng ban |
+| 6 | Tra cứu tài nguyên vận hành (Read-only) | Tra cứu danh mục Địa điểm, Dịch vụ, Thiết bị, NCC để phục vụ ra quyết định |
+| 7 | Leo thang lên Executive | Chuyển tiếp các hợp đồng, báo giá, hoặc ngoại lệ vượt thẩm quyền (≥ 100M VND) |
+| 8 | Thống kê & Phân tích phòng ban | Theo dõi báo cáo hiệu quả vận hành và phê duyệt cấp phòng |
+
+> **⚠️ Department Manager KHÔNG CRUD danh mục Địa điểm/Dịch vụ/Thiết bị và KHÔNG chấm điểm NCC (chỉ tra cứu Read-Only).**
+
+## 4.10 Executive / General Manager (Tổng Giám Đốc)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Executive Dashboard | KPI tổng quan toàn hệ thống |
+| 2 | Duyệt hợp đồng/báo giá lớn | Phê duyệt vượt threshold (≥ 100M VND) |
+| 3 | Kích hoạt quỹ khẩn cấp | Chi tiêu khẩn cấp hiện trường |
+| 4 | Duyệt tổng hợp bảng lương | Approve payroll summary |
+| 5 | P&L real-time | Lợi nhuận thời gian thực |
+| 6 | AI Executive Insights | Phân tích chiến lược AI |
+
+## 4.11 System Admin (Quản Trị Hệ Thống)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Tạo tài khoản | Tạo user mới |
+| 2 | Khóa / Mở khóa tài khoản | Vô hiệu hóa / kích hoạt |
+| 3 | Reset mật khẩu | Force reset password |
+| 4 | Phân quyền RBAC | Gán vai trò |
+| 5 | Xóa tài khoản | Xóa user |
+| 6 | Master Data | Cấu hình dữ liệu nền |
+| 7 | Audit Log & Monitoring | Giám sát hệ thống |
+
+> **⚠️ System Admin KHÔNG có quyền phê duyệt nghiệp vụ kinh doanh.**
+
+## 4.12 Business Admin (Quản Trị Nghiệp Vụ & Vận Hành)
+
+| STT | Chức Năng | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | Venue / Service / Equipment CRUD | Toàn quyền tạo, sửa, xóa danh mục Địa điểm, Dịch vụ Vendor, Thiết bị kỹ thuật |
+| 2 | Đánh giá & Chấm điểm NCC | Quản lý hồ sơ NCC, chấm điểm sao, theo dõi tỉ lệ đạt chuẩn đơn hàng |
+| 3 | Quản lý & Lưu trữ hồ sơ hợp đồng B2B | Theo dõi tình trạng hồ sơ hợp đồng B2B (Read-only, không phê duyệt) |
+| 4 | Quản lý khách hàng (Member CRM) | Quản lý danh sách thành viên, khóa/mở khóa trạng thái tài khoản khách hàng |
+| 5 | Quản lý sự cố vận hành (Incident Management) | Tiếp nhận, điều phối và xử lý sự cố thiết bị/hiện trường |
+| 6 | Hộp thư tiếp nhận yêu cầu (Business Mailbox) | Xử lý yêu cầu địa điểm, khiếu nại và phản hồi từ khách hàng |
+| 7 | AI Plan Feasibility Hub & Vận hành | Đánh giá tính khả thi kế hoạch bằng AI và phân tích vận hành thực địa |
+
+> **⚠️ Business Admin KHÔNG có quyền quản lý tài khoản người dùng nội bộ (RBAC) và KHÔNG có quyền phê duyệt sự kiện / đề xuất kinh doanh.**
+
+---
+
+# 🔄 VII. QUY TRÌNH NGHIỆP VỤ END-TO-END (BPMN SWIMLANE)
+
+> **Cải tiến so với phiên bản trước**: Thêm sơ đồ tổng thể hợp nhất, bổ sung nhánh ngoại lệ (exception flow), gắn threshold phê duyệt vào gateway, đồng bộ Hold Seat = 10 phút (khớp mã nguồn), và bổ sung 3 quy trình kế toán chi tiết (Payroll, Đối soát doanh thu vé B2B, Refund B2C).
+
+---
+
+## 5.0 Sơ Đồ Tổng Thể — Vòng Đời Sự Kiện End-to-End
+
+> Sơ đồ hợp nhất thể hiện luồng xuyên suốt từ RFP → Đóng sổ, với tham chiếu đến 8 sơ đồ chi tiết bên dưới.
+
+```mermaid
+flowchart LR
+    subgraph PHASE1["📋 Pha 1: Kinh doanh B2B"]
+        A1((Start)) --> A2["B2B Client gửi RFP"]
+        A2 --> A3{"Địa điểm trống?"}
+        A3 -- Có --> A4["Sales lập Quotation"]
+        A3 -- Không --> A5["Từ chối / đổi lịch"] --> A2
+        A4 --> A6{"≥ 100M VNĐ?"}
+        A6 -- Không --> A7["Manager duyệt"]
+        A6 -- Có --> A8["Executive duyệt"]
+        A7 --> A9{"B2B đồng ý?"}
+        A8 --> A9
+        A9 -- Không --> A10["Đàm phán lại"] --> A4
+        A9 -- Có --> A11["Ký HĐ + Deposit"]
+    end
+
+    subgraph PHASE2["🎪 Pha 2: Chuẩn bị"]
+        A11 --> B1["Event Plan + Timeline"]
+        B1 --> B2["Gửi RFQ → Supplier báo giá"]
+        B2 --> B3{"Budget OK?"}
+        B3 -- Có --> B4["Duyệt PO + Phân công HR"]
+        B3 -- Không --> B5["Điều chỉnh"] --> B2
+    end
+
+    subgraph PHASE3["🎫 Pha 3: Bán vé B2C"]
+        B4 --> C1["Mở bán vé"]
+        C1 --> C2["Hold Seat 10p → Pay → E-ticket QR"]
+    end
+
+    subgraph PHASE4["🏟️ Pha 4: Ngày sự kiện"]
+        C2 --> D1["Face Check-in NV + QR Check-in KH"]
+        D1 --> D2{"Sự cố?"}
+        D2 -- Có --> D3["Incident → Emergency Fund"]
+        D3 --> D1
+        D2 -- Không --> D4["Hoàn tất vận hành"]
+    end
+
+    subgraph PHASE5["💰 Pha 5: Quyết toán"]
+        D4 --> E1["NCC gửi Invoice → Nghiệm thu"]
+        E1 --> E2["Kế toán: Payroll ➤ Sơ đồ 5.6"]
+        E2 --> E3["Kế toán: Đối soát vé B2B ➤ Sơ đồ 5.7"]
+        E3 --> E4["Chốt P&L → Survey → AI Insights"]
+        E4 --> E5((End))
+    end
+```
+
+---
+
+## 5.1 Quy Trình B2B — RFP → Hợp Đồng → Deposit
+
+```mermaid
+flowchart TD
+    A1["🏢 B2B Client gửi RFP"] --> A2["💼 Sales tiếp nhận & làm rõ"]
+    A2 --> A2b{"🏛️ Địa điểm trống lịch?"}
+    A2b -- "Không" --> A2c["💼 Sales từ chối / đề xuất đổi ngày"] --> A1
+    A2b -- "Có" --> A3["💼 Sales + 🎪 Event Staff kiểm tra Feasibility"]
+    A3 --> A4["💼 Sales lập Quotation — AI Pricing Support"]
+    A4 --> A5{"💲 Giá trị HĐ ≥ 100M VNĐ?"}
+    A5 -- "< 100M" --> A6["📋 Manager duyệt Quotation & Margin"]
+    A5 -- "≥ 100M" --> A7["👑 Executive duyệt vượt hạn mức"]
+    A6 --> A10{"🏢 B2B Client đồng ý báo giá?"}
+    A7 --> A10
+    A10 -- "Không → yêu cầu đàm phán" --> A11["💼 Sales điều chỉnh Quotation"] --> A4
+    A10 -- "Đồng ý" --> A8["🏢 B2B Client ký E-sign Contract"]
+    A8 --> A9["💳 B2B Client thanh toán Deposit → Status: PLANNING"]
+```
+
+| Bước | Actor | Gateway / Exception |
+| :--- | :--- | :--- |
+| Kiểm tra lịch địa điểm | Sales + System | Nếu trùng → từ chối hoặc đổi ngày, quay lại B2B Client |
+| Duyệt báo giá | Manager / Executive | Threshold ≥ 100M VNĐ → leo thang lên Executive |
+| B2B Client xem xét | B2B Client | Không đồng ý → vòng lặp đàm phán lại Quotation |
+
+---
+
+## 5.2 Quy Trình Planning → Procurement → HR
+
+```mermaid
+flowchart TD
+    B1["🎪 Event Staff lập Plan, Timeline & Task"] --> B2["📦 Xác định nhu cầu thiết bị/dịch vụ"]
+    B2 --> B3["📧 Gửi RFQ cho Supplier"]
+    B3 --> B4["🚚 Supplier gửi Quotation"]
+    B4 --> B5["🎪 Event Staff đánh giá kỹ thuật"]
+    B5 --> B5b["💰 Accountant kiểm tra Budget"]
+    B5b --> B6{"💲 PO ≥ 100M VNĐ?"}
+    B6 -- "< 100M" --> B6a["📋 Manager duyệt PO"]
+    B6 -- "≥ 100M" --> B6b["👑 Executive duyệt PO lớn"]
+    B6a --> B7["📤 Phát hành PO cho Supplier"]
+    B6b --> B7
+    B7 --> B7b{"🚚 Supplier giao đúng hạn?"}
+    B7b -- "Đúng hạn" --> B8["👥 HR + 🎪 Event Staff lập Roster & Phân công"]
+    B7b -- "Trễ hạn" --> B7c["⚠️ Escalation → Manager xử lý"] --> B7b
+    B6a -- "Rejected" --> B9["🔄 Yêu cầu báo giá lại"] --> B3
+    B6b -- "Rejected" --> B9
+```
+
+| Bước | Actor | Gateway / Exception |
+| :--- | :--- | :--- |
+| Duyệt PO | Manager / Executive | Threshold ≥ 100M VNĐ → Executive |
+| Rejected | Manager / Executive | Quay lại vòng RFQ |
+| Supplier giao trễ | Event Staff → Manager | Escalation xử lý trễ hạn, theo dõi deliveryStatus |
+
+---
+
+## 5.3 Quy Trình B2C Ticketing → Payment → E-Ticket
+
+```mermaid
+flowchart TD
+    C1["👤 Member chọn Ticket/Seat"] --> C2["⏳ System Hold Seat — giới hạn 10 phút"]
+    C2 --> C2b{"⏰ Thanh toán trong 10 phút?"}
+    C2b -- "Hết 10 phút" --> C7["🔓 Auto Release Seat → trả lại kho vé"]
+    C7 --> C7b["📩 Thông báo hết hạn giữ chỗ"] --> C1
+    C2b -- "Trong thời hạn" --> C3["💳 Thanh toán qua Payment Gateway"]
+    C3 --> C4{"✅ Webhook Payment?"}
+    C4 -- "✅ Thành công" --> C5["🎫 Status: PAID → Sinh QR E-ticket"]
+    C5 --> C6["📩 Gửi E-ticket + Email Notification"]
+    C4 -- "❌ Thất bại / Lỗi GW" --> C4b["🔄 Cho phép thử lại 1 lần"]
+    C4b --> C3
+    C4 -- "❌ Hết lần thử" --> C7
+```
+
+> **⚠️ Đồng bộ mã nguồn**: Code thực tế hold **10 phút** (`schema.js:2234`: `Date.now() + 10 * 60000`), sơ đồ đã sửa khớp.
+
+| Bước | Actor | Gateway / Exception |
+| :--- | :--- | :--- |
+| Hold Seat timeout | System (Timer Event) | 10 phút → auto release + thông báo |
+| Payment thất bại | Payment Gateway | Cho thử lại 1 lần, sau đó release seat |
+| Webhook idempotency | System | Đã có rule BR-03 chống trùng webhook |
+
+---
+
+## 5.4 Quy Trình Event Day — Check-in → Vận Hành → Incident
+
+```mermaid
+flowchart TD
+    D0["📅 Ngày sự kiện bắt đầu"]
+    D0 --> D1["👥 HR giám sát Employee Face Check-in ca làm"]
+    D1 --> D1b{"✅ Đủ nhân sự?"}
+    D1b -- "Thiếu" --> D1c["⚠️ HR điều phối nhân sự dự phòng"]
+    D1c --> D1
+    D1b -- "Đủ" --> D2["✅ Nhân viên sẵn sàng"]
+
+    D0 --> D3["👤 Member xuất trình E-ticket QR"]
+    D3 --> D4["🎪 Event Staff quét QR"]
+    D4 --> D4b{"✅ QR hợp lệ?"}
+    D4b -- "Không hợp lệ / đã dùng" --> D4c["❌ Từ chối → kiểm tra thủ công"]
+    D4b -- "Hợp lệ" --> D5["✅ Xác thực → Status: USED / CheckedIn"]
+
+    D2 --> D6["🎪 Event Staff giám sát vận hành & thiết bị"]
+    D6 --> D7{"⚠️ Có sự cố?"}
+    D7 -- "Không" --> D11["✅ Vận hành bình thường"]
+    D7 -- "Có" --> D8["🚨 Tạo Incident → Phân loại → Assign"]
+    D8 --> D8b{"💲 Cần quỹ khẩn cấp?"}
+    D8b -- "Không" --> D8c["🎪 Event Staff tự xử lý"] --> D6
+    D8b -- "Có" --> D9["👑 Executive duyệt Emergency Fund"]
+    D9 --> D10["✅ Giải ngân → Resolve Incident"] --> D6
+```
+
+| Bước | Actor | Gateway / Exception |
+| :--- | :--- | :--- |
+| Thiếu nhân sự | HR Staff | Điều phối dự phòng, vòng lặp kiểm tra |
+| QR không hợp lệ | Event Staff | Kiểm tra thủ công |
+| Incident + Emergency Fund | Event Staff → Executive | Vòng lặp: xin quỹ → resolve → tiếp tục vận hành |
+
+---
+
+## 5.5 Quy Trình Post-Event → Finance → Feedback → AI
+
+```mermaid
+flowchart TD
+    E0["📅 Sự kiện kết thúc"]
+    E0 --> E1["🚚 Supplier gửi Final Invoice"]
+    E1 --> E2["🎪 Event Staff nghiệm thu khối lượng thực tế"]
+    E2 --> E2b{"✅ Nghiệm thu đạt?"}
+    E2b -- "Không đạt" --> E2c["🔄 Yêu cầu Supplier bổ sung/sửa chữa"] --> E1
+    E2b -- "Đạt" --> E3["💰 Accountant đối soát hóa đơn NCC"]
+    E3 --> E3b{"💲 Thanh toán NCC ≥ 100M?"}
+    E3b -- "< 100M" --> E3c["📋 Manager duyệt thanh toán"]
+    E3b -- "≥ 100M" --> E3d["👑 Executive duyệt thanh toán lớn"]
+    E3c --> E5["💳 Payment cho Supplier"]
+    E3d --> E5
+    E5 --> E6["💰 Quy trình PAYROLL ➤ Sơ đồ 5.6"]
+    E6 --> E6b["💰 Quy trình ĐỐI SOÁT DOANH THU VÉ B2B ➤ Sơ đồ 5.7"]
+    E6b --> E7["💰 Accountant chốt P&L tổng"]
+    E7 --> E8["📩 Gửi Survey cho Member & B2B Client"]
+    E8 --> E9["🤖 AI Sentiment Analysis & Executive Insights"]
+    E9 --> E10["📊 Improvement Actions & Lesson Learned"]
+    E10 --> E11((End: Đóng sổ sự kiện))
+```
+
+| Bước | Actor | Gateway / Exception |
+| :--- | :--- | :--- |
+| Nghiệm thu | Event Staff | Không đạt → vòng lặp yêu cầu Supplier sửa chữa |
+| Duyệt thanh toán NCC | Manager / Executive | Threshold ≥ 100M VNĐ |
+| Payroll & Đối soát | Accountant | Tham chiếu đến Sơ đồ 5.6 và 5.7 (call activity) |
+
+---
+
+## 5.6 Quy Trình Kế Toán #1 — Tính & Chi Trả Lương (PAYROLL)
+
+> Dữ liệu chấm công AI của HR **không** đi thẳng ra ngân hàng — phải qua đối chiếu, duyệt theo hạn mức, rồi mới thành ủy nhiệm chi hàng loạt.
+
+```mermaid
+flowchart TD
+    subgraph HR["👥 HR Staff"]
+        P1(("🗓️ Start: Cuối tháng — kỳ chốt công"))
+        P2["Tổng hợp Face AI Check-in + Roster/Shift"]
+        P3["Tính phụ cấp ca sự kiện, KPI, phép"]
+        P4["Gửi bảng công sơ bộ cho Kế toán"]
+    end
+
+    subgraph ACC["💰 Kế toán"]
+        Q1["Đối chiếu bảng công vs HĐ lao động & mức lương"]
+        Q2["Tính lương gộp = Lương CB + Phụ cấp + KPI"]
+        Q3["Trừ BHXH / BHYT / Thuế TNCN tạm tính"]
+        Q4["Lập Bảng lương chi tiết từng NV"]
+        Q5{"💲 Tổng quỹ lương ≥ 100M?"}
+        Q6["Lập Ủy nhiệm chi — Payroll Batch File"]
+        Q7["Ghi bút toán chi phí lương vào EventBudget"]
+        Q8["Xuất phiếu lương điện tử"]
+    end
+
+    subgraph APPROVE["📋👑 Phê duyệt"]
+        R1["📋 Manager duyệt bảng lương phòng ban"]
+        S1["👑 Executive duyệt tổng quỹ lương"]
+    end
+
+    subgraph BANK["🏦 Ngân hàng"]
+        T1["Xử lý chuyển khoản hàng loạt"]
+        T2(("✅ NV nhận lương vào TK"))
+    end
+
+    subgraph EMP["🧑‍💼 Nhân viên"]
+        U1["Nhận thông báo + phiếu lương"]
+        U2{"Có khiếu nại?"}
+        U3["Gửi yêu cầu điều chỉnh"]
+        U4(("✅ Xác nhận đã nhận đủ"))
+    end
+
+    P1 --> P2 --> P3 --> P4 --> Q1 --> Q2 --> Q3 --> Q4 --> Q5
+    Q5 -- "< 100M" --> R1
+    Q5 -- "≥ 100M" --> S1
+    R1 --> Q6
+    S1 --> Q6
+    Q6 --> T1 --> T2
+    Q6 --> Q7 --> Q8 --> U1
+    T2 --> U1
+    U1 --> U2
+    U2 -- "Có" --> U3 --> Q1
+    U2 -- "Không" --> U4
+```
+
+| Bước | Ai Làm | Đầu Vào | Đầu Ra |
+| :--- | :--- | :--- | :--- |
+| Tổng hợp công | HR Staff | Dữ liệu Face Check-in, Roster/Shift (`StaffAssignment.actualHours`) | Bảng công thô theo NV |
+| Đối chiếu & tính lương | Kế toán | Bảng công + `Employee.salary` + `StaffAssignment.hourlyRate` | Bảng lương chi tiết (gross → net) |
+| Duyệt | Manager (< 100M) / Executive (≥ 100M) | Bảng lương tổng hợp | Status: `APPROVED` |
+| Chi trả | Kế toán → Ngân hàng | Ủy nhiệm chi hàng loạt (Payroll Batch) | Giao dịch chuyển khoản + phiếu lương |
+| Ghi sổ | Kế toán | Kết quả chi trả | Bút toán `EventBudget` category: `STAFF` |
+| Khiếu nại | Nhân viên → Kế toán | Yêu cầu điều chỉnh | Vòng lặp đối chiếu lại |
+
+---
+
+## 5.7 Quy Trình Kế Toán #2 — Đối Soát & Chi Trả Doanh Thu Vé B2B
+
+> Khi Lumina bán vé hộ sự kiện B2B, tiền vé đi qua cổng thanh toán Lumina trước. Kế toán phải đối soát, trừ phí nền tảng/hoa hồng, rồi trả phần còn lại cho đối tác.
+
+```mermaid
+flowchart TD
+    subgraph SYS["⚙️ Hệ thống bán vé"]
+        V1(("🔔 Start: Sự kiện kết thúc / Đóng bán vé"))
+        V2["Tổng hợp Gross Ticket Sales theo Event"]
+    end
+
+    subgraph ACC["💰 Kế toán"]
+        W1["Đối soát giao dịch: Payment Gateway ↔ Order DB ↔ Transaction"]
+        W2{"Có giao dịch lệch / hoàn tiền treo?"}
+        W3["Xử lý điều chỉnh / Refund trước khi chốt"]
+        W4["Tính phí nền tảng = Gross × Contract.commissionRate%"]
+        W5["Trừ chi phí tạm ứng hộ đối tác"]
+        W6["Tính Doanh thu ròng = Gross − Commission − Tạm ứng ± Refund"]
+        W7["Lập Báo cáo quyết toán — Settlement Report"]
+        W8["Xuất hóa đơn GTGT / chứng từ thanh toán"]
+        W9["Lập Ủy nhiệm chi cho đối tác"]
+        W10["Ghi công nợ AP/AR, đóng sổ sự kiện"]
+    end
+
+    subgraph APPROVE["📋👑 Phê duyệt"]
+        X1{"💲 Giá trị thanh toán ≥ 100M?"}
+        X2["📋 Manager duyệt Settlement"]
+        X3["👑 Executive duyệt Settlement lớn"]
+    end
+
+    subgraph B2B["🏢 B2B Client"]
+        Y1["Nhận Báo cáo quyết toán"]
+        Y2{"Đồng ý số liệu?"}
+        Y3["Gửi khiếu nại / yêu cầu giải trình"]
+        Y4(("✅ End: Nhận tiền, đóng hợp đồng"))
+    end
+
+    subgraph BANK["🏦 Ngân hàng"]
+        Z1["Xử lý chuyển khoản cho đối tác"]
+    end
+
+    V1 --> V2 --> W1 --> W2
+    W2 -- "Có" --> W3 --> W4
+    W2 -- "Không" --> W4
+    W4 --> W5 --> W6 --> W7 --> X1
+    X1 -- "< 100M" --> X2
+    X1 -- "≥ 100M" --> X3
+    X2 --> W8
+    X3 --> W8
+    W8 --> Y1 --> Y2
+    Y2 -- "Không đồng ý" --> Y3 --> W1
+    Y2 -- "Đồng ý" --> W9 --> Z1 --> Y4
+    W9 --> W10
+```
+
+### Cơ Chế Chia Doanh Thu (Cấu hình trong Contract & EventSettlement)
+
+| Thành Phần | Công Thức | Trường Trong Model |
+| :--- | :--- | :--- |
+| **Gross Ticket Sales** | Σ `Order.totalAmount` (status = Paid) theo Event | `EventSettlement.grossTicketRevenue` |
+| **Phí nền tảng Lumina** | Gross × `Contract.commissionRate` % | `EventSettlement.platformCommission` |
+| **Chi phí tạm ứng hộ** | Σ chi phí Lumina trả trước NCC thay đối tác | `EventSettlement.advancedCostsForPartner` |
+| **Khấu trừ hoàn vé** | Σ refund đã xử lý | `EventSettlement.refundDeductions` |
+| **Doanh thu ròng trả đối tác** | Gross − Commission − Tạm ứng − Refund | `EventSettlement.netPayableToPartner` |
+| **Trạng thái tranh chấp** | NONE / PENDING / RESOLVED | `EventSettlement.disputeStatus` |
+
+> **⚠️ Schema đã được cập nhật**: Các trường `commissionRate`, `grossTicketRevenue`, `platformCommission`, `advancedCostsForPartner`, `netPayableToPartner`, `refundDeductions`, `disputeStatus`, `disputeNote` đã được bổ sung vào [Contract.js](./event-booking-backend/src/models/Contract.js) và [EventSettlement.js](./event-booking-backend/src/models/EventSettlement.js).
+
+---
+
+## 5.8 Quy Trình Kế Toán #3 — Hoàn Vé B2C (Refund)
+
+```mermaid
+flowchart TD
+    R1["👤 Member gửi yêu cầu hoàn vé"]
+    R1 --> R2["💰 Kế toán tiếp nhận RefundRequest"]
+    R2 --> R3{"✅ Hợp lệ? — Kiểm tra chính sách hoàn vé"}
+    R3 -- "Không hợp lệ" --> R4["❌ Từ chối + ghi lý do → Thông báo Member"]
+    R3 -- "Hợp lệ" --> R5{"💲 Số tiền hoàn ≥ 100M?"}
+    R5 -- "< 100M" --> R6["📋 Manager duyệt Refund"]
+    R5 -- "≥ 100M" --> R7["👑 Executive duyệt Refund lớn"]
+    R6 --> R8["💰 Kế toán xử lý hoàn tiền"]
+    R7 --> R8
+    R8 --> R9["💳 Chuyển khoản hoàn tiền qua Payment Gateway"]
+    R9 --> R10["📩 Thông báo Member + cập nhật Order.status = Cancelled"]
+    R10 --> R11["💰 Ghi bút toán giảm doanh thu"]
+    R11 --> R12(("✅ End: Refund hoàn tất"))
+```
+
+| Bước | Actor | Model / Trường Liên Quan |
+| :--- | :--- | :--- |
+| Gửi yêu cầu | Member | `RefundRequest` (orderId, amount, reason) |
+| Kiểm tra chính sách | Kế toán | Kiểm tra thời hạn hoàn vé, trạng thái Order |
+| Duyệt | Manager / Executive | `RefundRequest.status`: Pending → Approved / Rejected |
+| Hoàn tiền | Kế toán → Payment Gateway | `Transaction` (status: REFUNDED) |
+| Cập nhật | System | `Order.status` = Cancelled, `Order.refundAmount` |
+
+---
+
+## 7.1 Vòng Đời Sự Kiện (Event Lifecycle State Machine)
+
+## 6.1 Chuỗi Trạng Thái
+
+```
+RFP → REVIEW → PROPOSAL → QUOTATION → CONTRACT → DEPOSIT → PLANNING → PROCUREMENT → READY → PUBLISHED/RSVP → ONGOING → COMPLETED → SETTLEMENT → FEEDBACK → AI ANALYSIS → IMPROVEMENT
+```
+
+## 6.2 Sơ Đồ State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT : Khởi tạo / Tiếp nhận RFP
+
+    DRAFT --> PENDING_REVIEW : Sales/Event Staff gửi báo giá
+    PENDING_REVIEW --> APPROVED : Manager duyệt trong hạn mức
+    PENDING_REVIEW --> EXECUTIVE_REVIEW : Vượt threshold
+    EXECUTIVE_REVIEW --> APPROVED : Executive duyệt
+    EXECUTIVE_REVIEW --> PENDING_REVIEW : Yêu cầu chỉnh sửa
+
+    APPROVED --> PLANNING : B2B Client ký hợp đồng & đặt cọc
+    PLANNING --> READY : Hoàn tất procurement & nhân sự
+
+    READY --> PUBLISHED : Mở bán vé B2C / Phát hành RSVP
+    PUBLISHED --> ONGOING : Sự kiện bắt đầu
+    ONGOING --> COMPLETED : Kết thúc vận hành
+
+    COMPLETED --> SETTLEMENT : Kế toán nghiệm thu & đối soát
+    SETTLEMENT --> CLOSED : Quyết toán & feedback & AI
+    CLOSED --> [*]
+```
+
+## 6.3 Bảng Trạng Thái Chi Tiết
+
+| Trạng Thái | Actor Chịu Trách Nhiệm | Điều Kiện Chuyển |
+| :--- | :--- | :--- |
+| `DRAFT` | Sales / Event Staff | Khởi tạo hoặc tiếp nhận RFP |
+| `PENDING_REVIEW` | Department Manager | Chờ kiểm tra margin & ngân sách |
+| `EXECUTIVE_REVIEW` | Executive | Vượt threshold hoặc ngoại lệ |
+| `APPROVED` | Manager / Executive | Đã phê duyệt |
+| `PLANNING` | Event Staff | Ký hợp đồng & đặt cọc xong |
+| `READY` | Event Staff / HR | Chuẩn bị hoàn tất |
+| `PUBLISHED / RSVP` | System / Event Staff | Mở bán vé hoặc phát RSVP |
+| `ONGOING` | Event Staff / HR | Đang diễn ra |
+| `COMPLETED` | Event Staff | Kết thúc vận hành |
+| `SETTLEMENT` | Accountant | Nghiệm thu & đối soát |
+| `CLOSED` | Accountant / Executive | Quyết toán xong |
+
+---
+
+## 6.5 Mối Quan Hệ Tương Tác Giữa Các Actor (Actor Relationship Matrix)
+
+| Actor A | Actor B | Mối Liên Hệ Nghiệp Vụ |
+| :--- | :--- | :--- |
+| **Executive** | **Manager** | Hạn mức threshold; báo cáo tổng quan; phê duyệt leo thang |
+| **Manager** | **Sales** | Duyệt quotation, margin, hợp đồng B2B |
+| **Manager** | **Event Staff** | Duyệt event plan, dự toán mua sắm |
+| **Manager** | **HR** | Duyệt định biên, ngân sách ca, KPI |
+| **Manager** | **Accountant** | Duyệt ngân sách, quyết toán tài chính |
+| **System Admin** | **Tất cả User** | Quản trị tài khoản, RBAC. **Không can thiệp nghiệp vụ** |
+| **B2B Client** | **Sales** | RFP → proposal → quotation → hợp đồng → deposit |
+| **B2B Client** | **Event Staff** | Theo dõi tiến độ, báo cáo vận hành |
+| **Event Staff** | **Supplier** | RFQ → báo giá → PO → nghiệm thu |
+| **Accountant** | **Supplier** | Hóa đơn → đối soát → thanh toán |
+| **Member** | **Payment Gateway** | Thanh toán mua vé / hoàn tiền |
+| **Member** | **Event Staff** | QR E-ticket soát vé check-in |
+| **HR** | **Face Recognition** | AI điểm danh khuôn mặt |
+| **AI (Gemini)** | **Sales/Event/Fin/Exec** | Lead scoring, giá, rủi ro, sentiment, insights |
+
+---
+
+# 🔐 VIII. QUY TẮC PHÂN QUYỀN & PHÊ DUYỆT (APPROVAL RULES)
+
+## 8.1 Nguyên Tắc
+
+| STT | Quy Tắc | Mô Tả |
+| :---: | :--- | :--- |
+| 1 | **Cấm Tự Phê Duyệt** | Requester KHÔNG được tự approve |
+| 2 | **Trạng Thái** | `PENDING` → `APPROVED` / `REJECTED` / `CHANGES_REQUESTED` |
+| 3 | **Audit Log** | Ghi: requesterId, approverId, timestamp, decision, reason |
+| 4 | **Hạn Mức** | < 100M: Manager. ≥ 100M: Executive. Cấu hình động |
+| 5 | **Leo Thang** | Vượt hạn mức → tự động leo thang lên Executive |
+| 6 | **AI Chỉ Tư Vấn** | AI recommendation/forecast. **KHÔNG tự approve** |
+
+## 8.2 Ma Trận Phê Duyệt
+
+| Loại Yêu Cầu | Requester | Approver Cấp 1 | Approver Cấp 2 (vượt mốc) |
+| :--- | :--- | :--- | :--- |
+| Quotation B2B | Sales | Manager | Executive |
+| Event Plan | Event Staff | Manager | Executive |
+| Purchase Order | Event Staff | Manager | Executive |
+| Budget | Accountant | Manager | Executive |
+| Refund | Accountant | Manager | Executive (giá trị lớn) |
+| Payroll | HR + Accountant | Manager | Executive (summary) |
+| Emergency Fund | Event Staff | — | Executive (trực tiếp) |
+| Contract B2B | Sales | Manager | Executive |
+
+---
+
+# 📅 IX. KẾ HOẠCH TRIỂN KHAI & KIỂM THỬ HỆ THỐNG (DEPLOYMENT & TESTING)
+
+## 9.1 Lộ Trình 4 Giai Đoạn
+
+```mermaid
+gantt
+    title Kế Hoạch Triển Khai LUMINA EMS
+    dateFormat  YYYY-MM-DD
+    axisFormat  %b %Y
+
+    section GĐ1 - Nền Tảng
+    Thiết kế kiến trúc           :done, g1_1, 2026-02-01, 14d
+    Backend API GraphQL          :done, g1_2, 2026-02-15, 21d
+    Frontend React + Vite        :done, g1_3, 2026-02-15, 21d
+    Database Schema 45 Models    :done, g1_4, 2026-02-01, 14d
+    RBAC & Auth JWT              :done, g1_5, 2026-03-01, 14d
+
+    section GĐ2 - Nghiệp Vụ
+    B2B RFP/Quotation/Contract   :done, g2_1, 2026-03-15, 21d
+    B2C Ticketing/Payment/QR     :done, g2_2, 2026-03-15, 21d
+    Event Planning & Seating     :done, g2_3, 2026-04-01, 14d
+    P2P Procurement              :done, g2_4, 2026-04-01, 14d
+    HR & Face Check-in           :done, g2_5, 2026-04-15, 14d
+
+    section GĐ3 - Tài Chính & AI
+    Kế Toán Budget/P&L/Payroll   :done, g3_1, 2026-04-15, 21d
+    Gemini AI & Chatbot          :done, g3_2, 2026-05-01, 14d
+    AI Lead Scoring & Sentiment  :done, g3_3, 2026-05-01, 14d
+    Executive Dashboard          :done, g3_4, 2026-05-15, 14d
+
+    section GĐ4 - Hoàn Thiện
+    Realtime Socket.io           :done, g4_1, 2026-05-15, 7d
+    Prometheus Monitoring        :done, g4_2, 2026-05-22, 7d
+    Testing & Bug Fix            :done, g4_3, 2026-05-22, 14d
+    Documentation                :done, g4_4, 2026-06-01, 14d
+    Production Deploy            :done, g4_5, 2026-06-10, 5d
+```
+
+## 9.2 Chi Tiết Từng Giai Đoạn
+
+### 🔹 Giai Đoạn 1: Nền Tảng (Foundation)
+
+| Công Việc | Mô Tả | Output |
+| :--- | :--- | :--- |
+| Thiết kế kiến trúc | MERN + GraphQL + Socket.io | Architecture Diagram |
+| Database Schema | 45 Mongoose Models | MongoDB Collections |
+| Backend API | Express + Apollo Server | GraphQL Gateway |
+| Frontend Framework | React 19 + Vite 8 | SPA Application |
+| Authentication | JWT + bcrypt + RBAC | Login / Register / Guard |
+
+### 🔹 Giai Đoạn 2: Nghiệp Vụ Cốt Lõi (Core Business)
+
+| Module | Chức Năng | Actors |
+| :--- | :--- | :--- |
+| **B2B Sales** | RFP → Proposal → Quotation → Contract → Deposit | B2B Client, Sales, Manager, Executive |
+| **B2C Ticketing** | Browse → Select → Hold → Pay → E-ticket QR | Guest, Member, Payment Gateway |
+| **Event Planning** | Plan, Timeline, Checklist, Task, Smart Seating | Event Staff, Manager |
+| **P2P Procurement** | RFQ → Quotation → PO → Receipt → QC → Payment | Event Staff, Supplier, Accountant |
+| **HR & Face** | Roster/Shift, Face Enrollment, AI Check-in | HR Staff, Face Recognition |
+
+### 🔹 Giai Đoạn 3: Tài Chính & AI
+
+| Module | Chức Năng | Actors |
+| :--- | :--- | :--- |
+| **Finance** | Budget, Invoice AP/AR, Payroll, P&L | Accountant, Manager, Executive |
+| **AI Chatbot** | Gemini AI tư vấn 24/7 | Member, B2B Client |
+| **AI Analytics** | Lead Scoring, Sentiment, Risk | Sales, Event Staff, Executive |
+| **Executive Dashboard** | KPI, P&L real-time, AI Insights | Executive |
+
+### 🔹 Giai Đoạn 4: Hoàn Thiện & Deploy
+
+| Công Việc | Mô Tả | Công Cụ |
+| :--- | :--- | :--- |
+| Realtime | Socket.io push notifications | Socket.io |
+| Monitoring | Prometheus metrics | prom-client |
+| Testing | Kiểm thử chức năng | Manual + Seed |
+| Documentation | README, báo cáo | Markdown |
+| Production | Frontend: Vercel/Nginx, Backend: PM2/Docker | Vercel, PM2, Docker |
+
+## 9.3 Quy Trình P2P Mua Hàng (Procurement-to-Pay)
+
+| Phân Hệ | Quy Trình |
+| :--- | :--- |
+| **MUA HÀNG (PO)** | MRP Hoạch định → PO Requisition → RFQ → Quotation → PO |
+| **TỒN KHO (INV)** | Nhận hàng Receipt → Nhập kho (Pass QC) / Trả hàng (Fail QC) |
+| **CHẤT LƯỢNG (QM)** | QC/QA → Yes: Nhập kho & Kế toán / No: Trả hàng |
+| **TÀI CHÍNH (FIN)** | Chứng từ → PO Invoice → AP Payment (Đề nghị TT → Ủy nhiệm chi → Bank/Cash) |
+
+---
+
+# 🚀 X. HƯỚNG DẪN CÀI ĐẶT VÀ TRIỂN KHAI VẬN HÀNH (DEPLOYMENT GUIDE)
+
+Tài liệu này hướng dẫn chi tiết cách cài đặt môi trường, khởi tạo cơ sở dữ liệu mẫu và triển khai toàn diện hệ thống **Lumina EMS (Vietnam Edition)**.
+
+---
+
+## 🛠️ 1. Yêu Cầu Môi Trường (Prerequisites)
+
+- **Node.js**: Phiên bản `>= 18.x.x`
+- **npm**: Phiên bản `>= 9.x.x`
+- **Database**: MongoDB phiên bản `>= 6.0` (Chạy local `mongodb://localhost:27017` hoặc MongoDB Atlas)
+- **Trình duyệt Web**: Google Chrome, Edge hoặc Safari (Có hỗ trợ WebRTC Camera API cho tính năng quét QR & AI Face Check-in).
+- **Yêu cầu HTTPS**: Camera trên thiết bị di động cần kết nối giao thức bảo mật `https://` (hoặc `localhost` khi dev).
+
+---
+
+## 📁 2. Cấu Trúc Mã Nguồn (Project Structure)
+
+```text
+CK/
+├── event-booking-backend/       # Server Node.js Express, Apollo GraphQL API, Socket.io, Gemini AI Service
+│   ├── src/
+│   │   ├── models/             # Schema Mongoose DB (User, Event, Contract, Order, UserFace, v.v.)
+│   │   ├── services/           # AI Service & Face recognition logic
+│   │   └── schema.js           # Định nghĩa GraphQL Types, Queries & Mutations
+│   ├── seed.js                 # Script nạp dữ liệu mẫu khởi tạo cho 10 Vai trò
+│   └── server.js               # Entry point khởi chạy HTTP + WebSocket + GraphQL Server
+│
+├── event-booking-frontend/      # Frontend Client React + Vite + Vanilla CSS System
+│   ├── public/models/          # Trọng số AI Model face-api.js (SSD MobileNet, Face Landmark, Face Recognition)
+│   ├── src/
+│   │   ├── components/         # ProcurementWorkflow (P2P), FaceCheckin, AIChatWidget, Sidebar, Topbar
+│   │   ├── pages/              # 10 Trang chuyên biệt theo Role (AdminPage, SalesPage, AccountantPage, v.v.)
+│   │   └── App.jsx             # Luồng điều hướng và phân quyền theo User Role
+│
+└── README.md                    # Báo cáo đồ án & Hướng dẫn triển khai web
+```
+
+---
+
+## 🚀 3. Hướng Dẫn Khởi Động Môi Trường Phát Triển (Local Setup)
+
+### Bước 1: Khởi động Backend Server
+```bash
+# 1. Di chuyển vào thư mục backend
+cd event-booking-backend
+
+# 2. Cài đặt các gói phụ thuộc (Dependencies)
+npm install
+
+# 3. Khởi tạo dữ liệu cơ sở dữ liệu mẫu cho 10 vai trò hệ thống
+node seed.js
+
+# 4. Khởi chạy Server ở chế độ Development
+npm run dev
+```
+- **Backend Port**: `http://localhost:4000`
+- **GraphQL GraphQL Gateway**: `http://localhost:4000/graphql`
+
+### Bước 2: Khởi động Frontend App
+```bash
+# 1. Di chuyển vào thư mục frontend (Mở cửa sổ Terminal mới)
+cd event-booking-frontend
+
+# 2. Cài đặt các gói phụ thuộc
+npm install
+
+# 3. Khởi chạy ứng dụng Vite React
+npm run dev
+```
+- **Frontend App URL**: `http://localhost:5173` (hoặc theo cổng hiển thị trên console).
+
+---
+
+## 🔑 4. Danh Sách Tài Khoản Mẫu Khởi Tạo (Test Accounts for LUMINA EMS Roles)
+
+Sau khi chạy lệnh `node seed.js`, hệ thống đã sẵn sàng các tài khoản thử nghiệm với **mật khẩu mặc định là: `123456` (hoặc `123`)**:
+
+| STT | Username | Mật Khẩu | Vai Trò (Role) | Chức Năng Chi Tiết Trong Hệ Thống |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `guest` | — | **Guest (Khách Vãng Lai)** | Search event, view event details, view venue/pricing/seat map, register account |
+| 2 | `member` | `123456` / `123` | **Member (Khách Hàng B2C)** | Select ticket/seat, Hold Seat, online payment, E-ticket QR, refund request, feedback |
+| 3 | `org` / `org2` | `123456` / `123` | **B2B Client / Partner** | Submit RFP/Booking request, review proposal/quotation, e-sign contract, deposit, progress tracking |
+| 4 | `sales` | `123456` / `123` | **Sales Staff** | Partner CRM, handle RFP, proposal, quotation, contract preparation, negotiation, AI Lead Scoring |
+| 5 | `employee` | `123456` / `123` | **Event Staff / Event Manager**| Event plan, timeline, checklist, task, seating layout, RFQ, supplier coordination, QR check-in, incident management |
+| 6 | `hr` | `123456` / `123` | **HR Staff** | Employee roster/shift, leave management, Employee Face Check-in (AI chấm công), payroll input, KPI evaluation |
+| 7 | `accountant`| `123456` / `123` | **Accountant / Finance Staff** | Budget review, invoices, AP/AR receivables, supplier payment, refund review, payroll calculation, P&L settlement |
+| 8 | `supplier` | `123456` / `123` | **Supplier (Nhà Cung Cấp)** | Receive RFQ, submit quotation, accept PO, delivery/service progress, completion/invoice, payment request |
+| 9 | `manager` | `123456` / `123` | **Department Manager** | Department review & approvals (event plan, quotation & margin < 100M, B2B proposals, RFQ exceptions, KPI evaluation, escalate to Executive; read-only master data) |
+| 10 | `executive` | `123456` / `123` | **Executive / General Manager** | Executive Dashboard, high-value contract/quote approval (> threshold), emergency fund activation, payroll summary approval, P&L real-time |
+| 11 | `admin` | `123456` / `123` | **System Admin (Quản Trị HT)**| User lifecycle, lock/unlock, force reset password, RBAC permissions, master data, audit log, monitoring (No business approvals) |
+| 12 | `bizadmin` | `123456` / `123` | **Business Admin (Quản Trị NV)**| Venue/Service/Equipment CRUD, Supplier evaluation & rating, B2B contract archive tracking, Member CRM, Business mailbox, Incident management, AI insights (No account management & No event approvals) |
+
+---
+
+## 🔄 5. Quy Trình Mua Hàng & Chuỗi Cung Ứng (P2P Swimlane Workflow)
+
+Hệ thống tích hợp quy trình mua hàng liên hoàn 4 phân hệ (**Procurement-to-Pay P2P**):
+1. **MUA HÀNG PO**: *MRP Hoạch định ➔ PO Requisition ➔ Thư hỏi giá RFQ ➔ Báo giá Quotation ➔ Đơn hàng PO*.
+2. **TỒN KHO INV**: *Nhận hàng Receipt ➔ Nhập kho Receiving (Pass QC) / Trả hàng Return (Fail QC)*.
+3. **CHẤT LƯỢNG QM**: *Kiểm định QC/QA (Đánh giá Yes ➔ Chuyển Kế toán & Nhập kho; No ➔ Trả hàng)*.
+4. **TÀI CHÍNH FIN**: *Ghi nhận chứng từ Kế toán ➔ Xuất Hóa đơn PO Invoice ➔ Quy trình thanh toán AP Payment (Đề nghị TT, Ủy nhiệm chi, Bank, Cash)*.
+
+### 🌟 Phân Hệ So Sánh Báo Giá Nhà Cung Cấp (RFQ Quotation Comparison)
+- **Vai trò thực hiện**: `Organizer` (Nhân Viên Tổ Chức — user `org`, role `ORGANIZER`), là người duy nhất tạo Yêu cầu báo giá (RFQ), nhận báo giá và truy cập màn hình so sánh.
+- **Cơ chế hiển thị**: Không cần đợi đủ 100% NCC phản hồi; có bao nhiêu báo giá trạng thái `SUBMITTED` thì hiển thị bấy nhiêu, đi kèm bộ đếm tiến độ `Đã nhận X/Y nhà cung cấp`.
+- **Bố cục so sánh đa chiều**:
+  - **Khối đầu trang**: Tên sự kiện, hạng mục mua sắm, hạn chót nộp báo giá, tiến độ mời/phản hồi.
+  - **Bảng so sánh dạng khối ngang**: Mỗi NCC chiếm 1 cột độc lập (cuộn ngang mượt mà), hiển thị: MST, đại diện liên hệ, số điện thoại, email, rating sao và số đơn hoàn thành.
+  - **Bảng chi tiết mặt hàng**: Mã hàng, tên, ĐVT, số lượng, đơn giá, thành tiền; tự động tô màu **Xanh nhạt** (Giá thấp nhất - Min Price) và **Đỏ nhạt** (Giá cao nhất - Max Price), đính kèm huy hiệu **"Best Price"** cho tổng tiền tối ưu nhất.
+  - **Đối chiếu điều kiện thương mại**: So sánh 5 tiêu chí thực tế (Cam kết chất lượng, Quy cách đóng gói, Phương thức thanh toán, Điều kiện giao hàng, Thời gian dự kiến) với yêu cầu ban đầu trong RFQ. Tự động highlight cảnh báo nếu có sự sai khác.
+- **Hành động & Nghiệp vụ thông minh**:
+  - **Chọn NCC**: Xác nhận chọn NCC ➔ Báo giá được chọn chuyển sang `SELECTED`, các NCC còn lại chuyển sang `REJECTED`. Hệ thống tự động clone toàn bộ mặt hàng & điều khoản sang Hợp đồng/Đơn hàng nháp (`VendorContract` status: `DRAFT`) và tự động kiểm tra ngưỡng ngân sách.
+  - **Kiểm tra ngưỡng ngân sách**: Nếu tổng tiền vượt dự toán ban đầu hoặc người dùng chọn NCC không phải giá thấp nhất, hợp đồng nháp tự động kích hoạt cờ ngoại lệ (`OVER_BUDGET`), chuyển tiếp lên **Department Manager** hoặc **Executive** phê duyệt ngoại lệ trước khi ban hành.
+  - **Mời thêm & Gia hạn**: Hỗ trợ mở rộng danh sách NCC và dời hạn chót tiếp nhận khi số lượng báo giá chưa đạt kỳ vọng.
+  - **Hủy yêu cầu**: Đóng RFQ và thông báo tới các NCC liên quan.
+  - **Audit Trail & Xuất PDF**: Lưu vết toàn bộ lịch sử lựa chọn (ai chọn, thời gian, lý do chọn, trạng thái duyệt) và hỗ trợ in ấn / lưu trữ PDF tiêu chuẩn khổ A4 ngang chuyên nghiệp.
+
+---
+
+## 🌐 6. Hướng Dẫn Triển Khai Sản Phẩm (Production Deployment)
+
+### 1. Triển khai Frontend (Vercel / Netlify / Nginx)
+```bash
+cd event-booking-frontend
+npm run build
+```
+- Kết quả biên dịch lưu tại thư mục `dist/`.
+- Tải toàn bộ thư mục `dist/` lên các dịch vụ Static Hosting hoặc cấu hình Nginx Server.
+
+### 2. Triển khai Backend (Render / VPS / Docker / PM2)
+- Khai báo các biến môi trường trong file `.env` tại `event-booking-backend`:
+  ```env
+  PORT=4000
+  MONGO_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/lumina_db
+  GEMINI_API_KEY=your_google_gemini_api_key
+  JWT_SECRET=your_jwt_secret_key
+  ```
+- Khởi chạy bằng **PM2 Process Manager**:
+  ```bash
+  npm install -g pm2
+  pm2 start server.js --name "lumina-backend"
+  ```
+
+### 3. Đăng ký Domain SSL HTTPS
+- **Bắt buộc**: Bật HTTPS (sử dụng Let's Encrypt / Certbot / Cloudflare SSL) để camera di động truy cập được tính năng Soát vé QR và Nhận diện khuôn mặt AI.
 
 ---
 
 > **Lưu ý:** Toàn bộ nội dung và hình ảnh dưới đây được trích xuất nguyên vẹn từ file báo cáo [Final_Q1.pdf](./Final_Q1.pdf) (112 trang). Mỗi phần đều kèm theo hình ảnh trang PDF gốc tương ứng để đảm bảo tính chính xác tuyệt đối.
 
 ---
+
 
 ## TRANG BÌA TIẾNG VIỆT
 *Trang bìa chính thức tiếng Việt*

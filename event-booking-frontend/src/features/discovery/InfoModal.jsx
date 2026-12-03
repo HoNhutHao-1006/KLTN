@@ -16,7 +16,7 @@ const INFO_PAGES = {
           { step: 5, title: 'Nhận vé điện tử QR', desc: 'Sau khi thanh toán thành công, vé QR điện tử sẽ được lưu vào mục "Tủ Vé" của bạn. Xuất trình QR code tại cổng check-in sự kiện.', icon: '🎟️' },
         ].map(s => (
           <div key={s.step} style={{ display: 'flex', gap: 20, marginBottom: 24, padding: 20, background: 'rgba(255,255,255,0.02)', borderRadius: 16, border: '1px solid rgba(255,255,255,0.06)' }}>
-            <div style={{ width: 56, height: 56, borderRadius: 14, background: 'linear-gradient(135deg, rgba(0,240,255,0.15), rgba(0,240,255,0.05))', border: '1px solid rgba(0,240,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', flexShrink: 0 }}>{s.icon}</div>
+            <div style={{ width: 56, height: 56, borderRadius: 14, background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(2, 132, 199, 0.05))', border: '1px solid rgba(2, 132, 199, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', flexShrink: 0 }}>{s.icon}</div>
             <div>
               <div style={{ fontFamily: 'Outfit', fontWeight: 700, fontSize: '1.05rem', marginBottom: 6 }}>
                 <span style={{ color: 'var(--primary-color)', marginRight: 8 }}>Bước {s.step}</span>{s.title}
@@ -26,7 +26,7 @@ const INFO_PAGES = {
           </div>
         ))}
 
-        <div style={{ background: 'rgba(0,240,255,0.05)', border: '1px solid rgba(0,240,255,0.15)', borderRadius: 12, padding: 20, marginTop: 10 }}>
+        <div style={{ background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.15)', borderRadius: 12, padding: 20, marginTop: 10 }}>
           <h4 style={{ color: 'var(--primary-color)', marginBottom: 10 }}>💡 Lưu ý quan trọng</h4>
           <ul style={{ color: '#888', lineHeight: 2, paddingLeft: 20, margin: 0, fontSize: '0.9rem' }}>
             <li>Mỗi tài khoản chỉ được giữ tối đa 1 ghế tại một thời điểm</li>
@@ -91,7 +91,7 @@ const INFO_PAGES = {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 30 }}>
           {[
             { icon: <Phone size={24} />, title: 'Hotline', value: '1900 8888 99', sub: 'Miễn phí cuộc gọi', color: '#10B981' },
-            { icon: <Mail size={24} />, title: 'Email', value: 'support@tickethub.vn', sub: 'Phản hồi trong 24h', color: '#00F0FF' },
+            { icon: <Mail size={24} />, title: 'Email', value: 'support@tickethub.vn', sub: 'Phản hồi trong 24h', color: 'var(--daylight)' },
             { icon: <MapPin size={24} />, title: 'Văn phòng', value: '123 Nguyễn Huệ, Q.1, TP.HCM', sub: 'T2-T6: 8:00 - 17:30', color: '#8B5CF6' },
             { icon: <Clock size={24} />, title: 'Giờ hỗ trợ', value: '08:00 - 22:00', sub: 'Tất cả các ngày trong tuần', color: '#F59E0B' },
           ].map((c, i) => (
@@ -198,6 +198,38 @@ const INFO_PAGES = {
             </ul>
           </div>
         ))}
+      </>
+    )
+  },
+
+  'company': {
+    title: '🏢 Giới Thiệu Công Ty Lumina EMS',
+    content: () => (
+      <>
+        <div style={{ padding: '20px', borderRadius: 16, background: 'linear-gradient(135deg, rgba(212,175,55,0.15), rgba(220,38,38,0.1))', border: '1px solid rgba(212,175,55,0.3)', marginBottom: 24 }}>
+          <h3 style={{ margin: '0 0 8px', color: '#FFE3B3', fontFamily: 'Outfit', fontSize: '1.25rem' }}>LUMINA EMS CORPORATION</h3>
+          <p style={{ margin: 0, color: '#DDD', lineHeight: 1.7, fontSize: '0.95rem' }}>
+            Công Ty Cổ Phần Công Nghệ & Quản Lý Sự Kiện Lumina Việt Nam — Đơn vị tiên phong số hóa toàn diện quy trình tổ chức sự kiện B2B và bán vé B2C thông minh.
+          </p>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 24 }}>
+          <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 18 }}>
+            <div style={{ fontSize: '1.6rem', marginBottom: 6 }}>📍</div>
+            <div style={{ fontWeight: 800, color: '#EF4444', marginBottom: 4 }}>Trụ Sở Chính TP.HCM</div>
+            <div style={{ color: '#AAA', fontSize: '0.88rem', lineHeight: 1.6 }}>Tòa nhà Bitexco / 123 Nguyễn Huệ, P. Bến Nghé, Quận 1, TP. Hồ Chí Minh</div>
+          </div>
+          <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 18 }}>
+            <div style={{ fontSize: '1.6rem', marginBottom: 6 }}>📞</div>
+            <div style={{ fontWeight: 800, color: '#10B981', marginBottom: 4 }}>Hotline & Email</div>
+            <div style={{ color: '#AAA', fontSize: '0.88rem', lineHeight: 1.6 }}>1900 8888 99 — contact@lumina.vn</div>
+          </div>
+        </div>
+
+        <h4 style={{ color: 'var(--primary-color)', marginBottom: 12 }}>✦ Tầm nhìn & Sứ mệnh</h4>
+        <p style={{ color: '#AAA', lineHeight: 1.8, fontSize: '0.92rem' }}>
+          Lumina tự hào kết hợp tinh hoa bảo vật văn hóa Trống Đồng Đông Sơn ngàn năm văn hiến cùng công nghệ AI nhận diện khuôn mặt, thanh toán VietQR tự động và chuỗi cung ứng P2P khép kín, mang lại trải nghiệm đỉnh cao cho hàng triệu khán giả và ban tổ chức sự kiện tại Việt Nam.
+        </p>
       </>
     )
   }

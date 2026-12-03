@@ -69,8 +69,8 @@ export default function GenericCRUD({ title, dataQuery, dataKey, columns, create
           {headerIllustration && (
             <div style={{ 
               width: 52, height: 52, borderRadius: 14, 
-              background: 'linear-gradient(135deg, rgba(0,240,255,0.15), rgba(255,0,229,0.15))', 
-              border: '1px solid rgba(0,240,255,0.2)',
+              background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(255,0,229,0.15))', 
+              border: '1px solid rgba(2, 132, 199, 0.2)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               flexShrink: 0
             }}>
@@ -84,7 +84,7 @@ export default function GenericCRUD({ title, dataQuery, dataKey, columns, create
 
       {/* Stats ribbon */}
       <div style={{ display: 'flex', gap: 12, marginBottom: 20 }}>
-        <div style={{ background: 'rgba(0,240,255,0.08)', border: '1px solid rgba(0,240,255,0.2)', borderRadius: 10, padding: '8px 18px', fontSize: '0.85rem', fontFamily: 'Outfit', fontWeight: 600 }}>
+        <div style={{ background: 'rgba(2, 132, 199, 0.08)', border: '1px solid rgba(2, 132, 199, 0.2)', borderRadius: 10, padding: '8px 18px', fontSize: '0.85rem', fontFamily: 'Outfit', fontWeight: 600 }}>
           📊 Tổng: <span style={{ color: 'var(--primary-color)', fontWeight: 800 }}>{data.length}</span> bản ghi
         </div>
         {filtered.length !== data.length && (
@@ -126,7 +126,7 @@ export default function GenericCRUD({ title, dataQuery, dataKey, columns, create
                 </tr>
               ) : filtered.map((row, i) => (
                 <tr key={i} style={{ borderBottom: '1px solid #333', transition: 'background 0.2s' }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(0,240,255,0.03)'}
+                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(2, 132, 199, 0.03)'}
                   onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                   {columns.map((c, j) => <td key={j} style={{ padding: 15 }}>{c.render ? c.render(row, loadData) : row[c.key]}</td>)}
                 </tr>

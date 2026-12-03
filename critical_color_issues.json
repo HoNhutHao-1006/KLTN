@@ -1,0 +1,818 @@
+[
+  {
+    "page": "pages/SupplierPage.jsx",
+    "count": 156,
+    "sample": [
+      "L696: color: '#FFFFFF',",
+      "L714: color: '#FFFFFF',",
+      "L722: <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, color: '#FFFFFF' }}>"
+    ]
+  },
+  {
+    "page": "components/ProcurementWorkflow.jsx",
+    "count": 138,
+    "sample": [
+      "L50: <div style={{ fontSize: '9px', color: '#666', fontWeight: 'normal' }}>Ngày: {date} • E-Sign Valid</div>",
+      "L864: <div style={{ fontSize: '0.68rem', color: '#888' }}>",
+      "L884: <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>"
+    ]
+  },
+  {
+    "page": "assets/styles/global.css",
+    "count": 104,
+    "sample": [
+      "L195: color: #000;",
+      "L340: color: #FFF;",
+      "L478: color: #FFFFFF;"
+    ]
+  },
+  {
+    "page": "features/dashboard/AdvancedDashboard.jsx",
+    "count": 99,
+    "sample": [
+      "L48: <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94A3B8', fontSize: '0.85rem' }}>",
+      "L70: background: '#0F172A',",
+      "L71: color: '#fff',"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerDocumentModals.jsx",
+    "count": 95,
+    "sample": [
+      "L51: <div style={{ fontSize: '10px', color: '#666', fontWeight: 'normal' }}>Ngày ký: {date} (E-Sign Valid)</div>",
+      "L75: body { font-family: 'Times New Roman', Times, serif; color: #111; padding: 40px; line-height: 1.6; background: #fff; }",
+      "L88: <button onclick=\"window.print()\" style=\"padding: 8px 20px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer;"
+    ]
+  },
+  {
+    "page": "features/management/MasterDirectoryHub.jsx",
+    "count": 83,
+    "sample": [
+      "L390: color: '#FFFFFF',",
+      "L678: background: '#FFFFFF',",
+      "L779: <Search size={16} style={{ position: 'absolute', left: 12, top: 11, color: '#94A3B8' }} />"
+    ]
+  },
+  {
+    "page": "pages/HRPage.jsx",
+    "count": 83,
+    "sample": [
+      "L457: <h1 style={{ fontSize: '1.65rem', fontWeight: 900, color: '#fff', margin: '4px 0 0' }}>",
+      "L476: style={{ padding: '7px 14px', fontSize: '0.8rem', fontWeight: 800, background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF'",
+      "L550: <div style={{ fontSize: '0.78rem', color: '#CBD5E1', marginTop: 3 }}>"
+    ]
+  },
+  {
+    "page": "features/organizer/TaskAssignmentBoard.jsx",
+    "count": 79,
+    "sample": [
+      "L78: chua_bat_dau: { label: 'Chưa bắt đầu', color: '#475569', bg: '#F1F5F9', border: '#CBD5E1' },",
+      "L86: nhap: { label: 'Nháp', color: '#475569', bg: '#F1F5F9', border: '#CBD5E1' },",
+      "L1226: style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, padding: '10px 24px', fontSize: '0.88re"
+    ]
+  },
+  {
+    "page": "features/ticketing/ConcertStadium2DSeatingMap.jsx",
+    "count": 68,
+    "sample": [
+      "L13: { id: 'HOA_LUC_1', name: 'HỎA LỰC 1', tier: 'VVIP Golden Circle', color: '#38BDF8', textColor: '#000', price: 2500000, totalTickets: 250, so",
+      "L14: { id: 'HOA_LUC_2', name: 'HỎA LỰC 2', tier: 'VVIP Golden Circle', color: '#38BDF8', textColor: '#000', price: 2500000, totalTickets: 250, so",
+      "L15: { id: 'HOA_LUC_3', name: 'HỎA LỰC 3', tier: 'VVIP Standing', color: '#0284C7', textColor: '#fff', price: 2200000, totalTickets: 300, soldTic"
+    ]
+  },
+  {
+    "page": "features/event-planning/EventWorkspaceView.jsx",
+    "count": 67,
+    "sample": [
+      "L477: <h1 style={{ margin: 0, fontSize: '1.65rem', fontWeight: 900, color: '#fff', letterSpacing: '-0.02em' }}>",
+      "L483: <span>Địa điểm: <strong style={{ color: '#fff' }}>{event?.location || 'Sân Vận Động Quân Khu 7, Tân Bình'}</strong></span>",
+      "L489: <p style={{ margin: '10px 0 0', color: '#999', fontSize: '0.86rem', maxWidth: 800, lineHeight: 1.5, fontStyle: 'italic' }}>"
+    ]
+  },
+  {
+    "page": "components/FaceCheckin.jsx",
+    "count": 63,
+    "sample": [
+      "L1329: <div style={{ fontSize: '0.78rem', color: '#94a3b8', lineHeight: 1.5 }}>",
+      "L1330: • Sự kiện: <strong style={{ color: '#fff' }}>{todayShift.eventTitle}</strong> ({todayShift.eventLocation})<br />",
+      "L1393: background: '#0F172A',"
+    ]
+  },
+  {
+    "page": "features/personnel/SeasonalStaffPoolHub.jsx",
+    "count": 57,
+    "sample": [
+      "L455: color: '#fff',",
+      "L471: <span style={{ color: '#94A3B8', fontSize: '0.85rem' }}>",
+      "L478: <p style={{ margin: '6px 0 0', color: '#CBD5E1', fontSize: '0.9rem' }}>"
+    ]
+  },
+  {
+    "page": "features/shifts/ShiftManagementHub.jsx",
+    "count": 54,
+    "sample": [
+      "L530: color: '#fff',",
+      "L580: color: '#fff',",
+      "L636: <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#1E293B' }}>"
+    ]
+  },
+  {
+    "page": "features/shifts/StaffWeeklyScheduleView.jsx",
+    "count": 54,
+    "sample": [
+      "L786: background: '#FFFFFF',",
+      "L808: background: '#F1F5F9',",
+      "L831: color: '#FFFFFF',"
+    ]
+  },
+  {
+    "page": "pages/AccountantPage.jsx",
+    "count": 52,
+    "sample": [
+      "L1276: body { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; color: #111; line-height: 1.5; font-size: 13px; paddi",
+      "L1279: .title { text-align: center; font-size: 18px; font-weight: 900; margin: 14px 0 4px; text-transform: uppercase; color: #0f172a; }",
+      "L1280: .subtitle { text-align: center; font-style: italic; color: #475569; margin-bottom: 20px; font-size: 12px; }"
+    ]
+  },
+  {
+    "page": "features/approval/UniversalApprovalHub.jsx",
+    "count": 50,
+    "sample": [
+      "L393: color: '#fff',",
+      "L412: color: '#fff',",
+      "L425: <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#888' }} />"
+    ]
+  },
+  {
+    "page": "pages/RsvpPage.jsx",
+    "count": 35,
+    "sample": [
+      "L113: <div style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'ce",
+      "L114: <div style={{ background: '#fff', padding: '40px 30px', borderRadius: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.05)', textAlign: 'center'",
+      "L116: <h3 style={{ margin: '0 0 10px 0', color: '#0f172a', fontSize: '18px', fontWeight: 700 }}>Không Thể Tải Thiệp Mời</h3>"
+    ]
+  },
+  {
+    "page": "features/dashboard/EventPlanDossierModal.jsx",
+    "count": 34,
+    "sample": [
+      "L244: Mã: <strong style={{ color: '#0F172A' }}>{eventData?.eventCode || 'EVT-PENDING'}</strong>",
+      "L247: <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 10 }}>",
+      "L250: <div style={{ display: 'flex', gap: 16, marginTop: 8, fontSize: '0.85rem', color: '#475569' }}>"
+    ]
+  },
+  {
+    "page": "features/event-planning/EventPlanPrintModal.jsx",
+    "count": 33,
+    "sample": [
+      "L66: color: #111827;",
+      "L67: background: #ffffff;",
+      "L76: color: #000000 !important;"
+    ]
+  },
+  {
+    "page": "pages/FieldStaffPage.jsx",
+    "count": 33,
+    "sample": [
+      "L499: color: '#000',",
+      "L674: style={{ padding: '8px 12px', borderRadius: 8, background: 'rgba(0,0,0,0.3)', border: '1px solid #333', color: '#FFF' }}",
+      "L681: style={{ padding: '8px 12px', borderRadius: 8, background: 'rgba(0,0,0,0.3)', border: '1px solid #333', color: '#FFF' }}"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerPlanReviewModal.jsx",
+    "count": 32,
+    "sample": [
+      "L134: background: '#FFFFFF',",
+      "L148: background: '#F8FAFC'",
+      "L154: <h2 style={{ margin: 0, fontSize: '1.28rem', fontWeight: 800, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>"
+    ]
+  },
+  {
+    "page": "features/dashboard/ExecutiveAnalyticsCharts.jsx",
+    "count": 28,
+    "sample": [
+      "L81: <div style={{ background: '#FFFFFF', borderRadius: 12, border: '1px solid #E2E8F0', padding: '16px 20px', boxShadow: '0 1px 3px rgba(0,0,0,0",
+      "L85: <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 800, color: '#1E293B' }}>",
+      "L88: <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: 2 }}>"
+    ]
+  },
+  {
+    "page": "features/discovery/AboutCompanyModal.jsx",
+    "count": 28,
+    "sample": [
+      "L50: color: '#FFF',",
+      "L161: color: '#FFF',",
+      "L253: <div style={{ fontSize: '0.82rem', color: '#94A3B8' }}>"
+    ]
+  },
+  {
+    "page": "pages/SeasonalStaffPage.jsx",
+    "count": 27,
+    "sample": [
+      "L305: color: '#000',",
+      "L311: <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>",
+      "L380: style={{ padding: '4px 12px', fontSize: '0.75rem', background: '#F59E0B', color: '#000', fontWeight: 800 }}"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerMyEventsHistory.jsx",
+    "count": 26,
+    "sample": [
+      "L225: return <span className=\"badge\" style={{ background: '#00F0FF', color: '#000', fontWeight: 800 }}>⚡ Đang Triển Khai</span>;",
+      "L260: style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, padding: '10px 20px', display: 'f",
+      "L277: color: '#ffffff',"
+    ]
+  },
+  {
+    "page": "features/organizer/OrganizerWorkflowHub.jsx",
+    "count": 23,
+    "sample": [
+      "L445: <button className=\"btn\" style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 700 }} onClick={onNavigateToPlans}>",
+      "L779: body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a; line-height: 1.5; f",
+      "L780: .no-print-bar { background: #f1f5f9; padding: 12px 18px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-betw"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerAIRequestWizard.jsx",
+    "count": 23,
+    "sample": [
+      "L749: <h2 style={{ fontSize: '1.7rem', fontWeight: 900, color: '#fff', marginBottom: 8 }}>",
+      "L760: <div>🎵 Sự kiện: <strong style={{ color: '#fff' }}>{formData.title}</strong></div>",
+      "L762: <div>🎟️ Quy mô vé: <strong style={{ color: '#fff' }}>{formData.guestCount.toLocaleString('vi-VN')} vé (Sức chứa: {formData.desiredCapacity."
+    ]
+  },
+  {
+    "page": "features/partner/PartnerChangeAndIncident.jsx",
+    "count": 22,
+    "sample": [
+      "L122: <h3 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 800, marginBottom: 8 }}>",
+      "L125: <p style={{ color: '#888', fontSize: '0.9rem', maxWidth: 540, margin: '0 auto 24px', lineHeight: 1.6 }}>",
+      "L131: style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, padding: '12px 24px' }}"
+    ]
+  },
+  {
+    "page": "features/b2b/SmartSeatingStudio.jsx",
+    "count": 21,
+    "sample": [
+      "L438: color: '#FFFFFF',",
+      "L500: color: '#fff',",
+      "L557: <strong style={{ color: '#fff', fontSize: '0.9rem' }}>SƠ ĐỒ 2D BÁN VÉ TƯƠNG TÁC THỜI GIAN THỰC (THEO ĐÚNG MẶT BẰNG SÂN KHẤU HÌNH 2)</strong>"
+    ]
+  },
+  {
+    "page": "features/workforce/WorkforceSchedulingHub.jsx",
+    "count": 20,
+    "sample": [
+      "L472: <span style={{ background: '#EF4444', color: '#fff', fontSize: '0.65rem', padding: '1px 6px', borderRadius: 10 }}>",
+      "L846: <button type=\"submit\" className=\"btn\" style={{ padding: '10px 20px', background: 'var(--spotlight)', color: '#fff', fontWeight: 700, alignSe",
+      "L857: <div key={i} style={{ padding: 8, borderRadius: 6, background: '#F8FAFC', fontSize: '0.75rem' }}>"
+    ]
+  },
+  {
+    "page": "features/dashboard/AIPlanFeasibilityHub.jsx",
+    "count": 19,
+    "sample": [
+      "L302: <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>",
+      "L316: style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 700 }}",
+      "L383: 📅 Ngày diễn: <strong style={{ color: '#fff' }}>{p.targetDate}</strong> ({p.timeSlot}) • 📍 {p.locationName}"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerRevenueSettlement.jsx",
+    "count": 19,
+    "sample": [
+      "L121: <h3 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 800, marginBottom: 8 }}>",
+      "L124: <p style={{ color: '#888', fontSize: '0.9rem', maxWidth: 540, margin: '0 auto 24px', lineHeight: 1.6 }}>",
+      "L130: style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, padding: '12px 24px' }}"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerContractsPayments.jsx",
+    "count": 18,
+    "sample": [
+      "L372: <span style={{ fontSize: '0.94rem', fontWeight: 800, color: '#fff' }}>",
+      "L376: <div style={{ fontSize: '0.84rem', color: '#CBD5E1', lineHeight: 1.55 }}>",
+      "L382: <div style={{ fontSize: '0.8rem', color: '#94A3B8', marginTop: 6, fontStyle: 'italic' }}>"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerPostEventAudit.jsx",
+    "count": 18,
+    "sample": [
+      "L47: <h3 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 800, marginBottom: 8 }}>",
+      "L50: <p style={{ color: '#888', fontSize: '0.9rem', maxWidth: 540, margin: '0 auto 24px', lineHeight: 1.6 }}>",
+      "L56: style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, padding: '12px 24px' }}"
+    ]
+  },
+  {
+    "page": "pages/EmployeePage.jsx",
+    "count": 17,
+    "sample": [
+      "L259: color: '#000', fontWeight: 900, fontSize: '1.2rem'",
+      "L264: <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, color: '#FFFFFF' }}>",
+      "L272: <p style={{ margin: 0, fontSize: '0.86rem', color: '#94A3B8' }}>"
+    ]
+  },
+  {
+    "page": "features/dashboard/MonteCarloModal.jsx",
+    "count": 15,
+    "sample": [
+      "L111: <h3 style={{ margin: 0, fontFamily: 'Outfit', fontSize: '1.2rem', color: '#fff' }}>",
+      "L114: <div style={{ fontSize: '0.75rem', color: '#888', marginTop: '2px' }}>",
+      "L123: color: '#888', borderRadius: 8, width: 32, height: 32, cursor: 'pointer',"
+    ]
+  },
+  {
+    "page": "features/dashboard/NaturalLanguagePlannerModal.jsx",
+    "count": 14,
+    "sample": [
+      "L96: <h3 style={{ margin: 0, fontFamily: 'Outfit', fontSize: '1.2rem', color: '#fff' }}>",
+      "L115: color: '#888', borderRadius: 8, width: 32, height: 32, cursor: 'pointer',",
+      "L143: color: '#fff', fontSize: '0.85rem'"
+    ]
+  },
+  {
+    "page": "features/discovery/InfoModal.jsx",
+    "count": 14,
+    "sample": [
+      "L24: <p style={{ color: '#888', lineHeight: 1.7, fontSize: '0.92rem', margin: 0 }}>{s.desc}</p>",
+      "L31: <ul style={{ color: '#888', lineHeight: 2, paddingLeft: 20, margin: 0, fontSize: '0.9rem' }}>",
+      "L53: { time: 'Trong ngày', pct: '0%', color: '#666', desc: 'Không hoàn tiền' },"
+    ]
+  },
+  {
+    "page": "pages/SettingsPage.jsx",
+    "count": 14,
+    "sample": [
+      "L317: color: '#FFF',",
+      "L341: <h1 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 900, color: '#FFF' }}>",
+      "L431: color: '#000',"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerQuotationsView.jsx",
+    "count": 12,
+    "sample": [
+      "L583: color: '#ffffff',",
+      "L642: background: '#FFFFFF',",
+      "L688: <span className=\"badge\" style={{ background: '#10B981', color: '#000', fontSize: '0.85rem', fontWeight: 900, padding: '6px 14px' }}>"
+    ]
+  },
+  {
+    "page": "features/dashboard/ContractNLPModal.jsx",
+    "count": 11,
+    "sample": [
+      "L92: <h3 style={{ margin: 0, fontFamily: 'Outfit', fontSize: '1.2rem', color: '#fff' }}>",
+      "L111: color: '#888', borderRadius: 8, width: 32, height: 32, cursor: 'pointer',",
+      "L125: <div style={{ fontSize: '0.7rem', color: '#888' }}>Mã Hợp Đồng & Đối Tác</div>"
+    ]
+  },
+  {
+    "page": "features/dashboard/WeightCalibrationModal.jsx",
+    "count": 11,
+    "sample": [
+      "L151: <h3 style={{ margin: 0, fontFamily: 'Outfit', fontSize: '1.2rem', color: '#fff' }}>",
+      "L163: color: '#888', borderRadius: 8, width: 32, height: 32, cursor: 'pointer',",
+      "L177: <div style={{ fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', fontWeight: 700 }}>Trọng Số Cố Định Cũ</div>"
+    ]
+  },
+  {
+    "page": "features/hr/KpiPerformanceHub.jsx",
+    "count": 11,
+    "sample": [
+      "L230: style={{ padding: '8px 14px', fontSize: '0.8rem', background: 'var(--spotlight)', color: '#fff', fontWeight: 700 }}",
+      "L422: <div style={{ padding: 14, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>",
+      "L424: <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#1E293B', marginTop: 4 }}>84.5 / 100</div>"
+    ]
+  },
+  {
+    "page": "features/organizer/OrganizerViews.jsx",
+    "count": 11,
+    "sample": [
+      "L1050: <span style={{ fontSize: '0.72rem', color: '#888' }}>(Mã: {p.id.slice(-6)})</span>",
+      "L1103: style={{ padding: '8px 18px', fontSize: '0.85rem', background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 80",
+      "L1113: style={{ padding: '8px 18px', fontSize: '0.85rem', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, "
+    ]
+  },
+  {
+    "page": "pages/MemberComponents.jsx",
+    "count": 11,
+    "sample": [
+      "L79: <div style={{ display: 'flex', gap: 20, fontSize: '0.82rem', color: '#888' }}>",
+      "L102: <div><label style={{ fontSize: '0.78rem', color: '#888' }}>Tên dự án</label><div style={{ fontWeight: 700 }}>{detail.title}</div></div>",
+      "L103: <div><label style={{ fontSize: '0.78rem', color: '#888' }}>Loại</label><div><span className={`badge ${detail.eventType === 'PUBLIC' ? 'blue'"
+    ]
+  },
+  {
+    "page": "pages/MemberExperience.jsx",
+    "count": 11,
+    "sample": [
+      "L273: <span className=\"customer-nav-badge\" style={{ background: '#EF4444', color: '#FFF' }}>",
+      "L308: color: '#FFFFFF',",
+      "L482: <div style={{ fontSize: '0.72rem', color: '#94A3B8', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>"
+    ]
+  },
+  {
+    "page": "features/b2b/LiveRundownAndChecklist.jsx",
+    "count": 10,
+    "sample": [
+      "L237: style={{ minWidth: 240, background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--border-color)', borderRadius: 8, paddi",
+      "L250: style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, display: 'flex', alignItems: 'center', ",
+      "L310: <h3 style={{ margin: 0, fontSize: '1.3rem', color: '#fff', fontWeight: 800 }}>"
+    ]
+  },
+  {
+    "page": "features/dashboard/ContractDocuments.jsx",
+    "count": 10,
+    "sample": [
+      "L3: const ds = { background:'#fff',color:'#1a1a1a',padding:'40px 50px',borderRadius:12,fontFamily:\"'Times New Roman', serif\",fontSize:'14px',lin",
+      "L15: <div style={{fontSize:12,color:'#666'}}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>",
+      "L19: <div style={{fontSize:13,color:'#555'}}>Số: {no} &nbsp;|&nbsp; Ngày: {dt}</div>"
+    ]
+  },
+  {
+    "page": "features/dashboard/EventFeasibilityModal.jsx",
+    "count": 10,
+    "sample": [
+      "L186: <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 900, color: '#fff' }}>",
+      "L206: style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', padding: 6 }}",
+      "L243: <span style={{ fontSize: '1.2rem', color: '#888', fontWeight: 600 }}>/ 100 điểm</span>"
+    ]
+  },
+  {
+    "page": "features/hr/ShiftApprovalHub.jsx",
+    "count": 10,
+    "sample": [
+      "L211: <span style={{ background: '#EF4444', color: '#fff', fontSize: '0.65rem', padding: '1px 6px', borderRadius: 10 }}>",
+      "L245: padding: 14, borderRadius: 12, background: '#F8FAFC', border: '1px solid #E2E8F0',",
+      "L249: <span style={{ width: 24, height: 24, borderRadius: 12, background: 'var(--spotlight)', color: '#fff', fontSize: '0.75rem', fontWeight: 800,"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerDashboard.jsx",
+    "count": 10,
+    "sample": [
+      "L176: <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 900, color: '#fff', letterSpacing: '-0.02em' }}>",
+      "L193: style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fon",
+      "L235: <span style={{ fontWeight: 800, fontSize: '1rem', color: '#FFF' }}>"
+    ]
+  },
+  {
+    "page": "features/ticketing/SalesModelManager.jsx",
+    "count": 9,
+    "sample": [
+      "L776: <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#EF4444', color: '#fff', fontWeight: 800 }}>",
+      "L1015: <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#3B82F6', color: '#fff', fontWeight: 700 }}>",
+      "L1059: <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#10B981', color: '#fff', fontWeight: 700 }}>"
+    ]
+  },
+  {
+    "page": "features/ticketing/SeatMapUI.jsx",
+    "count": 9,
+    "sample": [
+      "L43: <h2 style={{ fontFamily:'Outfit', fontWeight:900, fontSize:'1.25rem', margin:0, color:'#fff', letterSpacing:4, textTransform:'uppercase' }}>",
+      "L73: <div style={{ color:'#fff', fontFamily:'Outfit', fontWeight:900, fontSize:'1.05rem', letterSpacing:5, writingMode:'vertical-rl', textOrienta",
+      "L143: <span style={{ fontSize:'0.65rem', color:'#666' }}>({av} trống)</span>"
+    ]
+  },
+  {
+    "page": "features/dashboard/RecoveryAgentModal.jsx",
+    "count": 8,
+    "sample": [
+      "L174: <h3 style={{ margin: 0, fontFamily: 'Outfit', fontSize: '1.2rem', color: '#fff' }}>",
+      "L187: Chuỗi hành động 4 bước liên module cứu nguy sự cố: <strong style={{ color: '#fff' }}>{eventTitle}</strong>",
+      "L195: color: '#888', borderRadius: 8, width: 32, height: 32, cursor: 'pointer',"
+    ]
+  },
+  {
+    "page": "pages/DepartmentManagerPage.jsx",
+    "count": 8,
+    "sample": [
+      "L274: style={{ padding: '6px 12px', fontSize: '0.8rem', background: 'var(--limelight)', color: '#000', fontWeight: 800 }}",
+      "L379: style={{ padding: '6px 12px', fontSize: '0.78rem', background: '#10B981', color: '#000', fontWeight: 800 }}",
+      "L447: <button className=\"btn\" style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#10B981', color: '#000', fontWeight: 800 }} onClick="
+    ]
+  },
+  {
+    "page": "features/dashboard/EmployeeSetupModal.jsx",
+    "count": 7,
+    "sample": [
+      "L71: const labelStyle = { fontSize: '0.72rem', color: '#888', marginBottom: 3 };",
+      "L95: <div style={{ textAlign:'center', padding:40, color:'#888' }}>Không có dữ liệu</div>",
+      "L121: <div><div style={{ fontWeight:600, fontSize:'0.85rem' }}>{d.name}</div><div style={{ fontSize:'0.75rem', color:'#888' }}>{d.price?.toLocaleS"
+    ]
+  },
+  {
+    "page": "features/dashboard/RFQComparisonView.jsx",
+    "count": 7,
+    "sample": [
+      "L334: background: #fff !important;",
+      "L335: color: #000 !important;",
+      "L552: <button className=\"btn\" style={{ padding: '6px 16px', fontSize: '0.82rem', background: 'var(--limelight)', color: '#000', fontWeight: 800 }}"
+    ]
+  },
+  {
+    "page": "features/dashboard/VietnamCaseStudiesModal.jsx",
+    "count": 7,
+    "sample": [
+      "L82: <h3 style={{ margin: 0, fontFamily: 'Outfit', fontSize: '1.2rem', color: '#fff' }}>",
+      "L94: color: '#888', borderRadius: 8, width: 32, height: 32, cursor: 'pointer',",
+      "L122: <h3 style={{ margin: '8px 0 0 0', fontSize: '1.15rem', color: '#fff', fontFamily: 'Outfit' }}>"
+    ]
+  },
+  {
+    "page": "features/organizer/ProposalDetailDedicatedPage.jsx",
+    "count": 7,
+    "sample": [
+      "L263: <div style={{ fontSize: '0.72rem', color: '#888' }}>📅 Ngày khảo sát</div>",
+      "L264: <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#fff', marginTop: 2 }}>{activeDate}</div>",
+      "L270: <div style={{ fontSize: '0.72rem', color: '#888' }}>📍 Khu vực</div>"
+    ]
+  },
+  {
+    "page": "features/personnel/SeasonalStaffHRReportView.jsx",
+    "count": 7,
+    "sample": [
+      "L126: <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800, color: '#fff' }}>",
+      "L380: background: '#0F172A',",
+      "L395: style={{ background: 'transparent', border: 'none', color: '#94A3B8', fontSize: '1.2rem', cursor: 'pointer' }}"
+    ]
+  },
+  {
+    "page": "features/proposal/EventProposalWizard.jsx",
+    "count": 7,
+    "sample": [
+      "L31: const inputStyle = { width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid #444', background: '#111', color: '#fff', font",
+      "L104: <p style={{ textAlign: 'center', color: '#888', fontSize: '0.88rem', marginBottom: 24 }}>Chọn loại hình sự kiện để bắt đầu</p>",
+      "L112: <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff' }}>{c.label.split(' ').slice(1).join(' ')}</div>"
+    ]
+  },
+  {
+    "page": "features/auth/AuthModal.jsx",
+    "count": 6,
+    "sample": [
+      "L188: <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 900, fontSize: '1.25rem', letterSpacing: '-0.01em', color: '#FFFFFF' }}>",
+      "L196: <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', fontWeight: 800, lineHeight: 1.25, margin: '14px 0 8px', color: '#FFFFFF",
+      "L211: <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#FFFFFF' }}>Vé Điện Tử & QR Động Siêu Tốc</div>"
+    ]
+  },
+  {
+    "page": "features/event-planning/StagesWorkflowBar.jsx",
+    "count": 6,
+    "sample": [
+      "L611: <span style={{ fontSize: '0.7rem', padding: '1px 6px', borderRadius: 4, background: '#3B82F6', color: '#fff', fontWeight: 800 }}>",
+      "L645: <span style={{ fontSize: '0.7rem', padding: '1px 6px', borderRadius: 4, background: '#8B5CF6', color: '#fff', fontWeight: 800 }}>",
+      "L685: <span style={{ fontSize: '0.76rem', padding: '2px 8px', borderRadius: 4, background: '#00F0FF', color: '#000', fontWeight: 900 }}>"
+    ]
+  },
+  {
+    "page": "features/hr/LeaveManagementHub.jsx",
+    "count": 6,
+    "sample": [
+      "L148: style={{ padding: '8px 16px', background: 'var(--spotlight)', color: '#fff', fontWeight: 700 }}",
+      "L228: <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.74rem', background: '#F1F5F9', fontWeight: 700 }}>",
+      "L263: style={{ padding: '4px 10px', fontSize: '0.75rem', background: '#10B981', color: '#fff' }}"
+    ]
+  },
+  {
+    "page": "features/discovery/DiscoveryHub.jsx",
+    "count": 5,
+    "sample": [
+      "L98: color: '#FFF8E7',",
+      "L112: <span style={{ color: '#94A3B8' }}>",
+      "L120: <span style={{ color: '#94A3B8', fontSize: '0.72rem' }}>Tiền tệ:</span>"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerFloatingAICopilot.jsx",
+    "count": 5,
+    "sample": [
+      "L128: color: '#000',",
+      "L181: <div style={{ fontWeight: 900, fontSize: '0.92rem', color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>",
+      "L193: style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', padding: 4 }}"
+    ]
+  },
+  {
+    "page": "features/ticketing/TicketPostEditor.jsx",
+    "count": 5,
+    "sample": [
+      "L11: <span style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--spotlight, #f59e0b)', color: '#000', fontSize: '0.78rem', font",
+      "L197: style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#3B82F6', color: '#FFF', fontWeight: 700, display: 'inline-flex', alignItems:",
+      "L239: style={{ marginTop: 12, padding: '7px 18px', fontSize: '0.82rem', background: '#3B82F6', color: '#FFF', fontWeight: 800 }}"
+    ]
+  },
+  {
+    "page": "pages/BusinessAdminPage.jsx",
+    "count": 5,
+    "sample": [
+      "L322: <button className=\"btn\" style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#10B981', color: '#000', fontWeight: 800 }} onClick={",
+      "L390: style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#10B981', color: '#000', fontWeight: 800 }}",
+      "L551: <button className=\"btn\" style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800 }}>"
+    ]
+  },
+  {
+    "page": "pages/MemberPage.jsx",
+    "count": 5,
+    "sample": [
+      "L322: color: '#FFFFFF',",
+      "L524: background: '#FFFFFF',",
+      "L537: <div style={{ color: '#000000', fontSize: '0.78rem', fontFamily: 'var(--font-mono)', fontWeight: 800, marginTop: 8 }}>"
+    ]
+  },
+  {
+    "page": "components/approval/UniversalSubmitApprovalModal.jsx",
+    "count": 4,
+    "sample": [
+      "L341: <h2 id=\"approval-modal-title\" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em' }}>",
+      "L438: <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>",
+      "L577: color: '#FFFFFF',"
+    ]
+  },
+  {
+    "page": "components/IncidentManagement.jsx",
+    "count": 4,
+    "sample": [
+      "L91: 'CRITICAL': { label: '🔥 KHẨN CẤP', bg: '#EF4444', color: '#fff' },",
+      "L92: 'HIGH': { label: '⚠️ CAO', bg: '#F59E0B', color: '#000' },",
+      "L93: 'MEDIUM': { label: '🟡 TRUNG BÌNH', bg: '#3B82F6', color: '#fff' },"
+    ]
+  },
+  {
+    "page": "components/common/ErrorBoundary.jsx",
+    "count": 3,
+    "sample": [
+      "L56: <h2 style={{ margin: '0 0 8px', fontSize: '1.25rem', color: '#fff', fontWeight: 800 }}>",
+      "L59: <p style={{ margin: '0 0 20px', color: '#94a3b8', fontSize: '0.88rem', maxWidth: 480 }}>",
+      "L71: color: '#FFFFFF',"
+    ]
+  },
+  {
+    "page": "components/common/LuminaNotificationContainer.jsx",
+    "count": 3,
+    "sample": [
+      "L245: color: '#fff',",
+      "L417: tagColor: '#fff',",
+      "L516: color: '#fff',"
+    ]
+  },
+  {
+    "page": "features/dashboard/ContractDetailModal.jsx",
+    "count": 3,
+    "sample": [
+      "L60: <h3 style={{ color:'#fff',fontSize:'1rem',fontFamily:'Outfit',margin:0 }}>Chi Tiết Hợp Đồng</h3>",
+      "L91: <h3 style={{ margin:0,fontFamily:'Outfit',color:'#fff',fontSize:'1rem' }}>{TABS.find(t=>t.key===activeTab)?.label}</h3>",
+      "L92: <button onClick={onClose} style={{ background:'rgba(255,255,255,0.1)',border:'none',borderRadius:8,padding:6,cursor:'pointer',color:'#fff',d"
+    ]
+  },
+  {
+    "page": "features/dashboard/MemberContractDetailModal.jsx",
+    "count": 3,
+    "sample": [
+      "L68: <h3 style={{ color:'#fff',fontSize:'1rem',fontFamily:'Outfit',margin:'0 0 6px' }}>📄 Chi Tiết Hợp Đồng</h3>",
+      "L113: <h3 style={{ margin:0,fontFamily:'Outfit',color:'#fff',fontSize:'1rem' }}>{TABS.find(t=>t.key===activeTab)?.label}</h3>",
+      "L114: <button onClick={onClose} style={{ background:'rgba(255,255,255,0.1)',border:'none',borderRadius:8,padding:6,cursor:'pointer',color:'#fff',d"
+    ]
+  },
+  {
+    "page": "features/ticketing/EventDetailInfoTab.jsx",
+    "count": 3,
+    "sample": [
+      "L275: color: '#fff',",
+      "L371: style={{ padding: '8px 18px', fontSize: '0.85rem', fontWeight: 800, background: 'var(--spotlight, #f59e0b)', color: '#000' }}",
+      "L591: color: '#fff',"
+    ]
+  },
+  {
+    "page": "features/ticketing/SeatMap3D.jsx",
+    "count": 3,
+    "sample": [
+      "L689: color: '#fff',",
+      "L1017: color: '#fff',",
+      "L1061: { color: '#1e293b', label: 'Đã bán' },"
+    ]
+  },
+  {
+    "page": "pages/SalesPage.jsx",
+    "count": 3,
+    "sample": [
+      "L583: const s = map[st] || { label: st, bg: 'rgba(255,255,255,0.1)', color: '#fff' };",
+      "L664: color: '#fff',",
+      "L965: style={{ padding: '6px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 80"
+    ]
+  },
+  {
+    "page": "pages/SystemAdminPage.jsx",
+    "count": 3,
+    "sample": [
+      "L184: <td style={{ padding: '12px', textAlign: 'right', fontSize: '0.8rem', color: '#888' }}>",
+      "L210: <td style={{ padding: '12px', fontWeight: 700, color: '#fff' }}>{c.name}</td>",
+      "L301: <td style={{ padding: '12px 16px', fontSize: '0.8rem', color: '#888', whiteSpace: 'nowrap' }}>"
+    ]
+  },
+  {
+    "page": "features/dashboard/AdminRFQApprovals.jsx",
+    "count": 2,
+    "sample": [
+      "L249: style={{ background: 'var(--limelight)', color: '#000' }}",
+      "L346: style={{ background: 'var(--limelight)', color: '#000' }}"
+    ]
+  },
+  {
+    "page": "features/event-planning/EventListView.jsx",
+    "count": 2,
+    "sample": [
+      "L359: <div style={{ position: 'relative', width: '100%', height: 160, background: '#111' }}>",
+      "L368: <span style={{ padding: '3px 7px', borderRadius: 6, background: 'rgba(0,0,0,0.7)', color: '#fff', fontSize: '0.72rem', fontWeight: 600 }}>"
+    ]
+  },
+  {
+    "page": "features/event-planning/EventPlanningPage.jsx",
+    "count": 2,
+    "sample": [
+      "L363: color: '#FFFFFF',",
+      "L560: <button type=\"submit\" className=\"btn\" style={{ background: '#00F0FF', color: '#000', fontWeight: 800 }}>"
+    ]
+  },
+  {
+    "page": "features/organizer/StaffShiftStatusMonitor.jsx",
+    "count": 2,
+    "sample": [
+      "L330: style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#EF4444', color: '#fff', fontWeight: 700 }}",
+      "L422: style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 700 }}"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerLiveEventDay.jsx",
+    "count": 2,
+    "sample": [
+      "L81: <button className=\"btn\" style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 800, padding: '10px 22px' }} onClick={() => onNa",
+      "L148: <button className=\"btn\" style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#DC2626', color: '#fff', fontWeight: 900, paddi"
+    ]
+  },
+  {
+    "page": "features/partner/PartnerMilestonesTracker.jsx",
+    "count": 2,
+    "sample": [
+      "L886: style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, fontSize: '0.84rem', padding: '8px 20px', ",
+      "L985: style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#fff', fontWeight: 800 }}"
+    ]
+  },
+  {
+    "page": "features/ticketing/EventDetail.jsx",
+    "count": 2,
+    "sample": [
+      "L287: <div style={{ background: '#fff', borderRadius: 16, padding: 20, marginBottom: 20 }}>",
+      "L289: <div style={{ color: '#555', fontFamily: 'monospace', fontSize: '0.85rem', marginTop: 8 }}>{amount.toLocaleString()}đ — Vietcombank • 997417"
+    ]
+  },
+  {
+    "page": "components/common/ThemeToggle.jsx",
+    "count": 1,
+    "sample": [
+      "L73: color: '#fff',"
+    ]
+  },
+  {
+    "page": "components/EventBrainDashboard.jsx",
+    "count": 1,
+    "sample": [
+      "L178: <button onClick={onBack} style={{ marginTop: 16, padding: '8px 16px', background: '#ef4444', color: '#fff', border: 'none', borderRadius: 8,"
+    ]
+  },
+  {
+    "page": "components/layout/Topbar.jsx",
+    "count": 1,
+    "sample": [
+      "L127: color: '#fff',"
+    ]
+  },
+  {
+    "page": "features/dashboard/GenericCRUD.jsx",
+    "count": 1,
+    "sample": [
+      "L102: <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: '#888' }}>"
+    ]
+  },
+  {
+    "page": "features/organizer/SupplierQuoteCompareModal.jsx",
+    "count": 1,
+    "sample": [
+      "L883: color: '#FFFFFF',"
+    ]
+  },
+  {
+    "page": "pages/CollaboratorPage.jsx",
+    "count": 1,
+    "sample": [
+      "L79: <span style={{ color: '#666', fontSize: '0.82rem' }}>Nhập mã vé thủ công</span>"
+    ]
+  },
+  {
+    "page": "pages/OrganizerPage.jsx",
+    "count": 1,
+    "sample": [
+      "L383: <td style={{ padding: 10, color: '#888' }}>{b.unit}</td>"
+    ]
+  }
+]

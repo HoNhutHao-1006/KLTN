@@ -10,7 +10,7 @@ const td = { border:'1px solid #999',padding:'8px 12px',fontSize:'13px' };
 export function ServiceContract({ d }) {
   const no = `HĐ-${(d.id||'').slice(-6).toUpperCase()}`;
   const dt = d.createdAt ? new Date(d.createdAt).toLocaleDateString('vi-VN') : new Date().toLocaleDateString('vi-VN');
-  return (<div style={ds}>
+  return (<div className="paper-document" style={ds}>
     <div style={hs}>
       <div style={{fontSize:12,color:'#666'}}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
       <div style={{fontSize:13,fontWeight:'bold'}}>Độc lập - Tự do - Hạnh phúc</div>
@@ -56,14 +56,14 @@ export function ServiceContract({ d }) {
     <div style={ss}>ĐIỀU 7: ĐIỀU KHOẢN BẢO MẬT</div>
     <p>Hai bên cam kết bảo mật toàn bộ thông tin về sự kiện, đơn giá và các điều khoản hợp đồng. Mọi vi phạm sẽ bị xử lý theo pháp luật hiện hành.</p>
     <div style={{marginTop:50,display:'flex',justifyContent:'space-between'}}>
-      <div style={{textAlign:'center',width:'45%'}}><b>ĐẠI DIỆN BÊN A</b><br/><i>(Ký, ghi rõ họ tên)</i><br/><br/><br/>{d.memberName||''}</div>
-      <div style={{textAlign:'center',width:'45%'}}><b>ĐẠI DIỆN BÊN B</b><br/><i>(Ký, đóng dấu)</i><br/><br/><br/>Ban Quản Lý Lumina EMS</div>
+      <div style={{textAlign:'center',width:'45%'}}><b>ĐẠI DIỆN BÊN A</b><br/><i>(Ký, ghi rõ họ tên)</i><br/><br/><br/>{d.memberName||'Khách Hàng'}</div>
+      <div style={{textAlign:'center',width:'45%'}}><b>ĐẠI DIỆN BÊN B (LUMINA EMS)</b><br/><i>(Ký điện tử & đóng dấu)</i><br/><br/><br/><b>Lê Hoàng Nam</b><br/><span>Tổng Giám Đốc</span></div>
     </div>
   </div>);
 }
 
 export function ContractAppendix({ d }) {
-  return (<div style={ds}>
+  return (<div className="paper-document" style={ds}>
     <div style={hs}>
       <h2 style={{fontSize:18,margin:'10px 0'}}>PHỤ LỤC HỢP ĐỒNG</h2>
       <div style={{fontSize:13,color:'#555'}}>BÁO GIÁ CHI TIẾT DỊCH VỤ TỔ CHỨC SỰ KIỆN</div>
@@ -107,7 +107,7 @@ export function ContractAppendix({ d }) {
 export function AcceptanceReport({ d }) {
   const dt = new Date().toLocaleDateString('vi-VN');
   const extra = Math.round((d.totalAmount||0)*0.05);
-  return (<div style={ds}>
+  return (<div className="paper-document" style={ds}>
     <div style={hs}>
       <h2 style={{fontSize:18,margin:'10px 0'}}>BIÊN BẢN NGHIỆM THU</h2>
       <div style={{fontSize:13,color:'#555'}}>Ngày lập: {dt}</div>
@@ -137,8 +137,8 @@ export function AcceptanceReport({ d }) {
       <p style={{fontSize:16}}><b>TỔNG GIÁ TRỊ CUỐI CÙNG:</b> <span style={{color:'#c00'}}>{((d.totalAmount||0)+extra).toLocaleString()} VNĐ</span></p>
     </div>
     <div style={{marginTop:40,display:'flex',justifyContent:'space-between'}}>
-      <div style={{textAlign:'center',width:'45%'}}><b>BÊN A</b><br/>{d.memberName}</div>
-      <div style={{textAlign:'center',width:'45%'}}><b>BÊN B</b><br/>Lumina EMS</div>
+      <div style={{textAlign:'center',width:'45%'}}><b>BÊN A</b><br/>{d.memberName||'Khách Hàng'}</div>
+      <div style={{textAlign:'center',width:'45%'}}><b>BÊN B (LUMINA EMS)</b><br/><br/><b>Phạm Văn Đức</b><br/><span>Quản Lý Vận Hành Sự Kiện</span></div>
     </div>
   </div>);
 }
@@ -146,7 +146,7 @@ export function AcceptanceReport({ d }) {
 export function LiquidationReport({ d }) {
   const deposit = Math.round((d.totalAmount||0)*0.3);
   const remaining = (d.totalAmount||0) - deposit;
-  return (<div style={ds}>
+  return (<div className="paper-document" style={ds}>
     <div style={hs}>
       <h2 style={{fontSize:18,margin:'10px 0'}}>BIÊN BẢN THANH LÝ HỢP ĐỒNG</h2>
       <div style={{fontSize:13,color:'#555'}}>Số: TL-{(d.id||'').slice(-6).toUpperCase()}</div>
@@ -168,8 +168,8 @@ export function LiquidationReport({ d }) {
     <div style={ss}>III. CHẤM DỨT HIỆU LỰC</div>
     <p>Hợp đồng số HĐ-{(d.id||'').slice(-6).toUpperCase()} chính thức chấm dứt hiệu lực kể từ ngày ký biên bản thanh lý này. Mọi quyền và nghĩa vụ của hai bên theo hợp đồng gốc được coi là đã hoàn tất.</p>
     <div style={{marginTop:40,display:'flex',justifyContent:'space-between'}}>
-      <div style={{textAlign:'center',width:'45%'}}><b>BÊN A</b><br/><i>(Ký, ghi rõ họ tên)</i><br/><br/>{d.memberName}</div>
-      <div style={{textAlign:'center',width:'45%'}}><b>BÊN B</b><br/><i>(Ký, đóng dấu)</i><br/><br/>Lumina EMS</div>
+      <div style={{textAlign:'center',width:'45%'}}><b>BÊN A</b><br/><i>(Ký, ghi rõ họ tên)</i><br/><br/>{d.memberName||'Khách Hàng'}</div>
+      <div style={{textAlign:'center',width:'45%'}}><b>BÊN B (LUMINA EMS)</b><br/><i>(Ký, đóng dấu)</i><br/><br/><b>Lê Hoàng Nam</b><br/><span>Tổng Giám Đốc</span></div>
     </div>
   </div>);
 }
@@ -177,7 +177,7 @@ export function LiquidationReport({ d }) {
 export function PaymentRequest({ d }) {
   const phase = d.status==='Deposited'?2:d.status==='Approved'?1:3;
   const amt = phase===1?Math.round((d.totalAmount||0)*0.3):phase===2?Math.round((d.totalAmount||0)*0.5):Math.round((d.totalAmount||0)*0.2);
-  return (<div style={ds}>
+  return (<div className="paper-document" style={ds}>
     <div style={hs}>
       <h2 style={{fontSize:18,margin:'10px 0'}}>ĐỀ NGHỊ THANH TOÁN</h2>
       <div style={{fontSize:13,color:'#555'}}>Đợt {phase} - Hợp đồng HĐ-{(d.id||'').slice(-6).toUpperCase()}</div>
@@ -210,6 +210,6 @@ export function PaymentRequest({ d }) {
       </tbody></table>
     </>)}
     <p style={{marginTop:20,fontStyle:'italic',fontSize:12,color:'#666'}}>Vui lòng thanh toán trước ngày {new Date(Date.now()+7*86400000).toLocaleDateString('vi-VN')}. Mọi thắc mắc vui lòng liên hệ hotline: 1900 xxxx.</p>
-    <div style={{marginTop:30,textAlign:'right'}}><b>Lumina EMS</b><br/>Ban Tài Chính - Kế Toán</div>
+    <div style={{marginTop:30,textAlign:'right'}}><b>CÔNG TY CP CÔNG NGHỆ LUMINA EMS</b><br/>Ban Tài Chính - Kế Toán<br/><br/><b>Kế toán trưởng: Trần Thị Thu Thảo</b></div>
   </div>);
 }

@@ -296,6 +296,8 @@ const executeAndVerifyRecommendation = async (recommendationId, selectedOptionId
     verificationSummary: `✓ Rủi ro vận hành đã giảm từ ${beforeRisk} (${rec.priorityLevel}) ➔ ${afterRisk} (LOW). Chỉ số tin cậy giao hàng & khả dụng thiết bị đã được tối ưu hóa thành công!`,
     remainingRisks: 'Không ghi nhận rủi ro nghẽn cổ chai phát sinh.'
   };
+};
+
 // 5. Backend What-If Simulation Engine
 const simulateAIOptionScenario = async (recommendationId, targetOptionId, customGuestDelta, customDelayHours) => {
   const rec = await AIRecommendation.findById(recommendationId);

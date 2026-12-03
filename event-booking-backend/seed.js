@@ -64,8 +64,8 @@ async function seed() {
     const executive = await User.create({ username: 'executive', password: '123', role: 'manager', fullname: 'Lê Hoàng Nam (Quản lý cấp cao)', email: 'executive@ems.vn' });
     const manager = await User.create({ username: 'manager', password: '123', role: 'manager', fullname: 'Đặng Hoàng Việt (Quản lý)', email: 'manager@ems.vn' });
     const b2bUser = await User.create({ username: 'b2b', password: '123', role: 'b2b', fullname: 'Công Ty Cổ Phần Tổ Chức Âm Nhạc B2B SpaceSpeakers', phone: '0988888888', email: 'b2b@spacespeakers.vn', organizationId: orgBranch1._id });
-    const org = await User.create({ username: 'org', password: '123', role: 'organizer', fullname: 'Lê Minh Phát (Nhân viên tổ chức)', phone: '0909888777', email: 'org@ems.vn', organizationId: orgBranch1._id });
-    const organizer = await User.create({ username: 'organizer', password: '123', role: 'organizer', fullname: 'Phạm Hoàng Khôi (Nhân viên tổ chức)', phone: '0909888778', email: 'organizer@ems.vn', organizationId: orgBranch1._id });
+    const org = await User.create({ username: 'org', password: '123', role: 'ORGANIZER', fullname: 'Lê Minh Phát (Nhân viên tổ chức)', phone: '0909888777', email: 'org@ems.vn', organizationId: orgBranch1._id });
+    const organizer = await User.create({ username: 'organizer', password: '123', role: 'ORGANIZER', fullname: 'Phạm Hoàng Khôi (Nhân viên tổ chức)', phone: '0909888778', email: 'organizer@ems.vn', organizationId: orgBranch1._id });
     const org2 = await User.create({ username: 'org2', password: '123', role: 'b2b', fullname: 'YeaH1 Operations Team', phone: '0977777777', email: 'contact@yeah1.vn', organizationId: orgBranch2._id });
     const partner = await User.create({ username: 'partner', password: '123', role: 'b2b', fullname: 'SpaceSpeakers Entertainment', phone: '0988888888', email: 'partner@spacespeakers.vn', organizationId: orgBranch1._id });
     const partner2 = await User.create({ username: 'partner2', password: '123', role: 'b2b', fullname: 'YeaH1 Entertainment', phone: '0977777777', email: 'partner@yeah1.vn', organizationId: orgBranch2._id });

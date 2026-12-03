@@ -5650,17 +5650,17 @@ const resolvers = {
         u = await User.create({
           username: lowerLoginId === 'org' ? 'org' : 'organizer',
           password: hashedPassword,
-          role: 'organizer',
+          role: 'ORGANIZER',
           fullname: 'Lê Minh Phát (Nhân viên tổ chức)',
           email: lowerLoginId === 'org' ? 'org@ems.vn' : 'organizer@ems.vn',
           phone: '0909888777'
         });
       } else if (u && lowerLoginId === 'org' && String(u.role || '').toLowerCase() === 'b2b') {
-        u.role = 'organizer';
+        u.role = 'ORGANIZER';
         if (!u.fullname || u.fullname.includes('SpaceSpeakers')) {
           u.fullname = 'Lê Minh Phát (Nhân viên tổ chức)';
         }
-        await User.updateOne({ _id: u._id }, { $set: { role: 'organizer', fullname: u.fullname } });
+        await User.updateOne({ _id: u._id }, { $set: { role: 'ORGANIZER', fullname: u.fullname } });
       }
 
       // Alternative flow 4.1: Email / tài khoản không tồn tại

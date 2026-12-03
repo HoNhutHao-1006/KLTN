@@ -10,8 +10,9 @@ const userSchema = new mongoose.Schema({
             // Vai trò chuẩn theo tài liệu Lumina EMS (mã code chữ thường & chữ hoa)
             'b2b', 'member', 'employee', 'sales', 'manager', 'accountant', 'hr', 'bizadmin', 'admin', 'supplier', 'field_staff',
             'B2B', 'MEMBER', 'EMPLOYEE', 'SALES', 'MANAGER', 'ACCOUNTANT', 'HR', 'BIZADMIN', 'ADMIN', 'SUPPLIER', 'FIELD_STAFF',
-            // Tương thích ngược với các bản cũ
-            'ORGANIZER', 'PARTNER', 'BUSINESS_ADMINISTRATOR', 'EXECUTIVE', 'EVENT_COORDINATOR', 'COLLABORATOR', 'SEASONAL_STAFF'
+            // Tương thích ngược với các bản cũ (cả chữ hoa và chữ thường)
+            'ORGANIZER', 'PARTNER', 'BUSINESS_ADMINISTRATOR', 'EXECUTIVE', 'EVENT_COORDINATOR', 'COLLABORATOR', 'SEASONAL_STAFF',
+            'organizer', 'partner', 'business_administrator', 'executive', 'event_coordinator', 'collaborator', 'seasonal_staff'
         ], 
         required: true 
     },

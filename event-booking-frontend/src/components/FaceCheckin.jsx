@@ -131,6 +131,13 @@ export default function FaceCheckin({ eventId = 'all' }) {
   const [scanPrompt, setScanPrompt] = useState('');
   const [failedAttempts, setFailedAttempts] = useState(0); // Giới hạn 3 lần thử
 
+  // ── ĐỘ KHỚP KHUÔN MẶT THỜI GIAN THỰC (CHỈ CHO BẤM XÁC NHẬN KHI ≥ NGƯỠNG, MẶC ĐỊNH 89%) ──
+  const [matchPreview, setMatchPreview] = useState(null); // { similarity, minSimilarity, passed, distance, checking }
+  const previewInflightRef = useRef(false);
+  const lastPreviewAtRef = useRef(0);
+  const latestSimilarityRef = useRef(null);
+  const approvalStatusRef = useRef('NONE');
+
   // ── A. ĐĂNG KÝ KHUÔN MẶT (CHỤP 4 KHUNG HÌNH CHUẨN SSD MOBILENET V1 -> 68 LANDMARKS -> 128D) ──
   const [enrolling, setEnrolling] = useState(false);
   const [enrollStep, setEnrollStep] = useState(0); // 0: Chờ, 1..4: Khung hình 1..4, 5: Đang gửi
@@ -294,6 +301,40 @@ export default function FaceCheckin({ eventId = 'all' }) {
   useEffect(() => {
     refreshAttendanceStatus();
   }, [refreshAttendanceStatus]);
+
+  useEffect(() => {
+    approvalStatusRef.current = faceApprovalStatus;
+  }, [faceApprovalStatus]);
+
+  // Gọi máy chủ tính % độ khớp với hồ sơ đã duyệt (không ghi nhận điểm danh), giới hạn ~1 lần/700ms
+  const requestSimilarityPreview = async (descriptor) => {
+    const now = Date.now();
+    if (previewInflightRef.current || now - lastPreviewAtRef.current < 700) return;
+    previewInflightRef.current = true;
+    lastPreviewAtRef.current = now;
+    try {
+      const res = await fetchGraphQL(`
+        query PreviewFaceSimilarity($descriptor: [Float!]!) {
+          previewFaceSimilarity(descriptor: $descriptor) {
+            similarity
+            distance
+            minSimilarity
+            passed
+            hasRegisteredFace
+          }
+        }
+      `, { descriptor });
+      const data = res?.previewFaceSimilarity;
+      if (data) {
+        latestSimilarityRef.current = data;
+        setMatchPreview({ ...data, at: Date.now() });
+      }
+    } catch (e) {
+      console.warn('Lỗi kiểm tra độ khớp khuôn mặt:', e?.message);
+    } finally {
+      previewInflightRef.current = false;
+    }
+  };
 
   // ── 4. TẢI LỊCH SỬ CHẤM CÔNG CỦA NHÂN VIÊN ──
   const loadMyHistory = useCallback(async () => {
@@ -584,8 +625,13 @@ export default function FaceCheckin({ eventId = 'all' }) {
             ctx.lineWidth = 3;
             ctx.strokeRect(mirrorX, rBox.y, rBox.width, rBox.height);
 
-            const tagText = frameValid ? '✓ ĐẠT CHUẨN 128D' : '! CẦN ĐIỀU CHỈNH';
-            ctx.fillStyle = frameValid ? 'rgba(16, 185, 129, 0.95)' : 'rgba(245, 158, 11, 0.95)';
+            const simInfo = !enrolling ? latestSimilarityRef.current : null;
+            const tagText = simInfo
+              ? `${simInfo.passed ? '✓' : '✗'} ĐỘ KHỚP ${simInfo.similarity}%`
+              : (frameValid ? '✓ ĐẠT CHUẨN 128D' : '! CẦN ĐIỀU CHỈNH');
+            ctx.fillStyle = simInfo
+              ? (simInfo.passed ? 'rgba(16, 185, 129, 0.95)' : 'rgba(239, 68, 68, 0.95)')
+              : (frameValid ? 'rgba(16, 185, 129, 0.95)' : 'rgba(245, 158, 11, 0.95)');
             ctx.fillRect(mirrorX, Math.max(0, rBox.y - 24), Math.min(rBox.width, 160), 22);
             ctx.fillStyle = '#000';
             ctx.font = 'bold 11px sans-serif';
@@ -657,6 +703,13 @@ export default function FaceCheckin({ eventId = 'all' }) {
             }
           }
         } else if (!enrolling) {
+          // So khớp % độ giống khuôn mặt với hồ sơ đã duyệt (chỉ khi khung hình hợp lệ)
+          if (frameValid && Array.isArray(activeDescriptor) && activeDescriptor.length === 128 && approvalStatusRef.current === 'APPROVED') {
+            requestSimilarityPreview(Array.from(activeDescriptor));
+          } else if (!frameValid) {
+            latestSimilarityRef.current = null;
+            setMatchPreview(null);
+          }
           setFrameFeedback({
             status: frameValid ? 'VALID' : 'INVALID',
             reason: frameReason,
@@ -877,6 +930,17 @@ export default function FaceCheckin({ eventId = 'all' }) {
       return;
     }
 
+    // 1b. Bắt buộc độ khớp khuôn mặt đạt ngưỡng (mặc định 89%) trước khi xác nhận
+    if (!matchPreview?.passed) {
+      setUiNotice({
+        type: 'warning',
+        text: matchPreview
+          ? `Độ khớp khuôn mặt hiện tại ${matchPreview.similarity}% < ${matchPreview.minSimilarity}%. Vui lòng nhìn thẳng, đủ sáng và giữ yên để đạt ngưỡng trước khi xác nhận.`
+          : 'Đang chờ hệ thống đo độ khớp khuôn mặt… Vui lòng đưa khuôn mặt vào khung hướng dẫn.'
+      });
+      return;
+    }
+
     // 2. Kiểm tra quy tắc ca làm: Chặn chấm trùng
     if (attendanceType === 'CHECK_IN' && hasCheckedIn) {
       setUiNotice({
@@ -959,6 +1023,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
           locationStatus: data.locationStatus,
           isAbnormalLocation: data.isAbnormalLocation,
           faceDistance: data.faceDistance,
+          similarity: data.confidence,
           faceThreshold: data.faceThreshold,
           gpsDistanceMeters: data.gpsDistanceMeters,
           flags: data.flags || [],
@@ -1635,6 +1700,37 @@ export default function FaceCheckin({ eventId = 'all' }) {
             )}
           </div>
 
+          {/* ── THANH ĐỘ KHỚP KHUÔN MẶT THỜI GIAN THỰC ── */}
+          {!enrolling && isEnrolled && faceApprovalStatus === 'APPROVED' && (
+            <div style={{
+              maxWidth: 480, margin: '10px auto 0', padding: '10px 14px', borderRadius: 10,
+              background: matchPreview ? (matchPreview.passed ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)') : 'rgba(100, 116, 139, 0.12)',
+              border: `1px solid ${matchPreview ? (matchPreview.passed ? '#10B981' : '#EF4444') : '#475569'}`,
+              textAlign: 'left'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', fontWeight: 800, marginBottom: 6 }}>
+                <span style={{ color: '#e2e8f0' }}>👤 Độ khớp với hồ sơ đã duyệt</span>
+                <span style={{ color: matchPreview ? (matchPreview.passed ? '#34D399' : '#F87171') : '#94a3b8' }}>
+                  {matchPreview ? `${matchPreview.similarity}%` : '—'} <span style={{ color: '#94a3b8', fontWeight: 600 }}>(yêu cầu ≥ {matchPreview?.minSimilarity ?? 89}%)</span>
+                </span>
+              </div>
+              <div style={{ position: 'relative', height: 8, background: '#334155', borderRadius: 4, overflow: 'hidden' }}>
+                <div style={{
+                  width: `${Math.min(100, Math.max(0, matchPreview?.similarity || 0))}%`, height: '100%',
+                  background: matchPreview?.passed ? '#10B981' : '#EF4444', transition: 'width 0.25s ease'
+                }} />
+                <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${matchPreview?.minSimilarity ?? 89}%`, width: 2, background: '#FCD34D' }} />
+              </div>
+              <div style={{ fontSize: '0.74rem', marginTop: 6, color: matchPreview?.passed ? '#6EE7B7' : '#FCA5A5' }}>
+                {!matchPreview
+                  ? 'Đưa khuôn mặt vào khung hướng dẫn để hệ thống đo độ khớp…'
+                  : matchPreview.passed
+                    ? '✓ Đạt ngưỡng — Bạn có thể bấm nút xác nhận điểm danh.'
+                    : '✗ Chưa đạt ngưỡng — Nút xác nhận bị khóa. Hãy nhìn thẳng, đủ sáng, bỏ kính/khẩu trang và giữ yên.'}
+              </div>
+            </div>
+          )}
+
           {/* Nút bật/tắt chế độ chẩn đoán khi đăng ký */}
           {enrolling && (
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, padding: '0 4px' }}>
@@ -1730,6 +1826,9 @@ export default function FaceCheckin({ eventId = 'all' }) {
                   <div>• Ca trực: <strong style={{ color: '#60A5FA' }}>{result.shiftName || 'Ca theo lịch phân công'}</strong></div>
                   <div>• 🕒 Giờ máy chủ: <strong style={{ color: '#FCD34D' }}>{result.recordedTime}</strong></div>
                   <div>• 📍 Khoảng cách GPS: <strong style={{ color: result.isAbnormalLocation ? '#F59E0B' : '#38BDF8' }}>{result.gpsDistanceMeters != null ? `${result.gpsDistanceMeters} m` : 'Không có tọa độ'} ({result.locationStatus || 'Trong khu vực sự kiện'})</strong></div>
+                  {result.similarity != null && (
+                    <div>• ✅ Độ khớp khuôn mặt: <strong style={{ color: '#34D399' }}>{result.similarity}%</strong></div>
+                  )}
                   <div>• 👤 Khoảng cách khuôn mặt (1:1 Euclid): <strong style={{ color: '#34D399' }}>{result.faceDistance != null ? `${result.faceDistance} (ngưỡng ≤ ${result.faceThreshold ?? 0.5})` : 'Đạt chuẩn 1:1'}</strong></div>
                   {Array.isArray(result.flags) && result.flags.length > 0 && (
                     <div>• 🚩 Cờ kiểm toán: <strong style={{ color: '#F59E0B' }}>{result.flags.join(', ')}</strong></div>
@@ -1828,28 +1927,33 @@ export default function FaceCheckin({ eventId = 'all' }) {
               <button
                 className="btn"
                 onClick={handleCheckInNow}
-                disabled={!loaded || scanning || (!canCheckIn && !canCheckOut)}
+                disabled={!loaded || scanning || (!canCheckIn && !canCheckOut) || !matchPreview?.passed}
                 style={{
                   width: '100%',
                   padding: '13px 24px',
                   fontSize: '0.94rem',
                   fontWeight: 800,
                   justifyContent: 'center',
-                  background: (!canCheckIn && !canCheckOut)
+                  background: ((!canCheckIn && !canCheckOut) || !matchPreview?.passed)
                     ? '#475569'
                     : attendanceType === 'CHECK_IN'
                       ? 'linear-gradient(135deg, #10B981, #059669)'
                       : 'linear-gradient(135deg, #F59E0B, #D97706)',
                   color: '#fff',
-                  boxShadow: (!canCheckIn && !canCheckOut) ? 'none' : '0 4px 16px rgba(16, 185, 129, 0.3)'
+                  cursor: ((!canCheckIn && !canCheckOut) || !matchPreview?.passed) ? 'not-allowed' : 'pointer',
+                  boxShadow: ((!canCheckIn && !canCheckOut) || !matchPreview?.passed) ? 'none' : '0 4px 16px rgba(16, 185, 129, 0.3)'
                 }}
               >
                 {scanning ? <RefreshCw className="spin" size={18} /> : <ScanFace size={18} />}
                 {hasCheckedOut
                   ? 'Đã Hoàn Thành Ca Trực Hôm Nay'
-                  : attendanceType === 'CHECK_IN'
-                    ? 'Nhấn Để Chấm Công Vào Ca (Face ID)'
-                    : 'Nhấn Để Chấm Công Tan Ca (Face ID)'}
+                  : (!canCheckIn && !canCheckOut)
+                    ? (todayShift ? 'Chưa thể điểm danh cho ca này' : 'Hôm nay chưa có ca trực được phân công')
+                    : !matchPreview?.passed
+                      ? `Độ khớp chưa đạt ${matchPreview?.minSimilarity ?? 89}% — Chưa thể xác nhận`
+                      : attendanceType === 'CHECK_IN'
+                        ? `Xác Nhận Điểm Danh Vào Ca (Khớp ${matchPreview.similarity}%)`
+                        : `Xác Nhận Điểm Danh Tan Ca (Khớp ${matchPreview.similarity}%)`}
               </button>
             )}
           </div>

@@ -2443,6 +2443,15 @@ const typeDefs = `#graphql
     eventLocation: String
   }
 
+  type FaceSimilarityPreview {
+    similarity: Float!
+    distance: Float
+    minSimilarity: Float!
+    passed: Boolean!
+    hasRegisteredFace: Boolean!
+    faceApprovalStatus: String
+  }
+
   type TodayAttendanceStatusResult {
     shift: TodayShiftInfo
     hasCheckedIn: Boolean!
@@ -3792,6 +3801,7 @@ const typeDefs = `#graphql
 
     # ═══ ATTENDANCE & TIMESHEET QUERIES ═══
     getTodayShiftAndAttendance: TodayAttendanceStatusResult
+    previewFaceSimilarity(descriptor: [Float!]!): FaceSimilarityPreview
     getMyAttendanceRecords: [MyAttendanceRecordItem]
     getMyOutOfZoneAttendanceRequests: [OutOfZoneRequestItem]
     getStaffAttendanceHistory(staffId: ID, eventId: ID, fromDate: String, toDate: String): StaffAttendanceHistoryResult
@@ -12548,6 +12558,10 @@ resolvers.Query.getAllStaffAssignments = async (_, { eventId, employeeId }) => {
 
 resolvers.Query.getTodayShiftAndAttendance = async (_, args, context) => {
   return await attendanceService.getTodayShiftAndAttendance(context?.user);
+};
+
+resolvers.Query.previewFaceSimilarity = async (_, { descriptor }, context) => {
+  return await attendanceService.previewFaceSimilarity(descriptor, context?.user);
 };
 
 resolvers.Query.getMyAttendanceRecords = async (_, args, context) => {

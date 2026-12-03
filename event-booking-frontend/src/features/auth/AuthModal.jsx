@@ -413,11 +413,10 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginBottom: 6, letterSpacing: '0.04em' }}>
                         👑 Quản Trị & Điều Hành
                       </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>
                         {[
-                          { label: 'System Admin', u: 'admin', r: 'ADMIN' },
-                          { label: 'Business Admin', u: 'bizadmin', r: 'BUSINESS_ADMINISTRATOR' },
-                          { label: 'Manager (Quản lý)', u: 'manager', r: 'MANAGER' }
+                          { label: 'Quản trị hệ thống', u: 'admin', r: 'ADMIN' },
+                          { label: 'Quản trị doanh nghiệp', u: 'bizadmin', r: 'BUSINESS_ADMINISTRATOR' }
                         ].map(d => (
                           <button key={d.u} type="button" className="auth-demo-role-btn" onClick={() => handleQuickDemoLogin(d.u, d.r, d.label)}>
                             <span>{d.label}</span>
@@ -431,20 +430,17 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginBottom: 6, letterSpacing: '0.04em' }}>
                         💼 Nghiệp Vụ & Vận Hành (Nội Bộ)
                       </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>
                         {[
-                          { label: 'Coordinator (Điều Phối RFQ)', u: 'coordinator', r: 'EVENT_COORDINATOR' },
-                          { label: 'Organizer (NV Tổ Chức)', u: 'org', r: 'ORGANIZER' },
-                          { label: 'Sales (Kinh doanh)', u: 'sales', r: 'SALES' },
-                          { label: 'Accountant (Kế toán)', u: 'accountant', r: 'ACCOUNTANT' },
-                          { label: 'HR (Nhân sự)', u: 'hr', r: 'HR' },
-                          { label: 'Employee (Vận hành)', u: 'employee', r: 'EMPLOYEE' }
+                          { label: 'Nhân viên tổ chức', u: 'org', r: 'ORGANIZER' },
+                          { label: 'Kinh doanh', u: 'sales', r: 'SALES' },
+                          { label: 'Kế toán', u: 'accountant', r: 'ACCOUNTANT' },
+                          { label: 'Nhân sự', u: 'hr', r: 'HR' }
                         ].map(d => (
                           <button 
                             key={d.u} 
                             type="button" 
                             className="auth-demo-role-btn" 
-                            style={d.r === 'EVENT_COORDINATOR' ? { borderColor: 'var(--limelight)', background: 'rgba(16, 185, 129, 0.15)', color: 'var(--limelight)', fontWeight: 800 } : {}}
                             onClick={() => handleQuickDemoLogin(d.u, d.r, d.label)}
                           >
                             <span>{d.label}</span>
@@ -458,19 +454,15 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginBottom: 6, letterSpacing: '0.04em' }}>
                         🤝 Khách Hàng & Đối Tác
                       </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>
                         {[
-                          { label: '🎟️ Member (Khách VIP)', u: 'member', r: 'MEMBER' },
-                          { label: '🏢 Partner (Đối Tác B2B)', u: 'partner', r: 'PARTNER' },
-                          { label: '🔊 NCC Âm Thanh (SoundPro)', u: 'supplier', r: 'SUPPLIER' },
-                          { label: '🏟️ NCC Sân Bãi (Saigon Arena)', u: 'supplier_venue', r: 'SUPPLIER' },
-                          { label: 'Collaborator (CTV)', u: 'collaborator', r: 'COLLABORATOR' }
+                          { label: 'Đối tác B2B', u: 'partner', r: 'PARTNER' },
+                          { label: 'Nhà cung cấp', u: 'supplier', r: 'SUPPLIER' }
                         ].map(d => (
                           <button 
                             key={d.u} 
                             type="button" 
-                            className="auth-demo-role-btn" 
-                            style={d.r === 'MEMBER' || d.r === 'PARTNER' ? { borderColor: 'var(--spotlight)', background: 'var(--spotlight-soft)', color: 'var(--spotlight)', fontWeight: 800 } : {}}
+                            className="auth-demo-role-btn"
                             onClick={() => handleQuickDemoLogin(d.u, d.r, d.label)}
                           >
                             <span>{d.label}</span>

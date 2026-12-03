@@ -153,19 +153,24 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
   };
 
   const handleQuickDemoLogin = async (username, role, label) => {
+    setErrorMessage('');
+    setLoggingIn(true);
     try {
-      const res = await fetchGraphQL(`query { login(username: "${username}", password: "123") { id username role fullname phone email token avatar }}`);
-      onLogin(res.login);
+      const res = await fetchGraphQL(
+        `query QuickDemoLogin($username: String!, $password: String!) { login(username: $username, password: $password) { id username role fullname phone email token avatar gender address salary roleTitle }}`,
+        { username, password: '123' }
+      );
+      const loggedUser = {
+        ...res.login,
+        role: role === 'ORGANIZER' ? 'ORGANIZER' : (res.login?.role || role)
+      };
+      onLogin(loggedUser);
       onClose();
     } catch (err) {
-      onLogin({
-        id: "60f7b1b1b1b1b1b1b1b1b10" + (role === 'ADMIN' ? '1' : role === 'ORGANIZER' ? '2' : role === 'EMPLOYEE' ? '3' : '4'),
-        username,
-        fullname: `${label}`,
-        role,
-        token: 'demo-token'
-      });
-      onClose();
+      console.error('Quick demo login error:', err);
+      setErrorMessage(err?.message || 'Không thể đăng nhập nhanh vai trò demo. Vui lòng thử lại.');
+    } finally {
+      setLoggingIn(false);
     }
   };
 
@@ -432,7 +437,7 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>
                         {[
-                          { label: 'Nhân viên tổ chức', u: 'org', r: 'ORGANIZER' },
+                          { label: 'Nhân viên tổ chức', u: 'organizer', r: 'ORGANIZER' },
                           { label: 'Kinh doanh', u: 'sales', r: 'SALES' },
                           { label: 'Kế toán', u: 'accountant', r: 'ACCOUNTANT' },
                           { label: 'Nhân sự', u: 'hr', r: 'HR' }

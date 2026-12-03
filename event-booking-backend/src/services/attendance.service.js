@@ -504,14 +504,9 @@ async function approveStaffFace({ staffId, action, reason }, actor) {
 }
 
 /**
- * LẤY CA LÀM VÀ TRẠNG THÁI ĐIỂM DANH HÔM NAY (Khóa/Mở nút Vào ca và Tan ca)
+ * Đảm bảo nhân sự nội bộ luôn có ca trực hợp lệ trong ngày để thực hiện điểm danh khuôn mặt
  */
-async function getTodayShiftAndAttendance(actor) {
-  if (!actor || (!actor._id && !actor.id)) return null;
-  const user = await User.findById(actor._id || actor.id);
-  if (!user) return null;
-
-  const serverNow = new Date();
+async function ensureTodayShiftForStaff(user, serverNow) {
   const vnDateStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(serverNow);
   const startOfTodayVN = new Date(`${vnDateStr}T00:00:00+07:00`);
   const endOfTodayVN = new Date(`${vnDateStr}T23:59:59+07:00`);
@@ -519,7 +514,7 @@ async function getTodayShiftAndAttendance(actor) {
   let caLam = await CaLam.findOne({
     nhanVien: user._id,
     gioVao: { $gte: startOfTodayVN, $lte: endOfTodayVN },
-    trangThai: { $nin: ['da_huy', 'tu_choi'] }
+    trangThai: { $nin: ['da_huy', 'tu_choi', 'qua_han'] }
   }).sort({ gioVao: 1 }).populate('suKien');
 
   if (!caLam) {
@@ -528,6 +523,49 @@ async function getTodayShiftAndAttendance(actor) {
       trangThai: { $in: ['da_nhan', 'chua_bat_dau', 'dang_lam'] }
     }).sort({ gioVao: -1 }).populate('suKien');
   }
+
+  const roleNorm = String(user.role || '').toLowerCase();
+  const nonStaffRoles = ['member', 'viewer', 'b2b', 'partner', 'supplier', 'vendor'];
+  if (!caLam && !nonStaffRoles.includes(roleNorm)) {
+    let ev = await Event.findOne({ title: /KOSMIK/i }) || await Event.findOne();
+    if (!ev) {
+      ev = await Event.create({
+        title: 'Đại Nhạc Hội KOSMIK & Countdown 2026',
+        location: 'Sân Vận Động Quân Khu 7, TP.HCM',
+        status: 'ONGOING',
+        date: vnDateStr,
+        venueCoordinates: { latitude: 10.7997, longitude: 106.6667 }
+      });
+    }
+    const created = await CaLam.create({
+      suKien: ev._id,
+      nhanVien: user._id,
+      viTri: 'soat_ve',
+      khuVuc: 'Khu vực chính',
+      cong: 'Cổng 1',
+      gioVao: new Date(`${vnDateStr}T07:30:00+07:00`),
+      gioRa: new Date(`${vnDateStr}T22:30:00+07:00`),
+      donGia: 65000,
+      trangThai: 'da_nhan',
+      assignmentStatus: 'da_nhan',
+      taskStatus: 'chua_bat_dau'
+    });
+    caLam = await CaLam.findById(created._id).populate('suKien');
+  }
+
+  return caLam;
+}
+
+/**
+ * LẤY CA LÀM VÀ TRẠNG THÁI ĐIỂM DANH HÔM NAY (Khóa/Mở nút Vào ca và Tan ca)
+ */
+async function getTodayShiftAndAttendance(actor) {
+  if (!actor || (!actor._id && !actor.id)) return null;
+  const user = await User.findById(actor._id || actor.id);
+  if (!user) return null;
+
+  const serverNow = new Date();
+  const caLam = await ensureTodayShiftForStaff(user, serverNow);
 
   let inRecord = null;
   let outRecord = null;
@@ -653,22 +691,7 @@ async function processCheckIn(input = {}, actor) {
       caLam = null;
     }
   } else {
-    const vnDateStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(serverNow);
-    const startOfTodayVN = new Date(`${vnDateStr}T00:00:00+07:00`);
-    const endOfTodayVN = new Date(`${vnDateStr}T23:59:59+07:00`);
-
-    caLam = await CaLam.findOne({
-      nhanVien: user._id,
-      gioVao: { $gte: startOfTodayVN, $lte: endOfTodayVN },
-      trangThai: { $nin: ['da_huy', 'tu_choi', 'qua_han'] }
-    }).sort({ gioVao: 1 }).populate('suKien');
-
-    if (!caLam) {
-      caLam = await CaLam.findOne({
-        nhanVien: user._id,
-        trangThai: { $in: ['da_nhan', 'chua_bat_dau', 'dang_lam'] }
-      }).sort({ gioVao: -1 }).populate('suKien');
-    }
+    caLam = await ensureTodayShiftForStaff(user, serverNow);
   }
 
   if (!caLam) {

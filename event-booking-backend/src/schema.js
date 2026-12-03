@@ -5634,13 +5634,35 @@ const resolvers = {
       const escapedId = loginId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const idRegex = new RegExp(`^${escapedId}$`, 'i');
       const cleanPhone = loginId.replace(/\D/g, '');
-      const u = await User.findOne({
+      let u = await User.findOne({
         $or: [
           { email: idRegex },
           { username: idRegex },
           ...(cleanPhone.length >= 9 ? [{ phone: new RegExp(cleanPhone + '$') }] : [])
         ]
       });
+
+      // Tự động chuẩn hóa tài khoản Nhân viên tổ chức ('organizer' / 'org') trên CSDL hiện hành
+      const lowerLoginId = loginId.toLowerCase();
+      if (!u && (lowerLoginId === 'organizer' || lowerLoginId === 'org' || lowerLoginId === 'organizer@ems.vn')) {
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash('123', salt);
+        u = await User.create({
+          username: lowerLoginId === 'org' ? 'org' : 'organizer',
+          password: hashedPassword,
+          role: 'organizer',
+          fullname: 'Lê Minh Phát (Nhân viên tổ chức)',
+          email: lowerLoginId === 'org' ? 'org@ems.vn' : 'organizer@ems.vn',
+          phone: '0909888777'
+        });
+      } else if (u && lowerLoginId === 'org' && String(u.role || '').toLowerCase() === 'b2b') {
+        u.role = 'organizer';
+        if (!u.fullname || u.fullname.includes('SpaceSpeakers')) {
+          u.fullname = 'Lê Minh Phát (Nhân viên tổ chức)';
+        }
+        await User.updateOne({ _id: u._id }, { $set: { role: 'organizer', fullname: u.fullname } });
+      }
+
       // Alternative flow 4.1: Email / tài khoản không tồn tại
       if (!u) throw new Error(isEmailLogin ? 'Email không tồn tại' : 'Tên đăng nhập hoặc Số điện thoại không tồn tại');
 

@@ -731,5 +731,7 @@ module.exports = {
   evaluateWeather,
   evaluateTraffic,
   evaluateSalesPotential,
-  evaluateScheduleConflict
+  evaluateScheduleConflict,
+  checkVietnamHoliday,
+  isOutdoorEvent
 };

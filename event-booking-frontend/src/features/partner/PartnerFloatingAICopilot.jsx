@@ -1,19 +1,18 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
-  Sparkles, X, Send, Bot, PhoneCall, FileText, CheckCircle2,
-  AlertCircle, Minimize2, Maximize2, RotateCcw, Copy, Check,
-  ArrowRight, TrendingUp, Calendar, ShieldCheck, CreditCard, Layers
+  Sparkles, X, Send, Bot, PhoneCall, FileText,
+  Minimize2, Maximize2, RotateCcw, Copy, Check,
+  ArrowRight, ShieldCheck, BarChart3, Clock, Database
 } from 'lucide-react';
 import {
-  isDemoPartnerAccount,
   getPartnerEvents,
-  getPartnerContracts,
-  getPartnerMilestones,
   getPartnerPendingActions
 } from './partnerDataService';
 import { fetchGraphQL } from '../../api/axiosClient';
 
-// Bộ chuyển đổi Markdown gọn nhẹ (**in đậm**, *nghiêng*, danh sách dòng)
+const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
+
+// Bộ hiển thị văn bản định dạng gọn nhẹ (**in đậm**, *in nghiêng*, danh sách gạch đầu dòng)
 function renderFormattedText(text = '') {
   if (!text) return null;
   const lines = String(text).split('\n');
@@ -21,15 +20,14 @@ function renderFormattedText(text = '') {
     const trimmed = line.trim();
     const isBullet = trimmed.startsWith('•') || trimmed.startsWith('- ');
     const parts = [];
-    let remaining = line;
     let keyIdx = 0;
 
     const tokenRegex = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
     let lastIndex = 0;
     let match;
-    while ((match = tokenRegex.exec(remaining)) !== null) {
+    while ((match = tokenRegex.exec(line)) !== null) {
       if (match.index > lastIndex) {
-        parts.push(remaining.slice(lastIndex, match.index));
+        parts.push(line.slice(lastIndex, match.index));
       }
       const token = match[0];
       if (token.startsWith('**') && token.endsWith('**')) {
@@ -47,8 +45,8 @@ function renderFormattedText(text = '') {
       }
       lastIndex = match.index + token.length;
     }
-    if (lastIndex < remaining.length) {
-      parts.push(remaining.slice(lastIndex));
+    if (lastIndex < line.length) {
+      parts.push(line.slice(lastIndex));
     }
 
     return (
@@ -57,7 +55,7 @@ function renderFormattedText(text = '') {
         style={{
           marginTop: lineIdx === 0 ? 0 : trimmed === '' ? 6 : 3,
           paddingLeft: isBullet ? 4 : 0,
-          lineHeight: 1.52
+          lineHeight: 1.54
         }}
       >
         {parts}
@@ -66,28 +64,19 @@ function renderFormattedText(text = '') {
   });
 }
 
-// Trích xuất ngân sách & số khách từ câu hỏi tiếng Việt (VD: "350 triệu", "1.5 tỷ", "1200 khách")
-function parseBudgetAndGuestsFromText(query = '', fallbackBudget = 300000000, fallbackGuests = 500) {
-  const q = query.toLowerCase();
-  let budget = fallbackBudget;
-  let guests = fallbackGuests;
-
-  const tyMatch = q.match(/(\d+(?:[.,]\d+)?)\s*(?:tỷ|ty|tỉ)/);
-  const trieuMatch = q.match(/(\d+(?:[.,]\d+)?)\s*(?:triệu|tr\b|trieu)/);
-  if (tyMatch) {
-    budget = Math.round(parseFloat(tyMatch[1].replace(',', '.')) * 1_000_000_000);
-  } else if (trieuMatch) {
-    budget = Math.round(parseFloat(trieuMatch[1].replace(',', '.')) * 1_000_000);
+function getToneColors(tone = 'info') {
+  switch (tone) {
+    case 'success':
+      return { border: 'rgba(16, 185, 129, 0.35)', bg: 'rgba(16, 185, 129, 0.10)', text: '#10B981', bar: '#10B981' };
+    case 'warning':
+      return { border: 'rgba(245, 158, 11, 0.35)', bg: 'rgba(245, 158, 11, 0.10)', text: '#F59E0B', bar: '#F59E0B' };
+    case 'danger':
+      return { border: 'rgba(239, 68, 68, 0.35)', bg: 'rgba(239, 68, 68, 0.10)', text: '#EF4444', bar: '#EF4444' };
+    case 'neutral':
+      return { border: 'rgba(148, 163, 184, 0.3)', bg: 'rgba(148, 163, 184, 0.08)', text: '#94A3B8', bar: '#64748B' };
+    default:
+      return { border: 'rgba(56, 189, 248, 0.35)', bg: 'rgba(56, 189, 248, 0.10)', text: '#38BDF8', bar: '#0284C7' };
   }
-
-  const guestMatch = q.match(/(\d+(?:[.,]\d+)?)\s*(?:khách|người|chỗ|vé|khán giả)/);
-  if (guestMatch) {
-    const rawNum = guestMatch[1].replace(/\./g, '').replace(',', '');
-    const parsedG = parseInt(rawNum, 10);
-    if (parsedG > 0) guests = parsedG;
-  }
-
-  return { budget, guests };
 }
 
 export default function PartnerFloatingAICopilot({
@@ -101,16 +90,15 @@ export default function PartnerFloatingAICopilot({
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState(null);
+  const [draftBanner, setDraftBanner] = useState('');
 
   const [dbEvents, setDbEvents] = useState([]);
   const [pendingClientPlans, setPendingClientPlans] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState('');
 
-  const isDemo = isDemoPartnerAccount(currentUser);
   const localPartnerEvents = useMemo(() => getPartnerEvents(currentUser) || [], [currentUser]);
-  const partnerContracts = useMemo(() => getPartnerContracts(currentUser) || [], [currentUser]);
 
-  // Nạp dữ liệu thực tế từ Backend (Kế hoạch chờ duyệt Stage 3 + Sự kiện hệ thống)
+  // Nạp danh sách sự kiện thuộc quyền sở hữu của đối tác từ máy chủ
   useEffect(() => {
     let mounted = true;
     const fetchLiveContext = async () => {
@@ -122,7 +110,7 @@ export default function PartnerFloatingAICopilot({
             }
           }`).catch(() => null),
           fetchGraphQL(`query {
-            getAllEvents(page: 1, limit: 30) {
+            getAllEvents(page: 1, limit: 50) {
               id title date location status lifecycleStatus ticketsSold totalTicketCapacity venueCapacity customerId
             }
           }`).catch(() => null)
@@ -136,8 +124,7 @@ export default function PartnerFloatingAICopilot({
         const myId = String(currentUser?.id || currentUser?._id || '');
         const related = allEvs.filter(ev =>
           (myId && String(ev.customerId || '') === myId) ||
-          plans.some(p => p.eventId === ev.id) ||
-          localPartnerEvents.some(le => le.id === ev.id || (le.title && ev.title && le.title.toLowerCase() === ev.title.toLowerCase()))
+          plans.some(p => p.eventId === ev.id)
         );
         setDbEvents(related);
       } catch (_) {}
@@ -145,33 +132,37 @@ export default function PartnerFloatingAICopilot({
 
     if (currentUser) fetchLiveContext();
     return () => { mounted = false; };
-  }, [currentUser, localPartnerEvents]);
+  }, [currentUser]);
 
-  // Hợp nhất danh sách dự án sự kiện của đối tác
+  // Ưu tiên sự kiện thật trên CSDL (có mã ObjectId hợp lệ để tra cứu công cụ máy chủ)
   const allProjects = useMemo(() => {
     const map = new Map();
-    localPartnerEvents.forEach(e => {
-      if (e?.id) map.set(String(e.id), { ...e });
-    });
     dbEvents.forEach(ev => {
-      const prev = map.get(String(ev.id)) || {};
-      const cap = ev.totalTicketCapacity || ev.venueCapacity || prev.totalTickets || 0;
-      const sold = ev.ticketsSold ?? prev.ticketsSold ?? 0;
+      const cap = ev.totalTicketCapacity || ev.venueCapacity || 0;
+      const sold = ev.ticketsSold ?? 0;
       map.set(String(ev.id), {
-        ...prev,
-        id: ev.id,
-        title: ev.title || prev.title,
-        date: ev.date || prev.date,
-        venue: ev.location || prev.venue || 'Địa điểm sự kiện',
+        id: String(ev.id),
+        isRealDbEvent: true,
+        title: ev.title,
+        date: ev.date,
+        venue: ev.location || 'Địa điểm sự kiện',
         ticketsSold: sold,
-        totalTickets: cap,
-        progress: prev.progress ?? (ev.status === 'COMPLETED' ? 100 : ev.status === 'Approved' ? 75 : 45),
-        statusText: prev.statusText || ev.lifecycleStatus || ev.status || 'Đang triển khai',
-        budget: prev.budget || 350000000
+        totalTickets: cap
       });
     });
+    if (map.size === 0) {
+      localPartnerEvents.forEach(e => {
+        if (e?.id) {
+          map.set(String(e.id), {
+            ...e,
+            id: String(e.id),
+            isRealDbEvent: OBJECT_ID_REGEX.test(String(e.id))
+          });
+        }
+      });
+    }
     return Array.from(map.values());
-  }, [localPartnerEvents, dbEvents]);
+  }, [dbEvents, localPartnerEvents]);
 
   useEffect(() => {
     if (!selectedProjectId && allProjects.length > 0) {
@@ -190,39 +181,32 @@ export default function PartnerFloatingAICopilot({
   );
 
   const urgentCount = pendingClientPlans.length + pendingActions.filter(a => a.urgent).length;
-  const hasEvents = isDemo || allProjects.length > 0;
 
   const buildWelcomeMessage = () => {
     const partnerLabel = currentUser?.companyName || currentUser?.fullname || currentUser?.username || 'Quý Đối tác';
-    if (pendingClientPlans.length > 0) {
-      const firstPlan = pendingClientPlans[0];
+    if (activeProject) {
       return {
         sender: 'ai',
-        text: `Xin chào **${partnerLabel}**! Em là **Lumina B2B Copilot**.\nHiện có **${pendingClientPlans.length} Hồ sơ Kế hoạch (Stage 3)** đang chờ anh/chị phê duyệt (*${firstPlan.eventTitle || firstPlan.title}*).\n\nAnh/chị muốn kiểm tra dự toán, tiến độ mốc, doanh thu vé hay lập báo giá AI mới ạ?`,
+        text: `Xin chào **${partnerLabel}**! Em là **Trợ lý Đối tác Lumina**.\nEm đang kết nối với sự kiện **${activeProject.title}**.\n\nAnh/chị có thể hỏi các câu phân tích chuyên sâu như:\n• *"Còn bao nhiêu vé nữa mới hòa vốn?"*\n• *"Giảm giá 10% thì doanh thu thế nào?"*\n• *"Sự kiện của tôi có kịp hòa vốn không, nếu không thì làm gì?"*\n• *"Kiểm tra lịch thanh toán hợp đồng và điểm rủi ro hiện tại"*`,
         time: 'Vừa xong',
+        sources: [],
+        cards: [],
+        chart: null,
         actions: [
-          { label: '🛡️ Duyệt kế hoạch Stage 3', view: 'dashboard' },
-          { label: '💳 Xem Hợp đồng & Thanh toán', view: 'contracts' }
-        ]
-      };
-    }
-    if (hasEvents && activeProject) {
-      return {
-        sender: 'ai',
-        text: `Xin chào **${partnerLabel}**! Em là **Lumina B2B Copilot** 🤖.\nEm đang kết nối trực tiếp với dự án **${activeProject.title}** (${activeProject.progress || 0}% tiến độ).\n\nAnh/chị có thể hỏi em về lịch thanh toán hợp đồng, kiểm tra mốc rủi ro, đối soát vé thời gian thực hoặc ước tính ngân sách 3 phương án!`,
-        time: 'Vừa xong',
-        actions: [
-          { label: '📈 Xem Tiến độ & Mốc', view: 'milestones' },
-          { label: '📊 Đối soát Doanh thu vé', view: 'revenue-settlement' }
+          { label: 'Mở Doanh thu & Đối soát', actionType: 'OPEN_SCREEN', targetView: 'revenue-settlement' },
+          { label: 'Mở Hợp đồng & Thanh toán', actionType: 'OPEN_SCREEN', targetView: 'contracts' }
         ]
       };
     }
     return {
       sender: 'ai',
-      text: `Xin chào **${partnerLabel}**! Em là **Lumina B2B Copilot** 🤖.\nTài khoản của anh/chị hiện chưa có dự án đang chạy. Anh/chị có thể nhờ em **ước tính nhanh 3 gói báo giá** (VD: *"Báo giá concert 1500 khách ngân sách 400 triệu"*) hoặc mở trình tạo RFP tự động ngay bên dưới!`,
+      text: `Xin chào **${partnerLabel}**! Em là **Trợ lý Đối tác Lumina**.\nMọi con số đều được tính trực tiếp từ cơ sở dữ liệu sự kiện của anh/chị, có ghi rõ nguồn công cụ và thời điểm tính toán.`,
       time: 'Vừa xong',
+      sources: [],
+      cards: [],
+      chart: null,
       actions: [
-        { label: '✨ Tạo Yêu Cầu RFP Bằng AI', view: 'ai-create-request' }
+        { label: 'Mở Tạo yêu cầu tổ chức sự kiện', actionType: 'OPEN_SCREEN', targetView: 'ai-create-request' }
       ]
     };
   };
@@ -238,62 +222,34 @@ export default function PartnerFloatingAICopilot({
 
   const getContextLabel = () => {
     switch (currentView) {
-      case 'dashboard': return 'Trang Tổng Quan';
+      case 'dashboard': return 'Trang tổng quan';
       case 'ai-create-request':
-      case 'proposals': return 'Tạo Yêu Cầu RFP (AI)';
-      case 'quotations': return 'Báo Giá 3 Phương Án';
-      case 'contracts': return 'Hợp Đồng & Thanh Toán';
+      case 'proposals': return 'Tạo yêu cầu sự kiện';
+      case 'quotations': return 'Báo giá 3 phương án';
+      case 'contracts': return 'Hợp đồng & Thanh toán';
       case 'milestones':
-      case 'event-progress': return 'Tiến Độ & Mốc Triển Khai';
+      case 'event-progress': return 'Tiến độ & Mốc triển khai';
       case 'revenue-settlement':
-      case 'my-revenue': return 'Doanh Thu & Đối Soát';
+      case 'my-revenue': return 'Doanh thu & Đối soát';
       case 'payment-account':
-      case 'sepay-account': return 'Tài Khoản Nhận Tiền SePay';
-      case 'live-event-day': return 'Trực Tiếp Ngày Sự Kiện';
-      case 'ai-chat': return 'Không Gian Cố Vấn Chuyên Sâu';
-      default: return 'Cổng Đối Tác B2B';
+      case 'sepay-account': return 'Tài khoản nhận tiền';
+      case 'live-event-day': return 'Theo dõi ngày diễn';
+      case 'ai-chat': return 'Không gian cố vấn đối tác';
+      default: return 'Cổng đối tác doanh nghiệp';
     }
   };
 
-  // Gợi ý câu hỏi thông minh thay đổi linh hoạt theo trang đang đứng & trạng thái dự án
-  const quickPrompts = useMemo(() => {
-    if (!hasEvents) {
-      return [
-        'Báo giá sự kiện 500 khách ngân sách 300 triệu',
-        'Quy trình tổ chức sự kiện B2B gồm mấy bước?',
-        'Hướng dẫn tạo yêu cầu RFP tự động'
-      ];
-    }
-    if (currentView === 'contracts') {
-      return [
-        'Tóm tắt lịch thanh toán hợp đồng',
-        'Khoản đặt cọc / đợt tiếp theo là bao nhiêu?',
-        'Thủ tục xuất hóa đơn VAT & nghiệm thu'
-      ];
-    }
-    if (currentView === 'revenue-settlement' || currentView === 'my-revenue') {
-      return [
-        'Doanh thu bán vé & thực nhận hiện tại?',
-        'Phí nền tảng & đối soát SePay tính thế nào?',
-        'Kiểm tra tài khoản ngân hàng nhận tiền'
-      ];
-    }
-    if (currentView === 'milestones' || currentView === 'event-progress') {
-      return [
-        'Có mốc triển khai nào đang trễ hoặc rủi ro?',
-        'Tiến độ tổng thể dự án hiện đạt bao nhiêu %?',
-        'Phương án dự phòng kỹ thuật ngày D-Day'
-      ];
-    }
-    return [
-      'Tổng quan sức khỏe dự án của tôi',
-      'Kiểm tra lịch thanh toán hợp đồng',
-      'Doanh thu bán vé hiện tại?',
-      'Báo giá mở rộng 1000 khách 500 triệu'
-    ];
-  }, [hasEvents, currentView]);
+  const quickPrompts = useMemo(() => [
+    'Còn bao nhiêu vé nữa mới hòa vốn?',
+    'Giảm giá 10% thì doanh thu thế nào?',
+    'Sự kiện của tôi có kịp hòa vốn không, nếu không thì làm gì?',
+    'Trạng thái quy trình và việc cần làm tiếp theo?',
+    'Điểm rủi ro và độ lệch chi phí hiện tại?',
+    'Lịch thanh toán hợp đồng và đối soát tạm tính?'
+  ], []);
 
   const handleResetChat = () => {
+    setDraftBanner('');
     setMessages([buildWelcomeMessage()]);
   };
 
@@ -303,16 +259,25 @@ export default function PartnerFloatingAICopilot({
     setTimeout(() => setCopiedIdx(null), 1800);
   };
 
-  const handleNavigateAction = (targetView) => {
-    if (onNavigate && targetView) {
-      onNavigate(targetView);
+  // Nút hành động an toàn: CHỈ mở màn hình hoặc tạo bản nháp (không tự ý ghi đè dữ liệu)
+  const handleActionClick = (action) => {
+    if (!action) return;
+    if (action.actionType === 'CREATE_DRAFT' && action.draftPayload) {
+      try {
+        localStorage.setItem('lumina_partner_copilot_draft', action.draftPayload);
+        setDraftBanner('Đã lưu bản nháp đề xuất (chưa gửi chính thức). Đang mở màn hình để anh/chị kiểm tra trước khi xác nhận.');
+        setTimeout(() => setDraftBanner(''), 5500);
+      } catch (_) {}
+    }
+    if (onNavigate && action.targetView) {
+      onNavigate(action.targetView);
       if (!embedded && window.innerWidth < 768) {
         setIsOpen(false);
       }
     }
   };
 
-  // Bộ suy luận B2B lai: Kết hợp dữ liệu thực của Đối tác + GraphQL Pricing AI + LLM Grounding
+  // Gửi câu hỏi lên kiến trúc gọi công cụ máy chủ (askPartnerCopilot)
   const handleSend = async (customText) => {
     const query = (customText || input || '').trim();
     if (!query || isTyping) return;
@@ -324,250 +289,115 @@ export default function PartnerFloatingAICopilot({
     if (!customText) setInput('');
     setIsTyping(true);
 
-    const q = query.toLowerCase();
-
     try {
-      // 1. NHÁNH TÍNH BÁO GIÁ ĐỘNG B2B (GỌI GRAPHQL PRICING ENGINE THẬT)
-      if (
-        (q.includes('báo giá') || q.includes('ước tính') || q.includes('chi phí') || q.includes('ngân sách') || q.includes('gói')) &&
-        (/\d/.test(q) || !hasEvents || currentView === 'quotations')
-      ) {
-        const { budget, guests } = parseBudgetAndGuestsFromText(
-          query,
-          activeProject?.budget || 300000000,
-          activeProject?.totalTickets || 500
-        );
-        const res = await fetchGraphQL(`query GetPricing($budget: Float, $guestCount: Int) {
-          generateB2BPricingProposal(budget: $budget, guestCount: $guestCount) {
-            clientBudget recommendedTier strategyNote
-            options { tier name totalPrice includedServices salesPitch }
-          }
-        }`, { budget, guestCount: guests }).catch(() => null);
+      const validEventId = selectedProjectId && OBJECT_ID_REGEX.test(selectedProjectId)
+        ? selectedProjectId
+        : null;
 
-        const pricing = res?.generateB2BPricingProposal;
-        if (pricing?.options?.length) {
-          const lines = pricing.options.map(opt =>
-            `• **${opt.name} (${opt.tier})**: **${Number(opt.totalPrice || 0).toLocaleString('vi-VN')} ₫** — ${opt.includedServices?.slice(0, 3).join(', ')}`
-          ).join('\n');
-
-          setMessages(prev => [...prev, {
-            sender: 'ai',
-            text: `💰 **Đề Xuất 3 Phương Án Ngân Sách B2B (${guests.toLocaleString('vi-VN')} khách — Mốc ${(budget).toLocaleString('vi-VN')} ₫):**\n${lines}\n\n💡 *Khuyến nghị tối ưu:* Gói **${pricing.recommendedTier}** — ${pricing.strategyNote}`,
-            time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-            actions: [
-              { label: '✨ Tạo RFP với cấu hình này', view: 'ai-create-request' },
-              { label: '📑 Mở Bảng Báo Giá 3 Phương Án', view: 'quotations' }
-            ]
-          }]);
-          setIsTyping(false);
-          return;
-        }
-      }
-
-      // 2. NHÁNH TỔNG QUAN SỨC KHỎE DỰ ÁN / KẾ HOẠCH CHỜ DUYỆT
-      if (q.includes('tổng quan') || q.includes('sức khỏe') || q.includes('tình hình') || q.includes('duyệt kế hoạch') || q.includes('stage 3')) {
-        if (!hasEvents && pendingClientPlans.length === 0) {
-          setMessages(prev => [...prev, {
-            sender: 'ai',
-            text: `📋 Hiện tại tài khoản của anh/chị chưa có dự án sự kiện đang vận hành.\n• Bước 1: Tạo **Yêu cầu RFP** (chỉ mất ~60 giây với AI điền tự động).\n• Bước 2: Nhận **3 phương án báo giá** & ký hợp đồng điện tử.\n• Bước 3: Theo dõi tiến độ WBS, sơ đồ ghế 2D/3D và doanh thu vé trực tuyến.`,
-            time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-            actions: [{ label: '🚀 Bắt đầu tạo RFP ngay', view: 'ai-create-request' }]
-          }]);
-          setIsTyping(false);
-          return;
-        }
-
-        const proj = activeProject;
-        const contract = partnerContracts.find(c => c.eventId === proj?.id) || partnerContracts[0];
-        const sold = proj?.ticketsSold || 0;
-        const totalCap = proj?.totalTickets || 0;
-        const fillRate = totalCap > 0 ? ((sold / totalCap) * 100).toFixed(1) : '0.0';
-
-        let summaryText = `📊 **Báo Cáo Nhanh Dự Án: ${proj?.title || 'Sự kiện đối tác'}**\n` +
-          `• **Trạng thái & Tiến độ:** ${proj?.statusText || 'Đang triển khai'} (**${proj?.progress || 0}%**)\n` +
-          `• **Ngày & Địa điểm:** ${proj?.date || 'Đang cập nhật'} — ${proj?.venue || 'TP.HCM'}\n` +
-          `• ** Lấp đầy vé:** **${sold.toLocaleString('vi-VN')} / ${totalCap.toLocaleString('vi-VN')} vé** (${fillRate}%)\n` +
-          (contract
-            ? `• **Hợp đồng (${contract.id}):** Tổng giá trị **${Number(contract.totalAmount || 0).toLocaleString('vi-VN')} ₫** — Đã thanh toán **${Number(contract.totalPaid || 0).toLocaleString('vi-VN')} ₫**`
-            : `• **Ngân sách dự kiến:** **${Number(proj?.budget || 0).toLocaleString('vi-VN')} ₫**`);
-
-        if (pendingClientPlans.length > 0) {
-          summaryText += `\n\n⚠️ **Cần thao tác ngay:** Có **${pendingClientPlans.length} Hồ sơ Kế hoạch Tổ chức (Stage 3)** đang chờ anh/chị phê duyệt để mở khóa triển khai!`;
-        }
-
-        setMessages(prev => [...prev, {
-          sender: 'ai',
-          text: summaryText,
-          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-          kpi: totalCap > 0 ? {
-            title: 'Tỷ lệ tiêu thụ vé trực tuyến',
-            valueText: `${sold.toLocaleString('vi-VN')} / ${totalCap.toLocaleString('vi-VN')} vé (${fillRate}%)`,
-            percent: Math.min(100, Math.round((sold / totalCap) * 100))
-          } : null,
-          actions: [
-            ...(pendingClientPlans.length > 0 ? [{ label: '🛡️ Duyệt Kế Hoạch Stage 3', view: 'dashboard' }] : []),
-            { label: '📈 Xem Tiến Độ Mốc', view: 'milestones' },
-            { label: '📊 Xem Doanh Thu Vé', view: 'revenue-settlement' }
-          ]
-        }]);
-        setIsTyping(false);
-        return;
-      }
-
-      // 3. NHÁNH HỢP ĐỒNG, ĐẶT CỌC & LỊCH THANH TOÁN
-      if (q.includes('thanh toán') || q.includes('hợp đồng') || q.includes('đặt cọc') || q.includes('đợt') || q.includes('hóa đơn') || q.includes('vat')) {
-        const contract = partnerContracts.find(c => c.eventId === activeProject?.id) || partnerContracts[0];
-        if (contract) {
-          const scheduleLines = (contract.paymentSchedule || []).map(s => {
-            const stIcon = s.status === 'PAID' ? '✅ Đã tất toán' : '⏳ Đến hạn ' + (s.dueDate || '');
-            return `• **Đợt ${s.installment}:** ${Number(s.amount || 0).toLocaleString('vi-VN')} ₫ — *${stIcon}*`;
-          }).join('\n');
-
-          const remaining = Number(contract.remainingDebt ?? Math.max(0, (contract.totalAmount || 0) - (contract.totalPaid || 0)));
-          setMessages(prev => [...prev, {
-            sender: 'ai',
-            text: `📄 **Dẫn Chứng Hợp Đồng #${contract.id} (${contract.title}):**\n` +
-              `• **Tổng giá trị (gồm VAT):** **${Number(contract.totalAmount || 0).toLocaleString('vi-VN')} ₫**\n` +
-              `• **Đã thanh toán:** **${Number(contract.totalPaid || 0).toLocaleString('vi-VN')} ₫** | **Còn lại:** **${remaining.toLocaleString('vi-VN')} ₫**\n` +
-              (scheduleLines ? `\n**Lộ trình thanh toán:**\n${scheduleLines}` : '') +
-              `\n\n📌 Mọi chứng từ biên lai và hóa đơn GTGT điện tử đều có thể tải trực tiếp dưới dạng bản in dấu đỏ tại phân hệ Hợp đồng.`,
-            time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-            actions: [
-              { label: '💳 Mở Hợp Đồng & Thanh Toán', view: 'contracts' },
-              { label: '🏦 Cấu Hình Tài Khoản SePay', view: 'payment-account' }
-            ]
-          }]);
-          setIsTyping(false);
-          return;
-        }
-      }
-
-      // 4. NHÁNH TIẾN ĐỘ, MỐC TRIỂN KHAI & RỦI RO
-      if (q.includes('trễ') || q.includes('mốc') || q.includes('tiến độ') || q.includes('rủi ro') || q.includes('timeline')) {
-        if (activeProject) {
-          const milestones = getPartnerMilestones(currentUser, activeProject.id) || [];
-          const doneCount = milestones.filter(m => m.status === 'COMPLETED' || m.status === 'DONE').length;
-          const delayedOrPending = milestones.filter(m => m.status !== 'COMPLETED' && m.status !== 'DONE');
-
-          const highlight = delayedOrPending.length > 0
-            ? delayedOrPending.slice(0, 3).map(m => `• **${m.title || m.name}** (${m.dueDate || m.date || 'Sắp tới'}): *${m.statusLabel || m.desc || 'Đang thực thi'}*`).join('\n')
-            : `• Toàn bộ các mốc chuẩn bị chính đã hoàn thành đúng tiến độ cam kết!`;
-
-          setMessages(prev => [...prev, {
-            sender: 'ai',
-            text: `⏱️ **Theo Dõi Tiến Độ Vận Hành — ${activeProject.title}:**\n` +
-              `• **Tiến độ tổng thể:** **${activeProject.progress || 0}%** (${doneCount}/${milestones.length || doneCount} mốc hoàn tất)\n` +
-              `• **Mốc trọng tâm tiếp theo:** *${activeProject.nextMilestone || 'Nghiệm thu kỹ thuật sân khấu'}*\n\n` +
-              `**Chi tiết các hạng mục cần lưu ý:**\n${highlight}`,
-            time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-            kpi: {
-              title: 'Tiến độ hoàn thành các mốc dự án',
-              valueText: `${activeProject.progress || 0}% hoàn tất`,
-              percent: activeProject.progress || 0
-            },
-            actions: [
-              { label: '📈 Mở Tiến Độ & Duyệt Mốc', view: 'milestones' },
-              { label: '⚡ Gửi Yêu Cầu Điều Chỉnh', view: 'change-requests' }
-            ]
-          }]);
-          setIsTyping(false);
-          return;
-        }
-      }
-
-      // 5. NHÁNH DOANH THU BÁN VÉ, ĐỐI SOÁT & SEPAY
-      if (q.includes('doanh thu') || q.includes('vé') || q.includes('đối soát') || q.includes('sepay') || q.includes('ngân hàng')) {
-        if (activeProject) {
-          const sold = Number(activeProject.ticketsSold || (isDemo ? 1450 : 0));
-          const cap = Number(activeProject.totalTickets || (isDemo ? 1500 : 0));
-          const gross = isDemo && activeProject.id === 'ev-1' ? 1850000000 : sold * 10000;
-          const netPartner = Math.round(gross * 0.9);
-          const ratePct = cap > 0 ? Math.min(100, Math.round((sold / cap) * 100)) : 0;
-
-          setMessages(prev => [...prev, {
-            sender: 'ai',
-            text: `📊 **Số Liệu Bán Vé & Đối Soát — ${activeProject.title}:**\n` +
-              `• **Sản lượng vé tiêu thụ:** **${sold.toLocaleString('vi-VN')} / ${cap.toLocaleString('vi-VN')} vé** (${ratePct}% công suất)\n` +
-              `• **Tổng doanh thu vé gộp:** **${gross.toLocaleString('vi-VN')} ₫**\n` +
-              `• **Đối tác thực nhận dự kiến (90%):** **${netPartner.toLocaleString('vi-VN')} ₫** *(sau phí vận hành nền tảng 10%)*\n` +
-              `• **Cổng thanh toán:** VietQR tự động xác nhận qua Webhook SePay 24/7.`,
-            time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-            kpi: cap > 0 ? {
-              title: 'Tỷ lệ lấp đầy khán đài',
-              valueText: `${sold.toLocaleString('vi-VN')}/${cap.toLocaleString('vi-VN')} vé (${ratePct}%)`,
-              percent: ratePct
-            } : null,
-            actions: [
-              { label: '📊 Xem Báo Cáo Đối Soát', view: 'revenue-settlement' },
-              { label: '🏦 Tài Khoản Nhận Tiền SePay', view: 'payment-account' }
-            ]
-          }]);
-          setIsTyping(false);
-          return;
-        }
-      }
-
-      // 6. NHÁNH CÂU HỎI TƯ VẤN MỞ RỘNG -> GỌI GRAPHQL chatWithAI CÓ BỐI CẢNH ĐỐI TÁC
-      const partnerContextNote = activeProject
-        ? `[Ngữ cảnh đối tác B2B: Công ty "${currentUser?.companyName || currentUser?.fullname}", đang xem "${getContextLabel()}", dự án chính "${activeProject.title}" ngày ${activeProject.date || 'sắp tới'} tại ${activeProject.venue || 'TP.HCM'}, tiến độ ${activeProject.progress || 0}%, vé bán ${activeProject.ticketsSold || 0}/${activeProject.totalTickets || 0}. Hãy trả lời ngắn gọn, chuyên nghiệp, đúng trọng tâm B2B.]\nCâu hỏi đối tác: `
-        : `[Ngữ cảnh đối tác B2B: "${currentUser?.companyName || currentUser?.fullname}", chưa có dự án đang chạy. Hãy tư vấn ngắn gọn, chuyên nghiệp về dịch vụ tổ chức sự kiện Lumina EMS.]\nCâu hỏi đối tác: `;
-
-      const apiMessages = [
-        ...nextHistory.slice(-6, -1).map(m => ({
+      const historyInput = nextHistory
+        .slice(-7, -1)
+        .filter(m => m && m.text)
+        .map(m => ({
           role: m.sender === 'user' ? 'user' : 'model',
           content: m.text
-        })),
-        { role: 'user', content: partnerContextNote + query }
-      ];
+        }));
 
-      const aiRes = await fetchGraphQL(`
-        query ChatB2B($messages: [ChatMessageInput!]!) {
-          chatWithAI(messages: $messages) {
+      const res = await fetchGraphQL(
+        `query AskPartnerCopilot($question: String!, $eventId: ID, $history: [ChatMessageInput]) {
+          askPartnerCopilot(question: $question, eventId: $eventId, history: $history) {
             reply
-            tokensUsed
+            sources {
+              toolName
+              toolLabel
+              eventTitle
+              calculatedAt
+              calculatedAtVN
+              status
+            }
+            cards {
+              title
+              value
+              subValue
+              tone
+            }
+            chart {
+              title
+              type
+              unit
+              items {
+                label
+                value
+                displayValue
+                pct
+                tone
+              }
+            }
+            actions {
+              label
+              actionType
+              targetView
+              draftPayload
+            }
+            meta {
+              usedGemini
+              fallbackUsed
+              fallbackReason
+              toolCallCount
+              stoppedByMaxToolLimit
+              durationMs
+              calculatedAtVN
+            }
           }
+        }`,
+        {
+          question: query,
+          eventId: validEventId,
+          history: historyInput
         }
-      `, { messages: apiMessages }).catch(() => null);
+      );
 
-      const rawReply = aiRes?.chatWithAI?.reply;
-      const isUnconfigured = !rawReply || rawReply.includes('GEMINI_API_KEY') || rawReply.includes('chưa được cấu hình');
-
-      const finalReply = !isUnconfigured
-        ? rawReply
-        : hasEvents && activeProject
-          ? `Dạ em đã ghi nhận câu hỏi của anh/chị về **"${query}"**.\n\nTrên hệ thống hiện tại, dự án **${activeProject.title}** đang đạt **${activeProject.progress || 0}% tiến độ** tại **${activeProject.venue}**. Để đảm bảo tính pháp lý và chính xác tuyệt đối về tài chính/kỹ thuật, em có thể mở nhanh phân hệ chuyên trách hoặc kết nối trực tiếp anh/chị với Giám đốc Dự án phụ trách ạ!`
-          : `Dạ em ghi nhận yêu cầu **"${query}"** của anh/chị!\n\nLumina EMS cung cấp trọn gói từ **Khảo sát sân bãi, Âm thanh L-Acoustics & Ánh sáng sân khấu, Cấp phép biểu diễn VCPMC** đến **Hệ thống bán vé 2D/3D & Soát vé QR/FaceID**. Anh/chị có thể bấm nút bên dưới để AI tự động khởi tạo hồ sơ đề xuất (RFP) trong 60 giây nhé!`;
-
-      setMessages(prev => [...prev, {
-        sender: 'ai',
-        text: finalReply,
-        time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-        actions: hasEvents
-          ? [
-              { label: '✨ Tạo Yêu Cầu Mới (RFP)', view: 'ai-create-request' },
-              { label: '⚡ Gửi Yêu Cầu Thay Đổi', view: 'change-requests' }
-            ]
-          : [{ label: '✨ Tạo Yêu Cầu RFP Bằng AI', view: 'ai-create-request' }]
-      }]);
-    } catch (_) {
-      setMessages(prev => [...prev, {
-        sender: 'ai',
-        text: `Dạ kết nối tra cứu tạm thời gián đoạn nhẹ, nhưng dữ liệu dự án của anh/chị vẫn an toàn. Anh/chị có thể chọn các phím tắt điều hướng nhanh bên dưới hoặc thử gửi lại câu hỏi nhé!`,
-        time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-        actions: [{ label: '🏠 Về Trang Tổng Quan', view: 'dashboard' }]
-      }]);
+      const payload = res?.askPartnerCopilot;
+      if (payload) {
+        setMessages(prev => [
+          ...prev,
+          {
+            sender: 'ai',
+            text: payload.reply,
+            time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+            sources: payload.sources || [],
+            cards: payload.cards || [],
+            chart: payload.chart || null,
+            actions: payload.actions || [],
+            meta: payload.meta || null
+          }
+        ]);
+      } else {
+        throw new Error('Không nhận được phản hồi từ máy chủ');
+      }
+    } catch (err) {
+      setMessages(prev => [
+        ...prev,
+        {
+          sender: 'ai',
+          text: `Hệ thống tạm thời chưa thể hoàn tất tra cứu (${err?.message || 'gián đoạn kết nối'}). Anh/chị vui lòng thử lại sau giây lát hoặc mở trực tiếp các phân hệ bên dưới.`,
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+          sources: [],
+          cards: [],
+          chart: null,
+          actions: [{ label: 'Về Trang tổng quan', actionType: 'OPEN_SCREEN', targetView: 'dashboard' }]
+        }
+      ]);
     } finally {
       setIsTyping(false);
     }
   };
 
-  // Không hiện bóng nổi nếu đang đứng ở trang AI Chat toàn màn hình (tránh lặp 2 khung chat)
   if (!embedded && currentView === 'ai-chat') {
     return null;
   }
 
-  const panelWidth = embedded ? '100%' : isExpanded ? 'min(560px, calc(100vw - 24px))' : 'min(410px, calc(100vw - 24px))';
-  const panelHeight = embedded ? 'min(680px, calc(100vh - 170px))' : isExpanded ? 'min(700px, calc(100vh - 36px))' : 'min(575px, calc(100vh - 48px))';
+  const panelWidth = embedded ? '100%' : isExpanded ? 'min(580px, calc(100vw - 24px))' : 'min(430px, calc(100vw - 24px))';
+  const panelHeight = embedded ? 'min(700px, calc(100vh - 165px))' : isExpanded ? 'min(720px, calc(100vh - 36px))' : 'min(590px, calc(100vh - 48px))';
 
   const chatWindow = (
     <div
@@ -589,7 +419,7 @@ export default function PartnerFloatingAICopilot({
         transition: 'width 0.22s ease, height 0.22s ease'
       }}
     >
-      {/* ══ HEADER COPILOT ══ */}
+      {/* ══ TIÊU ĐỀ TRỢ LÝ ĐỐI TÁC (THUẦN TIẾNG VIỆT) ══ */}
       <div
         style={{
           padding: '13px 16px',
@@ -619,13 +449,13 @@ export default function PartnerFloatingAICopilot({
           </div>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontWeight: 900, fontSize: '0.94rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span>Lumina B2B Copilot</span>
+              <span>Trợ Lý Đối Tác Lumina</span>
               <span style={{ fontSize: '0.64rem', padding: '1px 6px', borderRadius: 10, background: 'rgba(16, 185, 129, 0.18)', color: '#10B981', fontWeight: 800 }}>
-                PRO 24/7
+                Chỉ đọc • Chuẩn số liệu
               </span>
             </div>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              Ngữ cảnh: <strong style={{ color: '#38BDF8' }}>{getContextLabel()}</strong>
+              Đang xem: <strong style={{ color: '#38BDF8' }}>{getContextLabel()}</strong>
             </div>
           </div>
         </div>
@@ -651,7 +481,7 @@ export default function PartnerFloatingAICopilot({
               </button>
               <button
                 type="button"
-                title="Đóng Copilot"
+                title="Đóng cửa sổ trợ lý"
                 onClick={() => setIsOpen(false)}
                 style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: 6, borderRadius: 8 }}
               >
@@ -662,7 +492,7 @@ export default function PartnerFloatingAICopilot({
         </div>
       </div>
 
-      {/* ══ THANH CHỌN DỰ ÁN ĐANG TRA CỨU + RANH GIỚI BẢO MẬT ══ */}
+      {/* ══ THANH CHỌN SỰ KIỆN ĐANG TRA CỨU + CAM KẾT BẢO MẬT ══ */}
       <div
         style={{
           padding: '7px 14px',
@@ -678,10 +508,10 @@ export default function PartnerFloatingAICopilot({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--text-secondary)' }}>
           <ShieldCheck size={13} color="#10B981" />
-          <span>Dữ liệu cô lập theo doanh nghiệp • Không tự cam kết điều khoản</span>
+          <span>Cô lập quyền theo phiên đăng nhập • Mã tính số, không tự suy đoán</span>
         </div>
 
-        {allProjects.length > 1 && (
+        {allProjects.length > 0 && (
           <select
             value={selectedProjectId}
             onChange={e => setSelectedProjectId(e.target.value)}
@@ -693,7 +523,7 @@ export default function PartnerFloatingAICopilot({
               background: 'var(--surface-card)',
               color: 'var(--text-headline)',
               fontWeight: 700,
-              maxWidth: 190
+              maxWidth: 210
             }}
           >
             {allProjects.map(p => (
@@ -703,7 +533,21 @@ export default function PartnerFloatingAICopilot({
         )}
       </div>
 
-      {/* ══ DANH SÁCH TIN NHẮN ══ */}
+      {/* ══ THÔNG BÁO BẢN NHÁP NẾU CÓ ══ */}
+      {draftBanner && (
+        <div style={{
+          padding: '8px 14px',
+          background: 'rgba(16, 185, 129, 0.14)',
+          borderBottom: '1px solid rgba(16, 185, 129, 0.35)',
+          color: '#34D399',
+          fontSize: '0.74rem',
+          fontWeight: 700
+        }}>
+          ✓ {draftBanner}
+        </div>
+      )}
+
+      {/* ══ DANH SÁCH TIN NHẮN HỘI THOẠI ══ */}
       <div
         style={{
           flex: 1,
@@ -721,7 +565,7 @@ export default function PartnerFloatingAICopilot({
               key={idx}
               style={{
                 alignSelf: isUser ? 'flex-end' : 'flex-start',
-                maxWidth: isUser ? '84%' : '92%',
+                maxWidth: isUser ? '84%' : '94%',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: isUser ? 'flex-end' : 'flex-start'
@@ -729,7 +573,7 @@ export default function PartnerFloatingAICopilot({
             >
               <div
                 style={{
-                  padding: '10px 14px',
+                  padding: '11px 14px',
                   borderRadius: isUser ? '16px 16px 3px 16px' : '16px 16px 16px 3px',
                   background: isUser
                     ? 'linear-gradient(135deg, #0284C7, #2563EB)'
@@ -738,7 +582,8 @@ export default function PartnerFloatingAICopilot({
                   color: isUser ? '#FFFFFF' : 'var(--text-body)',
                   fontWeight: isUser ? 600 : 400,
                   fontSize: '0.83rem',
-                  boxShadow: isUser ? '0 4px 12px rgba(37, 99, 235, 0.25)' : 'none'
+                  boxShadow: isUser ? '0 4px 12px rgba(37, 99, 235, 0.25)' : 'none',
+                  width: '100%'
                 }}
               >
                 {isUser ? (
@@ -747,72 +592,164 @@ export default function PartnerFloatingAICopilot({
                   renderFormattedText(m.text)
                 )}
 
-                {/* Thanh tiến độ KPI trực quan (nếu có) */}
-                {!isUser && m.kpi && (
+                {/* ── THẺ SỐ LIỆU TỪ KẾT QUẢ CÔNG CỤ (BƯỚC 4) ── */}
+                {!isUser && Array.isArray(m.cards) && m.cards.length > 0 && (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: m.cards.length === 1 ? '1fr' : 'repeat(2, minmax(0, 1fr))',
+                      gap: 8,
+                      marginTop: 10
+                    }}
+                  >
+                    {m.cards.map((card, cIdx) => {
+                      const colors = getToneColors(card.tone);
+                      return (
+                        <div
+                          key={cIdx}
+                          style={{
+                            padding: '8px 10px',
+                            borderRadius: 10,
+                            background: colors.bg,
+                            border: `1px solid ${colors.border}`
+                          }}
+                        >
+                          <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
+                            {card.title}
+                          </div>
+                          <div style={{ fontSize: '0.92rem', fontWeight: 900, color: colors.text, marginTop: 2 }}>
+                            {card.value}
+                          </div>
+                          {card.subValue && (
+                            <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                              {card.subValue}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* ── BIỂU ĐỒ NHỎ TRỰC QUAN CHO KẾT QUẢ SỐ (BƯỚC 4) ── */}
+                {!isUser && m.chart && Array.isArray(m.chart.items) && m.chart.items.length > 0 && (
                   <div
                     style={{
                       marginTop: 10,
-                      padding: '8px 10px',
+                      padding: '9px 11px',
                       borderRadius: 10,
-                      background: 'rgba(56, 189, 248, 0.08)',
-                      border: '1px solid rgba(56, 189, 248, 0.25)'
+                      background: 'rgba(15, 23, 42, 0.35)',
+                      border: '1px solid var(--border-subtle)'
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.73rem', marginBottom: 5 }}>
-                      <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>{m.kpi.title}</span>
-                      <strong style={{ color: '#38BDF8' }}>{m.kpi.valueText}</strong>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.73rem', fontWeight: 800, color: 'var(--text-headline)', marginBottom: 7 }}>
+                      <BarChart3 size={13} color="#38BDF8" />
+                      <span>{m.chart.title}</span>
                     </div>
-                    <div style={{ height: 6, borderRadius: 999, background: 'rgba(148, 163, 184, 0.2)', overflow: 'hidden' }}>
-                      <div
-                        style={{
-                          width: `${Math.max(4, m.kpi.percent || 0)}%`,
-                          height: '100%',
-                          borderRadius: 999,
-                          background: 'linear-gradient(90deg, #0284C7, #10B981)'
-                        }}
-                      />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {m.chart.items.map((bar, bIdx) => {
+                        const colors = getToneColors(bar.tone);
+                        return (
+                          <div key={bIdx}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', marginBottom: 3, gap: 8 }}>
+                              <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{bar.label}</span>
+                              <strong style={{ color: colors.text, whiteSpace: 'nowrap' }}>{bar.displayValue}</strong>
+                            </div>
+                            <div style={{ height: 6, borderRadius: 999, background: 'rgba(148, 163, 184, 0.18)', overflow: 'hidden' }}>
+                              <div
+                                style={{
+                                  width: `${Math.max(4, Math.min(100, bar.pct || 0))}%`,
+                                  height: '100%',
+                                  borderRadius: 999,
+                                  background: colors.bar,
+                                  transition: 'width 0.25s ease'
+                                }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
 
-                {/* Các nút hành động điều hướng thông minh ngay trong câu trả lời */}
+                {/* ── DÒNG NGUỒN CÔNG CỤ ĐÃ DÙNG & THỜI ĐIỂM TÍNH (BƯỚC 4) ── */}
+                {!isUser && Array.isArray(m.sources) && m.sources.length > 0 && (
+                  <div
+                    style={{
+                      marginTop: 10,
+                      paddingTop: 7,
+                      borderTop: '1px dashed var(--border-subtle)',
+                      fontSize: '0.68rem',
+                      color: 'var(--text-secondary)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 3
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+                      <Database size={11} color="#38BDF8" />
+                      <span>
+                        <strong>Nguồn công cụ:</strong>{' '}
+                        {[...new Set(m.sources.map(s => s.toolLabel))].join(' • ')}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <Clock size={11} color="#10B981" />
+                        Thời điểm tính: <strong>{m.sources[m.sources.length - 1]?.calculatedAtVN || m.meta?.calculatedAtVN}</strong>
+                      </span>
+                      {m.meta?.fallbackUsed && (
+                        <span style={{ color: '#FBBF24', fontWeight: 700 }}>
+                          Hiển thị trực tiếp từ công cụ tính số
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* ── NÚT HÀNH ĐỘNG AN TOÀN: CHỈ MỞ MÀN HÌNH HOẶC TẠO BẢN NHÁP (BƯỚC 4) ── */}
                 {!isUser && Array.isArray(m.actions) && m.actions.length > 0 && onNavigate && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-                    {m.actions.map((act, aIdx) => (
-                      <button
-                        key={aIdx}
-                        type="button"
-                        onClick={() => handleNavigateAction(act.view)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 5,
-                          padding: '5px 10px',
-                          borderRadius: 8,
-                          border: '1px solid rgba(56, 189, 248, 0.35)',
-                          background: 'rgba(56, 189, 248, 0.12)',
-                          color: '#38BDF8',
-                          fontSize: '0.74rem',
-                          fontWeight: 700,
-                          cursor: 'pointer'
-                        }}
-                      >
-                        <span>{act.label}</span>
-                        <ArrowRight size={12} />
-                      </button>
-                    ))}
+                    {m.actions.map((act, aIdx) => {
+                      const isDraft = act.actionType === 'CREATE_DRAFT';
+                      return (
+                        <button
+                          key={aIdx}
+                          type="button"
+                          onClick={() => handleActionClick(act)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            padding: '5px 10px',
+                            borderRadius: 8,
+                            border: `1px solid ${isDraft ? 'rgba(16, 185, 129, 0.4)' : 'rgba(56, 189, 248, 0.35)'}`,
+                            background: isDraft ? 'rgba(16, 185, 129, 0.12)' : 'rgba(56, 189, 248, 0.12)',
+                            color: isDraft ? '#34D399' : '#38BDF8',
+                            fontSize: '0.73rem',
+                            fontWeight: 700,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {isDraft && <FileText size={12} />}
+                          <span>{act.label}</span>
+                          <ArrowRight size={12} />
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
 
-              {/* Dòng thời gian + Nút sao chép */}
+              {/* Dòng giờ tin nhắn + Sao chép */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3, padding: '0 2px' }}>
                 <span style={{ fontSize: '0.66rem', color: 'var(--text-secondary)' }}>{m.time}</span>
                 {!isUser && (
                   <button
                     type="button"
                     onClick={() => handleCopyMessage(m.text, idx)}
-                    title="Sao chép nội dung"
+                    title="Sao chép câu trả lời"
                     style={{
                       background: 'transparent',
                       border: 'none',
@@ -826,7 +763,7 @@ export default function PartnerFloatingAICopilot({
                     }}
                   >
                     {copiedIdx === idx ? <Check size={11} /> : <Copy size={11} />}
-                    {copiedIdx === idx ? 'Đã chép' : ''}
+                    {copiedIdx === idx ? 'Đã sao chép' : ''}
                   </button>
                 )}
               </div>
@@ -851,13 +788,13 @@ export default function PartnerFloatingAICopilot({
             }}
           >
             <Sparkles size={14} className="spin" />
-            <span>Copilot đang đối chiếu dữ liệu dự án...</span>
+            <span>Đang gọi công cụ tính toán số liệu từ máy chủ...</span>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* ══ GỢI Ý CÂU HỎI THEO NGỮ CẢNH (QUICK PROMPTS) ══ */}
+      {/* ══ GỢI Ý CÂU HỎI NHANH ══ */}
       <div
         style={{
           padding: '8px 12px',
@@ -892,7 +829,7 @@ export default function PartnerFloatingAICopilot({
         ))}
       </div>
 
-      {/* ══ Ô NHẬP CÂU HỎI & TIỆN ÍCH LIÊN HỆ NHANH ══ */}
+      {/* ══ Ô NHẬP CÂU HỎI ══ */}
       <div
         style={{
           padding: '10px 12px',
@@ -903,7 +840,7 @@ export default function PartnerFloatingAICopilot({
         <div style={{ display: 'flex', gap: 8 }}>
           <input
             className="form-control"
-            placeholder="Hỏi tiến độ, hợp đồng, vé, hoặc nhập ngân sách cần báo giá..."
+            placeholder="Nhập câu hỏi về hòa vốn, mô phỏng giá, dự báo, đối soát, rủi ro..."
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSend()}
@@ -933,25 +870,25 @@ export default function PartnerFloatingAICopilot({
             href="tel:0988123456"
             style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
           >
-            <PhoneCall size={12} /> Hotline Giám đốc Dự án: 0988.123.456
+            <PhoneCall size={12} /> Đường dây nóng Nhân viên tổ chức: 0988.123.456
           </a>
           {onNavigate && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               {!embedded && (
                 <button
                   type="button"
-                  onClick={() => handleNavigateAction('ai-chat')}
+                  onClick={() => handleActionClick({ actionType: 'OPEN_SCREEN', targetView: 'ai-chat' })}
                   style={{ background: 'transparent', border: 'none', fontSize: '0.72rem', color: '#38BDF8', fontWeight: 700, cursor: 'pointer', padding: 0 }}
                 >
-                  Mở toàn trang ↗
+                  Mở toàn màn hình ↗
                 </button>
               )}
               <button
                 type="button"
-                onClick={() => handleNavigateAction('change-requests')}
+                onClick={() => handleActionClick({ actionType: 'OPEN_SCREEN', targetView: 'change-requests' })}
                 style={{ background: 'transparent', border: 'none', fontSize: '0.72rem', color: 'var(--text-secondary)', fontWeight: 600, cursor: 'pointer', padding: 0 }}
               >
-                + Tạo yêu cầu thay đổi
+                + Tạo bản nháp yêu cầu thay đổi
               </button>
             </div>
           )}
@@ -966,7 +903,6 @@ export default function PartnerFloatingAICopilot({
 
   return (
     <>
-      {/* ══ NÚT TRÒN MỞ CHAT CỐ ĐỊNH GÓC PHẢI DƯỚI ══ */}
       {!isOpen && (
         <button
           type="button"
@@ -992,7 +928,7 @@ export default function PartnerFloatingAICopilot({
           onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; }}
         >
           <Sparkles size={19} color="#FFFFFF" />
-          <span style={{ fontWeight: 800, fontSize: '0.86rem', color: '#FFFFFF' }}>Lumina B2B Copilot</span>
+          <span style={{ fontWeight: 800, fontSize: '0.86rem', color: '#FFFFFF' }}>Trợ Lý Đối Tác Lumina</span>
           {urgentCount > 0 ? (
             <span
               style={{

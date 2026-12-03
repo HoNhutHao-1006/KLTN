@@ -264,6 +264,63 @@ const typeDefs = `#graphql
     assignedGuests: [B2BGuestSeat]
   }
 
+  type PartnerCopilotSource {
+    toolName: String!
+    toolLabel: String!
+    eventTitle: String
+    calculatedAt: String
+    calculatedAtVN: String
+    status: String
+  }
+
+  type PartnerCopilotCard {
+    title: String!
+    value: String!
+    subValue: String
+    tone: String
+  }
+
+  type PartnerCopilotChartItem {
+    label: String!
+    value: Float!
+    displayValue: String!
+    pct: Float!
+    tone: String
+  }
+
+  type PartnerCopilotChart {
+    title: String!
+    type: String!
+    unit: String
+    items: [PartnerCopilotChartItem!]!
+  }
+
+  type PartnerCopilotAction {
+    label: String!
+    actionType: String!
+    targetView: String!
+    draftPayload: String
+  }
+
+  type PartnerCopilotMeta {
+    usedGemini: Boolean!
+    fallbackUsed: Boolean!
+    fallbackReason: String
+    toolCallCount: Int!
+    stoppedByMaxToolLimit: Boolean!
+    durationMs: Int!
+    calculatedAtVN: String
+  }
+
+  type PartnerCopilotResponse {
+    reply: String!
+    sources: [PartnerCopilotSource!]!
+    cards: [PartnerCopilotCard!]!
+    chart: PartnerCopilotChart
+    actions: [PartnerCopilotAction!]!
+    meta: PartnerCopilotMeta!
+  }
+
   input B2BGuestInput {
     guestId: String
     name: String!
@@ -3705,6 +3762,7 @@ const typeDefs = `#graphql
     getInternalRequestsForEmployee(employeeId: ID!): [InternalRequest]
     getInternalRequestsForManager(managerId: ID!): [InternalRequest]
     chatWithAI(messages: [ChatMessageInput!]!): ChatResponse
+    askPartnerCopilot(question: String!, eventId: ID, history: [ChatMessageInput]): PartnerCopilotResponse!
     generateEventPlan(proposalId: ID!): EventPlan
     generateB2BPricingProposal(proposalId: ID, budget: Float, guestCount: Int): B2BPricingProposalResult
     diagnoseFieldIncident(title: String!, description: String, severity: String): FieldIncidentDiagnosis
@@ -6638,6 +6696,10 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
     chatWithAI: async (_, { messages }) => {
       const { chatWithAssistant } = require('./services/ai.service');
       return await chatWithAssistant(messages);
+    },
+    askPartnerCopilot: async (_, { question, eventId, history }, context) => {
+      const { askPartnerCopilot } = require('./services/b2bCopilot.service');
+      return await askPartnerCopilot({ question, eventId, history }, context?.user);
     },
     generateEventPlan: async (_, { proposalId }) => {
       const proposal = await EventProposal.findById(proposalId).lean();

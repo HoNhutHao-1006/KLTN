@@ -88,7 +88,7 @@ export default function PartnerPage({ view, setView, currentUser, onUserUpdate }
         return (
           <div className="curtain-reveal">
             <h2 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-              <Sparkles color="var(--spotlight)" size={28} /> Lumina B2B Copilot (Cố Vấn Dự Án &amp; Báo Giá 24/7)
+              <Sparkles color="var(--spotlight)" size={28} /> Trợ Lý Đối Tác Lumina (Phân Tích Số Liệu &amp; Cố Vấn 24/7)
             </h2>
             <div style={{ maxWidth: 920, margin: '0 auto' }}>
               <PartnerFloatingAICopilot

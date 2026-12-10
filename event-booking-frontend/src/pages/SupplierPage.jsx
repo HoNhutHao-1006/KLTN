@@ -456,7 +456,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
         }
       });
       if (res?.saveSupplierCatalogItem) {
-        alert('✅ Đã lưu sân / thiết bị vào danh mục thành công!');
+        alert('Đã lưu sân / thiết bị vào danh mục thành công!');
         setShowCatalogModal(false);
         setEditingCatalogItem(null);
         loadAllData();
@@ -490,7 +490,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
         reason: newScheduleReason
       });
       if (res?.updateSupplierItemSchedule) {
-        alert('✅ Đã cập nhật trạng thái lịch cho ngày ' + newScheduleDate);
+        alert('Đã cập nhật trạng thái lịch cho ngày ' + newScheduleDate);
         setNewScheduleDate('');
         setViewingScheduleItem(res.updateSupplierItemSchedule);
         loadAllData();
@@ -512,7 +512,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
         }
       `, { orderId, action, rejectionReason });
       if (res?.supplierRespondRentalOrder?.success) {
-        alert('✅ ' + res.supplierRespondRentalOrder.message);
+        alert('' + res.supplierRespondRentalOrder.message);
         setRejectOrderTarget(null);
         setRejectionReasonInput('');
         loadAllData();
@@ -603,11 +603,11 @@ export default function SupplierPage({ view, setView, currentUser }) {
         notes
       });
 
-      alert('✅ Nộp báo giá thành công! Trạng thái chuyển sang "Đang được xem xét". Ban tổ chức đã nhận được thông tin để thẩm định.');
+      alert('Nộp báo giá thành công! Trạng thái chuyển sang "Đang được xem xét". Ban tổ chức đã nhận được thông tin để thẩm định.');
       setQuotingRfq(null);
       loadAllData();
     } catch (err) {
-      alert('❌ Lỗi: ' + (err.message || 'Không thể nộp báo giá'));
+      alert('Lỗi: ' + (err.message || 'Không thể nộp báo giá'));
     }
   };
 
@@ -634,11 +634,11 @@ export default function SupplierPage({ view, setView, currentUser }) {
         pinCode
       });
 
-      alert(`🎉 Ký số điện tử thành công! Hợp đồng đã được khóa cứng bảo mật và gửi tới Ban Tổ Chức.`);
+      alert(`Ký số điện tử thành công! Hợp đồng đã được khóa cứng bảo mật và gửi tới Ban Tổ Chức.`);
       setSigningContract(null);
       loadAllData();
     } catch (err) {
-      alert('❌ Lỗi ký hợp đồng: ' + err.message);
+      alert('Lỗi ký hợp đồng: ' + err.message);
     }
   };
 
@@ -662,11 +662,11 @@ export default function SupplierPage({ view, setView, currentUser }) {
         deliveryNotes
       });
 
-      alert('✅ Đã cập nhật tiến độ bàn giao thành công! Nhân viên tổ chức sự kiện đã nhận được thông tin.');
+      alert('Đã cập nhật tiến độ bàn giao thành công! Nhân viên tổ chức sự kiện đã nhận được thông tin.');
       setDeliveryContract(null);
       loadAllData();
     } catch (err) {
-      alert('❌ Lỗi cập nhật: ' + err.message);
+      alert('Lỗi cập nhật: ' + err.message);
     }
   };
 
@@ -704,11 +704,11 @@ export default function SupplierPage({ view, setView, currentUser }) {
         invoiceUrl: invoiceForm.invoiceUrl
       });
 
-      alert('✅ Gửi hóa đơn thành công! Hệ thống đã tự động đối chiếu 3 bên (Đơn mua PO - Nghiệm thu GR - Hóa đơn). Kế toán đã nhận được hồ sơ thanh toán.');
+      alert('Gửi hóa đơn thành công! Hệ thống đã tự động đối chiếu 3 bên (Đơn mua PO - Nghiệm thu GR - Hóa đơn). Kế toán đã nhận được hồ sơ thanh toán.');
       setInvoicingContract(null);
       loadAllData();
     } catch (err) {
-      alert('❌ Lỗi gửi hóa đơn: ' + err.message);
+      alert('Lỗi gửi hóa đơn: ' + err.message);
     }
   };
 
@@ -747,11 +747,11 @@ export default function SupplierPage({ view, setView, currentUser }) {
         documentUrl: bankForm.documentUrl
       });
 
-      alert('✅ Đã gửi yêu cầu thay đổi tài khoản ngân hàng! Trạng thái: "Chờ kế toán xác nhận". Chưa xác nhận thì hệ thống sẽ KHÔNG chi vào tài khoản mới.');
+      alert('Đã gửi yêu cầu thay đổi tài khoản ngân hàng! Trạng thái: "Chờ kế toán xác nhận". Chưa xác nhận thì hệ thống sẽ KHÔNG chi vào tài khoản mới.');
       setShowBankModal(false);
       loadAllData();
     } catch (err) {
-      alert('❌ Lỗi: ' + err.message);
+      alert('Lỗi: ' + err.message);
     }
   };
 
@@ -786,11 +786,11 @@ export default function SupplierPage({ view, setView, currentUser }) {
         documentUrl: legalForm.documentUrl
       });
 
-      alert('✅ Đã gửi yêu cầu thay đổi thông tin pháp lý! Hồ sơ đang chờ Ban quản lý xét duyệt.');
+      alert('Đã gửi yêu cầu thay đổi thông tin pháp lý! Hồ sơ đang chờ Ban quản lý xét duyệt.');
       setShowLegalModal(false);
       loadAllData();
     } catch (err) {
-      alert('❌ Lỗi: ' + err.message);
+      alert('Lỗi: ' + err.message);
     }
   };
 
@@ -813,12 +813,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
         question: qaQuestion
       });
 
-      alert('✅ Đã gửi câu hỏi làm rõ thành công! Tên công ty của bạn đã được ẩn danh bảo mật. Câu trả lời của Ban tổ chức sẽ được hiển thị tại đây.');
+      alert('Đã gửi câu hỏi làm rõ thành công! Tên công ty của bạn đã được ẩn danh bảo mật. Câu trả lời của Ban tổ chức sẽ được hiển thị tại đây.');
       setQaQuestion('');
       // Reload clarifications
       loadClarifications(selectedRfqForQA.rfqId.id);
     } catch (err) {
-      alert('❌ Lỗi: ' + err.message);
+      alert('Lỗi: ' + err.message);
     }
   };
 
@@ -885,12 +885,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
           1. HEADER CHÍNH XÁC: THÔNG TIN DOANH NGHIỆP & ĐIỂM UY TÍN
           ══════════════════════════════════════════════════════════ */}
       <div className="supplier-header-card" style={{
-        background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
+        background: '#111827',
         borderRadius: 16,
         padding: '24px 28px',
         color: '#FFFFFF',
         marginBottom: 24,
-        boxShadow: '0 8px 30px rgba(15,23,42,0.15)',
+        boxShadow: 'none',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -902,19 +902,19 @@ export default function SupplierPage({ view, setView, currentUser }) {
             width: 52,
             height: 52,
             borderRadius: 14,
-            background: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
+            background: '#2563EB',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             color: '#FFFFFF',
-            boxShadow: '0 4px 14px rgba(37,99,235,0.35)',
+            boxShadow: 'none',
             flexShrink: 0
           }}>
             <Truck size={28} />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <h2 className="supplier-header-title" style={{ margin: 0, fontSize: '1.4rem', fontWeight: 900, color: '#FFFFFF', letterSpacing: '-0.02em', textShadow: '0 2px 4px rgba(0,0,0,0.4)' }}>
+              <h2 className="supplier-header-title" style={{ margin: 0, fontSize: '1.4rem', fontWeight: 600, color: '#FFFFFF', letterSpacing: '-0.02em', textShadow: '0 2px 4px rgba(0,0,0,0.4)' }}>
                 {profile?.companyName || currentUser?.fullname || 'Nhà Cung Cấp Đối Tác'}
               </h2>
               <span className="supplier-badge-text" style={{
@@ -924,13 +924,13 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 padding: '3px 10px',
                 borderRadius: 999,
                 fontSize: '0.74rem',
-                fontWeight: 700
+                fontWeight: 600
               }}>
-                {catalogItems.some(i => i.itemType === 'VENUE') ? '🏟️ Cung Ứng Sân Bãi & Địa Điểm Sự Kiện' : 'Đối tác Âm Nhạc & Sự Kiện'}
+                {catalogItems.some(i => i.itemType === 'VENUE') ? 'Cung Ứng Sân Bãi & Địa Điểm Sự Kiện' : 'Đối tác Âm Nhạc & Sự Kiện'}
               </span>
             </div>
             <div className="supplier-meta-text" style={{ fontSize: '0.84rem', color: '#CBD5E1', marginTop: 6, lineHeight: 1.5 }}>
-              MST: <strong style={{ color: '#FFFFFF', fontWeight: 700 }}>{profile?.taxCode || '0318991122'}</strong> • Người đại diện: <strong style={{ color: '#FFFFFF', fontWeight: 700 }}>{profile?.legalRepresentative || profile?.contactPerson || 'Nguyễn Hữu Thắng'}</strong> • Hotline: <strong className="supplier-meta-hotline" style={{ color: '#38BDF8', fontWeight: 700 }}>{profile?.phone || '0908666888'}</strong>
+              MST: <strong style={{ color: '#FFFFFF', fontWeight: 600 }}>{profile?.taxCode || '0318991122'}</strong> • Người đại diện: <strong style={{ color: '#FFFFFF', fontWeight: 600 }}>{profile?.legalRepresentative || profile?.contactPerson || 'Nguyễn Hữu Thắng'}</strong> • Hotline: <strong className="supplier-meta-hotline" style={{ color: '#38BDF8', fontWeight: 600 }}>{profile?.phone || '0908666888'}</strong>
             </div>
             <div style={{ marginTop: 10, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               <button
@@ -946,12 +946,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
                   padding: '6px 14px',
                   borderRadius: 8,
                   fontSize: '0.78rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
-                  transition: 'all 0.2s'
+                  transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                 }}
               >
                 <Package size={15} color="#38BDF8" />
@@ -975,7 +975,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6, marginBottom: 2 }}>
             <Star size={18} fill="#FACC15" color="#FACC15" />
-            <span style={{ fontSize: '1.25rem', fontWeight: 900, color: '#FACC15' }}>
+            <span style={{ fontSize: '1.25rem', fontWeight: 600, color: '#FACC15' }}>
               {dashboardData?.hasRatingData && dashboardData?.avgRating ? dashboardData.avgRating.toFixed(1) : 'Chưa có đánh giá'}
             </span>
           </div>
@@ -1009,14 +1009,14 @@ export default function SupplierPage({ view, setView, currentUser }) {
             borderRadius: 12,
             padding: '16px 14px',
             cursor: 'pointer',
-            transition: 'all 0.15s',
+            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
             boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
           }}
         >
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#2563EB', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: '#2563EB', textTransform: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
             <Package size={13} /> Sân & Thiết Bị
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, color: '#0F172A', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 600, color: '#0F172A', margin: '4px 0' }}>
             {catalogItems.length}
           </div>
           <div style={{ fontSize: '0.72rem', color: '#2563EB', fontWeight: 600 }}>Quản lý danh mục ➔</div>
@@ -1031,12 +1031,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
             borderRadius: 12,
             padding: '16px 14px',
             cursor: 'pointer',
-            transition: 'all 0.15s',
+            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
             boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
           }}
         >
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Tổng RFQ Mời</div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, color: '#0F172A', margin: '4px 0' }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Tổng RFQ Mời</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 600, color: '#0F172A', margin: '4px 0' }}>
             {kpis.totalRFQs}
           </div>
           <div style={{ fontSize: '0.72rem', color: '#2563EB', fontWeight: 600 }}>Tất cả gói thầu ➔</div>
@@ -1051,12 +1051,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
             borderRadius: 12,
             padding: '16px 14px',
             cursor: 'pointer',
-            transition: 'all 0.15s',
+            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
             boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
           }}
         >
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#D97706', textTransform: 'uppercase' }}>Chờ Nộp Báo Giá</div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, color: '#D97706', margin: '4px 0' }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: '#D97706', textTransform: 'none' }}>Chờ Nộp Báo Giá</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 600, color: '#D97706', margin: '4px 0' }}>
             {kpis.pendingRFQs}
           </div>
           <div style={{ fontSize: '0.72rem', color: '#64748B' }}>Còn hạn phản hồi</div>
@@ -1071,12 +1071,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
             borderRadius: 12,
             padding: '16px 14px',
             cursor: 'pointer',
-            transition: 'all 0.15s',
+            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
             boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
           }}
         >
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#2563EB', textTransform: 'uppercase' }}>Đang Được Xem Xét</div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, color: '#2563EB', margin: '4px 0' }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: '#2563EB', textTransform: 'none' }}>Đang Được Xem Xét</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 600, color: '#2563EB', margin: '4px 0' }}>
             {kpis.submittedRFQs}
           </div>
           <div style={{ fontSize: '0.72rem', color: '#64748B' }}>BTC đang thẩm định</div>
@@ -1091,12 +1091,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
             borderRadius: 12,
             padding: '16px 14px',
             cursor: 'pointer',
-            transition: 'all 0.15s',
+            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
             boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
           }}
         >
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#10B981', textTransform: 'uppercase' }}>Gói Thầu Trúng</div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, color: '#10B981', margin: '4px 0' }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: '#10B981', textTransform: 'none' }}>Gói Thầu Trúng</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 600, color: '#10B981', margin: '4px 0' }}>
             {kpis.selectedRFQs}
           </div>
           <div style={{ fontSize: '0.72rem', color: '#059669' }}>Ký HĐ & cung ứng</div>
@@ -1111,12 +1111,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
             borderRadius: 12,
             padding: '16px 14px',
             cursor: 'pointer',
-            transition: 'all 0.15s',
+            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
             boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
           }}
         >
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Không Trúng</div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, color: '#64748B', margin: '4px 0' }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Không Trúng</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 600, color: '#64748B', margin: '4px 0' }}>
             {kpis.rejectedRFQs}
           </div>
           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Đã hoàn tất chọn</div>
@@ -1131,12 +1131,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
             borderRadius: 12,
             padding: '16px 14px',
             cursor: 'pointer',
-            transition: 'all 0.15s',
+            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
             boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
           }}
         >
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#DC2626', textTransform: 'uppercase' }}>Đã Quá Hạn</div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, color: '#DC2626', margin: '4px 0' }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: '#DC2626', textTransform: 'none' }}>Đã Quá Hạn</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 600, color: '#DC2626', margin: '4px 0' }}>
             {kpis.expiredRFQs}
           </div>
           <div style={{ fontSize: '0.72rem', color: '#EF4444' }}>Đã khóa nộp</div>
@@ -1161,7 +1161,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
               <div>
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 600, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Clock size={20} color="#D97706" />
                   Việc Cần Xử Lý Ngay (Đếm Ngược Thời Gian Thực)
                 </h3>
@@ -1210,16 +1210,15 @@ export default function SupplierPage({ view, setView, currentUser }) {
                         padding: '4px 10px',
                         borderRadius: 6,
                         fontSize: '0.72rem',
-                        fontWeight: 800
+                        fontWeight: 600
                       }}>
                         {item.isExpired ? 'QUÁ HẠN' : 'CẦN BÁO GIÁ'}
                       </span>
                       <div>
-                        <div style={{ fontWeight: 800, fontSize: '0.96rem', color: '#0F172A' }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.96rem', color: '#0F172A' }}>
                           {item.title}
                         </div>
-                        <div style={{ fontSize: '0.8rem', color: '#64748B', marginTop: 2 }}>
-                          🎪 Sự kiện: <strong style={{ color: '#1E293B' }}>{item.eventTitle}</strong> ({item.eventDate}) • Hạng mục: <strong>{item.serviceCategory}</strong>
+                        <div style={{ fontSize: '0.8rem', color: '#64748B', marginTop: 2 }}>Sự kiện: <strong style={{ color: '#1E293B' }}>{item.eventTitle}</strong> ({item.eventDate}) • Hạng mục: <strong>{item.serviceCategory}</strong>
                         </div>
                       </div>
                     </div>
@@ -1227,7 +1226,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                       <div style={{ textAlign: 'right', fontSize: '0.8rem' }}>
                         <div style={{ color: '#64748B', fontWeight: 600 }}>Hạn chót (Asia/Ho_Chi_Minh):</div>
-                        <div style={{ color: item.isExpired ? '#DC2626' : '#D97706', fontWeight: 800 }}>
+                        <div style={{ color: item.isExpired ? '#DC2626' : '#D97706', fontWeight: 600 }}>
                           {item.deadline} ({item.remainingTimeText})
                         </div>
                       </div>
@@ -1242,7 +1241,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                             padding: '8px 16px',
                             borderRadius: 8,
                             fontSize: '0.82rem',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             cursor: 'not-allowed',
                             display: 'flex',
                             alignItems: 'center',
@@ -1264,12 +1263,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
                             padding: '8px 18px',
                             borderRadius: 8,
                             fontSize: '0.82rem',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
-                            boxShadow: '0 2px 6px rgba(37,99,235,0.3)'
+                            boxShadow: 'none'
                           }}
                         >
                           <Send size={14} color="#FFFFFF" /> Báo Giá Ngay
@@ -1282,7 +1281,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
             ) : (
               <div style={{ textAlign: 'center', padding: '36px 20px', color: '#64748B' }}>
                 <CheckCircle size={36} color="#10B981" style={{ margin: '0 auto 10px' }} />
-                <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#0F172A' }}>Tuyệt vời! Không có yêu cầu báo giá nào cần xử lý khẩn</div>
+                <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#0F172A' }}>Tuyệt vời! Không có yêu cầu báo giá nào cần xử lý khẩn</div>
                 <div style={{ fontSize: '0.82rem', marginTop: 4 }}>Tất cả các RFQ đã được nộp báo giá đúng hạn hoặc chưa có lời mời mới.</div>
               </div>
             )}
@@ -1295,9 +1294,9 @@ export default function SupplierPage({ view, setView, currentUser }) {
               borderRadius: 16,
               border: '1px solid #BFDBFE',
               padding: '22px 26px',
-              boxShadow: '0 2px 10px rgba(37,99,235,0.06)'
+              boxShadow: 'none'
             }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: '0 0 14px', color: '#1D4ED8', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 600, margin: '0 0 14px', color: '#1D4ED8', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <FileCheck size={20} color="#1D4ED8" />
                 Hợp Đồng Đã Chốt Thầu Chờ Ký Số Điện Tử (Yêu cầu 12)
               </h3>
@@ -1313,7 +1312,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                     border: '1px solid #DBEAFE'
                   }}>
                     <div>
-                      <div style={{ fontWeight: 800, color: '#0F172A' }}>{c.description || 'Gói thầu âm nhạc trúng chọn'}</div>
+                      <div style={{ fontWeight: 600, color: '#0F172A' }}>{c.description || 'Gói thầu âm nhạc trúng chọn'}</div>
                       <div style={{ fontSize: '0.8rem', color: '#64748B' }}>Sự kiện: {c.eventTitle} • Giá trị: <strong style={{ color: '#1D4ED8' }}>{formatMoney(c.amount)}</strong></div>
                     </div>
                     <button
@@ -1325,7 +1324,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                         padding: '8px 18px',
                         borderRadius: 8,
                         fontSize: '0.82rem',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -1350,7 +1349,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
               <div>
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 600, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Package size={20} color="#2563EB" />
                   Danh Mục Sân Bãi &amp; Thiết Bị Của Đơn Vị ({catalogItems.length} hạng mục)
                 </h3>
@@ -1370,7 +1369,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                   padding: '8px 16px',
                   borderRadius: 8,
                   fontSize: '0.82rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -1396,17 +1395,17 @@ export default function SupplierPage({ view, setView, currentUser }) {
                   }}>
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                        <div style={{ fontWeight: 800, fontSize: '0.94rem', color: '#0F172A' }}>{item.name}</div>
+                        <div style={{ fontWeight: 600, fontSize: '0.94rem', color: '#0F172A' }}>{item.name}</div>
                         <span style={{
                           background: item.itemType === 'VENUE' ? '#EFF6FF' : '#F1F5F9',
                           color: item.itemType === 'VENUE' ? '#2563EB' : '#475569',
                           padding: '3px 8px',
                           borderRadius: 6,
                           fontSize: '0.72rem',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           flexShrink: 0
                         }}>
-                          {item.itemType === 'VENUE' ? '🏟️ Sân bãi' : '⚡ Thiết bị'}
+                          {item.itemType === 'VENUE' ? 'Sân bãi' : 'Thiết bị'}
                         </span>
                       </div>
                       <div style={{ fontSize: '0.8rem', color: '#64748B', marginTop: 6, lineHeight: 1.45 }}>
@@ -1429,7 +1428,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                           padding: '4px 12px',
                           borderRadius: 6,
                           fontSize: '0.76rem',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           cursor: 'pointer'
                         }}
                       >
@@ -1442,7 +1441,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
             ) : (
               <div style={{ textAlign: 'center', padding: '24px 20px', color: '#64748B' }}>
                 <Package size={32} color="#94A3B8" style={{ margin: '0 auto 8px' }} />
-                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0F172A' }}>Chưa có sân hoặc thiết bị trong danh mục</div>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#0F172A' }}>Chưa có sân hoặc thiết bị trong danh mục</div>
               </div>
             )}
           </div>
@@ -1463,7 +1462,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           {/* Header */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 10 }}>
+              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Package size={24} color="#2563EB" /> Danh Mục Sân &amp; Thiết Bị Cung Ứng
               </h3>
               <div style={{ fontSize: '0.84rem', color: '#64748B', marginTop: 4 }}>
@@ -1479,13 +1478,13 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 border: 'none',
                 padding: '10px 18px',
                 borderRadius: 8,
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: '0.86rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                boxShadow: '0 2px 8px rgba(37,99,235,0.25)'
+                boxShadow: 'none'
               }}
             >
               <Plus size={16} /> + Thêm Sân / Thiết Bị Mới
@@ -1501,7 +1500,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
               { id: 'LIGHTING', label: `Ánh sáng (${catalogItems.filter(i => i.category === 'LIGHTING').length})` },
               { id: 'LED_SCREEN', label: `Màn hình LED (${catalogItems.filter(i => i.category === 'LED_SCREEN').length})` },
               { id: 'STAGE', label: `Sân khấu & Truss (${catalogItems.filter(i => i.category === 'STAGE').length})` },
-              { id: 'FLAGGED', label: `⚠️ Cảnh báo giá bất thường (${catalogItems.filter(i => i.isAnomalyFlagged).length})` }
+              { id: 'FLAGGED', label: `Cảnh báo giá bất thường (${catalogItems.filter(i => i.isAnomalyFlagged).length})` }
             ].map(f => (
               <button
                 key={f.id}
@@ -1527,12 +1526,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
               <thead>
                 <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left', color: '#475569' }}>
-                  <th style={{ padding: '12px 14px' }}>TÊN SÂN / THIẾT BỊ</th>
+                  <th style={{ padding: '12px 14px' }}>Tên sân / Thiết bị</th>
                   <th style={{ padding: '12px 14px' }}>PHÂN LOẠI</th>
                   <th style={{ padding: '12px 14px' }}>THÔNG SỐ &amp; QUY MÔ</th>
-                  <th style={{ padding: '12px 14px' }}>ĐƠN VỊ TÍNH</th>
-                  <th style={{ padding: '12px 14px', textAlign: 'right' }}>ĐƠN GIÁ NIÊM YẾT</th>
-                  <th style={{ padding: '12px 14px', textAlign: 'center' }}>TRẠNG THÁI GIÁ</th>
+                  <th style={{ padding: '12px 14px' }}>Đơn vị tính</th>
+                  <th style={{ padding: '12px 14px', textAlign: 'right' }}>Đơn giá niêm yết</th>
+                  <th style={{ padding: '12px 14px', textAlign: 'center' }}>Trạng thái giá</th>
                   <th style={{ padding: '12px 14px', textAlign: 'right' }}>THAO TÁC</th>
                 </tr>
               </thead>
@@ -1547,7 +1546,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                   .map(item => (
                     <tr key={item.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                       <td style={{ padding: '14px' }}>
-                        <div style={{ fontWeight: 800, color: '#0F172A', fontSize: '0.9rem' }}>{item.name}</div>
+                        <div style={{ fontWeight: 600, color: '#0F172A', fontSize: '0.9rem' }}>{item.name}</div>
                         <div style={{ fontSize: '0.74rem', color: '#64748B', marginTop: 2 }}>
                           Hiệu lực từ: {item.effectiveDate ? new Date(item.effectiveDate).toLocaleDateString('vi-VN') : 'Đang áp dụng'}
                         </div>
@@ -1558,10 +1557,10 @@ export default function SupplierPage({ view, setView, currentUser }) {
                           color: item.itemType === 'VENUE' ? '#2563EB' : '#475569',
                           padding: '3px 8px',
                           borderRadius: 6,
-                          fontWeight: 700,
+                          fontWeight: 600,
                           fontSize: '0.74rem'
                         }}>
-                          {item.itemType === 'VENUE' ? '🏟️ Sân tổ chức' : '⚡ ' + item.category}
+                          {item.itemType === 'VENUE' ? 'Sân tổ chức' : '' + item.category}
                         </span>
                       </td>
                       <td style={{ padding: '14px', maxWidth: 220 }}>
@@ -1585,7 +1584,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                             border: '1px solid #FCA5A5',
                             padding: '3px 8px',
                             borderRadius: 6,
-                            fontWeight: 800,
+                            fontWeight: 600,
                             fontSize: '0.72rem',
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -1600,7 +1599,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                             border: '1px solid #A7F3D0',
                             padding: '3px 8px',
                             borderRadius: 6,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             fontSize: '0.72rem'
                           }}>
                             ✓ Chuẩn niêm yết
@@ -1619,12 +1618,11 @@ export default function SupplierPage({ view, setView, currentUser }) {
                               padding: '5px 10px',
                               borderRadius: 6,
                               fontSize: '0.76rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               cursor: 'pointer'
                             }}
                             title="Quản lý lịch rảnh / bận"
-                          >
-                            📅 Lịch ({item.schedule?.length || 0})
+                          >Lịch ({item.schedule?.length || 0})
                           </button>
                           <button
                             type="button"
@@ -1636,12 +1634,11 @@ export default function SupplierPage({ view, setView, currentUser }) {
                               padding: '5px 10px',
                               borderRadius: 6,
                               fontSize: '0.76rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               cursor: 'pointer'
                             }}
                             title="Xem lịch sử thay đổi giá"
-                          >
-                            📜 Lịch sử ({item.priceHistory?.length || 1})
+                          >Lịch sử ({item.priceHistory?.length || 1})
                           </button>
                           <button
                             type="button"
@@ -1653,7 +1650,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                               padding: '5px 10px',
                               borderRadius: 6,
                               fontSize: '0.76rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               cursor: 'pointer'
                             }}
                           >
@@ -1669,7 +1666,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
             {catalogItems.length === 0 && (
               <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
                 <Package size={40} color="#94A3B8" style={{ margin: '0 auto 10px' }} />
-                <div style={{ fontWeight: 700, fontSize: '1rem', color: '#0F172A' }}>Chưa có sân hoặc thiết bị nào trong danh mục</div>
+                <div style={{ fontWeight: 600, fontSize: '1rem', color: '#0F172A' }}>Chưa có sân hoặc thiết bị nào trong danh mục</div>
                 <div style={{ fontSize: '0.84rem', marginTop: 4, marginBottom: 14 }}>Hãy thêm các thiết bị âm thanh, ánh sáng hoặc sân bãi của đơn vị bạn để sẵn sàng nhận báo giá.</div>
                 <button
                   onClick={handleOpenCreateCatalog}
@@ -1679,7 +1676,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                     border: 'none',
                     padding: '8px 18px',
                     borderRadius: 8,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer'
                   }}
                 >
@@ -1702,11 +1699,10 @@ export default function SupplierPage({ view, setView, currentUser }) {
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#0F172A' }}>
                 Danh Sách Yêu Cầu Báo Giá Được Mời (RFQ)
               </h3>
-              <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
-                🔒 Phân quyền bảo mật backend: Nhà cung cấp chỉ thấy RFQ được mời và báo giá của chính mình.
+              <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>Phân quyền bảo mật backend: Nhà cung cấp chỉ thấy RFQ được mời và báo giá của chính mình.
               </div>
             </div>
 
@@ -1730,7 +1726,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                     padding: '5px 12px',
                     borderRadius: 999,
                     fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer'
                   }}
                 >
@@ -1761,7 +1757,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#0F172A' }}>{rfq.title}</span>
+                          <span style={{ fontWeight: 600, fontSize: '1.05rem', color: '#0F172A' }}>{rfq.title}</span>
                           <span style={{
                             background: '#EFF6FF',
                             color: '#1D4ED8',
@@ -1769,13 +1765,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
                             padding: '2px 8px',
                             borderRadius: 6,
                             fontSize: '0.74rem',
-                            fontWeight: 700
+                            fontWeight: 600
                           }}>
                             {rfq.serviceCategory}
                           </span>
                         </div>
-                        <div style={{ fontSize: '0.84rem', color: '#2563EB', marginTop: 4, fontWeight: 600 }}>
-                          🎪 Sự kiện: {rfq.eventId?.title || 'Sự kiện âm nhạc'} ({rfq.eventId?.date ? new Date(rfq.eventId.date).toLocaleDateString('vi-VN') : '—'})
+                        <div style={{ fontSize: '0.84rem', color: '#2563EB', marginTop: 4, fontWeight: 600 }}>Sự kiện: {rfq.eventId?.title || 'Sự kiện âm nhạc'} ({rfq.eventId?.date ? new Date(rfq.eventId.date).toLocaleDateString('vi-VN') : '—'})
                         </div>
                         <p style={{ margin: '8px 0 0', fontSize: '0.84rem', color: '#475569', lineHeight: 1.5 }}>
                           {rfq.description || 'Chưa có mô tả yêu cầu kỹ thuật'}
@@ -1789,7 +1784,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                           padding: '4px 10px',
                           borderRadius: 6,
                           fontSize: '0.74rem',
-                          fontWeight: 800
+                          fontWeight: 600
                         }}>
                           {item.statusLabel}
                         </span>
@@ -1854,7 +1849,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                               padding: '7px 16px',
                               borderRadius: 7,
                               fontSize: '0.82rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
@@ -1875,7 +1870,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                               padding: '6px 14px',
                               borderRadius: 7,
                               fontSize: '0.8rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               cursor: 'pointer'
                             }}
                           >
@@ -1884,8 +1879,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                         )}
 
                         {isExpired && !isSelected && (
-                          <span style={{ fontSize: '0.8rem', color: '#DC2626', fontWeight: 600 }}>
-                            ⛔ Đã qua hạn chót. Hệ thống đã khóa nộp báo giá.
+                          <span style={{ fontSize: '0.8rem', color: '#DC2626', fontWeight: 600 }}>Đã qua hạn chót. Hệ thống đã khóa nộp báo giá.
                           </span>
                         )}
 
@@ -1902,7 +1896,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                               padding: '6px 14px',
                               borderRadius: 7,
                               fontSize: '0.8rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
@@ -1921,7 +1915,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           ) : (
             <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
               <Package size={40} color="#94A3B8" style={{ margin: '0 auto 10px' }} />
-              <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#0F172A' }}>Không tìm thấy RFQ nào trong mục này</div>
+              <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#0F172A' }}>Không tìm thấy RFQ nào trong mục này</div>
               <div style={{ fontSize: '0.82rem', marginTop: 4 }}>Khi Ban tổ chức các sự kiện âm nhạc gửi thư mời báo giá, thông tin sẽ xuất hiện tại đây.</div>
             </div>
           )}
@@ -1938,7 +1932,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
         }}>
           <div style={{ marginBottom: 20 }}>
-            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#0F172A' }}>
               Theo Dõi Đơn Hàng & Tiến Độ Bàn Giao Hiện Trường
             </h3>
             <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
@@ -1970,7 +1964,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <span style={{ fontWeight: 800, fontSize: '1.1rem', color: '#0F172A' }}>
+                          <span style={{ fontWeight: 600, fontSize: '1.1rem', color: '#0F172A' }}>
                             {c.description || 'Gói thầu âm thanh / ánh sáng'}
                           </span>
                           <span style={{
@@ -1980,19 +1974,18 @@ export default function SupplierPage({ view, setView, currentUser }) {
                             padding: '2px 8px',
                             borderRadius: 6,
                             fontSize: '0.72rem',
-                            fontWeight: 800
+                            fontWeight: 600
                           }}>
                             {c.contractNumber || 'HỢP ĐỒNG ĐÃ DUYỆT'}
                           </span>
                         </div>
-                        <div style={{ fontSize: '0.84rem', color: '#2563EB', marginTop: 4 }}>
-                          🎪 Sự kiện: {c.eventTitle} ({c.eventDate}) • Địa điểm: {c.eventLocation}
+                        <div style={{ fontSize: '0.84rem', color: '#2563EB', marginTop: 4 }}>Sự kiện: {c.eventTitle} ({c.eventDate}) • Địa điểm: {c.eventLocation}
                         </div>
                       </div>
 
                       <div style={{ textAlign: 'right' }}>
                         <div style={{ fontSize: '0.76rem', color: '#64748B' }}>Giá trị gói thầu</div>
-                        <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#0F172A' }}>
+                        <div style={{ fontSize: '1.3rem', fontWeight: 600, color: '#0F172A' }}>
                           {formatMoney(c.amount)}
                         </div>
                       </div>
@@ -2029,19 +2022,19 @@ export default function SupplierPage({ view, setView, currentUser }) {
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, fontSize: '0.82rem', background: '#F8FAFC', padding: 12, borderRadius: 8 }}>
                       <div>
                         <div style={{ color: '#64748B', fontSize: '0.74rem' }}>Tiến độ bàn giao:</div>
-                        <div style={{ fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
+                        <div style={{ fontWeight: 600, color: '#0F172A', marginTop: 2 }}>
                           {c.deliveryNotes || 'Đang chuẩn bị trang thiết bị'}
                         </div>
                       </div>
                       <div>
                         <div style={{ color: '#64748B', fontSize: '0.74rem' }}>Biên bản nghiệm thu (GR):</div>
-                        <div style={{ fontWeight: 700, color: c.goodsReceiptPassed ? '#059669' : '#D97706', marginTop: 2 }}>
-                          {c.goodsReceiptPassed ? `✅ Đạt (${c.goodsReceiptNumber})` : '⏳ Chờ kiểm tra tại sự kiện'}
+                        <div style={{ fontWeight: 600, color: c.goodsReceiptPassed ? '#059669' : '#D97706', marginTop: 2 }}>
+                          {c.goodsReceiptPassed ? `Đạt (${c.goodsReceiptNumber})` : 'Chờ kiểm tra tại sự kiện'}
                         </div>
                       </div>
                       <div>
                         <div style={{ color: '#64748B', fontSize: '0.74rem' }}>Hóa đơn điện tử:</div>
-                        <div style={{ fontWeight: 700, color: c.invoiceNumber ? '#2563EB' : '#94A3B8', marginTop: 2 }}>
+                        <div style={{ fontWeight: 600, color: c.invoiceNumber ? '#2563EB' : '#94A3B8', marginTop: 2 }}>
                           {c.invoiceNumber ? `Đã gửi (${c.invoiceNumber})` : 'Chưa gửi hóa đơn'}
                         </div>
                       </div>
@@ -2061,7 +2054,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                               padding: '7px 16px',
                               borderRadius: 7,
                               fontSize: '0.82rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
@@ -2082,7 +2075,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                               padding: '7px 16px',
                               borderRadius: 7,
                               fontSize: '0.82rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               cursor: 'pointer'
                             }}
                           >
@@ -2104,7 +2097,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                           padding: '7px 16px',
                           borderRadius: 7,
                           fontSize: '0.82rem',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
@@ -2135,7 +2128,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                             padding: '7px 16px',
                             borderRadius: 7,
                             fontSize: '0.82rem',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
@@ -2153,7 +2146,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           ) : (
             <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
               <Truck size={40} color="#94A3B8" style={{ margin: '0 auto 10px' }} />
-              <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#0F172A' }}>Chưa có đơn hàng nào đang thực hiện</div>
+              <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#0F172A' }}>Chưa có đơn hàng nào đang thực hiện</div>
               <div style={{ fontSize: '0.82rem', marginTop: 4 }}>Khi gói thầu được trúng chọn (SELECTED) và ký hợp đồng, tiến độ bàn giao sẽ hiển thị tại đây.</div>
             </div>
           )}
@@ -2170,7 +2163,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
         }}>
           <div style={{ marginBottom: 20 }}>
-            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#0F172A' }}>
               Hợp Đồng Kinh Tế & Ký Số Điện Tử
             </h3>
             <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
@@ -2190,7 +2183,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#0F172A' }}>{c.description || 'Hợp đồng cung ứng thiết bị'}</span>
+                        <span style={{ fontWeight: 600, fontSize: '1.05rem', color: '#0F172A' }}>{c.description || 'Hợp đồng cung ứng thiết bị'}</span>
                         <span style={{
                           background: c.signedBySupplier ? '#ECFDF5' : '#FEF3C7',
                           color: c.signedBySupplier ? '#059669' : '#D97706',
@@ -2198,9 +2191,9 @@ export default function SupplierPage({ view, setView, currentUser }) {
                           padding: '2px 8px',
                           borderRadius: 6,
                           fontSize: '0.74rem',
-                          fontWeight: 800
+                          fontWeight: 600
                         }}>
-                          {c.signedBySupplier ? '✅ ĐÃ KÝ SỐ (LOCKED)' : '⏳ CHỜ KÝ SỐ'}
+                          {c.signedBySupplier ? 'ĐÃ KÝ SỐ (LOCKED)' : 'CHỜ KÝ SỐ'}
                         </span>
                       </div>
                       <div style={{ fontSize: '0.84rem', color: '#2563EB', marginTop: 4 }}>
@@ -2213,7 +2206,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontSize: '0.76rem', color: '#64748B' }}>Giá trị hợp đồng</div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0F172A' }}>{formatMoney(c.amount)}</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#0F172A' }}>{formatMoney(c.amount)}</div>
                     </div>
                   </div>
 
@@ -2226,8 +2219,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                       padding: '10px 14px',
                       fontSize: '0.78rem',
                       color: '#475569'
-                    }}>
-                      🔒 Đã ký số bởi: <strong>{c.signerName}</strong> ({c.signerPosition || 'Đại diện theo pháp luật'}) • Thời điểm: <strong>{c.signedAt ? new Date(c.signedAt).toLocaleString('vi-VN') : '—'}</strong> • IP: <code>{c.signerIp || '127.0.0.1'}</code>
+                    }}>Đã ký số bởi: <strong>{c.signerName}</strong> ({c.signerPosition || 'Đại diện theo pháp luật'}) • Thời điểm: <strong>{c.signedAt ? new Date(c.signedAt).toLocaleString('vi-VN') : '—'}</strong> • IP: <code>{c.signerIp || '127.0.0.1'}</code>
                     </div>
                   )}
 
@@ -2242,7 +2234,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                           padding: '7px 18px',
                           borderRadius: 7,
                           fontSize: '0.82rem',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
@@ -2290,7 +2282,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
         }}>
           <div style={{ marginBottom: 20 }}>
-            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#0F172A' }}>
               Hóa Đơn Điện Tử & Đối Chiếu 3 Bên (3-Way Matching)
             </h3>
             <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
@@ -2300,7 +2292,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid #E2E8F0', textAlign: 'left', color: '#64748B', fontSize: '0.76rem', textTransform: 'uppercase' }}>
+              <tr style={{ borderBottom: '1px solid #E2E8F0', textAlign: 'left', color: '#64748B', fontSize: '0.76rem', textTransform: 'none' }}>
                 <th style={{ padding: '12px 14px' }}>Số Hóa Đơn</th>
                 <th style={{ padding: '12px 14px' }}>Sự Kiện</th>
                 <th style={{ padding: '12px 14px' }}>Tổng Tiền</th>
@@ -2312,9 +2304,9 @@ export default function SupplierPage({ view, setView, currentUser }) {
             <tbody>
               {contracts.filter(c => c.invoiceNumber).map(c => (
                 <tr key={c.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                  <td style={{ padding: '14px', fontWeight: 700, color: '#0F172A' }}>{c.invoiceNumber}</td>
+                  <td style={{ padding: '14px', fontWeight: 600, color: '#0F172A' }}>{c.invoiceNumber}</td>
                   <td style={{ padding: '14px' }}>{c.eventTitle}</td>
-                  <td style={{ padding: '14px', fontWeight: 800, color: '#0F172A' }}>{formatMoney(c.invoiceTotal || c.amount)}</td>
+                  <td style={{ padding: '14px', fontWeight: 600, color: '#0F172A' }}>{formatMoney(c.invoiceTotal || c.amount)}</td>
                   <td style={{ padding: '14px', color: '#64748B' }}>{c.invoiceDate ? new Date(c.invoiceDate).toLocaleDateString('vi-VN') : '—'}</td>
                   <td style={{ padding: '14px' }}>
                     <span style={{
@@ -2323,9 +2315,9 @@ export default function SupplierPage({ view, setView, currentUser }) {
                       padding: '3px 8px',
                       borderRadius: 6,
                       fontSize: '0.72rem',
-                      fontWeight: 700
+                      fontWeight: 600
                     }}>
-                      {c.invoiceMatching3Way === 'MATCHED' ? '✅ Khớp 3 Bên' : '⏳ Cần Đối Soát'}
+                      {c.invoiceMatching3Way === 'MATCHED' ? 'Khớp 3 Bên' : 'Cần Đối Soát'}
                     </span>
                   </td>
                   <td style={{ padding: '14px' }}>
@@ -2335,7 +2327,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                       padding: '3px 8px',
                       borderRadius: 6,
                       fontSize: '0.72rem',
-                      fontWeight: 700
+                      fontWeight: 600
                     }}>
                       {c.orderStage === 'PAID' ? 'Đã thanh toán' : 'Chờ kế toán chi'}
                     </span>
@@ -2365,7 +2357,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#0F172A' }}>
                 Tài Khoản Ngân Hàng Nhận Tiền Thanh Toán
               </h3>
               <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
@@ -2381,7 +2373,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 padding: '8px 16px',
                 borderRadius: 8,
                 fontSize: '0.82rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -2401,24 +2393,23 @@ export default function SupplierPage({ view, setView, currentUser }) {
             marginBottom: 20
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748B' }}>TÀI KHOẢN ĐANG HIỆU LỰC (ACTIVE)</span>
-              <span style={{ background: '#ECFDF5', color: '#059669', padding: '3px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 800 }}>
-                ✅ ĐÃ HIỆU LỰC
+              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748B' }}>Tài khoản đang hiệu lực (Active)</span>
+              <span style={{ background: '#ECFDF5', color: '#059669', padding: '3px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 600 }}>ĐÃ HIỆU LỰC
               </span>
             </div>
             {profile?.bankAccount?.accountNumber ? (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 14 }}>
                 <div>
                   <div style={{ fontSize: '0.76rem', color: '#64748B' }}>Ngân Hàng:</div>
-                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0F172A' }}>{profile.bankAccount.bankName}</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 600, color: '#0F172A' }}>{profile.bankAccount.bankName}</div>
                 </div>
                 <div>
                   <div style={{ fontSize: '0.76rem', color: '#64748B' }}>Số Tài Khoản:</div>
-                  <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#2563EB', letterSpacing: '0.04em' }}>{profile.bankAccount.accountNumber}</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 600, color: '#2563EB', letterSpacing: '0.04em' }}>{profile.bankAccount.accountNumber}</div>
                 </div>
                 <div>
                   <div style={{ fontSize: '0.76rem', color: '#64748B' }}>Tên Chủ Tài Khoản:</div>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0F172A' }}>{profile.bankAccount.accountHolderName}</div>
+                  <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#0F172A' }}>{profile.bankAccount.accountHolderName}</div>
                 </div>
                 <div>
                   <div style={{ fontSize: '0.76rem', color: '#64748B' }}>Chi Nhánh:</div>
@@ -2426,8 +2417,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 </div>
               </div>
             ) : (
-              <div style={{ color: '#D97706', fontWeight: 600, fontSize: '0.88rem' }}>
-                ⚠️ Chưa thiết lập tài khoản ngân hàng nhận tiền. Vui lòng gửi yêu cầu bổ sung.
+              <div style={{ color: '#D97706', fontWeight: 600, fontSize: '0.88rem' }}>Chưa thiết lập tài khoản ngân hàng nhận tiền. Vui lòng gửi yêu cầu bổ sung.
               </div>
             )}
           </div>
@@ -2441,9 +2431,8 @@ export default function SupplierPage({ view, setView, currentUser }) {
               padding: 18
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#D97706' }}>YÊU CẦU ĐANG CHỜ KẾ TOÁN XÁC NHẬN</span>
-                <span style={{ background: '#FEF3C7', color: '#B45309', padding: '3px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 800 }}>
-                  ⏳ CHỜ XÁC NHẬN
+                <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#D97706' }}>Yêu cầu đang chờ kế toán xác nhận</span>
+                <span style={{ background: '#FEF3C7', color: '#B45309', padding: '3px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 600 }}>CHỜ XÁC NHẬN
                 </span>
               </div>
               <div style={{ fontSize: '0.84rem', color: '#475569', lineHeight: 1.6 }}>
@@ -2461,7 +2450,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
               borderRadius: 12,
               padding: 18
             }}>
-              <span style={{ background: '#DC2626', color: '#FFFFFF', padding: '3px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 800 }}>
+              <span style={{ background: '#DC2626', color: '#FFFFFF', padding: '3px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 600 }}>
                 BỊ TỪ CHỐI
               </span>
               <div style={{ fontSize: '0.84rem', color: '#991B1B', marginTop: 8 }}>
@@ -2483,7 +2472,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#0F172A' }}>
                 Hồ Sơ Pháp Lý & Năng Lực Cung Ứng Doanh Nghiệp
               </h3>
               <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
@@ -2499,7 +2488,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 padding: '8px 16px',
                 borderRadius: 8,
                 fontSize: '0.82rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -2513,27 +2502,27 @@ export default function SupplierPage({ view, setView, currentUser }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, fontSize: '0.86rem' }}>
             <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 10, border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.74rem', color: '#64748B' }}>Tên Doanh Nghiệp Pháp Nhân:</div>
-              <div style={{ fontWeight: 800, color: '#0F172A', marginTop: 3 }}>{profile?.companyName}</div>
+              <div style={{ fontWeight: 600, color: '#0F172A', marginTop: 3 }}>{profile?.companyName}</div>
             </div>
             <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 10, border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.74rem', color: '#64748B' }}>Mã Số Thuế (MST):</div>
-              <div style={{ fontWeight: 800, color: '#2563EB', marginTop: 3 }}>{profile?.taxCode || 'Chưa cập nhật'}</div>
+              <div style={{ fontWeight: 600, color: '#2563EB', marginTop: 3 }}>{profile?.taxCode || 'Chưa cập nhật'}</div>
             </div>
             <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 10, border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.74rem', color: '#64748B' }}>Người Đại Diện Pháp Luật:</div>
-              <div style={{ fontWeight: 700, color: '#0F172A', marginTop: 3 }}>{profile?.legalRepresentative || '—'} ({profile?.legalPosition || 'Đại diện pháp luật'})</div>
+              <div style={{ fontWeight: 600, color: '#0F172A', marginTop: 3 }}>{profile?.legalRepresentative || '—'} ({profile?.legalPosition || 'Đại diện pháp luật'})</div>
             </div>
             <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 10, border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.74rem', color: '#64748B' }}>Số Giấy Phép ĐKKD:</div>
-              <div style={{ fontWeight: 700, color: '#0F172A', marginTop: 3 }}>{profile?.licenseNumber || '0314892345-SỞ KHĐT TP.HCM'}</div>
+              <div style={{ fontWeight: 600, color: '#0F172A', marginTop: 3 }}>{profile?.licenseNumber || '0314892345-SỞ KHĐT TP.HCM'}</div>
             </div>
             <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 10, border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.74rem', color: '#64748B' }}>Số Điện Thoại Liên Hệ:</div>
-              <div style={{ fontWeight: 700, color: '#0F172A', marginTop: 3 }}>{profile?.phone || '—'}</div>
+              <div style={{ fontWeight: 600, color: '#0F172A', marginTop: 3 }}>{profile?.phone || '—'}</div>
             </div>
             <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 10, border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.74rem', color: '#64748B' }}>Email Doanh Nghiệp:</div>
-              <div style={{ fontWeight: 700, color: '#0F172A', marginTop: 3 }}>{profile?.email || '—'}</div>
+              <div style={{ fontWeight: 600, color: '#0F172A', marginTop: 3 }}>{profile?.email || '—'}</div>
             </div>
           </div>
 
@@ -2541,7 +2530,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
             <div style={{ fontSize: '0.74rem', color: '#64748B' }}>Danh Mục Năng Lực Dịch Vụ Cung Ứng:</div>
             <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
               {(profile?.serviceCategories || ['AV', 'STAGE', 'LIGHTING']).map(cat => (
-                <span key={cat} style={{ background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', padding: '3px 10px', borderRadius: 6, fontSize: '0.76rem', fontWeight: 700 }}>
+                <span key={cat} style={{ background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', padding: '3px 10px', borderRadius: 6, fontSize: '0.76rem', fontWeight: 600 }}>
                   {cat}
                 </span>
               ))}
@@ -2550,7 +2539,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
           {profile?.pendingLegalChange && profile.pendingLegalChange.status === 'PENDING' && (
             <div style={{ marginTop: 16, background: '#FFFBEB', border: '1px solid #FDE68A', padding: 14, borderRadius: 10 }}>
-              <span style={{ background: '#D97706', color: '#FFFFFF', padding: '2px 8px', borderRadius: 4, fontSize: '0.72rem', fontWeight: 800 }}>CHỜ DUYỆT ĐỔI PHÁP NHÂN</span>
+              <span style={{ background: '#D97706', color: '#FFFFFF', padding: '2px 8px', borderRadius: 4, fontSize: '0.72rem', fontWeight: 600 }}>Chờ duyệt đổi pháp nhân</span>
               <div style={{ fontSize: '0.84rem', color: '#92400E', marginTop: 6 }}>
                 Yêu cầu đổi sang: <strong>{profile.pendingLegalChange.companyName}</strong> (MST: <strong>{profile.pendingLegalChange.taxCode}</strong>) đang được Ban quản lý thẩm định giấy phép.
               </div>
@@ -2569,7 +2558,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
         }}>
           <div style={{ marginBottom: 20 }}>
-            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#0F172A' }}>
               Hỏi Đáp Làm Rõ Yêu Cầu Kỹ Thuật RFQ
             </h3>
             <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
@@ -2588,7 +2577,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 alignItems: 'center'
               }}>
                 <div>
-                  <div style={{ fontWeight: 800, color: '#0F172A' }}>{q.rfqId?.title}</div>
+                  <div style={{ fontWeight: 600, color: '#0F172A' }}>{q.rfqId?.title}</div>
                   <div style={{ fontSize: '0.8rem', color: '#64748B' }}>Sự kiện: {q.rfqId?.eventId?.title} • Hạn nộp: {new Date(q.rfqId?.deadline).toLocaleDateString('vi-VN')}</div>
                 </div>
                 <button
@@ -2600,7 +2589,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                     padding: '7px 16px',
                     borderRadius: 7,
                     fontSize: '0.82rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -2625,7 +2614,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
         }}>
           <div style={{ marginBottom: 20 }}>
-            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#0F172A' }}>
               Trung Tâm Thông Báo Hệ Thống
             </h3>
             <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
@@ -2688,7 +2677,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 760, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.25rem', color: '#0F172A', fontWeight: 800 }}>
+                <h3 style={{ margin: 0, fontSize: '1.25rem', color: '#0F172A', fontWeight: 600 }}>
                   Nộp Báo Giá Cho Gói Thầu
                 </h3>
                 <div style={{ fontSize: '0.84rem', color: '#64748B', marginTop: 2 }}>
@@ -2701,7 +2690,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
             <form onSubmit={handleSubmitQuotation} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0F172A' }}>Bảng Báo Giá Chi Tiết Từng Hạng Mục *</label>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#0F172A' }}>Bảng Báo Giá Chi Tiết Từng Hạng Mục *</label>
                   <button type="button" onClick={addLineItem} style={{
                     background: '#EFF6FF',
                     color: '#1D4ED8',
@@ -2709,7 +2698,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                     padding: '4px 10px',
                     borderRadius: 6,
                     fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -2745,7 +2734,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                         onChange={e => handleLineItemChange(idx, 'quantity', e.target.value)} 
                         required 
                       />
-                      <div style={{ fontWeight: 700, fontSize: '0.9rem', textAlign: 'right', color: '#0F172A' }}>
+                      <div style={{ fontWeight: 600, fontSize: '0.9rem', textAlign: 'right', color: '#0F172A' }}>
                         {formatMoney(item.subtotal)}
                       </div>
                       <button 
@@ -2761,7 +2750,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
                 <div style={{ textAlign: 'right', marginTop: 12, paddingTop: 10, borderTop: '2px solid #E2E8F0' }}>
                   <span style={{ fontSize: '0.9rem', color: '#64748B' }}>Tổng Giá Trị Báo Giá: </span>
-                  <span style={{ fontSize: '1.35rem', fontWeight: 900, color: '#2563EB', marginLeft: 8 }}>
+                  <span style={{ fontSize: '1.35rem', fontWeight: 600, color: '#2563EB', marginLeft: 8 }}>
                     {formatMoney(calculatedTotal)}
                   </span>
                 </div>
@@ -2769,33 +2758,33 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Yêu Cầu Tạm Ứng (% Cọc)</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Yêu Cầu Tạm Ứng (% Cọc)</label>
                   <input type="number" className="form-control" value={depositPercent} onChange={e => setDepositPercent(e.target.value)} required />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Thời Gian Bàn Giao Trước Sự Kiện (Số Ngày)</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Thời Gian Bàn Giao Trước Sự Kiện (Số Ngày)</label>
                   <input type="number" className="form-control" value={deliveryDays} onChange={e => setDeliveryDays(e.target.value)} required />
                 </div>
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Điều Khoản Thanh Toán Đề Xuất</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Điều Khoản Thanh Toán Đề Xuất</label>
                 <input className="form-control" value={paymentTerms} onChange={e => setPaymentTerms(e.target.value)} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Cam Kết Kỹ Thuật & Bàn Giao Hiện Trường</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Cam Kết Kỹ Thuật & Bàn Giao Hiện Trường</label>
                 <input className="form-control" placeholder="Lắp đặt hoàn thiện trước giờ G 12 tiếng, có kỹ sư AV trực test soundcheck..." value={deliveryNote} onChange={e => setDeliveryNote(e.target.value)} />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Ghi Chú Kèm Theo</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Ghi Chú Kèm Theo</label>
                 <textarea className="form-control" rows={2} placeholder="Cam kết thiết bị chính hãng, máy phát điện dự phòng riêng..." value={notes} onChange={e => setNotes(e.target.value)} />
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 10 }}>
                 <button type="button" onClick={() => setQuotingRfq(null)} style={{ background: '#F1F5F9', border: '1px solid #CBD5E1', padding: '8px 16px', borderRadius: 8, cursor: 'pointer' }}>Hủy</button>
-                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>Gửi Báo Giá</button>
+                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}>Gửi Báo Giá</button>
               </div>
             </form>
           </div>
@@ -2806,7 +2795,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {signingContract && (
         <div className="modal-overlay" onClick={() => setSigningContract(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 600 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
               <FileCheck size={22} color="#10B981" /> Xác Nhận Ký Số Hợp Đồng Kinh Tế
             </h3>
             <p style={{ fontSize: '0.84rem', color: '#64748B', lineHeight: 1.5 }}>
@@ -2816,27 +2805,26 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
             <form onSubmit={handleSignContract} style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 16 }}>
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Họ Tên Người Ký (Người đại diện pháp luật) *</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Họ Tên Người Ký (Người đại diện pháp luật) *</label>
                 <input className="form-control" value={signerName} onChange={e => setSignerName(e.target.value)} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Chức Vụ</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Chức Vụ</label>
                 <input className="form-control" value={signerPosition} onChange={e => setSignerPosition(e.target.value)} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Mã PIN Xác Thực Chữ Ký Số *</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Mã PIN Xác Thực Chữ Ký Số *</label>
                 <input type="password" className="form-control" value={pinCode} onChange={e => setPinCode(e.target.value)} placeholder="Nhập mã PIN..." required />
               </div>
 
-              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', padding: 12, borderRadius: 8, fontSize: '0.78rem', color: '#64748B' }}>
-                🛡️ Sau khi xác nhận ký số, hợp đồng sẽ được đóng dấu điện tử và <strong>khóa cứng (LOCKED)</strong>, ghi nhận IP và thời điểm ký vào AuditLog hệ thống.
+              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', padding: 12, borderRadius: 8, fontSize: '0.78rem', color: '#64748B' }}>Sau khi xác nhận ký số, hợp đồng sẽ được đóng dấu điện tử và <strong>khóa cứng (LOCKED)</strong>, ghi nhận IP và thời điểm ký vào AuditLog hệ thống.
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 8 }}>
                 <button type="button" onClick={() => setSigningContract(null)} style={{ background: '#F1F5F9', border: '1px solid #CBD5E1', padding: '8px 16px', borderRadius: 8, cursor: 'pointer' }}>Hủy</button>
-                <button type="submit" style={{ background: '#10B981', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>
+                <button type="submit" style={{ background: '#10B981', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}>
                   Xác Nhận Ký Điện Tử
                 </button>
               </div>
@@ -2849,12 +2837,12 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {deliveryContract && (
         <div className="modal-overlay" onClick={() => setDeliveryContract(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 520 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.2rem', color: '#0F172A', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.2rem', color: '#0F172A', fontWeight: 600 }}>
               Cập Nhật Tiến Độ Bàn Giao Hiện Trường
             </h3>
             <form onSubmit={handleUpdateDelivery} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Giai Đoạn Bàn Giao</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Giai Đoạn Bàn Giao</label>
                 <select className="form-control" value={orderStage} onChange={e => setOrderStage(e.target.value)}>
                   <option value="IN_DELIVERY">Đang vận chuyển / Tập kết thiết bị tại hiện trường</option>
                   <option value="DELIVERED">Đã bàn giao hoàn tất tại sân khấu / Chờ nghiệm thu</option>
@@ -2862,7 +2850,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Nhật Ký & Ghi Chú Hiện Trường *</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Nhật Ký & Ghi Chú Hiện Trường *</label>
                 <textarea 
                   className="form-control" 
                   rows={3} 
@@ -2875,7 +2863,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" onClick={() => setDeliveryContract(null)} style={{ background: '#F1F5F9', border: '1px solid #CBD5E1', padding: '8px 16px', borderRadius: 8, cursor: 'pointer' }}>Hủy</button>
-                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>Lưu Cập Nhật</button>
+                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}>Lưu Cập Nhật</button>
               </div>
             </form>
           </div>
@@ -2886,7 +2874,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {invoicingContract && (
         <div className="modal-overlay" onClick={() => setInvoicingContract(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 580 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 600 }}>
               Gửi Hóa Đơn Điện Tử Cho Đơn Hàng (PO)
             </h3>
             <p style={{ fontSize: '0.82rem', color: '#64748B', marginBottom: 14 }}>
@@ -2896,44 +2884,44 @@ export default function SupplierPage({ view, setView, currentUser }) {
             <form onSubmit={handleSubmitInvoice} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Số Hóa Đơn (Invoice No) *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Số Hóa Đơn (Invoice No) *</label>
                   <input className="form-control" value={invoiceForm.invoiceNumber} onChange={e => setInvoiceForm({ ...invoiceForm, invoiceNumber: e.target.value })} required />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Ngày Xuất Hóa Đơn *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Ngày Xuất Hóa Đơn *</label>
                   <input type="date" className="form-control" value={invoiceForm.invoiceDate} onChange={e => setInvoiceForm({ ...invoiceForm, invoiceDate: e.target.value })} required />
                 </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tổng Tiền Trước Thuế (VNĐ)</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tổng Tiền Trước Thuế (VNĐ)</label>
                   <input type="number" className="form-control" value={invoiceForm.invoicePreTax} onChange={e => setInvoiceForm({ ...invoiceForm, invoicePreTax: e.target.value })} required />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Thuế GTGT (VAT) (VNĐ)</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Thuế GTGT (VAT) (VNĐ)</label>
                   <input type="number" className="form-control" value={invoiceForm.invoiceVat} onChange={e => setInvoiceForm({ ...invoiceForm, invoiceVat: e.target.value })} required />
                 </div>
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tổng Cộng Thanh Toán (VNĐ) *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tổng Cộng Thanh Toán (VNĐ) *</label>
                 <input type="number" className="form-control" value={invoiceForm.invoiceTotal} onChange={e => setInvoiceForm({ ...invoiceForm, invoiceTotal: e.target.value })} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tên Pháp Nhân Trên Hóa Đơn *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tên Pháp Nhân Trên Hóa Đơn *</label>
                 <input className="form-control" value={invoiceForm.invoiceLegalName} onChange={e => setInvoiceForm({ ...invoiceForm, invoiceLegalName: e.target.value })} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Đường Dẫn / File Tra Cứu Hóa Đơn Điện Tử</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Đường Dẫn / File Tra Cứu Hóa Đơn Điện Tử</label>
                 <input className="form-control" placeholder="https://tracuuhoadon.gdt.gov.vn/..." value={invoiceForm.invoiceUrl} onChange={e => setInvoiceForm({ ...invoiceForm, invoiceUrl: e.target.value })} />
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 8 }}>
                 <button type="button" onClick={() => setInvoicingContract(null)} style={{ background: '#F1F5F9', border: '1px solid #CBD5E1', padding: '8px 16px', borderRadius: 8, cursor: 'pointer' }}>Hủy</button>
-                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>Gửi Hóa Đơn</button>
+                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}>Gửi Hóa Đơn</button>
               </div>
             </form>
           </div>
@@ -2944,7 +2932,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {showBankModal && (
         <div className="modal-overlay" onClick={() => setShowBankModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 600 }}>
               Yêu Cầu Thay Đổi Tài Khoản Ngân Hàng
             </h3>
             <p style={{ fontSize: '0.82rem', color: '#64748B', marginBottom: 14 }}>
@@ -2953,38 +2941,38 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
             <form onSubmit={handleRequestBankChange} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tên Ngân Hàng *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tên Ngân Hàng *</label>
                 <input className="form-control" placeholder="VD: Vietcombank, Techcombank, MB Bank..." value={bankForm.bankName} onChange={e => setBankForm({ ...bankForm, bankName: e.target.value })} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Số Tài Khoản Mới *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Số Tài Khoản Mới *</label>
                 <input className="form-control" placeholder="Nhập số tài khoản..." value={bankForm.accountNumber} onChange={e => setBankForm({ ...bankForm, accountNumber: e.target.value })} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tên Chủ Tài Khoản (In hoa không dấu) *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tên Chủ Tài Khoản (In hoa không dấu) *</label>
                 <input className="form-control" placeholder="VD: CONG TY TNHH AM THANH ANH SANG VIET" value={bankForm.accountHolderName} onChange={e => setBankForm({ ...bankForm, accountHolderName: e.target.value })} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Chi Nhánh</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Chi Nhánh</label>
                 <input className="form-control" placeholder="VD: Chi nhánh Tân Định, TP.HCM" value={bankForm.branch} onChange={e => setBankForm({ ...bankForm, branch: e.target.value })} />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Lý Do Thay Đổi Tài Khoản *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Lý Do Thay Đổi Tài Khoản *</label>
                 <input className="form-control" placeholder="VD: Mở tài khoản chuyên thu chi sự kiện tại Vietcombank..." value={bankForm.reason} onChange={e => setBankForm({ ...bankForm, reason: e.target.value })} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Đường Dẫn Chứng Từ Xác Nhận Ngân Hàng / Giấy Ủy Quyền</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Đường Dẫn Chứng Từ Xác Nhận Ngân Hàng / Giấy Ủy Quyền</label>
                 <input className="form-control" placeholder="https://..." value={bankForm.documentUrl} onChange={e => setBankForm({ ...bankForm, documentUrl: e.target.value })} />
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 8 }}>
                 <button type="button" onClick={() => setShowBankModal(false)} style={{ background: '#F1F5F9', border: '1px solid #CBD5E1', padding: '8px 16px', borderRadius: 8, cursor: 'pointer' }}>Hủy</button>
-                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>Gửi Yêu Cầu</button>
+                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}>Gửi Yêu Cầu</button>
               </div>
             </form>
           </div>
@@ -2995,7 +2983,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {showLegalModal && (
         <div className="modal-overlay" onClick={() => setShowLegalModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 600 }}>
               Yêu Cầu Thay Đổi Thông Tin Pháp Nhân (MST / Tên Công Ty)
             </h3>
             <p style={{ fontSize: '0.82rem', color: '#64748B', marginBottom: 14 }}>
@@ -3004,28 +2992,28 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
             <form onSubmit={handleRequestLegalChange} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tên Pháp Nhân Mới *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Tên Pháp Nhân Mới *</label>
                 <input className="form-control" value={legalForm.companyName} onChange={e => setLegalForm({ ...legalForm, companyName: e.target.value })} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Mã Số Thuế (MST) Mới *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Mã Số Thuế (MST) Mới *</label>
                 <input className="form-control" value={legalForm.taxCode} onChange={e => setLegalForm({ ...legalForm, taxCode: e.target.value })} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Lý Do Thay Đổi *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Lý Do Thay Đổi *</label>
                 <input className="form-control" placeholder="VD: Thay đổi giấy phép ĐKKD lần 3 do đổi tên công ty..." value={legalForm.reason} onChange={e => setLegalForm({ ...legalForm, reason: e.target.value })} required />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>Đường Dẫn File ĐKKD Mới (PDF / Scan)</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>Đường Dẫn File ĐKKD Mới (PDF / Scan)</label>
                 <input className="form-control" placeholder="https://..." value={legalForm.documentUrl} onChange={e => setLegalForm({ ...legalForm, documentUrl: e.target.value })} />
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 8 }}>
                 <button type="button" onClick={() => setShowLegalModal(false)} style={{ background: '#F1F5F9', border: '1px solid #CBD5E1', padding: '8px 16px', borderRadius: 8, cursor: 'pointer' }}>Hủy</button>
-                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>Gửi Yêu Cầu Duyệt</button>
+                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}>Gửi Yêu Cầu Duyệt</button>
               </div>
             </form>
           </div>
@@ -3036,13 +3024,13 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {showScoreModal && (
         <div className="modal-overlay" onClick={() => setShowScoreModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 540 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
               <Star size={22} color="#FACC15" fill="#FACC15" /> Giải Thích Công Thức Điểm Uy Tín
             </h3>
 
             <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 10, padding: 16, marginBottom: 16, fontSize: '0.86rem', lineHeight: 1.6 }}>
-              <div style={{ fontWeight: 800, color: '#0F172A', marginBottom: 6 }}>Công thức tính điểm (Thang điểm 100):</div>
-              <div style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', padding: '8px 12px', borderRadius: 6, color: '#1D4ED8', fontWeight: 700, fontSize: '0.82rem', marginBottom: 10 }}>
+              <div style={{ fontWeight: 600, color: '#0F172A', marginBottom: 6 }}>Công thức tính điểm (Thang điểm 100):</div>
+              <div style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', padding: '8px 12px', borderRadius: 6, color: '#1D4ED8', fontWeight: 600, fontSize: '0.82rem', marginBottom: 10 }}>
                 Điểm uy tín = (40% × Tỷ lệ phản hồi đúng hạn) + (30% × Tỷ lệ giao đúng hẹn) + (30% × Chất lượng nghiệm thu hiện trường)
               </div>
               
@@ -3054,7 +3042,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
             </div>
 
             <div style={{ textAlign: 'right' }}>
-              <button onClick={() => setShowScoreModal(false)} style={{ background: 'var(--ground)', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>Đã Hiểu</button>
+              <button onClick={() => setShowScoreModal(false)} style={{ background: 'var(--ground)', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}>Đã Hiểu</button>
             </div>
           </div>
         </div>
@@ -3064,11 +3052,10 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {showQAModal && selectedRfqForQA && (
         <div className="modal-overlay" onClick={() => setShowQAModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 660, maxHeight: '90vh', overflowY: 'auto' }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '1.2rem', color: '#0F172A', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '1.2rem', color: '#0F172A', fontWeight: 600 }}>
               Hỏi Đáp Làm Rõ RFQ: {selectedRfqForQA.rfqId?.title}
             </h3>
-            <p style={{ fontSize: '0.82rem', color: '#64748B', marginBottom: 16 }}>
-              🔒 Người hỏi được <strong>ẨN DANH 100%</strong>. Câu trả lời của Ban tổ chức sẽ hiển thị công khai cho tất cả nhà cung cấp được mời trong RFQ này để đảm bảo cạnh tranh công bằng.
+            <p style={{ fontSize: '0.82rem', color: '#64748B', marginBottom: 16 }}>Người hỏi được <strong>Ẩn danh 100%</strong>. Câu trả lời của Ban tổ chức sẽ hiển thị công khai cho tất cả nhà cung cấp được mời trong RFQ này để đảm bảo cạnh tranh công bằng.
             </p>
 
             {/* List of Q&As */}
@@ -3076,18 +3063,17 @@ export default function SupplierPage({ view, setView, currentUser }) {
               {clarifications.map(c => (
                 <div key={c.id} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: 12, fontSize: '0.84rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                    <span style={{ fontWeight: 700, color: '#1E293B' }}>❓ {c.askerName} hỏi:</span>
+                    <span style={{ fontWeight: 600, color: '#1E293B' }}>{c.askerName} hỏi:</span>
                     <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{c.askedAt ? new Date(c.askedAt).toLocaleDateString('vi-VN') : ''}</span>
                   </div>
                   <div style={{ color: '#0F172A', paddingLeft: 14 }}>"{c.question}"</div>
 
                   {c.answer ? (
                     <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #E2E8F0', color: '#059669', paddingLeft: 14 }}>
-                      <strong>💬 Trả lời từ {c.answeredByName || 'Ban Điều Phối'}:</strong> {c.answer}
+                      <strong>Trả lời từ {c.answeredByName || 'Ban Điều Phối'}:</strong> {c.answer}
                     </div>
                   ) : (
-                    <div style={{ marginTop: 6, fontSize: '0.74rem', color: '#D97706', paddingLeft: 14 }}>
-                      ⏳ Đang chờ Ban tổ chức phản hồi...
+                    <div style={{ marginTop: 6, fontSize: '0.74rem', color: '#D97706', paddingLeft: 14 }}>Đang chờ Ban tổ chức phản hồi...
                     </div>
                   )}
                 </div>
@@ -3101,7 +3087,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
             {/* Ask form */}
             <form onSubmit={handleSendClarification} style={{ display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid #E2E8F0', paddingTop: 14 }}>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0F172A' }}>Gửi Câu Hỏi Làm Rõ Yêu Cầu Kỹ Thuật (Ẩn danh)</label>
+              <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#0F172A' }}>Gửi Câu Hỏi Làm Rõ Yêu Cầu Kỹ Thuật (Ẩn danh)</label>
               <textarea 
                 className="form-control" 
                 rows={3} 
@@ -3112,7 +3098,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
               />
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" onClick={() => setShowQAModal(false)} style={{ background: '#F1F5F9', border: '1px solid #CBD5E1', padding: '8px 16px', borderRadius: 8, cursor: 'pointer' }}>Đóng</button>
-                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>Gửi Câu Hỏi</button>
+                <button type="submit" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}>Gửi Câu Hỏi</button>
               </div>
             </form>
           </div>
@@ -3125,7 +3111,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {showCatalogModal && (
         <div className="modal-overlay" onClick={() => setShowCatalogModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 640 }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '1.25rem', color: '#0F172A', fontWeight: 600 }}>
               {editingCatalogItem ? 'Sửa Đơn Giá & Thông Số Sân/Thiết Bị' : '+ Thêm Sân / Thiết Bị Mới Vào Danh Mục'}
             </h3>
             <p style={{ fontSize: '0.82rem', color: '#64748B', marginBottom: 16 }}>
@@ -3134,7 +3120,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
             <form onSubmit={handleSaveCatalogSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>
                   Tên Sân / Thiết Bị *
                 </label>
                 <input
@@ -3149,7 +3135,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>
                     Phân Loại Mục *
                   </label>
                   <select
@@ -3164,7 +3150,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>
                     Danh Mục Nghiệp Vụ *
                   </label>
                   <select
@@ -3185,7 +3171,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>
                   Thông Số Kỹ Thuật / Quy Mô Chi Tiết
                 </label>
                 <textarea
@@ -3199,7 +3185,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
               {catalogForm.itemType === 'VENUE' && (
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>
                     Sức Chứa Khán Giả Tối Đa (Người)
                   </label>
                   <input
@@ -3214,7 +3200,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>
                     Đơn Vị Tính *
                   </label>
                   <select
@@ -3233,7 +3219,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>
                     Đơn Giá Niêm Yết (VND) *
                   </label>
                   <input
@@ -3251,13 +3237,13 @@ export default function SupplierPage({ view, setView, currentUser }) {
               {/* Cảnh báo thay đổi giá bất thường */}
               {editingCatalogItem && catalogForm.unitPrice && Math.abs(parseFloat(catalogForm.unitPrice) - editingCatalogItem.unitPrice) / editingCatalogItem.unitPrice >= 0.3 && (
                 <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', padding: 12, borderRadius: 8, fontSize: '0.8rem', color: '#DC2626' }}>
-                  <strong>⚠️ CẢNH BÁO BIẾN ĐỘNG GIÁ:</strong> Đơn giá mới chênh lệch trên 30% so với giá cũ ({formatMoney(editingCatalogItem.unitPrice)}). Hệ thống sẽ tự động gắn cờ cảnh báo bất thường để nhân viên tổ chức rà soát.
+                  <strong>Cảnh báo biến động giá:</strong> Đơn giá mới chênh lệch trên 30% so với giá cũ ({formatMoney(editingCatalogItem.unitPrice)}). Hệ thống sẽ tự động gắn cờ cảnh báo bất thường để nhân viên tổ chức rà soát.
                 </div>
               )}
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>
                     Ngày Bắt Đầu Hiệu Lực
                   </label>
                   <input
@@ -3270,7 +3256,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
                 {editingCatalogItem && (
                   <div>
-                    <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>
+                    <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>
                       Lý Do Thay Đổi Giá (Ghi Sổ)
                     </label>
                     <input
@@ -3294,7 +3280,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '9px 24px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}
+                  style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '9px 24px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}
                 >
                   {editingCatalogItem ? 'Lưu Cập Nhật Giá' : 'Thêm Vào Danh Mục'}
                 </button>
@@ -3310,8 +3296,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {viewingHistoryItem && (
         <div className="modal-overlay" onClick={() => setViewingHistoryItem(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 660 }}>
-            <h3 style={{ margin: '0 0 6px', fontSize: '1.2rem', color: '#0F172A', fontWeight: 800 }}>
-              📜 Lịch Sử Biến Động Giá: {viewingHistoryItem.name}
+            <h3 style={{ margin: '0 0 6px', fontSize: '1.2rem', color: '#0F172A', fontWeight: 600 }}>Lịch Sử Biến Động Giá: {viewingHistoryItem.name}
             </h3>
             <p style={{ fontSize: '0.82rem', color: '#64748B', marginBottom: 14 }}>
               Nguyên tắc bảo toàn giá: Sửa giá chỉ áp dụng cho báo giá và đơn MỚI. Toàn bộ mức giá cũ được lưu vết minh bạch để đối soát hợp đồng.
@@ -3321,20 +3306,20 @@ export default function SupplierPage({ view, setView, currentUser }) {
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left', color: '#475569' }}>
-                    <th style={{ padding: '10px 12px' }}>LẦN THAY ĐỔI</th>
-                    <th style={{ padding: '10px 12px', textAlign: 'right' }}>MỨC GIÁ CŨ</th>
+                    <th style={{ padding: '10px 12px' }}>Lần thay đổi</th>
+                    <th style={{ padding: '10px 12px', textAlign: 'right' }}>Mức giá cũ</th>
                     <th style={{ padding: '10px 12px' }}>ĐƠN VỊ</th>
-                    <th style={{ padding: '10px 12px' }}>NGÀY GHI SỔ</th>
-                    <th style={{ padding: '10px 12px' }}>LÝ DO ĐIỀU CHỈNH</th>
+                    <th style={{ padding: '10px 12px' }}>Ngày ghi sổ</th>
+                    <th style={{ padding: '10px 12px' }}>Lý do điều chỉnh</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(viewingHistoryItem.priceHistory || []).map((h, idx) => (
                     <tr key={idx} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '10px 12px', fontWeight: 700, color: '#2563EB' }}>
+                      <td style={{ padding: '10px 12px', fontWeight: 600, color: '#2563EB' }}>
                         #{idx + 1}
                       </td>
-                      <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 800 }}>
+                      <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 600 }}>
                         {formatMoney(h.price)}
                       </td>
                       <td style={{ padding: '10px 12px' }}>{h.unit}</td>
@@ -3361,7 +3346,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
               <button
                 type="button"
                 onClick={() => setViewingHistoryItem(null)}
-                style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}
+                style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}
               >
                 Đóng
               </button>
@@ -3376,8 +3361,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {viewingScheduleItem && (
         <div className="modal-overlay" onClick={() => setViewingScheduleItem(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 680 }}>
-            <h3 style={{ margin: '0 0 6px', fontSize: '1.2rem', color: '#0F172A', fontWeight: 800 }}>
-              📅 Quản Lý Lịch Rảnh / Bận: {viewingScheduleItem.name}
+            <h3 style={{ margin: '0 0 6px', fontSize: '1.2rem', color: '#0F172A', fontWeight: 600 }}>Quản Lý Lịch Rảnh / Bận: {viewingScheduleItem.name}
             </h3>
             <p style={{ fontSize: '0.82rem', color: '#64748B', marginBottom: 14 }}>
               Quy tắc cứng: Báo giá chỉ kiểm tra lịch rảnh (không khóa lịch). Trạng thái <strong>Giữ chỗ tạm</strong> kích hoạt khi đối tác đã chọn phương án, có thời hạn và tự động nhả nếu chưa cọc.
@@ -3385,7 +3369,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
 
             {/* Form thêm slot ngày */}
             <form onSubmit={handleUpdateScheduleSubmit} style={{ background: '#F8FAFC', padding: 14, borderRadius: 8, border: '1px solid #E2E8F0', marginBottom: 16 }}>
-              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0F172A', marginBottom: 8 }}>
+              <div style={{ fontSize: '0.84rem', fontWeight: 600, color: '#0F172A', marginBottom: 8 }}>
                 + Đánh Dấu Ngày Bận Hoặc Mở Rảnh Lại
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '150px 160px 1fr auto', gap: 10, alignItems: 'center' }}>
@@ -3401,8 +3385,8 @@ export default function SupplierPage({ view, setView, currentUser }) {
                   value={newScheduleStatus}
                   onChange={e => setNewScheduleStatus(e.target.value)}
                 >
-                  <option value="BUSY">🚫 Bận nội bộ (Khóa)</option>
-                  <option value="AVAILABLE">✅ Rảnh (Mở nhận việc)</option>
+                  <option value="BUSY">Bận nội bộ (Khóa)</option>
+                  <option value="AVAILABLE">Rảnh (Mở nhận việc)</option>
                 </select>
                 <input
                   type="text"
@@ -3413,7 +3397,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 />
                 <button
                   type="submit"
-                  style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 14px', borderRadius: 7, fontWeight: 700, cursor: 'pointer' }}
+                  style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 14px', borderRadius: 7, fontWeight: 600, cursor: 'pointer' }}
                 >
                   Cập Nhật
                 </button>
@@ -3426,15 +3410,15 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left', color: '#475569' }}>
                     <th style={{ padding: '8px 10px' }}>NGÀY</th>
-                    <th style={{ padding: '8px 10px' }}>TRẠNG THÁI</th>
-                    <th style={{ padding: '8px 10px' }}>LÝ DO / GHI CHÚ</th>
-                    <th style={{ padding: '8px 10px' }}>HẠN GIỮ CHỖ</th>
+                    <th style={{ padding: '8px 10px' }}>Trạng thái</th>
+                    <th style={{ padding: '8px 10px' }}>Lý do / Ghi chú</th>
+                    <th style={{ padding: '8px 10px' }}>Hạn giữ chỗ</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(viewingScheduleItem.schedule || []).map((s, idx) => (
                     <tr key={idx} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '8px 10px', fontWeight: 800 }}>{s.date}</td>
+                      <td style={{ padding: '8px 10px', fontWeight: 600 }}>{s.date}</td>
                       <td style={{ padding: '8px 10px' }}>
                         <span style={{
                           background: s.status === 'CONFIRMED_BOOKED' ? '#ECFDF5' : s.status === 'TENTATIVE_HOLD' ? '#FFFBEB' : '#FEF2F2',
@@ -3442,9 +3426,9 @@ export default function SupplierPage({ view, setView, currentUser }) {
                           padding: '2px 8px',
                           borderRadius: 6,
                           fontSize: '0.74rem',
-                          fontWeight: 800
+                          fontWeight: 600
                         }}>
-                          {s.status === 'CONFIRMED_BOOKED' ? '🔒 ĐÃ CHỐT THUÊ' : s.status === 'TENTATIVE_HOLD' ? '⏳ GIỮ CHỖ TẠM (CHỜ CỌC)' : '🚫 BẬN NỘI BỘ'}
+                          {s.status === 'CONFIRMED_BOOKED' ? 'ĐÃ CHỐT THUÊ' : s.status === 'TENTATIVE_HOLD' ? 'GIỮ CHỖ TẠM (CHỜ CỌC)' : 'BẬN NỘI BỘ'}
                         </span>
                       </td>
                       <td style={{ padding: '8px 10px', color: '#334155' }}>{s.reason}</td>
@@ -3468,7 +3452,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
               <button
                 type="button"
                 onClick={() => setViewingScheduleItem(null)}
-                style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}
+                style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}
               >
                 Đóng
               </button>
@@ -3483,7 +3467,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
       {rejectOrderTarget && (
         <div className="modal-overlay" onClick={() => setRejectOrderTarget(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 480, border: '2px solid #EF4444' }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '1.2rem', color: '#EF4444', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '1.2rem', color: '#EF4444', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
               <AlertTriangle size={20} /> Từ Chối Cung Cấp Đơn Thuê
             </h3>
             <p style={{ fontSize: '0.84rem', color: '#64748B', marginBottom: 14 }}>
@@ -3497,7 +3481,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
               handleRespondRentalOrder(rejectOrderTarget.id, 'REJECT', rejectionReasonInput);
             }}>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: 4 }}>
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#0F172A', display: 'block', marginBottom: 4 }}>
                   Lý do từ chối cung cấp *
                 </label>
                 <textarea
@@ -3520,7 +3504,7 @@ export default function SupplierPage({ view, setView, currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  style={{ background: '#DC2626', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}
+                  style={{ background: '#DC2626', color: '#FFFFFF', border: 'none', padding: '8px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }}
                 >
                   Xác Nhận Từ Chối
                 </button>

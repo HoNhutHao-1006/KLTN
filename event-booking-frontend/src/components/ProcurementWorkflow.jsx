@@ -34,18 +34,18 @@ function CorporateRedSealMini({ companyName = 'CÔNG TY CP CÔNG NGHỆ LUMINA E
           userSelect: 'none'
         }}
       >
-        <div style={{ fontSize: '7.5px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.2px', lineHeight: 1.15, maxWidth: 110 }}>
+        <div style={{ fontSize: '7.5px', fontWeight: 600, textTransform: 'none', letterSpacing: '0.2px', lineHeight: 1.15, maxWidth: 110 }}>
           {companyName}
         </div>
-        <div style={{ fontSize: '10px', margin: '2px 0', color: '#dc2626' }}>★ ★ ★</div>
-        <div style={{ fontSize: '7.5px', fontWeight: 800, textTransform: 'uppercase' }}>
+        <span style={{ display: "none" }} />
+        <div style={{ fontSize: '7.5px', fontWeight: 600, textTransform: 'none' }}>
           M.S.T: 0317898989
         </div>
-        <div style={{ fontSize: '7px', fontWeight: 700, marginTop: 2, textTransform: 'uppercase' }}>
+        <div style={{ fontSize: '7px', fontWeight: 600, marginTop: 2, textTransform: 'none' }}>
           TP. HỒ CHÍ MINH
         </div>
       </div>
-      <div style={{ marginTop: 6, textAlign: 'center', fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>
+      <div style={{ marginTop: 6, textAlign: 'center', fontSize: '10px', color: '#b91c1c', fontWeight: 600 }}>
         <div>Đã ký điện tử: {signer}</div>
         <div style={{ fontSize: '9px', color: 'var(--text-muted)', fontWeight: 'normal' }}>Ngày: {date} • E-Sign Valid</div>
       </div>
@@ -506,7 +506,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
     setRfqList([newRfq, ...rfqList]);
     setSelectedRfq(newRfq);
     setActiveTab('RFQ');
-    alert(`✅ Đã chép thành công Yêu Cầu Mua Hàng ${pr.prNumber} sang Thư Hỏi Giá mới: ${newRfqNumber}!`);
+    alert(`Đã chép thành công Yêu Cầu Mua Hàng ${pr.prNumber} sang Thư Hỏi Giá mới: ${newRfqNumber}!`);
   };
 
   // 2. Chép RFQ sang Báo Giá của từng NCC
@@ -562,7 +562,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
     setRfqList(updatedRfqList);
     setQuotationList([newQuote, ...quotationList]);
     setActiveTab('QUOTATIONS');
-    alert(`✅ Đã chép thông tin hỏi giá sang Báo giá mới: ${newQuoteNum} của ${targetSupplier.companyName}!`);
+    alert(`Đã chép thông tin hỏi giá sang Báo giá mới: ${newQuoteNum} của ${targetSupplier.companyName}!`);
   };
 
   // 3. Chọn dòng trên Bảng so sánh -> Chép sang Đơn mua hàng (PO)
@@ -603,7 +603,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
     setPoList([newPo, ...poList]);
     setSelectedPo(newPo);
     setActiveTab('PO');
-    alert(`🎉 Đã chọn báo giá ${selectedQuote.quoteNumber}! Hệ thống tự động sinh Đơn Mua Hàng (PO) mới: ${newPoNum} và chuyển Kế toán kiểm tra ngân sách.`);
+    alert(`Đã chọn báo giá ${selectedQuote.quoteNumber}! Hệ thống tự động sinh Đơn Mua Hàng (PO) mới: ${newPoNum} và chuyển Kế toán kiểm tra ngân sách.`);
   };
 
   // 4. Chép PO sang Nhận hàng (GR)
@@ -632,7 +632,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
     setGrList([newGr, ...grList]);
     setSelectedGr(newGr);
     setActiveTab('GR');
-    alert(`✅ Đã chép Đơn mua hàng ${po.poNumber} sang Phiếu Nhận Hàng & Kiểm Định: ${newGrNum}!`);
+    alert(`Đã chép Đơn mua hàng ${po.poNumber} sang Phiếu Nhận Hàng & Kiểm Định: ${newGrNum}!`);
   };
 
   // 5. Chép GR sang Hóa đơn NCC
@@ -661,7 +661,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
     setInvoiceList([newInvoice, ...invoiceList]);
     setSelectedInvoice(newInvoice);
     setActiveTab('INVOICE');
-    alert(`✅ Đã ghi nhận Hóa Đơn Nhà Cung Cấp: ${newInvNum} đối soát khớp 3 chiều với PO và GR!`);
+    alert(`Đã ghi nhận Hóa Đơn Nhà Cung Cấp: ${newInvNum} đối soát khớp 3 chiều với PO và GR!`);
   };
 
   // 6. Chép Hóa đơn sang Đề nghị thanh toán
@@ -697,7 +697,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
     setPayReqList([newPayReq, ...payReqList]);
     setSelectedPayReq(newPayReq);
     setActiveTab('PAYMENT');
-    alert(`✅ Đã lập Giấy Đề Nghị Thanh Toán: ${newReqNum} và chuyển Quản lý phê duyệt chi.`);
+    alert(`Đã lập Giấy Đề Nghị Thanh Toán: ${newReqNum} và chuyển Quản lý phê duyệt chi.`);
   };
 
   // Kế toán kiểm tra ngân sách cho PO
@@ -717,13 +717,13 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
     });
     setPoList(updated);
     setSelectedPo(updated.find(p => p.poNumber === po.poNumber));
-    alert(`✅ Kế toán đã thẩm định ngân sách hợp lệ! Đơn hàng ${po.poNumber} được chuyển tiếp đến Quản lý duyệt.`);
+    alert(`Kế toán đã thẩm định ngân sách hợp lệ! Đơn hàng ${po.poNumber} được chuyển tiếp đến Quản lý duyệt.`);
   };
 
   // Quản lý duyệt PO (Kiểm tra No Self-Approval)
   const handleManagerApprovePo = (po, isApproved, rejectReason) => {
     if (currentUser?.fullname && po.createdByName.includes(currentUser.fullname)) {
-      alert('⚠️ VI PHẠM NGUYÊN TẮC KIỂM SOÁT NỘI BỘ: Người tạo đơn mua hàng không được tự phê duyệt đơn của chính mình!');
+      alert('VI PHẠM NGUYÊN TẮC KIỂM SOÁT NỘI BỘ: Người tạo đơn mua hàng không được tự phê duyệt đơn của chính mình!');
       return;
     }
 
@@ -742,7 +742,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
     });
     setPoList(updated);
     setSelectedPo(updated.find(p => p.poNumber === po.poNumber));
-    alert(isApproved ? `🎉 Quản lý đã PHÊ DUYỆT Đơn mua hàng ${po.poNumber}!` : `❌ Đã từ chối Đơn hàng ${po.poNumber} và trả lại người lập.`);
+    alert(isApproved ? `Quản lý đã PHÊ DUYỆT Đơn mua hàng ${po.poNumber}!` : `Đã từ chối Đơn hàng ${po.poNumber} và trả lại người lập.`);
   };
 
   // Quản lý duyệt Đề nghị thanh toán
@@ -762,7 +762,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
     });
     setPayReqList(updated);
     setSelectedPayReq(updated.find(r => r.payReqNumber === req.payReqNumber));
-    alert(isApproved ? `✅ Quản lý đã DUYỆT CHI cho Đề nghị ${req.payReqNumber}! Kế toán có thể thực hiện lệnh chuyển khoản.` : '❌ Đã trả lại đề nghị thanh toán.');
+    alert(isApproved ? `Quản lý đã DUYỆT CHI cho Đề nghị ${req.payReqNumber}! Kế toán có thể thực hiện lệnh chuyển khoản.` : 'Đã trả lại đề nghị thanh toán.');
   };
 
   // Kế toán thực hiện chi tiền (Bank / Cash)
@@ -781,7 +781,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
     });
     setPayReqList(updated);
     setSelectedPayReq(updated.find(r => r.payReqNumber === req.payReqNumber));
-    alert(`🎉 KẾ TOÁN ĐÃ XUẤT LỆNH CHI THÀNH CÔNG! Đã chuyển ${fmtMoney(req.requestAmount)} vào tài khoản nhà cung cấp.`);
+    alert(`KẾ TOÁN ĐÃ XUẤT LỆNH CHI THÀNH CÔNG! Đã chuyển ${fmtMoney(req.requestAmount)} vào tài khoản nhà cung cấp.`);
   };
 
   return (
@@ -789,7 +789,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
       {/* ── HEADER ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
             <ShoppingCart size={16} /> Chuỗi Mua Sắm P2P & Quản Lý Nhà Cung Cấp Chuẩn ERP
           </div>
           <h2 className="page-title" style={{ margin: 0 }}>
@@ -804,7 +804,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <button 
             className={`btn ${activeTab === 'MASTER_SUPPLIERS' ? '' : 'outline'}`}
-            style={{ fontSize: '0.82rem', padding: '8px 16px', fontWeight: 800 }}
+            style={{ fontSize: '0.82rem', padding: '8px 16px', fontWeight: 600 }}
             onClick={() => setActiveTab('MASTER_SUPPLIERS')}
           >
             <Building2 size={15} style={{ marginRight: 6 }} /> Danh Mục Nhà Cung Cấp ({suppliers.length})
@@ -839,7 +839,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                     cursor: 'pointer',
                     background: isActive ? 'var(--spotlight-soft)' : 'rgba(255,255,255,0.02)',
                     border: isActive ? '1px solid var(--spotlight)' : '1px solid var(--border-subtle)',
-                    transition: 'all 0.2s ease',
+                    transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                     flexShrink: 0
                   }}
                 >
@@ -849,7 +849,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                     borderRadius: '50%',
                     background: isActive ? 'var(--spotlight)' : 'rgba(255,255,255,0.1)',
                     color: isActive ? '#000' : '#fff',
-                    fontWeight: 900,
+                    fontWeight: 600,
                     fontSize: '0.75rem',
                     display: 'flex',
                     alignItems: 'center',
@@ -881,7 +881,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Building2 size={20} color="var(--spotlight)" /> Danh Mục Nhà Cung Cấp Toàn Hệ Thống (Master Data)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -890,7 +890,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               </div>
               <button 
                 className="btn" 
-                style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 800, fontSize: '0.82rem' }}
+                style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 600, fontSize: '0.82rem' }}
                 onClick={() => {
                   setEditingSupplier(null);
                   setSupplierFormData({
@@ -931,8 +931,8 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                   {suppliers.map(s => (
                     <tr key={s.id} style={{ borderBottom: '1px solid var(--border-subtle)', fontSize: '0.85rem' }}>
                       <td style={{ padding: '12px 16px' }}>
-                        <div style={{ fontWeight: 800, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>{s.code}</div>
-                        <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{s.name}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>{s.code}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{s.name}</div>
                       </td>
                       <td style={{ padding: '12px 16px', color: '#ddd' }}>
                         <div>{s.companyName}</div>
@@ -947,10 +947,10 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                         <div style={{ color: '#aaa' }}>{s.contactPerson} ({s.phone})</div>
                       </td>
                       <td style={{ padding: '12px 16px' }}>
-                        <div style={{ color: '#F59E0B', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <div style={{ color: '#F59E0B', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
                           <Star size={14} fill="#F59E0B" /> {s.avgRating} / 5.0
                         </div>
-                        <div style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 700 }}>Độ tin cậy: {s.reliabilityScore}%</div>
+                        <div style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 600 }}>Độ tin cậy: {s.reliabilityScore}%</div>
                       </td>
                       <td style={{ padding: '12px 16px' }}>
                         {s.status === 'ACTIVE' ? (
@@ -992,12 +992,12 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
 
           {/* Khối danh mục điều kiện cài sẵn */}
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 16px', fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
               <Layers size={20} color="var(--limelight)" /> Danh Mục Điều Kiện Giao Dịch Cài Sẵn (Preset Options)
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 16, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                <h4 style={{ margin: '0 0 10px', color: 'var(--spotlight)', fontSize: '0.9rem' }}>🛡️ Tiêu Chuẩn Chất Lượng (Quality)</h4>
+                <h4 style={{ margin: '0 0 10px', color: 'var(--spotlight)', fontSize: '0.9rem' }}>Tiêu Chuẩn Chất Lượng (Quality)</h4>
                 {PRESET_CONDITIONS.quality.map(q => (
                   <div key={q.id} style={{ fontSize: '0.78rem', marginBottom: 8, paddingBottom: 6, borderBottom: '1px dashed rgba(255,255,255,0.06)' }}>
                     <strong style={{ color: 'var(--text-headline)' }}>[{q.id}] {q.label}</strong>
@@ -1007,7 +1007,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               </div>
 
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 16, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                <h4 style={{ margin: '0 0 10px', color: 'var(--limelight)', fontSize: '0.9rem' }}>📦 Quy Cách Đóng Gói (Packaging)</h4>
+                <h4 style={{ margin: '0 0 10px', color: 'var(--limelight)', fontSize: '0.9rem' }}>Quy Cách Đóng Gói (Packaging)</h4>
                 {PRESET_CONDITIONS.packaging.map(p => (
                   <div key={p.id} style={{ fontSize: '0.78rem', marginBottom: 8, paddingBottom: 6, borderBottom: '1px dashed rgba(255,255,255,0.06)' }}>
                     <strong style={{ color: 'var(--text-headline)' }}>[{p.id}] {p.label}</strong>
@@ -1017,7 +1017,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               </div>
 
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 16, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                <h4 style={{ margin: '0 0 10px', color: '#10B981', fontSize: '0.9rem' }}>💳 Phương Thức Thanh Toán (Payment)</h4>
+                <h4 style={{ margin: '0 0 10px', color: '#10B981', fontSize: '0.9rem' }}>Phương Thức Thanh Toán (Payment)</h4>
                 {PRESET_CONDITIONS.paymentMethod.map(m => (
                   <div key={m.id} style={{ fontSize: '0.78rem', marginBottom: 8, paddingBottom: 6, borderBottom: '1px dashed rgba(255,255,255,0.06)' }}>
                     <strong style={{ color: 'var(--text-headline)' }}>[{m.id}] {m.label}</strong>
@@ -1027,7 +1027,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               </div>
 
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 16, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                <h4 style={{ margin: '0 0 10px', color: '#F59E0B', fontSize: '0.9rem' }}>🚚 Điều Kiện Giao Nhận (Delivery)</h4>
+                <h4 style={{ margin: '0 0 10px', color: '#F59E0B', fontSize: '0.9rem' }}>Điều Kiện Giao Nhận (Delivery)</h4>
                 {PRESET_CONDITIONS.deliveryCondition.map(d => (
                   <div key={d.id} style={{ fontSize: '0.78rem', marginBottom: 8, paddingBottom: 6, borderBottom: '1px dashed rgba(255,255,255,0.06)' }}>
                     <strong style={{ color: 'var(--text-headline)' }}>[{d.id}] {d.label}</strong>
@@ -1048,7 +1048,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <FileText size={20} color="var(--spotlight)" /> 1. Yêu Cầu Mua Hàng & Vật Tư (Purchase Requisition)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1080,26 +1080,26 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                       }}
                       onClick={() => setSelectedPr(pr)}
                     >
-                      <td style={{ padding: '12px 16px', fontWeight: 800, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>
+                      <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>
                         #{pr.prNumber}
                       </td>
-                      <td style={{ padding: '12px 16px', fontWeight: 700, color: '#fff' }}>
+                      <td style={{ padding: '12px 16px', fontWeight: 600, color: '#fff' }}>
                         {pr.eventTitle}
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Người lập: {pr.createdByName}</div>
                       </td>
                       <td style={{ padding: '12px 16px', color: '#ccc', fontSize: '0.84rem', maxWidth: 280 }}>
                         {pr.reason}
                       </td>
-                      <td style={{ padding: '12px 16px', color: 'var(--limelight)', fontWeight: 700 }}>
+                      <td style={{ padding: '12px 16px', color: 'var(--limelight)', fontWeight: 600 }}>
                         {pr.requiredDate}
                       </td>
-                      <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 800, color: 'var(--limelight)', fontSize: '0.95rem' }}>
+                      <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: 'var(--limelight)', fontSize: '0.95rem' }}>
                         {fmtMoney(pr.totalEstAmount)}
                       </td>
                       <td style={{ padding: '12px 16px', textAlign: 'right' }}>
                         <button 
                           className="btn" 
-                          style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, fontSize: '0.78rem', padding: '6px 14px' }}
+                          style={{ background: '#D97706', color: '#000', fontWeight: 600, fontSize: '0.78rem', padding: '6px 14px' }}
                           onClick={(e) => { e.stopPropagation(); handleCopyPrToRfq(pr); }}
                         >
                           <ArrowRight size={14} style={{ marginRight: 4 }} /> Chép Sang Hỏi Giá (RFQ)
@@ -1113,8 +1113,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
 
             {selectedPr && (
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 18, borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
-                <h4 style={{ margin: '0 0 12px', fontSize: '0.95rem', color: 'var(--spotlight)' }}>
-                  📦 Chi Tiết Hạng Mục Của Yêu Cầu #{selectedPr.prNumber} — {selectedPr.eventTitle}
+                <h4 style={{ margin: '0 0 12px', fontSize: '0.95rem', color: 'var(--spotlight)' }}>Chi Tiết Hạng Mục Của Yêu Cầu #{selectedPr.prNumber} — {selectedPr.eventTitle}
                 </h4>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.82rem' }}>
                   <thead>
@@ -1133,9 +1132,9 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                         <td style={{ padding: '8px 12px', fontFamily: 'var(--font-mono)' }}>{it.itemCode}</td>
                         <td style={{ padding: '8px 12px', color: '#fff', fontWeight: 600 }}>{it.itemName}</td>
                         <td style={{ padding: '8px 12px', textAlign: 'center' }}>{it.unit}</td>
-                        <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 800 }}>{it.quantity}</td>
+                        <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 600 }}>{it.quantity}</td>
                         <td style={{ padding: '8px 12px', textAlign: 'right', color: '#aaa' }}>{fmtMoney(it.estPrice)}</td>
-                        <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--limelight)', fontWeight: 800 }}>{fmtMoney(it.estTotal)}</td>
+                        <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--limelight)', fontWeight: 600 }}>{fmtMoney(it.estTotal)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1154,7 +1153,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Send size={20} color="var(--spotlight)" /> 2. Thư Hỏi Giá & Theo Dõi Phản Hồi (Request for Quotation - RFQ)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1166,7 +1165,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button 
                     className="btn outline" 
-                    style={{ fontSize: '0.8rem', padding: '6px 14px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 700 }}
+                    style={{ fontSize: '0.8rem', padding: '6px 14px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
                     onClick={() => {
                       setPrintModalType('RFQ');
                       setPrintModalData(selectedRfq);
@@ -1182,18 +1181,18 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 18, borderRadius: 12, border: '1px solid var(--border-subtle)', marginBottom: 20 }}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14, fontSize: '0.84rem' }}>
                   <div>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Số Thư Hỏi Giá</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>#{selectedRfq.rfqNumber}</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Số Thư Hỏi Giá</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>#{selectedRfq.rfqNumber}</div>
                     <div style={{ color: '#aaa', marginTop: 2 }}>Từ yêu cầu: <strong>#{selectedRfq.prNumber}</strong></div>
                   </div>
                   <div>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Dự Án / Sự Kiện</div>
-                    <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>{selectedRfq.eventTitle}</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Dự Án / Sự Kiện</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{selectedRfq.eventTitle}</div>
                     <div style={{ color: '#aaa' }}>Người lập: {selectedRfq.createdByName}</div>
                   </div>
                   <div>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Hạn Chót Nộp Báo Giá</div>
-                    <div style={{ fontWeight: 800, color: '#EF4444', display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Hạn Chót Nộp Báo Giá</div>
+                    <div style={{ fontWeight: 600, color: '#EF4444', display: 'flex', alignItems: 'center', gap: 4 }}>
                       <Clock size={14} /> {selectedRfq.deadline}
                     </div>
                   </div>
@@ -1242,19 +1241,19 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                   {selectedRfq?.invitedSuppliers.map((inv) => (
                     <tr key={inv.supplierId} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                       <td style={{ padding: '12px 16px' }}>
-                        <div style={{ fontWeight: 800, color: 'var(--spotlight)' }}>{inv.supplierId}</div>
-                        <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{inv.name}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--spotlight)' }}>{inv.supplierId}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{inv.name}</div>
                       </td>
                       <td style={{ padding: '12px 16px', color: '#ccc' }}>
                         <div>{inv.contact}</div>
-                        <div style={{ color: 'var(--spotlight)', fontSize: '0.8rem' }}>📞 {inv.phone}</div>
+                        <div style={{ color: 'var(--spotlight)', fontSize: '0.8rem' }}>{inv.phone}</div>
                       </td>
                       <td style={{ padding: '12px 16px' }}>
                         {inv.status === 'SUBMITTED' ? (
                           <span className="badge success" style={{ fontSize: '0.72rem' }}>✓ Đã Nộp Báo Giá</span>
                         ) : (
                           <div style={{ display: 'inline-flex', flexDirection: 'column', gap: 4 }}>
-                            <span className="badge warning" style={{ fontSize: '0.72rem' }}>⏳ Chưa Trả Lời (Đã Gửi)</span>
+                            <span className="badge warning" style={{ fontSize: '0.72rem' }}>Chưa Trả Lời (Đã Gửi)</span>
                             <span style={{ fontSize: '0.72rem', color: '#F59E0B' }}>Cần gọi điện nhắc nhở</span>
                           </div>
                         )}
@@ -1285,13 +1284,12 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                             <button 
                               className="btn outline" 
                               style={{ fontSize: '0.76rem', padding: '5px 10px', borderColor: '#F59E0B', color: '#F59E0B' }}
-                              onClick={() => alert(`📞 Đã ghi nhận lịch sử cuộc gọi nhắc NCC: ${inv.name} (SĐT: ${inv.phone})`)}
-                            >
-                              📞 Gọi Nhắc
+                              onClick={() => alert(`Đã ghi nhận lịch sử cuộc gọi nhắc NCC: ${inv.name} (SĐT: ${inv.phone})`)}
+                            >Gọi Nhắc
                             </button>
                             <button 
                               className="btn" 
-                              style={{ background: '#10B981', color: '#fff', fontWeight: 800, fontSize: '0.76rem', padding: '5px 12px' }}
+                              style={{ background: '#10B981', color: '#fff', fontWeight: 600, fontSize: '0.76rem', padding: '5px 12px' }}
                               onClick={() => handleCopyRfqToQuotation(selectedRfq, inv.supplierId)}
                             >
                               <Plus size={13} style={{ marginRight: 4 }} /> Nhập Báo Giá Hộ
@@ -1310,7 +1308,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                 className="btn outline" 
                 style={{ fontSize: '0.8rem' }}
                 onClick={() => {
-                  alert(`⏳ Đã gia hạn thời gian hỏi giá thêm 48 giờ cho RFQ #${selectedRfq.rfqNumber}!`);
+                  alert(`Đã gia hạn thời gian hỏi giá thêm 48 giờ cho RFQ #${selectedRfq.rfqNumber}!`);
                 }}
               >
                 <Clock size={14} style={{ marginRight: 6 }} /> Gia Hạn Thêm 48 Giờ
@@ -1326,7 +1324,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               </button>
               <button 
                 className="btn" 
-                style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, fontSize: '0.82rem', marginLeft: 'auto' }}
+                style={{ background: '#D97706', color: '#000', fontWeight: 600, fontSize: '0.82rem', marginLeft: 'auto' }}
                 onClick={() => setActiveTab('COMPARE')}
               >
                 Chuyển Sang Bảng So Sánh Báo Giá <ArrowRight size={15} style={{ marginLeft: 6 }} />
@@ -1344,7 +1342,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <DollarSign size={20} color="var(--spotlight)" /> 3. Báo Giá Từng Nhà Cung Cấp (Vendor Quotation)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1353,7 +1351,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               </div>
               <button 
                 className="btn" 
-                style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 800, fontSize: '0.82rem' }}
+                style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 600, fontSize: '0.82rem' }}
                 onClick={() => setActiveTab('COMPARE')}
               >
                 Mở Bảng So Sánh Báo Giá Ma Trận <ArrowRight size={14} style={{ marginLeft: 6 }} />
@@ -1379,7 +1377,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                       <div>
                         <span className="badge blue" style={{ fontSize: '0.72rem' }}>#{q.quoteNumber}</span>
-                        <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '1.05rem', marginTop: 4 }}>{q.supplierName}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '1.05rem', marginTop: 4 }}>{q.supplierName}</div>
                       </div>
                       <span className="badge success" style={{ fontSize: '0.7rem' }}>✓ {q.status}</span>
                     </div>
@@ -1405,7 +1403,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                             <td style={{ padding: '6px 8px', color: '#fff' }}>{it.itemName}</td>
                             <td style={{ padding: '6px 8px', textAlign: 'center' }}>{it.quantity}</td>
                             <td style={{ padding: '6px 8px', textAlign: 'right', color: '#aaa' }}>{fmtMoney(it.unitPrice)}</td>
-                            <td style={{ padding: '6px 8px', textAlign: 'right', color: 'var(--limelight)', fontWeight: 700 }}>{fmtMoney(it.subtotal)}</td>
+                            <td style={{ padding: '6px 8px', textAlign: 'right', color: 'var(--limelight)', fontWeight: 600 }}>{fmtMoney(it.subtotal)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1421,7 +1419,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                   <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                       <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Tổng cộng (+VAT 8%):</span>
-                      <span style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--limelight)' }}>{fmtMoney(q.grandTotal)}</span>
+                      <span style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--limelight)' }}>{fmtMoney(q.grandTotal)}</span>
                     </div>
 
                     <button 
@@ -1447,7 +1445,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Layers size={20} color="var(--spotlight)" /> 4. Bảng So Sánh Báo Giá Ma Trận (Quotation Comparison)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1458,7 +1456,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               <div style={{ display: 'flex', gap: 8 }}>
                 <button 
                   className="btn outline" 
-                  style={{ fontSize: '0.8rem', padding: '6px 14px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 700 }}
+                  style={{ fontSize: '0.8rem', padding: '6px 14px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
                   onClick={() => {
                     setPrintModalType('COMPARE');
                     setPrintModalData({ rfq: selectedRfq, quotes: quotationList });
@@ -1475,25 +1473,25 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.02)' }}>
                     <th style={{ padding: '14px 16px', width: '22%', color: 'var(--text-secondary)' }}>Tiêu Chí So Sánh</th>
                     <th style={{ padding: '14px 16px', width: '26%', background: 'rgba(2, 132, 199, 0.05)', borderLeft: '2px solid var(--spotlight)' }}>
-                      <div style={{ fontWeight: 800, color: 'var(--spotlight)', fontSize: '0.95rem' }}>SoundPro Audio & Lighting</div>
+                      <div style={{ fontWeight: 600, color: 'var(--spotlight)', fontSize: '0.95rem' }}>SoundPro Audio & Lighting</div>
                       <div style={{ fontSize: '0.72rem', color: '#aaa' }}>#BG-SP-001 • Đã nộp 22/10</div>
-                      <span className="badge success" style={{ fontSize: '0.68rem', marginTop: 4 }}>⭐ KHUYÊN DÙNG (Tối ưu giá)</span>
+                      <span className="badge success" style={{ fontSize: '0.68rem', marginTop: 4 }}>KHUYÊN DÙNG (Tối ưu giá)</span>
                     </th>
                     <th style={{ padding: '14px 16px', width: '26%', background: 'rgba(255,255,255,0.01)', borderLeft: '1px solid var(--border-subtle)' }}>
-                      <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.95rem' }}>Saigon Stage & Digital LED</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.95rem' }}>Saigon Stage & Digital LED</div>
                       <div style={{ fontSize: '0.72rem', color: '#aaa' }}>#BG-LED-002 • Đã nộp 23/10</div>
                     </th>
                     <th style={{ padding: '14px 16px', width: '26%', background: 'rgba(245, 158, 11, 0.03)', borderLeft: '1px solid var(--border-subtle)' }}>
-                      <div style={{ fontWeight: 800, color: '#aaa', fontSize: '0.95rem' }}>Én Bạc Luxury Decoration</div>
+                      <div style={{ fontWeight: 600, color: '#aaa', fontSize: '0.95rem' }}>Én Bạc Luxury Decoration</div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Chưa có báo giá</div>
-                      <span className="badge warning" style={{ fontSize: '0.68rem', marginTop: 4 }}>⏳ Chưa Trả Lời (Quá Hạn)</span>
+                      <span className="badge warning" style={{ fontSize: '0.68rem', marginTop: 4 }}>Chưa Trả Lời (Quá Hạn)</span>
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td style={{ padding: '12px 16px', fontWeight: 600, color: '#ccc' }}>16 Loa Line Array D&B</td>
-                    <td style={{ padding: '12px 16px', background: 'rgba(2, 132, 199, 0.02)', fontWeight: 700, color: '#fff' }}>
+                    <td style={{ padding: '12px 16px', background: 'rgba(2, 132, 199, 0.02)', fontWeight: 600, color: '#fff' }}>
                       {fmtMoney(120000000)} <span style={{ fontSize: '0.75rem', color: '#aaa' }}>(7.5M/bộ)</span>
                     </td>
                     <td style={{ padding: '12px 16px', color: '#ddd' }}>
@@ -1504,7 +1502,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
 
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td style={{ padding: '12px 16px', fontWeight: 600, color: '#ccc' }}>24 Đèn Moving Beam 230W</td>
-                    <td style={{ padding: '12px 16px', background: 'rgba(2, 132, 199, 0.02)', fontWeight: 700, color: '#fff' }}>
+                    <td style={{ padding: '12px 16px', background: 'rgba(2, 132, 199, 0.02)', fontWeight: 600, color: '#fff' }}>
                       {fmtMoney(43200000)} <span style={{ fontSize: '0.75rem', color: '#aaa' }}>(1.8M/cây)</span>
                     </td>
                     <td style={{ padding: '12px 16px', color: '#ddd' }}>
@@ -1514,11 +1512,11 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                   </tr>
 
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '12px 16px', fontWeight: 700, color: '#fff' }}>Tổng Trước Thuế</td>
-                    <td style={{ padding: '12px 16px', background: 'rgba(2, 132, 199, 0.02)', fontWeight: 800, color: 'var(--spotlight)' }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 600, color: '#fff' }}>Tổng Trước Thuế</td>
+                    <td style={{ padding: '12px 16px', background: 'rgba(2, 132, 199, 0.02)', fontWeight: 600, color: 'var(--spotlight)' }}>
                       {fmtMoney(163200000)}
                     </td>
-                    <td style={{ padding: '12px 16px', fontWeight: 800, color: '#fff' }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 600, color: '#fff' }}>
                       {fmtMoney(174800000)}
                     </td>
                     <td style={{ padding: '12px 16px', color: 'var(--text-muted)', fontStyle: 'italic' }}>—</td>
@@ -1532,12 +1530,12 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                   </tr>
 
                   <tr style={{ borderBottom: '2px solid var(--border-subtle)', background: 'rgba(255,255,255,0.03)' }}>
-                    <td style={{ padding: '14px 16px', fontWeight: 900, color: '#fff', fontSize: '0.95rem' }}>TỔNG GIÁ TRỊ (GRAND TOTAL)</td>
-                    <td style={{ padding: '14px 16px', background: 'rgba(2, 132, 199, 0.08)', fontWeight: 900, color: 'var(--limelight)', fontSize: '1.25rem' }}>
+                    <td style={{ padding: '14px 16px', fontWeight: 600, color: '#fff', fontSize: '0.95rem' }}>Tổng giá trị (Grand total)</td>
+                    <td style={{ padding: '14px 16px', background: 'rgba(2, 132, 199, 0.08)', fontWeight: 600, color: 'var(--limelight)', fontSize: '1.25rem' }}>
                       {fmtMoney(176256000)}
-                      <div style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 700 }}>Tiết kiệm: 12.528.000 ₫</div>
+                      <div style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 600 }}>Tiết kiệm: 12.528.000 ₫</div>
                     </td>
-                    <td style={{ padding: '14px 16px', fontWeight: 900, color: '#fff', fontSize: '1.15rem' }}>
+                    <td style={{ padding: '14px 16px', fontWeight: 600, color: '#fff', fontSize: '1.15rem' }}>
                       {fmtMoney(188784000)}
                     </td>
                     <td style={{ padding: '14px 16px', color: 'var(--text-muted)', fontStyle: 'italic' }}>— Chưa có dữ liệu —</td>
@@ -1546,12 +1544,12 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td style={{ padding: '12px 16px', color: '#aaa' }}>Uy Tín & Đánh Giá NCC</td>
                     <td style={{ padding: '12px 16px', background: 'rgba(2, 132, 199, 0.02)' }}>
-                      <strong style={{ color: '#F59E0B' }}>⭐ 4.8 / 5.0</strong> (Độ tin cậy: 98%)
+                      <strong style={{ color: '#F59E0B' }}>4.8 / 5.0</strong> (Độ tin cậy: 98%)
                     </td>
                     <td style={{ padding: '12px 16px' }}>
-                      <strong style={{ color: '#F59E0B' }}>⭐ 4.4 / 5.0</strong> (Độ tin cậy: 92%)
+                      <strong style={{ color: '#F59E0B' }}>4.4 / 5.0</strong> (Độ tin cậy: 92%)
                     </td>
-                    <td style={{ padding: '12px 16px', color: 'var(--text-muted)' }}>⭐ 4.6 / 5.0 (Độ tin cậy: 90%)</td>
+                    <td style={{ padding: '12px 16px', color: 'var(--text-muted)' }}>4.6 / 5.0 (Độ tin cậy: 90%)</td>
                   </tr>
 
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
@@ -1569,7 +1567,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
 
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td style={{ padding: '12px 16px', color: '#aaa' }}>Điều Kiện Thanh Toán</td>
-                    <td style={{ padding: '12px 16px', background: 'rgba(2, 132, 199, 0.02)', color: 'var(--spotlight)', fontWeight: 700 }}>
+                    <td style={{ padding: '12px 16px', background: 'rgba(2, 132, 199, 0.02)', color: 'var(--spotlight)', fontWeight: 600 }}>
                       Cọc 30% khi ký HĐ, 70% sau nghiệm thu 3 ngày
                     </td>
                     <td style={{ padding: '12px 16px', color: '#aaa' }}>
@@ -1579,11 +1577,11 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                   </tr>
 
                   <tr style={{ background: 'rgba(255,255,255,0.02)' }}>
-                    <td style={{ padding: '14px 16px', fontWeight: 800, color: 'var(--spotlight)' }}>Thao Tác Quyết Định:</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 600, color: 'var(--spotlight)' }}>Thao Tác Quyết Định:</td>
                     <td style={{ padding: '14px 16px', background: 'rgba(2, 132, 199, 0.08)' }}>
                       <button 
                         className="btn" 
-                        style={{ width: '100%', justifyContent: 'center', background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 900, padding: '10px' }}
+                        style={{ width: '100%', justifyContent: 'center', background: '#D97706', color: '#000', fontWeight: 600, padding: '10px' }}
                         onClick={() => handleCreatePoFromComparison(selectedRfq, quotationList[0])}
                       >
                         <CheckCircle2 size={16} style={{ marginRight: 6 }} /> Chọn Phương Án SoundPro (Tạo PO)
@@ -1617,7 +1615,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <ShoppingCart size={20} color="var(--spotlight)" /> 5. Đơn Mua Hàng & Phê Duyệt 2 Cấp (Purchase Order - PO)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1629,7 +1627,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button 
                     className="btn outline" 
-                    style={{ fontSize: '0.8rem', padding: '6px 14px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 700 }}
+                    style={{ fontSize: '0.8rem', padding: '6px 14px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
                     onClick={() => {
                       setPrintModalType('PO');
                       setPrintModalData(selectedPo);
@@ -1640,7 +1638,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                   {selectedPo.status === 'APPROVED' && (
                     <button 
                       className="btn" 
-                      style={{ background: '#10B981', color: '#fff', fontWeight: 800, fontSize: '0.8rem', padding: '6px 14px' }}
+                      style={{ background: '#10B981', color: '#fff', fontWeight: 600, fontSize: '0.8rem', padding: '6px 14px' }}
                       onClick={() => handleCopyPoToGr(selectedPo)}
                     >
                       <Package size={15} style={{ marginRight: 6 }} /> Chép Sang Nhận Hàng (GR)
@@ -1655,23 +1653,23 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: 18, borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, fontSize: '0.84rem', marginBottom: 16 }}>
                     <div>
-                      <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Số Đơn Đặt Hàng PO</div>
-                      <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>#{selectedPo.poNumber}</div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Số Đơn Đặt Hàng PO</div>
+                      <div style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>#{selectedPo.poNumber}</div>
                       <div style={{ color: '#aaa', marginTop: 2 }}>Từ báo giá: <strong>#{selectedPo.quoteNumber}</strong></div>
                     </div>
                     <div>
-                      <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Nhà Cung Cấp Thụ Hưởng</div>
-                      <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>{selectedPo.supplierName}</div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Nhà Cung Cấp Thụ Hưởng</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{selectedPo.supplierName}</div>
                       <div style={{ color: '#aaa' }}>{selectedPo.branchName} • MST: {selectedPo.supplierTaxCode}</div>
                     </div>
                     <div>
-                      <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Dự Án Sự Kiện</div>
-                      <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>{selectedPo.eventTitle}</div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Dự Án Sự Kiện</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{selectedPo.eventTitle}</div>
                       <div style={{ color: '#aaa' }}>Người tạo: {selectedPo.createdByName}</div>
                     </div>
                     <div>
-                      <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Tổng Giá Trị Đơn Hàng</div>
-                      <div style={{ fontSize: '1.3rem', fontWeight: 900, color: 'var(--limelight)' }}>{fmtMoney(selectedPo.grandTotal)}</div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Tổng Giá Trị Đơn Hàng</div>
+                      <div style={{ fontSize: '1.3rem', fontWeight: 600, color: 'var(--limelight)' }}>{fmtMoney(selectedPo.grandTotal)}</div>
                       <div style={{ fontSize: '0.72rem', color: '#10B981' }}>Đã gồm thuế GTGT 8%</div>
                     </div>
                   </div>
@@ -1693,9 +1691,9 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                           <td style={{ padding: '8px 12px', fontFamily: 'var(--font-mono)' }}>{it.itemCode}</td>
                           <td style={{ padding: '8px 12px', color: '#fff', fontWeight: 600 }}>{it.itemName}</td>
                           <td style={{ padding: '8px 12px', textAlign: 'center' }}>{it.unit}</td>
-                          <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 800 }}>{it.quantity}</td>
+                          <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 600 }}>{it.quantity}</td>
                           <td style={{ padding: '8px 12px', textAlign: 'right', color: '#aaa' }}>{fmtMoney(it.unitPrice)}</td>
-                          <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--limelight)', fontWeight: 800 }}>{fmtMoney(it.subtotal)}</td>
+                          <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--limelight)', fontWeight: 600 }}>{fmtMoney(it.subtotal)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1718,7 +1716,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                           {selectedPo.accountantChecked ? (
                             <span className="badge success" style={{ fontSize: '0.7rem' }}>✓ Đạt Dự Toán</span>
                           ) : (
-                            <span className="badge warning" style={{ fontSize: '0.7rem' }}>⏳ Chờ Thẩm Định</span>
+                            <span className="badge warning" style={{ fontSize: '0.7rem' }}>Chờ Thẩm Định</span>
                           )}
                         </div>
                         {selectedPo.accountantChecked ? (
@@ -1733,7 +1731,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                             </p>
                             <button 
                               className="btn" 
-                              style={{ fontSize: '0.78rem', padding: '6px 12px', background: '#10B981', color: '#fff', fontWeight: 800 }}
+                              style={{ fontSize: '0.78rem', padding: '6px 12px', background: '#10B981', color: '#fff', fontWeight: 600 }}
                               onClick={() => handleAccountantCheckBudget(selectedPo)}
                             >
                               <CheckCircle2 size={14} style={{ marginRight: 4 }} /> Xác Nhận Ngân Sách Hợp Lệ
@@ -1748,9 +1746,9 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                           {selectedPo.managerApproved ? (
                             <span className="badge success" style={{ fontSize: '0.7rem' }}>✓ Đã Phê Duyệt</span>
                           ) : (selectedPo.status === 'REJECTED' ? (
-                            <span className="badge error" style={{ fontSize: '0.7rem' }}>❌ Đã Trả Lại</span>
+                            <span className="badge error" style={{ fontSize: '0.7rem' }}>Đã Trả Lại</span>
                           ) : (
-                            <span className="badge warning" style={{ fontSize: '0.7rem' }}>⏳ Chờ Quản Lý Duyệt</span>
+                            <span className="badge warning" style={{ fontSize: '0.7rem' }}>Chờ Quản Lý Duyệt</span>
                           ))}
                         </div>
                         {selectedPo.managerApproved ? (
@@ -1770,7 +1768,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                             <div style={{ display: 'flex', gap: 8 }}>
                               <button 
                                 className="btn" 
-                                style={{ fontSize: '0.78rem', padding: '6px 12px', background: 'var(--spotlight)', color: '#000', fontWeight: 800, flex: 1, justifyContent: 'center' }}
+                                style={{ fontSize: '0.78rem', padding: '6px 12px', background: 'var(--spotlight)', color: '#000', fontWeight: 600, flex: 1, justifyContent: 'center' }}
                                 disabled={!selectedPo.accountantChecked}
                                 onClick={() => handleManagerApprovePo(selectedPo, true)}
                               >
@@ -1807,7 +1805,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Package size={20} color="var(--spotlight)" /> 6. Nhận Hàng & Biên Bản Kiểm Định QC (Goods Receipt - GR)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1818,7 +1816,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               {selectedGr && (
                 <button 
                   className="btn" 
-                  style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, fontSize: '0.8rem' }}
+                  style={{ background: '#D97706', color: '#000', fontWeight: 600, fontSize: '0.8rem' }}
                   onClick={() => handleCopyGrToInvoice(selectedGr)}
                 >
                   <FileText size={15} style={{ marginRight: 6 }} /> Chép Sang Hóa Đơn NCC
@@ -1880,9 +1878,9 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                 <div>
                   <button 
                     className="btn outline" 
-                    style={{ width: '100%', justifyContent: 'center', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 800 }}
+                    style={{ width: '100%', justifyContent: 'center', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
                     onClick={() => {
-                      alert('🔍 Đã tải toàn bộ danh mục vật tư của đơn mua hàng xuống bảng kiểm đếm!');
+                      alert('Đã tải toàn bộ danh mục vật tư của đơn mua hàng xuống bảng kiểm đếm!');
                     }}
                   >
                     <Search size={15} style={{ marginRight: 6 }} /> Tìm & Tải Hạng Mục Xuống
@@ -1894,8 +1892,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
             {selectedGr && (
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 18, borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <h4 style={{ margin: 0, fontSize: '0.95rem', color: 'var(--spotlight)' }}>
-                    📦 Phiếu Nhận Hàng #{selectedGr.grNumber} — Theo Đơn #{selectedGr.poNumber}
+                  <h4 style={{ margin: 0, fontSize: '0.95rem', color: 'var(--spotlight)' }}>Phiếu Nhận Hàng #{selectedGr.grNumber} — Theo Đơn #{selectedGr.poNumber}
                   </h4>
                   <span className="badge success">✓ QC PASS (Đạt Tiêu Chuẩn Nghiệm Thu)</span>
                 </div>
@@ -1922,9 +1919,9 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                         <td style={{ padding: '8px 12px', color: '#fff', fontWeight: 600 }}>{it.itemName}</td>
                         <td style={{ padding: '8px 12px', textAlign: 'center' }}>{it.unit}</td>
                         <td style={{ padding: '8px 12px', textAlign: 'center' }}>{it.orderedQty}</td>
-                        <td style={{ padding: '8px 12px', textAlign: 'center', color: '#10B981', fontWeight: 900 }}>{it.receivedQty}</td>
+                        <td style={{ padding: '8px 12px', textAlign: 'center', color: '#10B981', fontWeight: 600 }}>{it.receivedQty}</td>
                         <td style={{ padding: '8px 12px', textAlign: 'center' }}>
-                          <span className="badge success" style={{ fontSize: '0.7rem' }}>✓ ĐỦ & NGUYÊN SEAL</span>
+                          <span className="badge success" style={{ fontSize: '0.7rem' }}>✓ đủ & nguyên seal</span>
                         </td>
                       </tr>
                     ))}
@@ -1948,7 +1945,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Receipt size={20} color="var(--spotlight)" /> 7. Hóa Đơn Nhà Cung Cấp & Đối Soát 3 Chiều (Vendor Invoice)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1959,7 +1956,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               {selectedInvoice && (
                 <button 
                   className="btn" 
-                  style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, fontSize: '0.8rem' }}
+                  style={{ background: '#D97706', color: '#000', fontWeight: 600, fontSize: '0.8rem' }}
                   onClick={() => handleCopyInvoiceToPayReq(selectedInvoice)}
                 >
                   <CreditCard size={15} style={{ marginRight: 6 }} /> Chép Sang Đề Nghị Thanh Toán
@@ -1991,12 +1988,12 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                       }}
                       onClick={() => setSelectedInvoice(inv)}
                     >
-                      <td style={{ padding: '12px 16px', fontWeight: 800, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>
+                      <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>
                         #{inv.invNumber}
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Mẫu: {inv.templateCode}</div>
                       </td>
                       <td style={{ padding: '12px 16px' }}>
-                        <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{inv.supplierName}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{inv.supplierName}</div>
                         <div style={{ fontSize: '0.75rem', color: '#aaa' }}>MST: {inv.supplierTaxCode}</div>
                       </td>
                       <td style={{ padding: '12px 16px', fontSize: '0.8rem' }}>
@@ -2006,17 +2003,17 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                       <td style={{ padding: '12px 16px', color: '#ccc' }}>
                         {inv.invoiceDate}
                       </td>
-                      <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 900, color: 'var(--limelight)', fontSize: '1rem' }}>
+                      <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: 'var(--limelight)', fontSize: '1rem' }}>
                         {fmtMoney(inv.totalAmount)}
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>VAT 8%: {fmtMoney(inv.vatAmount)}</div>
                       </td>
                       <td style={{ padding: '12px 16px' }}>
-                        <span className="badge success" style={{ fontSize: '0.72rem' }}>✓ ĐỐI SOÁT 3 CHIỀU KHỚP</span>
+                        <span className="badge success" style={{ fontSize: '0.72rem' }}>✓ đối soát 3 chiều khớp</span>
                       </td>
                       <td style={{ padding: '12px 16px', textAlign: 'right' }}>
                         <button 
                           className="btn" 
-                          style={{ fontSize: '0.75rem', padding: '6px 12px', background: '#10B981', color: '#fff', fontWeight: 800 }}
+                          style={{ fontSize: '0.75rem', padding: '6px 12px', background: '#10B981', color: '#fff', fontWeight: 600 }}
                           onClick={(e) => { e.stopPropagation(); handleCopyInvoiceToPayReq(inv); }}
                         >
                           <CreditCard size={13} style={{ marginRight: 4 }} /> Lập ĐNTT
@@ -2039,7 +2036,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Wallet size={20} color="var(--spotlight)" /> 8. Đề Nghị Thanh Toán & Lệnh Chi (Payment Request)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -2050,7 +2047,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               {selectedPayReq && (
                 <button 
                   className="btn outline" 
-                  style={{ fontSize: '0.8rem', padding: '6px 14px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 700 }}
+                  style={{ fontSize: '0.8rem', padding: '6px 14px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
                   onClick={() => {
                     setPrintModalType('PAYMENT');
                     setPrintModalData(selectedPayReq);
@@ -2065,23 +2062,23 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 18, borderRadius: 12, border: '1px solid var(--border-subtle)', marginBottom: 20 }}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, fontSize: '0.84rem', marginBottom: 16 }}>
                   <div>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Số Đề Nghị Thanh Toán</div>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>#{selectedPayReq.payReqNumber}</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Số Đề Nghị Thanh Toán</div>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'var(--font-mono)' }}>#{selectedPayReq.payReqNumber}</div>
                     <div style={{ color: '#aaa', marginTop: 2 }}>Từ HĐ: <strong>#{selectedPayReq.invNumber}</strong></div>
                   </div>
                   <div>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Đơn Vị Thụ Hưởng (NCC)</div>
-                    <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>{selectedPayReq.supplierName}</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Đơn Vị Thụ Hưởng (NCC)</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{selectedPayReq.supplierName}</div>
                     <div style={{ color: 'var(--spotlight)', fontSize: '0.8rem' }}>{selectedPayReq.bankAccount}</div>
                   </div>
                   <div>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Số Tiền Đề Nghị Chi</div>
-                    <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--limelight)' }}>{fmtMoney(selectedPayReq.requestAmount)}</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Số Tiền Đề Nghị Chi</div>
+                    <div style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--limelight)' }}>{fmtMoney(selectedPayReq.requestAmount)}</div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{selectedPayReq.installmentType}</div>
                   </div>
                   <div>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Công Nợ Còn Lại</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#F59E0B' }}>{fmtMoney(selectedPayReq.remainingDebt)}</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'none' }}>Công Nợ Còn Lại</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 600, color: '#F59E0B' }}>{fmtMoney(selectedPayReq.remainingDebt)}</div>
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Tổng HĐ: {fmtMoney(selectedPayReq.totalInvoiceAmount)}</div>
                   </div>
                 </div>
@@ -2099,7 +2096,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                         {selectedPayReq.managerApproved ? (
                           <span className="badge success" style={{ fontSize: '0.7rem' }}>✓ Đã Duyệt Lệnh Chi</span>
                         ) : (
-                          <span className="badge warning" style={{ fontSize: '0.7rem' }}>⏳ Chờ Quản Lý Duyệt</span>
+                          <span className="badge warning" style={{ fontSize: '0.7rem' }}>Chờ Quản Lý Duyệt</span>
                         )}
                       </div>
                       {selectedPayReq.managerApproved ? (
@@ -2115,7 +2112,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                           <div style={{ display: 'flex', gap: 8 }}>
                             <button 
                               className="btn" 
-                              style={{ fontSize: '0.78rem', padding: '6px 14px', background: 'var(--spotlight)', color: '#000', fontWeight: 800 }}
+                              style={{ fontSize: '0.78rem', padding: '6px 14px', background: 'var(--spotlight)', color: '#000', fontWeight: 600 }}
                               onClick={() => handleManagerApprovePayReq(selectedPayReq, true)}
                             >
                               <CheckCircle2 size={14} style={{ marginRight: 4 }} /> Phê Duyệt Lệnh Chi
@@ -2136,9 +2133,9 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                         <strong style={{ fontSize: '0.82rem', color: 'var(--text-headline)' }}>2. Kế Toán Thực Hiện Lệnh Chi</strong>
                         {selectedPayReq.status === 'PAID' ? (
-                          <span className="badge success" style={{ fontSize: '0.7rem' }}>✓ ĐÃ CHI TIỀN (PAID)</span>
+                          <span className="badge success" style={{ fontSize: '0.7rem' }}>✓ đã chi tiền (Paid)</span>
                         ) : (
-                          <span className="badge warning" style={{ fontSize: '0.7rem' }}>⏳ Chờ Quản Lý Duyệt Xong</span>
+                          <span className="badge warning" style={{ fontSize: '0.7rem' }}>Chờ Quản Lý Duyệt Xong</span>
                         )}
                       </div>
                       {selectedPayReq.status === 'PAID' ? (
@@ -2153,7 +2150,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                           </p>
                           <button 
                             className="btn" 
-                            style={{ fontSize: '0.78rem', padding: '6px 14px', background: '#10B981', color: '#fff', fontWeight: 800 }}
+                            style={{ fontSize: '0.78rem', padding: '6px 14px', background: '#10B981', color: '#fff', fontWeight: 600 }}
                             disabled={!selectedPayReq.managerApproved}
                             onClick={() => handleAccountantExecutePay(selectedPayReq)}
                           >
@@ -2176,8 +2173,8 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
       {showSupplierModal && (
         <div className="modal-overlay" onClick={() => setShowSupplierModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 620, maxHeight: '90vh', overflowY: 'auto' }}>
-            <h3 style={{ margin: '0 0 16px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 900 }}>
-              {editingSupplier ? '📝 Cập Nhật Hồ Sơ Nhà Cung Cấp' : '➕ Thêm Nhà Cung Cấp Vào Danh Mục (Master Data)'}
+            <h3 style={{ margin: '0 0 16px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 600 }}>
+              {editingSupplier ? 'Cập Nhật Hồ Sơ Nhà Cung Cấp' : '➕ Thêm Nhà Cung Cấp Vào Danh Mục (Master Data)'}
             </h3>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
@@ -2304,7 +2301,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
             <div style={{ display: 'flex', gap: 10 }}>
               <button 
                 className="btn" 
-                style={{ flex: 1, justifyContent: 'center', background: 'var(--spotlight)', color: '#000', fontWeight: 800 }}
+                style={{ flex: 1, justifyContent: 'center', background: 'var(--spotlight)', color: '#000', fontWeight: 600 }}
                 onClick={() => {
                   if (!supplierFormData.name || !supplierFormData.companyName) {
                     alert('Vui lòng nhập đầy đủ tên nhà cung cấp!');
@@ -2312,7 +2309,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                   }
                   if (editingSupplier) {
                     setSuppliers(suppliers.map(s => s.id === editingSupplier.id ? { ...s, ...supplierFormData } : s));
-                    alert('✅ Đã cập nhật thành công nhà cung cấp!');
+                    alert('Đã cập nhật thành công nhà cung cấp!');
                   } else {
                     const newSup = {
                       id: generateSeqId('NCC'),
@@ -2321,7 +2318,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                       ...supplierFormData
                     };
                     setSuppliers([...suppliers, newSup]);
-                    alert('✅ Đã thêm nhà cung cấp mới vào danh mục Master Data!');
+                    alert('Đã thêm nhà cung cấp mới vào danh mục Master Data!');
                   }
                   setShowSupplierModal(false);
                 }}
@@ -2349,13 +2346,13 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #000', paddingBottom: 14, marginBottom: 20 }}>
               <div>
-                <div style={{ fontWeight: 900, fontSize: '13px', textTransform: 'uppercase' }}>CÔNG TY CỔ PHẦN CÔNG NGHỆ LUMINA EMS</div>
+                <div style={{ fontWeight: 600, fontSize: '13px', textTransform: 'none' }}>Công ty cổ phần công nghệ lumina EMS</div>
                 <div style={{ fontSize: '11px', color: '#333' }}>Ban Tổ Chức Sự Kiện & Quản Lý Mua Sắm</div>
                 <div style={{ fontSize: '10px', color: '#555' }}>Số: {printModalType === 'RFQ' ? printModalData?.rfqNumber : (printModalType === 'PO' ? printModalData?.poNumber : 'DNTT-2026-88')} / LMN-P2P</div>
               </div>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontWeight: 900, fontSize: '12px', textTransform: 'uppercase' }}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
-                <div style={{ fontSize: '11px', fontWeight: 'bold' }}>Độc lập – Tự do – Hạnh phúc</div>
+                <div style={{ fontWeight: 600, fontSize: '12px', textTransform: 'none' }}>Cộng hòa xã hội chủ nghĩa việt nam</div>
+                <div style={{ fontSize: '11px', fontWeight: 600 }}>Độc lập – Tự do – Hạnh phúc</div>
                 <div style={{ fontSize: '11px', margin: '2px 0' }}>──────────</div>
                 <div style={{ fontSize: '10px', fontStyle: 'italic', color: '#444' }}>TP. Hồ Chí Minh, ngày 25 tháng 10 năm 2026</div>
               </div>
@@ -2364,7 +2361,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
             {printModalType === 'RFQ' && (
               <>
                 <div style={{ textAlign: 'center', marginBottom: 20 }}>
-                  <h2 style={{ margin: '0 0 6px', fontSize: '18px', fontWeight: 900, textTransform: 'uppercase', color: '#b91c1c' }}>
+                  <h2 style={{ margin: '0 0 6px', fontSize: '18px', fontWeight: 600, textTransform: 'none', color: '#b91c1c' }}>
                     THƯ MỜI CHÀO GIÁ CẠNH TRANH (RFQ)
                   </h2>
                   <div style={{ fontSize: '12px', fontStyle: 'italic' }}>
@@ -2390,9 +2387,9 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                     {(printModalData?.items || []).map((it, idx) => (
                       <tr key={idx} style={{ borderBottom: '1px solid #ccc' }}>
                         <td style={{ padding: '6px 8px', borderRight: '1px solid #000', textAlign: 'center' }}>{idx + 1}</td>
-                        <td style={{ padding: '6px 8px', borderRight: '1px solid #000', fontWeight: 'bold' }}>{it.itemName}</td>
+                        <td style={{ padding: '6px 8px', borderRight: '1px solid #000', fontWeight: 600 }}>{it.itemName}</td>
                         <td style={{ padding: '6px 8px', borderRight: '1px solid #000', textAlign: 'center' }}>{it.unit}</td>
-                        <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 'bold' }}>{it.quantity}</td>
+                        <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>{it.quantity}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -2409,7 +2406,7 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
             {printModalType === 'PO' && (
               <>
                 <div style={{ textAlign: 'center', marginBottom: 20 }}>
-                  <h2 style={{ margin: '0 0 6px', fontSize: '18px', fontWeight: 900, textTransform: 'uppercase', color: '#1e3a8a' }}>
+                  <h2 style={{ margin: '0 0 6px', fontSize: '18px', fontWeight: 600, textTransform: 'none', color: '#1e3a8a' }}>
                     ĐƠN ĐẶT HÀNG MUA SẮM (PURCHASE ORDER)
                   </h2>
                   <div style={{ fontSize: '12px', fontStyle: 'italic' }}>
@@ -2419,13 +2416,13 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, fontSize: '11px', lineHeight: 1.6, marginBottom: 16 }}>
                   <div>
-                    <div style={{ fontWeight: 'bold', textTransform: 'uppercase' }}>Bên Mua (Lumina EMS):</div>
+                    <div style={{ fontWeight: 600, textTransform: 'none' }}>Bên Mua (Lumina EMS):</div>
                     <div>Công ty Cổ phần Công nghệ Lumina EMS</div>
-                    <div>MST: 0317898989 • ĐT: 028.3888.9999</div>
+                    <div>MST: 0317898989 • đt: 028.3888.9999</div>
                     <div>Đại diện: Lê Hoàng Nam (General Manager)</div>
                   </div>
                   <div>
-                    <div style={{ fontWeight: 'bold', textTransform: 'uppercase' }}>Bên Bán (Nhà Cung Cấp):</div>
+                    <div style={{ fontWeight: 600, textTransform: 'none' }}>Bên Bán (Nhà Cung Cấp):</div>
                     <div>{printModalData?.supplierName}</div>
                     <div>MST: {printModalData?.supplierTaxCode}</div>
                     <div>Địa chỉ: {printModalData?.supplierAddress}</div>
@@ -2446,14 +2443,14 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
                     {(printModalData?.items || []).map((it, idx) => (
                       <tr key={idx} style={{ borderBottom: '1px solid #ccc' }}>
                         <td style={{ padding: '6px 8px', borderRight: '1px solid #000', textAlign: 'center' }}>{idx + 1}</td>
-                        <td style={{ padding: '6px 8px', borderRight: '1px solid #000', fontWeight: 'bold' }}>{it.itemName}</td>
+                        <td style={{ padding: '6px 8px', borderRight: '1px solid #000', fontWeight: 600 }}>{it.itemName}</td>
                         <td style={{ padding: '6px 8px', borderRight: '1px solid #000', textAlign: 'center' }}>{it.quantity}</td>
                         <td style={{ padding: '6px 8px', borderRight: '1px solid #000', textAlign: 'right' }}>{fmtMoney(it.unitPrice)}</td>
-                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 'bold' }}>{fmtMoney(it.subtotal)}</td>
+                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>{fmtMoney(it.subtotal)}</td>
                       </tr>
                     ))}
-                    <tr style={{ fontWeight: 'bold', background: '#f9fafb' }}>
-                      <td colSpan={4} style={{ padding: '6px 8px', textAlign: 'right', borderRight: '1px solid #000' }}>TỔNG CỘNG ĐÃ GỒM VAT 8%:</td>
+                    <tr style={{ fontWeight: 600, background: '#f9fafb' }}>
+                      <td colSpan={4} style={{ padding: '6px 8px', textAlign: 'right', borderRight: '1px solid #000' }}>Tổng cộng đã gồm VAT 8%:</td>
                       <td style={{ padding: '6px 8px', textAlign: 'right', color: '#b91c1c', fontSize: '12px' }}>{fmtMoney(printModalData?.grandTotal)}</td>
                     </tr>
                   </tbody>
@@ -2463,13 +2460,13 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 24, paddingTop: 10 }}>
               <div style={{ textAlign: 'center', width: '45%' }}>
-                <div style={{ fontWeight: 'bold', fontSize: '12px', textTransform: 'uppercase' }}>ĐẠI DIỆN BÊN BÁN (NCC)</div>
+                <div style={{ fontWeight: 600, fontSize: '12px', textTransform: 'none' }}>Đại diện bên bán (Ncc)</div>
                 <div style={{ fontSize: '10px', fontStyle: 'italic', marginBottom: 40 }}>(Ký, ghi rõ họ tên và đóng dấu)</div>
-                <div style={{ fontWeight: 'bold', fontSize: '11px' }}>{printModalData?.contactPerson || 'Đại diện Nhà Cung Cấp'}</div>
+                <div style={{ fontWeight: 600, fontSize: '11px' }}>{printModalData?.contactPerson || 'Đại diện Nhà Cung Cấp'}</div>
               </div>
 
               <div style={{ textAlign: 'center', width: '45%' }}>
-                <div style={{ fontWeight: 'bold', fontSize: '12px', textTransform: 'uppercase' }}>ĐẠI DIỆN BÊN MUA (LUMINA EMS)</div>
+                <div style={{ fontWeight: 600, fontSize: '12px', textTransform: 'none' }}>Đại diện bên mua (Lumina EMS)</div>
                 <div style={{ fontSize: '10px', fontStyle: 'italic', marginBottom: 10 }}>(Đã thẩm định ngân sách & ký số)</div>
                 <CorporateRedSealMini />
               </div>
@@ -2478,10 +2475,9 @@ export default function ProcurementWorkflow({ role = 'ADMIN', mode, currentUser 
             <div style={{ marginTop: 24, textAlign: 'center', borderTop: '1px solid #eee', paddingTop: 16 }}>
               <button 
                 className="btn" 
-                style={{ background: '#000', color: '#fff', fontWeight: 'bold', padding: '8px 24px' }}
+                style={{ background: '#000', color: '#fff', fontWeight: 600, padding: '8px 24px' }}
                 onClick={() => window.print()}
-              >
-                🖨️ Xuất Lệnh In Ra Giấy / Lưu File PDF
+              >Xuất Lệnh In Ra Giấy / Lưu File PDF
               </button>
               <button 
                 className="btn outline" 

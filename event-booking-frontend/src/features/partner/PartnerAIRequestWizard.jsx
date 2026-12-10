@@ -1,11 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { 
-  Sparkles, Send, CheckCircle2, MapPin, DollarSign, Calendar, Users, 
-  HelpCircle, ArrowRight, RefreshCw, Layers, CheckSquare, Building, AlertCircle,
-  PieChart, Compass, Info, Zap, Lock, Unlock, Edit3, X, Sliders, Check, Clock,
-  Ticket, AlertTriangle, ShieldAlert, ShieldCheck, Flame, Radio, Wrench, Music, Volume2,
-  CreditCard, Wallet
-} from 'lucide-react';
+import { Cpu, Send, CheckCircle2, MapPin, DollarSign, Calendar, Users, HelpCircle, ArrowRight, RefreshCw, Layers, CheckSquare, Building, AlertCircle, PieChart, Compass, Info, Zap, Lock, Unlock, Edit3, X, Sliders, Check, Clock, Ticket, AlertTriangle, ShieldAlert, ShieldCheck, Flame, Radio, Wrench, Music, Volume2, CreditCard, Wallet } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import { savePartnerRFPEvent, getPartnerStorageKey } from './partnerDataService';
 import { 
@@ -55,10 +49,10 @@ export function ProposalStatusStepper({ currentStatus = 'SUBMITTED' }) {
   return (
     <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)', borderRadius: 14, padding: '18px 20px', margin: '20px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--spotlight)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--spotlight)', textTransform: 'none', letterSpacing: '0.04em' }}>
           Tiến Trình Xử Lý Hồ Sơ Nhạc Hội (State Machine)
         </span>
-        <span className={`badge ${currentStatus === 'SUBMITTED' ? 'warning' : currentStatus === 'UNDER_REVIEW' ? 'info' : currentStatus === 'QUOTED' ? 'spotlight' : currentStatus === 'ACCEPTED' ? 'success' : 'outline'}`} style={{ fontWeight: 800 }}>
+        <span className={`badge ${currentStatus === 'SUBMITTED' ? 'warning' : currentStatus === 'UNDER_REVIEW' ? 'info' : currentStatus === 'QUOTED' ? 'spotlight' : currentStatus === 'ACCEPTED' ? 'success' : 'outline'}`} style={{ fontWeight: 600 }}>
           Trạng thái: {currentStatus}
         </span>
       </div>
@@ -80,7 +74,7 @@ export function ProposalStatusStepper({ currentStatus = 'SUBMITTED' }) {
                 padding: '10px 12px',
                 borderRadius: 10,
                 background: isCurrent 
-                  ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(16, 185, 129, 0.08))' 
+                  ? 'var(--raised)' 
                   : isDone 
                   ? 'rgba(16, 185, 129, 0.08)' 
                   : 'rgba(255,255,255,0.015)',
@@ -91,7 +85,7 @@ export function ProposalStatusStepper({ currentStatus = 'SUBMITTED' }) {
                   : '1px dashed rgba(255,255,255,0.1)',
                 opacity: isFuture ? 0.38 : 1,
                 filter: isFuture ? 'grayscale(0.6)' : 'none',
-                transition: 'all 0.3s ease'
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -103,19 +97,19 @@ export function ProposalStatusStepper({ currentStatus = 'SUBMITTED' }) {
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: '0.75rem',
-                  fontWeight: 900,
+                  fontWeight: 600,
                   background: isDone ? '#10B981' : isCurrent ? 'var(--spotlight)' : 'rgba(255,255,255,0.1)',
                   color: (isDone || isCurrent) ? '#000' : '#888',
                   flexShrink: 0
                 }}>
                   {isDone ? '✓' : stepNum}
                 </div>
-                <span style={{ fontSize: '0.8rem', fontWeight: 800, color: isCurrent ? 'var(--spotlight)' : isDone ? '#10B981' : '#888' }}>
+                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: isCurrent ? 'var(--spotlight)' : isDone ? '#10B981' : '#888' }}>
                   {st.label}
                 </span>
               </div>
               <div style={{ fontSize: '0.72rem', color: isFuture ? '#666' : 'var(--text-secondary)', paddingLeft: 30 }}>
-                {isCurrent ? '⚡ Đang xử lý' : isDone ? '✓ Đã hoàn tất' : `⏳ ${st.sub}`}
+                {isCurrent ? 'Đang xử lý' : isDone ? '✓ Đã hoàn tất' : `${st.sub}`}
               </div>
             </div>
           );
@@ -148,11 +142,11 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
     const defaultData = {
       title: 'SpaceSpeakers Live Concert 2026 - TP.HCM',
       eventType: 'CONCERT', // MUSIC_FESTIVAL | CONCERT | LIVESHOW | FAN_MEETING | TICKETING_OTHER
-      guestCount: 3000,     // Tổng số vé dự kiến phát hành
+      guestCount: 3000, // Tổng số vé dự kiến phát hành
       desiredCapacity: 3500, // Sức chứa mong muốn của địa điểm
       timeSlot: 'Tối biểu diễn (19:30 - 22:30)',
       expectedDate: '2026-11-28',
-      budget: 350000000,    // Ngân sách dự kiến chuẩn bị
+      budget: 350000000, // Ngân sách dự kiến chuẩn bị
       location: 'Quận 7',
       specificVenue: 'Trung Tâm Hội Chợ & Triển Lãm Sài Gòn (SECC Phú Mỹ Hưng)',
       
@@ -336,8 +330,8 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
     const targetDateObj = new Date(targetDate);
 
     const level1_critical = []; // Cùng địa điểm, cùng ngày -> CHẶN
-    const level2_warning = [];  // Cùng ngày, khác địa điểm -> CẢNH BÁO
-    const level3_notice = [];   // Cùng địa điểm, ngày liền kề (cách 1 ngày) -> LƯU Ý
+    const level2_warning = []; // Cùng ngày, khác địa điểm -> CẢNH BÁO
+    const level3_notice = []; // Cùng địa điểm, ngày liền kề (cách 1 ngày) -> LƯU Ý
 
     // Tập hợp lọc không trùng lặp
     const seenEventKeys = new Set();
@@ -525,22 +519,22 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
   // Gửi RFP lên hệ thống
   const handleSubmitRFP = async () => {
     if (conflictAnalysis.hasCritical) {
-      alert(`❌ KHÔNG THỂ GỬI: Phát hiện xung đột lịch nghiêm trọng (CÙNG ĐỊA ĐIỂM & CÙNG NGÀY). Vui lòng chọn địa điểm hoặc ngày khác!`);
+      alert(`KHÔNG THỂ GỬI: Phát hiện xung đột lịch nghiêm trọng (CÙNG ĐỊA ĐIỂM & CÙNG NGÀY). Vui lòng chọn địa điểm hoặc ngày khác!`);
       return;
     }
 
     if (!formData.expectedDate) {
-      alert('⚠️ Vui lòng chọn Ngày tổ chức đêm nhạc!');
+      alert('Vui lòng chọn Ngày tổ chức đêm nhạc!');
       return;
     }
 
     if (formData.expectedDate < todayVN) {
-      alert(`❌ LỖI NGÀY QUÁ KHỨ: Ngày bạn chọn (${formData.expectedDate}) đã ở trong quá khứ! Hôm nay là ${todayVN}. Vui lòng chọn ngày hợp lệ.`);
+      alert(`LỖI NGÀY QUÁ KHỨ: Ngày bạn chọn (${formData.expectedDate}) đã ở trong quá khứ! Hôm nay là ${todayVN}. Vui lòng chọn ngày hợp lệ.`);
       return;
     }
 
     if (ticketingEconomics.capacityExceeded) {
-      alert(`⚠️ CẢNH BÁO GIAN LẬN / QUÁ TẢI: Tổng số vé phát hành (${ticketingEconomics.totalTickets.toLocaleString('vi-VN')} vé) vượt quá sức chứa mong muốn của địa điểm (${ticketingEconomics.totalCapacity.toLocaleString('vi-VN')} chỗ)! Vui lòng điều chỉnh.`);
+      alert(`CẢNH BÁO GIAN LẬN / QUÁ TẢI: Tổng số vé phát hành (${ticketingEconomics.totalTickets.toLocaleString('vi-VN')} vé) vượt quá sức chứa mong muốn của địa điểm (${ticketingEconomics.totalCapacity.toLocaleString('vi-VN')} chỗ)! Vui lòng điều chỉnh.`);
       return;
     }
 
@@ -711,7 +705,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           PREMIUM: {
             name: 'Phương Án 3: Đại Nhạc Hội Mega Concert',
             tag: 'Đẳng cấp Tour quốc tế đỉnh cao',
-            color: '#A855F7',
+            color: '#64748B',
             total: premiumTotal,
             diff: premiumTotal - (Number(formData.budget) || 350000000),
             summary: `Full Concert Rig 24 tops + tháp Delay Tower, Màn LED cong P2.5 84m² visual 3D mapping, 4 Laser 30W, 2 máy phát 500kVA hòa đồng bộ.`,
@@ -734,7 +728,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
       setIsSubmitted(true);
     } catch (e) {
       console.error('Lỗi khi gửi RFP:', e);
-      alert(`⚠️ Không thể gửi yêu cầu: ${e.message}`);
+      alert(`Không thể gửi yêu cầu: ${e.message}`);
     }
   };
 
@@ -742,11 +736,11 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
   if (isSubmitted) {
     return (
       <div className="curtain-reveal" style={{ maxWidth: 880, margin: '0 auto', padding: '30px 20px' }}>
-        <div className="panel" style={{ padding: '36px 32px', textAlign: 'center', background: 'radial-gradient(ellipse at 50% 0%, rgba(16, 185, 129, 0.15) 0%, rgba(11, 15, 25, 0.98) 75%)', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: 20 }}>
+        <div className="panel" style={{ padding: '36px 32px', textAlign: 'center', background: 'var(--raised)', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: 20 }}>
           <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'rgba(16,185,129,0.15)', border: '2px solid #10B981', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
             <CheckCircle2 size={40} color="#10B981" />
           </div>
-          <h2 style={{ fontSize: '1.7rem', fontWeight: 900, color: '#fff', marginBottom: 8 }}>
+          <h2 style={{ fontSize: '1.7rem', fontWeight: 600, color: '#fff', marginBottom: 8 }}>
             Hồ Sơ Yêu Cầu Nhạc Hội Đã Được Tiếp Nhận!
           </h2>
           <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, fontSize: '0.92rem', maxWidth: 640, margin: '0 auto 16px' }}>
@@ -757,20 +751,20 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           <ProposalStatusStepper currentStatus="SUBMITTED" />
 
           <div style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 12, padding: 18, textAlign: 'left', margin: '18px 0', border: '1px solid var(--border-subtle)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, fontSize: '0.85rem' }}>
-            <div>🎵 Sự kiện: <strong style={{ color: '#fff' }}>{formData.title}</strong></div>
-            <div>📅 Ngày diễn: <strong style={{ color: 'var(--spotlight)' }}>{formData.expectedDate} {lunarDetails ? `(${lunarDetails.formattedLunar})` : ''}</strong></div>
-            <div>🎟️ Quy mô vé: <strong style={{ color: '#fff' }}>{formData.guestCount.toLocaleString('vi-VN')} vé (Sức chứa: {formData.desiredCapacity.toLocaleString('vi-VN')} chỗ)</strong></div>
-            <div>💰 Doanh thu dự kiến: <strong style={{ color: '#10B981' }}>{ticketingEconomics.expectedGrossRevenue.toLocaleString('vi-VN')} ₫</strong></div>
-            <div>🎯 Điểm hòa vốn: <strong style={{ color: '#F59E0B' }}>{ticketingEconomics.breakEvenTickets.toLocaleString('vi-VN')} vé ({ticketingEconomics.breakEvenRate}%)</strong></div>
-            <div>⚙️ Chi phí kỹ thuật: <strong style={{ color: 'var(--daylight)' }}>{technicalCosts.total.toLocaleString('vi-VN')} ₫</strong></div>
-            <div>📍 Địa điểm: <strong style={{ color: '#fff' }}>{formData.specificVenue || formData.location}</strong></div>
-            <div>👤 Đại diện: <strong style={{ color: '#fff' }}>{formData.contactPersonName} • {formData.companyName} ({formData.contactPhone})</strong></div>
+            <div>Sự kiện: <strong style={{ color: '#fff' }}>{formData.title}</strong></div>
+            <div>Ngày diễn: <strong style={{ color: 'var(--spotlight)' }}>{formData.expectedDate} {lunarDetails ? `(${lunarDetails.formattedLunar})` : ''}</strong></div>
+            <div>Quy mô vé: <strong style={{ color: '#fff' }}>{formData.guestCount.toLocaleString('vi-VN')} vé (Sức chứa: {formData.desiredCapacity.toLocaleString('vi-VN')} chỗ)</strong></div>
+            <div>Doanh thu dự kiến: <strong style={{ color: '#10B981' }}>{ticketingEconomics.expectedGrossRevenue.toLocaleString('vi-VN')} ₫</strong></div>
+            <div>Điểm hòa vốn: <strong style={{ color: '#F59E0B' }}>{ticketingEconomics.breakEvenTickets.toLocaleString('vi-VN')} vé ({ticketingEconomics.breakEvenRate}%)</strong></div>
+            <div>Chi phí kỹ thuật: <strong style={{ color: 'var(--daylight)' }}>{technicalCosts.total.toLocaleString('vi-VN')} ₫</strong></div>
+            <div>Địa điểm: <strong style={{ color: '#fff' }}>{formData.specificVenue || formData.location}</strong></div>
+            <div>Đại diện: <strong style={{ color: '#fff' }}>{formData.contactPersonName} • {formData.companyName} ({formData.contactPhone})</strong></div>
           </div>
 
           <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap', marginTop: 24 }}>
             <button 
               className="btn" 
-              style={{ padding: '12px 28px', fontWeight: 800, background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000' }}
+              style={{ padding: '12px 28px', fontWeight: 600, background: '#D97706', color: '#000' }}
               onClick={() => onNavigate('quotations')}
             >
               Xem 3 Phương Án Báo Giá Ngay <ArrowRight size={16} style={{ marginLeft: 6 }} />
@@ -794,7 +788,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
             <Music size={16} /> Lumina Ticketing & Concert RFP Engine
           </div>
           <h2 className="page-title" style={{ margin: 0 }}>
@@ -820,12 +814,11 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           ═══════════════════════════════════════════════════════════════ */}
       <div className="panel" style={{ padding: '24px', borderRadius: 16, border: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.02)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 12 }}>
-          <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
             <Layers size={18} color="var(--spotlight)" /> 1. Biểu Mẫu Thông Số Kỹ Thuật &amp; Bán Vé (Điền Trực Tiếp)
           </h3>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 700 }}>
-              💾 Tự động lưu bản nháp khi điền
+            <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 600 }}>Tự động lưu bản nháp khi điền
             </span>
             <button
               type="button"
@@ -833,8 +826,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
               style={{ cursor: 'pointer', padding: '4px 8px', fontSize: '0.72rem', borderColor: 'rgba(255,255,255,0.2)', color: '#aaa' }}
               onClick={handleResetFormDraft}
               title="Đặt lại form về dữ liệu ban đầu"
-            >
-              🔄 Đặt lại form
+            >Đặt lại form
             </button>
           </div>
         </div>
@@ -844,7 +836,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           {/* Tên sự kiện & Loại hình */}
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 14 }}>
             <div>
-              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 600, display: 'block', marginBottom: 6 }}>
                 Tên Sự Kiện / Đêm Nhạc *
               </label>
               <input 
@@ -856,7 +848,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 600, display: 'block', marginBottom: 6 }}>
                 Loại Hình Sự Kiện *
               </label>
               <select 
@@ -885,7 +877,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           {/* Quy mô vé, Sức chứa mong muốn, Khung giờ & Ngày tổ chức */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
             <div>
-              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 600, display: 'block', marginBottom: 6 }}>
                 Tổng Số Vé Phát Hành *
               </label>
               <input 
@@ -902,7 +894,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 600, display: 'block', marginBottom: 6 }}>
                 Sức Chứa Địa Điểm Mong Muốn *
               </label>
               <input 
@@ -916,7 +908,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 600, display: 'block', marginBottom: 6 }}>
                 Khung Giờ Sự Kiện *
               </label>
               <input 
@@ -928,7 +920,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 600, display: 'block', marginBottom: 6 }}>
                 Ngày Tổ Chức *
               </label>
               <input 
@@ -939,8 +931,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                 onChange={e => setFormData({ ...formData, expectedDate: e.target.value })} 
               />
               {lunarDetails && (
-                <div style={{ fontSize: '0.72rem', color: 'var(--spotlight)', marginTop: 3 }}>
-                  📅 {lunarDetails.fullDisplay}
+                <div style={{ fontSize: '0.72rem', color: 'var(--spotlight)', marginTop: 3 }}>{lunarDetails.fullDisplay}
                 </div>
               )}
             </div>
@@ -949,11 +940,11 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           {/* ════════ CẤU HÌNH 3 HẠNG VÉ & DOANH THU DỰ KIẾN ════════ */}
           <div style={{ background: 'var(--panel-bg, #ffffff)', padding: 18, borderRadius: 12, border: '1.5px solid var(--border-color, #cbd5e1)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
-              <div style={{ fontWeight: 800, color: 'var(--text-color, #0f172a)', fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ fontWeight: 600, color: 'var(--text-color, #0f172a)', fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Ticket size={18} color="var(--spotlight, #0284c7)" /> Hạng Vé & Giá Vé Dự Kiến
               </div>
-              <div style={{ fontSize: '0.88rem', color: '#059669', fontWeight: 800 }}>
-                Doanh thu dự kiến: <span style={{ fontSize: '1.05rem', color: '#0284C7', fontWeight: 900 }}>{ticketingEconomics.expectedGrossRevenue.toLocaleString('vi-VN')} ₫</span>
+              <div style={{ fontSize: '0.88rem', color: '#059669', fontWeight: 600 }}>
+                Doanh thu dự kiến: <span style={{ fontSize: '1.05rem', color: '#0284C7', fontWeight: 600 }}>{ticketingEconomics.expectedGrossRevenue.toLocaleString('vi-VN')} ₫</span>
                 <span style={{ color: 'var(--text-muted, #64748b)', marginLeft: 8, fontWeight: 500 }}>(Giá vé TB: {ticketingEconomics.avgTicketPrice.toLocaleString('vi-VN')} ₫)</span>
               </div>
             </div>
@@ -961,7 +952,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
               {formData.ticketTiers.map((tier, idx) => (
                 <div key={tier.id} style={{ background: 'var(--bg-secondary, rgba(0,0,0,0.03))', padding: 14, borderRadius: 10, border: '1px solid var(--border-color, #cbd5e1)' }}>
-                  <div style={{ fontWeight: 800, color: 'var(--text-color, #0f172a)', fontSize: '0.88rem', marginBottom: 8 }}>
+                  <div style={{ fontWeight: 600, color: 'var(--text-color, #0f172a)', fontSize: '0.88rem', marginBottom: 8 }}>
                     {tier.name}
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -972,7 +963,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                         min="0"
                         step="50"
                         className="form-control" 
-                        style={{ fontSize: '0.85rem', padding: '7px 10px', fontWeight: 700 }}
+                        style={{ fontSize: '0.85rem', padding: '7px 10px', fontWeight: 600 }}
                         value={tier.quantity} 
                         onChange={e => handleUpdateTicketTier(idx, 'quantity', e.target.value)} 
                       />
@@ -984,7 +975,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                         min="0"
                         step="50000"
                         className="form-control" 
-                        style={{ fontSize: '0.85rem', padding: '7px 10px', fontWeight: 700, color: '#0284C7' }}
+                        style={{ fontSize: '0.85rem', padding: '7px 10px', fontWeight: 600, color: '#0284C7' }}
                         value={tier.price} 
                         onChange={e => handleUpdateTicketTier(idx, 'price', e.target.value)} 
                       />
@@ -995,7 +986,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             </div>
 
             {ticketingEconomics.capacityExceeded && (
-              <div style={{ marginTop: 12, padding: '10px 14px', background: 'rgba(239,68,68,0.12)', border: '1.5px solid #EF4444', borderRadius: 8, fontSize: '0.82rem', color: '#DC2626', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ marginTop: 12, padding: '10px 14px', background: 'rgba(239,68,68,0.12)', border: '1.5px solid #EF4444', borderRadius: 8, fontSize: '0.82rem', color: '#DC2626', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <AlertTriangle size={16} color="#DC2626" />
                 Tổng số vé ({ticketingEconomics.totalTickets.toLocaleString('vi-VN')} vé) đang vượt quá sức chứa mong muốn ({ticketingEconomics.totalCapacity.toLocaleString('vi-VN')} chỗ)!
               </div>
@@ -1004,7 +995,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
 
           {/* ════════ HÌNH THỨC BÁN VÉ (LUMINA BÁN VS ĐỐI TÁC TỰ BÁN) ════════ */}
           <div style={{ background: 'var(--panel-bg, #ffffff)', padding: 18, borderRadius: 12, border: '1.5px solid var(--border-color, #cbd5e1)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-            <div style={{ fontWeight: 800, color: 'var(--text-color, #0f172a)', fontSize: '0.96rem', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ fontWeight: 600, color: 'var(--text-color, #0f172a)', fontSize: '0.96rem', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
               <Radio size={18} color="var(--spotlight, #0284c7)" /> Hình Thức Bán Vé & Phân Bổ Kênh Phát Hành
             </div>
 
@@ -1013,7 +1004,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                 display: 'flex', flexDirection: 'column', gap: 8, padding: '14px 16px', borderRadius: 10, cursor: 'pointer',
                 background: formData.ticketingModel === 'LUMINA_100' ? 'rgba(2, 132, 199, 0.08)' : 'var(--bg-secondary, rgba(0,0,0,0.02))',
                 border: formData.ticketingModel === 'LUMINA_100' ? '2px solid var(--spotlight, #0284c7)' : '1px solid var(--border-color, #cbd5e1)',
-                transition: 'all 0.2s ease'
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <input 
@@ -1022,13 +1013,13 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                     checked={formData.ticketingModel === 'LUMINA_100'} 
                     onChange={() => setFormData({ ...formData, ticketingModel: 'LUMINA_100' })} 
                   />
-                  <strong style={{ color: 'var(--text-color, #0f172a)', fontSize: '0.9rem', fontWeight: 800 }}>Lumina bán vé 100% (Khuyên Dùng)</strong>
+                  <strong style={{ color: 'var(--text-color, #0f172a)', fontSize: '0.9rem', fontWeight: 600 }}>Lumina bán vé 100% (Khuyên Dùng)</strong>
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary, #334155)', lineHeight: 1.5, paddingLeft: 24, fontWeight: 500 }}>
                   Khách mua trực tiếp trên sàn Lumina. Vé QR điện tử tự động. Sau sự kiện Lumina đối soát: Doanh thu vé trừ 6% hoa hồng nền tảng, trả net cho đối tác.
                 </div>
                 {formData.ticketingModel === 'LUMINA_100' && (
-                  <div style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 800, paddingLeft: 24 }}>
+                  <div style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 600, paddingLeft: 24 }}>
                     • Hoa hồng Lumina (6%): {ticketingEconomics.luminaCommissionFee.toLocaleString('vi-VN')} ₫
                   </div>
                 )}
@@ -1038,7 +1029,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                 display: 'flex', flexDirection: 'column', gap: 8, padding: '14px 16px', borderRadius: 10, cursor: 'pointer',
                 background: formData.ticketingModel === 'PARTNER_100' ? 'rgba(2, 132, 199, 0.08)' : 'var(--bg-secondary, rgba(0,0,0,0.02))',
                 border: formData.ticketingModel === 'PARTNER_100' ? '2px solid var(--spotlight, #0284c7)' : '1px solid var(--border-color, #cbd5e1)',
-                transition: 'all 0.2s ease'
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <input 
@@ -1047,13 +1038,13 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                     checked={formData.ticketingModel === 'PARTNER_100'} 
                     onChange={() => setFormData({ ...formData, ticketingModel: 'PARTNER_100' })} 
                   />
-                  <strong style={{ color: 'var(--text-color, #0f172a)', fontSize: '0.9rem', fontWeight: 800 }}>Đối tác tự bán vé 100%</strong>
+                  <strong style={{ color: 'var(--text-color, #0f172a)', fontSize: '0.9rem', fontWeight: 600 }}>Đối tác tự bán vé 100%</strong>
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary, #334155)', lineHeight: 1.5, paddingLeft: 24, fontWeight: 500 }}>
                   Đối tác bán qua kênh riêng. Lumina cấp lô vé điện tử có mã QR độc nhất. Tiền vé vào đối tác. Lumina chỉ thu phí phát hành 10.000 ₫ / mã QR cấp.
                 </div>
                 {formData.ticketingModel === 'PARTNER_100' && (
-                  <div style={{ fontSize: '0.8rem', color: '#D97706', fontWeight: 800, paddingLeft: 24 }}>
+                  <div style={{ fontSize: '0.8rem', color: '#D97706', fontWeight: 600, paddingLeft: 24 }}>
                     • Phí phát hành ({ticketingEconomics.partnerTickets.toLocaleString('vi-VN')} mã QR): {ticketingEconomics.qrIssuanceFee.toLocaleString('vi-VN')} ₫
                   </div>
                 )}
@@ -1063,7 +1054,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                 display: 'flex', flexDirection: 'column', gap: 8, padding: '14px 16px', borderRadius: 10, cursor: 'pointer',
                 background: formData.ticketingModel === 'HYBRID' ? 'rgba(2, 132, 199, 0.08)' : 'var(--bg-secondary, rgba(0,0,0,0.02))',
                 border: formData.ticketingModel === 'HYBRID' ? '2px solid var(--spotlight, #0284c7)' : '1px solid var(--border-color, #cbd5e1)',
-                transition: 'all 0.2s ease'
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <input 
@@ -1072,14 +1063,14 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                     checked={formData.ticketingModel === 'HYBRID'} 
                     onChange={() => setFormData({ ...formData, ticketingModel: 'HYBRID' })} 
                   />
-                  <strong style={{ color: 'var(--text-color, #0f172a)', fontSize: '0.9rem', fontWeight: 800 }}>Kết hợp chia theo kênh (Hybrid)</strong>
+                  <strong style={{ color: 'var(--text-color, #0f172a)', fontSize: '0.9rem', fontWeight: 600 }}>Kết hợp chia theo kênh (Hybrid)</strong>
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary, #334155)', lineHeight: 1.5, paddingLeft: 24, fontWeight: 500 }}>
                   Chia tỷ lệ số vé: Kênh Lumina bán {formData.hybridLuminaPercent}% ({ticketingEconomics.luminaTickets.toLocaleString('vi-VN')} vé), Đối tác giữ {100 - formData.hybridLuminaPercent}% ({ticketingEconomics.partnerTickets.toLocaleString('vi-VN')} vé). Cùng dùng 1 cổng quét QR.
                 </div>
                 {formData.ticketingModel === 'HYBRID' && (
                   <div style={{ paddingLeft: 24, marginTop: 4 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: 'var(--text-color, #0f172a)', fontWeight: 700 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: 'var(--text-color, #0f172a)', fontWeight: 600 }}>
                       <span>Tỷ lệ Lumina:</span>
                       <input 
                         type="range" 
@@ -1099,29 +1090,27 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             {/* ════════ THÔNG TIN TÀI KHOẢN NGÂN HÀNG BÁN VÉ / QUYẾT TOÁN ════════ */}
             <div style={{ marginTop: 16, background: 'var(--bg-secondary, rgba(2, 132, 199, 0.04))', padding: 18, borderRadius: 12, border: '1.5px solid var(--border-color, #cbd5e1)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-                <div style={{ fontWeight: 800, color: 'var(--text-color, #0f172a)', fontSize: '0.94rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ fontWeight: 600, color: 'var(--text-color, #0f172a)', fontSize: '0.94rem', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <CreditCard size={18} color="var(--spotlight, #0284c7)" /> Tài Khoản Ngân Hàng Nhận Tiền Bán Vé &amp; Quyết Toán Doanh Thu
                 </div>
-                <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: '#0284C7', fontSize: '0.78rem', fontWeight: 800, padding: '4px 10px', borderRadius: 6, border: '1px solid rgba(2, 132, 199, 0.3)' }}>
+                <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: '#0284C7', fontSize: '0.78rem', fontWeight: 600, padding: '4px 10px', borderRadius: 6, border: '1px solid rgba(2, 132, 199, 0.3)' }}>
                   {formData.ticketingModel === 'PARTNER_100' ? 'Mô hình A (Đối tác tự thu 100%)' : 'Mô hình B (Lumina thu hộ & quyết toán net)'}
                 </span>
               </div>
 
               <div style={{ margin: '0 0 14px', fontSize: '0.84rem', color: 'var(--text-secondary, #334155)', lineHeight: 1.6, background: 'rgba(245, 158, 11, 0.08)', padding: '10px 14px', borderRadius: 8, border: '1px solid rgba(245, 158, 11, 0.25)' }}>
                 {formData.ticketingModel === 'PARTNER_100' ? (
-                  <span>
-                    💡 <strong style={{ color: '#B45309' }}>Quy chế Mô hình A (Đối tác tự thu):</strong> Hệ thống tự động tạo mã <strong>VietQR</strong> gắn trực tiếp Số tài khoản này lên trang thanh toán vé của khán giả. Toàn bộ tiền mua vé của khán giả sẽ chảy trực tiếp 100% vào tài khoản của Quý đối tác theo thời gian thực.
+                  <span><strong style={{ color: '#B45309' }}>Quy chế Mô hình A (Đối tác tự thu):</strong> Hệ thống tự động tạo mã <strong>VietQR</strong> gắn trực tiếp Số tài khoản này lên trang thanh toán vé của khán giả. Toàn bộ tiền mua vé của khán giả sẽ chảy trực tiếp 100% vào tài khoản của Quý đối tác theo thời gian thực.
                   </span>
                 ) : (
-                  <span>
-                    💡 <strong style={{ color: '#0284C7' }}>Quy chế Mô hình B (Lumina thu hộ Escrow):</strong> Tiền bán vé tạm giữ trong tài khoản thu hộ Escrow an toàn. Sau sự kiện và nghiệm thu (NT-20), Kế toán Lumina sẽ đối soát và chi trả toàn bộ doanh thu vé ròng về số tài khoản này của Quý đối tác (Nghiệp vụ KT-10).
+                  <span><strong style={{ color: '#0284C7' }}>Quy chế Mô hình B (Lumina thu hộ Escrow):</strong> Tiền bán vé tạm giữ trong tài khoản thu hộ Escrow an toàn. Sau sự kiện và nghiệm thu (NT-20), Kế toán Lumina sẽ đối soát và chi trả toàn bộ doanh thu vé ròng về số tài khoản này của Quý đối tác (Nghiệp vụ KT-10).
                   </span>
                 )}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6 }}>
+                  <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6 }}>
                     Ngân Hàng Thụ Hưởng (*)
                   </label>
                   <select
@@ -1144,13 +1133,13 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6 }}>
+                  <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6 }}>
                     Số Tài Khoản Nhận Tiền (*)
                   </label>
                   <input
                     type="text"
                     className="form-control"
-                    style={{ width: '100%', fontSize: '0.88rem', fontFamily: 'monospace', letterSpacing: '0.5px', padding: '8px 10px', fontWeight: 700 }}
+                    style={{ width: '100%', fontSize: '0.88rem', fontFamily: 'monospace', letterSpacing: '0.5px', padding: '8px 10px', fontWeight: 600 }}
                     placeholder="VD: 0071001234567"
                     value={formData.partnerAccountNumber}
                     onChange={e => setFormData({ ...formData, partnerAccountNumber: e.target.value })}
@@ -1158,13 +1147,13 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6 }}>
+                  <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6 }}>
                     Tên Chủ Tài Khoản (Pháp Lý) (*)
                   </label>
                   <input
                     type="text"
                     className="form-control"
-                    style={{ width: '100%', fontSize: '0.84rem', textTransform: 'uppercase', padding: '8px 10px', fontWeight: 700 }}
+                    style={{ width: '100%', fontSize: '0.84rem', textTransform: 'none', padding: '8px 10px', fontWeight: 600 }}
                     placeholder="VD: CONG TY CP GIAI TRI SPACESPEAKERS"
                     value={formData.partnerAccountHolder}
                     onChange={e => setFormData({ ...formData, partnerAccountHolder: e.target.value.toUpperCase() })}
@@ -1172,7 +1161,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6 }}>
+                  <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6 }}>
                     Chi Nhánh Ngân Hàng
                   </label>
                   <input
@@ -1197,7 +1186,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           <div style={{ background: 'var(--panel-bg, #ffffff)', padding: 18, borderRadius: 12, border: '1.5px solid var(--border-color, #cbd5e1)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
               <div>
-                <div style={{ fontWeight: 800, color: 'var(--text-color, #0f172a)', fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ fontWeight: 600, color: 'var(--text-color, #0f172a)', fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Wrench size={18} color="#059669" /> Hạng Mục Kỹ Thuật (Hiện Giá Ước Tính Ngay Khi Chọn)
                 </div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary, #475569)', marginTop: 3, fontWeight: 500 }}>
@@ -1206,7 +1195,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
               </div>
               <div style={{ textAlign: 'right' }}>
                 <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary, #475569)', fontWeight: 600 }}>Tổng chi phí kỹ thuật: </span>
-                <strong style={{ fontSize: '1.15rem', color: '#059669', fontWeight: 900 }}>{technicalCosts.total.toLocaleString('vi-VN')} ₫</strong>
+                <strong style={{ fontSize: '1.15rem', color: '#059669', fontWeight: 600 }}>{technicalCosts.total.toLocaleString('vi-VN')} ₫</strong>
               </div>
             </div>
 
@@ -1228,7 +1217,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                       cursor: 'pointer',
                       background: isChecked ? 'rgba(16, 185, 129, 0.08)' : 'var(--bg-secondary, rgba(0,0,0,0.02))',
                       border: isChecked ? '1.5px solid #10B981' : '1px solid var(--border-color, #cbd5e1)',
-                      transition: 'all 0.2s ease'
+                      transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                     }}
                   >
                     <input 
@@ -1239,8 +1228,8 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                     />
                     <div style={{ flex: 1 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <strong style={{ fontSize: '0.88rem', color: 'var(--text-color, #0f172a)', fontWeight: 800 }}>{item.name}</strong>
-                        <span style={{ fontSize: '0.86rem', fontWeight: 900, color: '#059669' }}>
+                        <strong style={{ fontSize: '0.88rem', color: 'var(--text-color, #0f172a)', fontWeight: 600 }}>{item.name}</strong>
+                        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#059669' }}>
                           {cost.toLocaleString('vi-VN')} ₫
                         </span>
                       </div>
@@ -1257,13 +1246,13 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px dashed var(--border-color, #cbd5e1)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, background: 'var(--bg-secondary, rgba(0,0,0,0.02))', padding: 14, borderRadius: 10, border: '1px solid var(--border-color, #cbd5e1)' }}>
               <div>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary, #334155)', fontWeight: 600, display: 'block', marginBottom: 2 }}>1. Doanh Thu Bán Vé Dự Kiến:</span>
-                <strong style={{ fontSize: '1.15rem', color: '#0284C7', fontWeight: 900 }}>{ticketingEconomics.expectedGrossRevenue.toLocaleString('vi-VN')} ₫</strong>
+                <strong style={{ fontSize: '1.15rem', color: '#0284C7', fontWeight: 600 }}>{ticketingEconomics.expectedGrossRevenue.toLocaleString('vi-VN')} ₫</strong>
                 <span style={{ fontSize: '0.74rem', color: 'var(--text-muted, #64748b)', display: 'block', marginTop: 2 }}>({ticketingEconomics.totalTickets.toLocaleString('vi-VN')} vé × ~{ticketingEconomics.avgTicketPrice.toLocaleString('vi-VN')} ₫)</span>
               </div>
 
               <div>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary, #334155)', fontWeight: 600, display: 'block', marginBottom: 2 }}>2. Số Vé Cần Bán Để Hòa Vốn:</span>
-                <strong style={{ fontSize: '1.15rem', color: '#D97706', fontWeight: 900 }}>
+                <strong style={{ fontSize: '1.15rem', color: '#D97706', fontWeight: 600 }}>
                   {ticketingEconomics.breakEvenTickets.toLocaleString('vi-VN')} vé ({ticketingEconomics.breakEvenRate}% tổng vé)
                 </strong>
                 <span style={{ fontSize: '0.74rem', color: 'var(--text-muted, #64748b)', display: 'block', marginTop: 2 }}>
@@ -1273,7 +1262,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
 
               <div>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary, #334155)', fontWeight: 600, display: 'block', marginBottom: 2 }}>3. Lợi Nhuận Ước Tính (Khi Sold-out):</span>
-                <strong style={{ fontSize: '1.15rem', color: '#059669', fontWeight: 900 }}>
+                <strong style={{ fontSize: '1.15rem', color: '#059669', fontWeight: 600 }}>
                   +{ticketingEconomics.estimatedProfit.toLocaleString('vi-VN')} ₫
                 </strong>
                 <span style={{ fontSize: '0.74rem', color: '#059669', fontWeight: 600, display: 'block', marginTop: 2 }}>
@@ -1286,7 +1275,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           {/* Khu vực, Địa điểm & Thông tin người đại diện (TÁCH BIỆT HỌ TÊN VÀ TÊN CÔNG TY) */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
             <div>
-              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 600, display: 'block', marginBottom: 6 }}>
                 Khu Vực Ưu Tiên (Quận / Huyện TP.HCM) *
               </label>
               <input 
@@ -1351,7 +1340,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-color, #0f172a)', fontWeight: 600, display: 'block', marginBottom: 6 }}>
                 Địa Điểm Cụ Thể (Nếu có)
               </label>
               <input 
@@ -1384,8 +1373,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                       background: formData.specificVenue === v.name ? 'rgba(16,185,129,0.12)' : 'transparent'
                     }}
                     onClick={() => setFormData(prev => ({ ...prev, specificVenue: v.name, location: v.district }))}
-                  >
-                    📍 {v.name.split(' - ')[0].replace(' (Sân Khấu Mega Concert)', '').replace(' (Phú Thọ Indoor Stadium)', '')}
+                  >{v.name.split(' - ')[0].replace(' (Sân Khấu Mega Concert)', '').replace(' (Phú Thọ Indoor Stadium)', '')}
                   </button>
                 ))}
               </div>
@@ -1395,7 +1383,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           {/* Phân định rõ: Tên công ty vs Người đại diện */}
           <div style={{ background: 'var(--bg-secondary, rgba(0,0,0,0.02))', padding: 16, borderRadius: 12, border: '1.5px solid var(--border-color, #cbd5e1)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
             <div>
-              <label style={{ fontSize: '0.8rem', color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6, fontWeight: 700 }}>
+              <label style={{ fontSize: '0.8rem', color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6, fontWeight: 600 }}>
                 Người Đại Diện Hợp Pháp (Họ & Tên) *
               </label>
               <input 
@@ -1409,7 +1397,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8rem', color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6, fontWeight: 700 }}>
+              <label style={{ fontSize: '0.8rem', color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6, fontWeight: 600 }}>
                 Tên Doanh Nghiệp / Đối Tác B2B *
               </label>
               <input 
@@ -1422,7 +1410,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8rem', color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6, fontWeight: 700 }}>
+              <label style={{ fontSize: '0.8rem', color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6, fontWeight: 600 }}>
                 Số Điện Thoại Liên Hệ *
               </label>
               <input 
@@ -1435,7 +1423,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8rem', color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6, fontWeight: 700 }}>
+              <label style={{ fontSize: '0.8rem', color: 'var(--text-color, #0f172a)', display: 'block', marginBottom: 6, fontWeight: 600 }}>
                 Email Nhận Báo Giá *
               </label>
               <input 
@@ -1460,7 +1448,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
       <div className="panel" style={{ padding: 22, border: '1px solid var(--border-subtle)', borderRadius: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
               <ShieldCheck size={18} color="var(--spotlight)" /> 2. Thẩm Định Địa Điểm & Đối Soát Xung Đột Lịch (Số Thật 100%)
             </h3>
             <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
@@ -1469,13 +1457,13 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           </div>
 
           <div>
-            <span className={`badge ${conflictAnalysis.hasCritical ? 'danger' : conflictAnalysis.hasWarning ? 'warning' : conflictAnalysis.hasNotice ? 'info' : 'outline'}`} style={{ fontWeight: 800 }}>
+            <span className={`badge ${conflictAnalysis.hasCritical ? 'danger' : conflictAnalysis.hasWarning ? 'warning' : conflictAnalysis.hasNotice ? 'info' : 'outline'}`} style={{ fontWeight: 600 }}>
               {conflictAnalysis.hasCritical 
-                ? `🔴 CHẶN: ${conflictAnalysis.level1_critical.length} XUNG ĐỘT TRÙNG KHỚP` 
+                ? `CHẶN: ${conflictAnalysis.level1_critical.length} XUNG ĐỘT TRÙNG KHỚP` 
                 : conflictAnalysis.hasWarning 
-                ? `🟡 CẢNH BÁO: ${conflictAnalysis.level2_warning.length} SỰ KIỆN CÙNG NGÀY` 
+                ? `CẢNH BÁO: ${conflictAnalysis.level2_warning.length} SỰ KIỆN CÙNG NGÀY` 
                 : conflictAnalysis.hasNotice 
-                ? `🔵 LƯU Ý: ${conflictAnalysis.level3_notice.length} SỰ KIỆN LIỀN KỀ` 
+                ? `LƯU Ý: ${conflictAnalysis.level3_notice.length} SỰ KIỆN LIỀN KỀ` 
                 : '⚪ KHÔNG PHÁT HIỆN XUNG ĐỘT'}
             </span>
           </div>
@@ -1484,16 +1472,16 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
         {/* Khối Mức 1: Xung Đột Nghiêm Trọng (Cùng Địa Điểm, Cùng Ngày) - CHẶN */}
         {conflictAnalysis.hasCritical && (
           <div style={{ marginBottom: 14, padding: 14, background: 'rgba(239, 68, 68, 0.15)', borderLeft: '4px solid #EF4444', borderRadius: 8 }}>
-            <div style={{ color: '#EF4444', fontWeight: 800, fontSize: '0.9rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ color: '#EF4444', fontWeight: 600, fontSize: '0.9rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
               <AlertTriangle size={18} color="#EF4444" />
               MỨC 1: XUNG ĐỘT TRÙNG LỊCH TRỰC TIẾP (HỆ THỐNG CHẶN KHÔNG CHO GỬI)
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {conflictAnalysis.level1_critical.map(c => (
                 <div key={c.id} style={{ background: 'var(--panel-bg, #ffffff)', border: '1px solid #EF4444', padding: 10, borderRadius: 6, fontSize: '0.82rem' }}>
-                  <div style={{ color: 'var(--text-color, #0f172a)', fontWeight: 800 }}>{c.title}</div>
-                  <div style={{ color: '#DC2626', marginTop: 2, fontWeight: 600 }}>📍 {c.location} • 📅 {c.date} • Trạng thái: {c.status}</div>
-                  <div style={{ color: '#991B1B', marginTop: 3, fontStyle: 'italic' }}>👉 {c.message}</div>
+                  <div style={{ color: 'var(--text-color, #0f172a)', fontWeight: 600 }}>{c.title}</div>
+                  <div style={{ color: '#DC2626', marginTop: 2, fontWeight: 600 }}>{c.location} • {c.date} • Trạng thái: {c.status}</div>
+                  <div style={{ color: '#991B1B', marginTop: 3, fontStyle: 'italic' }}>{c.message}</div>
                 </div>
               ))}
             </div>
@@ -1503,16 +1491,16 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
         {/* Khối Mức 2: Cùng Ngày Khác Địa Điểm - CẢNH BÁO */}
         {conflictAnalysis.hasWarning && (
           <div style={{ marginBottom: 14, padding: 14, background: 'rgba(245, 158, 11, 0.12)', borderLeft: '4px solid #F59E0B', borderRadius: 8 }}>
-            <div style={{ color: '#D97706', fontWeight: 800, fontSize: '0.9rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ color: '#D97706', fontWeight: 600, fontSize: '0.9rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
               <Clock size={18} color="#D97706" />
               MỨC 2: CẢNH BÁO CÙNG NGÀY KHÁC ĐỊA ĐIỂM ({conflictAnalysis.level2_warning.length} sự kiện)
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {conflictAnalysis.level2_warning.map(w => (
                 <div key={w.id} style={{ background: 'var(--panel-bg, #ffffff)', border: '1px solid #F59E0B', padding: 10, borderRadius: 6, fontSize: '0.82rem' }}>
-                  <div style={{ color: 'var(--text-color, #0f172a)', fontWeight: 800 }}>{w.title}</div>
-                  <div style={{ color: '#B45309', marginTop: 2, fontWeight: 600 }}>📍 {w.location} • 📅 {w.date} • Trạng thái: {w.status}</div>
-                  <div style={{ color: '#92400E', marginTop: 3 }}>👉 {w.message}</div>
+                  <div style={{ color: 'var(--text-color, #0f172a)', fontWeight: 600 }}>{w.title}</div>
+                  <div style={{ color: '#B45309', marginTop: 2, fontWeight: 600 }}>{w.location} • {w.date} • Trạng thái: {w.status}</div>
+                  <div style={{ color: '#92400E', marginTop: 3 }}>{w.message}</div>
                 </div>
               ))}
             </div>
@@ -1522,16 +1510,16 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
         {/* Khối Mức 3: Cùng Địa Điểm Ngày Liền Kề - LƯU Ý */}
         {conflictAnalysis.hasNotice && (
           <div style={{ marginBottom: 14, padding: 14, background: 'rgba(59, 130, 246, 0.12)', borderLeft: '4px solid #3B82F6', borderRadius: 8 }}>
-            <div style={{ color: '#2563EB', fontWeight: 800, fontSize: '0.9rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ color: '#2563EB', fontWeight: 600, fontSize: '0.9rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
               <Info size={18} color="#2563EB" />
               MỨC 3: LƯU Ý THỜI GIAN DỰNG & THÁO DỠ SÂN KHẤU ({conflictAnalysis.level3_notice.length} sự kiện liền kề)
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {conflictAnalysis.level3_notice.map(n => (
                 <div key={n.id} style={{ background: 'var(--panel-bg, #ffffff)', border: '1px solid #3B82F6', padding: 10, borderRadius: 6, fontSize: '0.82rem' }}>
-                  <div style={{ color: 'var(--text-color, #0f172a)', fontWeight: 800 }}>{n.title}</div>
-                  <div style={{ color: '#1D4ED8', marginTop: 2, fontWeight: 600 }}>📍 {n.location} • 📅 {n.date} (Cách {n.diffDays} ngày)</div>
-                  <div style={{ color: '#1E40AF', marginTop: 3 }}>👉 {n.message}</div>
+                  <div style={{ color: 'var(--text-color, #0f172a)', fontWeight: 600 }}>{n.title}</div>
+                  <div style={{ color: '#1D4ED8', marginTop: 2, fontWeight: 600 }}>{n.location} • {n.date} (Cách {n.diffDays} ngày)</div>
+                  <div style={{ color: '#1E40AF', marginTop: 3 }}>{n.message}</div>
                 </div>
               ))}
             </div>
@@ -1540,9 +1528,8 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
 
         {/* Hiển thị thông báo nếu địa điểm mới chưa có trong danh mục */}
         {selectedVenueObj?.isCustomUnlisted ? (
-          <div style={{ background: 'rgba(168, 85, 247, 0.12)', borderLeft: '4px solid #A855F7', padding: '12px 16px', borderRadius: 8, fontSize: '0.84rem', color: '#E9D5FF', marginBottom: 14 }}>
-            <div style={{ fontWeight: 800, color: '#A855F7', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-              📍 ĐỊA ĐIỂM MỚI ĐỀ XUẤT (NGOÀI DANH MỤC ĐỐI TÁC CÓ SẴN)
+          <div style={{ background: 'rgba(168, 85, 247, 0.12)', borderLeft: '4px solid #64748B', padding: '12px 16px', borderRadius: 8, fontSize: '0.84rem', color: '#E9D5FF', marginBottom: 14 }}>
+            <div style={{ fontWeight: 600, color: '#64748B', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>ĐỊA ĐIỂM MỚI ĐỀ XUẤT (NGOÀI DANH MỤC ĐỐI TÁC CÓ SẴN)
             </div>
             <div>
               Hệ thống ghi nhận địa điểm <strong>"{formData.specificVenue || formData.location}"</strong> do Quý đối tác đề xuất. 
@@ -1551,8 +1538,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             </div>
           </div>
         ) : serverEvents.length === 0 ? (
-          <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, fontSize: '0.82rem', color: '#94a3b8', fontStyle: 'italic', marginBottom: 14 }}>
-            ℹ️ Chưa có sự kiện nào trong hệ thống.
+          <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, fontSize: '0.82rem', color: '#94a3b8', fontStyle: 'italic', marginBottom: 14 }}>Chưa có sự kiện nào trong hệ thống.
           </div>
         ) : (!conflictAnalysis.hasCritical && !conflictAnalysis.hasWarning && !conflictAnalysis.hasNotice) ? (
           <div style={{ background: 'rgba(16, 185, 129, 0.1)', borderLeft: '3px solid #10B981', padding: '10px 14px', borderRadius: 8, fontSize: '0.82rem', color: '#A7F3D0', marginBottom: 14 }}>
@@ -1562,8 +1548,8 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
 
         {/* Gợi ý địa điểm chuyên dụng nhạc hội */}
         <div style={{ marginTop: 14 }}>
-          <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.88rem', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <MapPin size={16} color="#EC4899" /> Gợi Ý Địa Điểm Phù Hợp Cho Nhạc Hội ({formData.location || 'Khu vực ưu tiên'})
+          <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.88rem', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <MapPin size={16} color="#D97706" /> Gợi Ý Địa Điểm Phù Hợp Cho Nhạc Hội ({formData.location || 'Khu vực ưu tiên'})
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
@@ -1581,13 +1567,13 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div style={{ fontWeight: 700, color: '#fff', fontSize: '0.86rem' }}>{v.name}</div>
+                  <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.86rem' }}>{v.name}</div>
                   <span style={{ fontSize: '0.68rem', padding: '2px 6px', borderRadius: 4, background: v.isDirectDistrict ? '#065F46' : '#1E293B', color: v.isDirectDistrict ? '#34D399' : '#94A3B8' }}>
                     {v.isDirectDistrict ? `✓ ${v.district}` : `Lân cận (~${v.distanceKm} km)`}
                   </span>
                 </div>
 
-                <div style={{ fontSize: '0.75rem', color: '#cbd5e1' }}>📍 {v.address}</div>
+                <div style={{ fontSize: '0.75rem', color: '#cbd5e1' }}>{v.address}</div>
                 <div style={{ fontSize: '0.75rem', color: '#10B981' }}>
                   {v.reasons?.[1]}
                 </div>
@@ -1597,13 +1583,13 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, paddingTop: 6, borderTop: '1px dashed rgba(255,255,255,0.08)' }}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--spotlight)', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--spotlight)', fontWeight: 600 }}>
                     Thuê: ~{v.dailyRate ? (v.dailyRate / 1000000) + ' triệu/ngày' : 'Thỏa thuận'}
                   </span>
                   <button
                     type="button"
                     className="badge outline"
-                    style={{ cursor: 'pointer', padding: '4px 10px', fontSize: '0.75rem', background: formData.specificVenue === v.name ? 'var(--spotlight)' : 'transparent', color: formData.specificVenue === v.name ? '#000' : '#fff' }}
+                    style={{ cursor: 'pointer', padding: '4px 10px', fontSize: '0.75rem', background: formData.specificVenue === v.name ? 'var(--spotlight)' : 'var(--raised)', color: formData.specificVenue === v.name ? '#FFFFFF' : 'var(--text-headline)' }}
                     onClick={() => setFormData(prev => ({ ...prev, specificVenue: v.name, location: v.district }))}
                   >
                     {formData.specificVenue === v.name ? '✓ Đang Chọn' : 'Chọn Địa Điểm Này'}
@@ -1620,7 +1606,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           ═══════════════════════════════════════════════════════════════ */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.03)', padding: 18, borderRadius: 14, border: '1px solid var(--border-subtle)', flexWrap: 'wrap', gap: 14 }}>
         <div>
-          <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.95rem' }}>
+          <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.95rem' }}>
             Sẵn Sàng Gửi Yêu Cầu Cho Đội Ngũ Kỹ Thuật & Sales Lumina EMS
           </div>
           <div style={{ fontSize: '0.8rem', color: '#aaa', marginTop: 2 }}>
@@ -1633,9 +1619,9 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
           disabled={conflictAnalysis.hasCritical}
           style={{ 
             padding: '12px 32px', 
-            fontWeight: 800, 
+            fontWeight: 600, 
             fontSize: '0.92rem', 
-            background: conflictAnalysis.hasCritical ? '#4B5563' : 'linear-gradient(135deg, #10B981, #059669)', 
+            background: conflictAnalysis.hasCritical ? '#4B5563' : '#059669', 
             color: '#fff',
             display: 'flex',
             alignItems: 'center',
@@ -1659,7 +1645,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
         }}>
           <div style={{ background: '#1e293b', borderRadius: 16, padding: 24, width: '100%', maxWidth: 780, maxHeight: '90vh', overflowY: 'auto', color: '#fff', border: '1px solid rgba(255,255,255,0.1)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Sliders size={20} color="var(--spotlight)" /> Bảng Giá Thiết Bị & Dịch Vụ Kỹ Thuật Lumina EMS
               </h3>
               <button onClick={() => setShowSalesConfigModal(false)} style={{ background: 'none', border: 'none', color: '#aaa', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
@@ -1697,7 +1683,7 @@ export default function PartnerAIRequestWizard({ currentUser, onNavigate }) {
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 18 }}>
               <button 
                 className="btn" 
-                style={{ padding: '8px 20px', background: 'var(--spotlight)', color: '#000', fontWeight: 800 }}
+                style={{ padding: '8px 20px', background: 'var(--spotlight)', color: '#000', fontWeight: 600 }}
                 onClick={() => setShowSalesConfigModal(false)}
               >
                 Đóng Bảng Giá

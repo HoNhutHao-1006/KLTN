@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import {
-  Award, TrendingUp, Users, CheckCircle, AlertTriangle,
-  Sliders, Star, Edit3, Plus, Search, RefreshCw, BarChart2,
-  Calendar, ShieldAlert, Sparkles, Filter
-} from 'lucide-react';
+import { Award, TrendingUp, Users, CheckCircle, AlertTriangle, Sliders, Star, Edit3, Plus, Search, RefreshCw, BarChart2, Calendar, ShieldAlert, Cpu, Filter } from 'lucide-react';
 
 export default function KpiPerformanceHub({ currentUser }) {
   const [activeTab, setActiveTab] = useState('internal'); // 'internal' | 'seasonal' | 'calibration'
@@ -214,7 +210,7 @@ export default function KpiPerformanceHub({ currentUser }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Award size={26} color="var(--spotlight)" />
-            <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 600 }}>
               Đánh Giá KPI Nhân Viên & Điểm Tin Cậy 360° (HR Performance Hub)
             </h2>
           </div>
@@ -227,14 +223,14 @@ export default function KpiPerformanceHub({ currentUser }) {
           <button
             onClick={() => setShowInternalModal(true)}
             className="btn"
-            style={{ padding: '8px 14px', fontSize: '0.8rem', background: 'var(--spotlight)', color: '#fff', fontWeight: 700 }}
+            style={{ padding: '8px 14px', fontSize: '0.8rem', background: 'var(--spotlight)', color: '#fff', fontWeight: 600 }}
           >
             <Plus size={15} /> Tạo Phiếu KPI Nội Bộ
           </button>
           <button
             onClick={() => setShowSeasonalModal(true)}
             className="btn outline"
-            style={{ padding: '8px 14px', fontSize: '0.8rem', fontWeight: 700 }}
+            style={{ padding: '8px 14px', fontSize: '0.8rem', fontWeight: 600 }}
           >
             <Star size={15} color="#F59E0B" /> Trưởng Ca Đánh Giá Sau Ca
           </button>
@@ -258,29 +254,27 @@ export default function KpiPerformanceHub({ currentUser }) {
           onClick={() => setActiveTab('internal')}
           style={{
             padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            fontWeight: 700, fontSize: '0.84rem',
+            fontWeight: 600, fontSize: '0.84rem',
             background: activeTab === 'internal' ? 'var(--lacquer-red-soft)' : 'transparent',
             color: activeTab === 'internal' ? 'var(--spotlight)' : 'var(--text-secondary)'
           }}
-        >
-          🏢 1. Nhân Viên Nội Bộ (Tháng / Quý & 360°)
+        >1. Nhân Viên Nội Bộ (Tháng / Quý & 360°)
         </button>
         <button
           onClick={() => setActiveTab('seasonal')}
           style={{
             padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            fontWeight: 700, fontSize: '0.84rem',
+            fontWeight: 600, fontSize: '0.84rem',
             background: activeTab === 'seasonal' ? 'var(--lacquer-red-soft)' : 'transparent',
             color: activeTab === 'seasonal' ? 'var(--spotlight)' : 'var(--text-secondary)'
           }}
-        >
-          ⏱️ 2. Nhân Sự Thời Vụ (Phiếu Sau Ca & Điểm Tin Cậy)
+        >2. Nhân Sự Thời Vụ (Phiếu Sau Ca & Điểm Tin Cậy)
         </button>
         <button
           onClick={() => setActiveTab('calibration')}
           style={{
             padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            fontWeight: 700, fontSize: '0.84rem',
+            fontWeight: 600, fontSize: '0.84rem',
             background: activeTab === 'calibration' ? 'var(--lacquer-red-soft)' : 'transparent',
             color: activeTab === 'calibration' ? 'var(--spotlight)' : 'var(--text-secondary)'
           }}
@@ -314,25 +308,24 @@ export default function KpiPerformanceHub({ currentUser }) {
               ) : (
                 internalEvals.map(item => (
                   <tr key={item.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.targetUserName}</td>
+                    <td style={{ padding: '12px 14px', fontWeight: 600 }}>{item.targetUserName}</td>
                     <td style={{ padding: '12px 14px' }}>{item.department}</td>
                     <td style={{ padding: '12px 14px' }}>{item.period}</td>
                     <td style={{ padding: '12px 14px' }}>{item.evaluatorName || 'Quản lý'}</td>
-                    <td style={{ padding: '12px 14px', fontWeight: 800, color: 'var(--spotlight)' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--spotlight)' }}>
                       {item.finalScore} / 100
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 700, background: '#DEF7EC', color: '#03543F' }}>
+                      <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600, background: '#DEF7EC', color: '#03543F' }}>
                         {item.ratingRank || 'A'}
                       </span>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {item.calibrationAnomalyFlag ? (
-                        <span style={{ fontSize: '0.72rem', background: '#FEE2E2', color: '#B91C1C', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>
-                          ⚠️ Cờ lệch điểm
+                        <span style={{ fontSize: '0.72rem', background: '#FEE2E2', color: '#B91C1C', padding: '2px 6px', borderRadius: 4, fontWeight: 600 }}>Cờ lệch điểm
                         </span>
                       ) : (
-                        <span style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 700 }}>
+                        <span style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 600 }}>
                           ✓ Bình thường
                         </span>
                       )}
@@ -349,8 +342,7 @@ export default function KpiPerformanceHub({ currentUser }) {
       {activeTab === 'seasonal' && (
         <div className="placard">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>
-              ⏱️ Phiếu Chấm Nhanh Sau Ca & Bảng Tích Lũy Điểm Tin Cậy
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>Phiếu Chấm Nhanh Sau Ca & Bảng Tích Lũy Điểm Tin Cậy
             </h3>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
               Quy tắc: Điểm thấp KHÔNG tự động phạt/chặn, chỉ tạo đề xuất cho HR xem xét có lý do.
@@ -362,7 +354,7 @@ export default function KpiPerformanceHub({ currentUser }) {
               <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
                 <th style={{ padding: '12px 14px' }}>Nhân sự</th>
                 <th style={{ padding: '12px 14px' }}>Ca làm việc</th>
-                <th style={{ padding: '12px 14px' }}>Điểm phiếu (1-5⭐)</th>
+                <th style={{ padding: '12px 14px' }}>Điểm phiếu (1-5)</th>
                 <th style={{ padding: '12px 14px' }}>Đóng góp tin cậy</th>
                 <th style={{ padding: '12px 14px' }}>Ghi chú của Trưởng ca</th>
                 <th style={{ padding: '12px 14px' }}>Đề xuất cho HR</th>
@@ -378,12 +370,12 @@ export default function KpiPerformanceHub({ currentUser }) {
               ) : (
                 seasonalEvals.map(item => (
                   <tr key={item.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.targetUserName}</td>
+                    <td style={{ padding: '12px 14px', fontWeight: 600 }}>{item.targetUserName}</td>
                     <td style={{ padding: '12px 14px' }}>{item.shiftName} ({item.shiftDate})</td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ fontWeight: 800, color: '#D97706' }}>⭐ {item.seasonalScore || 5.0}</span>
+                      <span style={{ fontWeight: 600, color: '#D97706' }}>{item.seasonalScore || 5.0}</span>
                     </td>
-                    <td style={{ padding: '12px 14px', color: '#10B981', fontWeight: 700 }}>
+                    <td style={{ padding: '12px 14px', color: '#10B981', fontWeight: 600 }}>
                       +{item.trustScoreContribution || 0.1}
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -391,11 +383,10 @@ export default function KpiPerformanceHub({ currentUser }) {
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {item.hrRecommendation === 'PROPOSE_SUSPEND' ? (
-                        <span style={{ fontSize: '0.72rem', background: '#FEE2E2', color: '#B91C1C', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>
-                          🚨 Đề xuất HR thẩm tra
+                        <span style={{ fontSize: '0.72rem', background: '#FEE2E2', color: '#B91C1C', padding: '2px 6px', borderRadius: 4, fontWeight: 600 }}>Đề xuất HR thẩm tra
                         </span>
                       ) : (
-                        <span style={{ fontSize: '0.72rem', background: '#DEF7EC', color: '#03543F', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>
+                        <span style={{ fontSize: '0.72rem', background: '#DEF7EC', color: '#03543F', padding: '2px 6px', borderRadius: 4, fontWeight: 600 }}>
                           Ưu tiên mời ca
                         </span>
                       )}
@@ -411,7 +402,7 @@ export default function KpiPerformanceHub({ currentUser }) {
       {/* ── TAB 3: HIỆU CHUẨN HR ── */}
       {activeTab === 'calibration' && (
         <div className="placard">
-          <h3 style={{ margin: '0 0 8px', fontSize: '1.1rem', fontWeight: 800 }}>
+          <h3 style={{ margin: '0 0 8px', fontSize: '1.1rem', fontWeight: 600 }}>
             ⚖️ Họp Hiệu Chuẩn HR (Calibration Meeting & Anomaly Detection)
           </h3>
           <p style={{ margin: '0 0 16px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -421,21 +412,21 @@ export default function KpiPerformanceHub({ currentUser }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }}>
             <div style={{ padding: 14, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.75rem', color: '#64748B' }}>Điểm Trung Bình Toàn Công Ty</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#1E293B', marginTop: 4 }}>84.5 / 100</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#1E293B', marginTop: 4 }}>84.5 / 100</div>
             </div>
             <div style={{ padding: 14, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.75rem', color: '#64748B' }}>Tỷ Lệ Xếp Loại A+ / A</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#10B981', marginTop: 4 }}>62.0%</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#10B981', marginTop: 4 }}>62.0%</div>
             </div>
             <div style={{ padding: 14, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.75rem', color: '#64748B' }}>Cờ Cảnh Báo Lệch Bất Thường</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#EF4444', marginTop: 4 }}>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#EF4444', marginTop: 4 }}>
                 {internalEvals.filter(e => e.calibrationAnomalyFlag).length} ca
               </div>
             </div>
             <div style={{ padding: 14, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.75rem', color: '#64748B' }}>Trạng Thái Hiệu Chuẩn</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#6366F1', marginTop: 4 }}>Đang Mở</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#0284C7', marginTop: 4 }}>Đang Mở</div>
             </div>
           </div>
 
@@ -452,11 +443,11 @@ export default function KpiPerformanceHub({ currentUser }) {
             <tbody>
               {internalEvals.map(e => (
                 <tr key={e.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                  <td style={{ padding: '10px 12px', fontWeight: 700 }}>{e.targetUserName}</td>
+                  <td style={{ padding: '10px 12px', fontWeight: 600 }}>{e.targetUserName}</td>
                   <td style={{ padding: '10px 12px' }}>{e.finalScore} điểm</td>
-                  <td style={{ padding: '10px 12px', fontWeight: 700, color: 'var(--spotlight)' }}>{e.finalScore} điểm</td>
+                  <td style={{ padding: '10px 12px', fontWeight: 600, color: 'var(--spotlight)' }}>{e.finalScore} điểm</td>
                   <td style={{ padding: '10px 12px' }}>
-                    <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 700, background: '#DEF7EC', color: '#03543F' }}>
+                    <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600, background: '#DEF7EC', color: '#03543F' }}>
                       {e.ratingRank || 'A'}
                     </span>
                   </td>
@@ -488,13 +479,13 @@ export default function KpiPerformanceHub({ currentUser }) {
           zIndex: 1000, padding: 16
         }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto' }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '1.25rem', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '1.25rem', fontWeight: 600 }}>
               Tạo Phiếu Đánh Giá KPI Nhân Viên Nội Bộ (360°)
             </h3>
             <form onSubmit={handleSaveInternal} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Chọn nhân viên *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Chọn nhân viên *</label>
                   <select
                     required
                     onChange={e => {
@@ -514,7 +505,7 @@ export default function KpiPerformanceHub({ currentUser }) {
                   </select>
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Kỳ đánh giá *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Kỳ đánh giá *</label>
                   <select
                     value={internalForm.period}
                     onChange={e => setInternalForm({ ...internalForm, period: e.target.value })}
@@ -528,7 +519,7 @@ export default function KpiPerformanceHub({ currentUser }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Nhận xét của nhân viên tự đánh giá</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Nhận xét của nhân viên tự đánh giá</label>
                 <textarea
                   rows={2}
                   value={internalForm.selfReviewNote}
@@ -538,7 +529,7 @@ export default function KpiPerformanceHub({ currentUser }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Nhận xét & đánh giá của Quản lý trực tiếp *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Nhận xét & đánh giá của Quản lý trực tiếp *</label>
                 <textarea
                   rows={2}
                   required
@@ -552,7 +543,7 @@ export default function KpiPerformanceHub({ currentUser }) {
                 <button type="button" onClick={() => setShowInternalModal(false)} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #CBD5E1', background: '#F8FAFC' }}>
                   Hủy
                 </button>
-                <button type="submit" style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--spotlight)', color: '#fff', fontWeight: 700 }}>
+                <button type="submit" style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--spotlight)', color: '#fff', fontWeight: 600 }}>
                   Lưu Phiếu KPI
                 </button>
               </div>
@@ -569,12 +560,11 @@ export default function KpiPerformanceHub({ currentUser }) {
           zIndex: 1000, padding: 16
         }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 500, maxHeight: '90vh', overflowY: 'auto' }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '1.2rem', fontWeight: 800 }}>
-              ⏱️ Phiếu Chấm Nhanh Sau Ca (Trưởng Ca Chấm)
+            <h3 style={{ margin: '0 0 10px', fontSize: '1.2rem', fontWeight: 600 }}>Phiếu Chấm Nhanh Sau Ca (Trưởng Ca Chấm)
             </h3>
             <form onSubmit={handleSaveSeasonal} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Nhân sự thời vụ *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Nhân sự thời vụ *</label>
                 <select
                   required
                   onChange={e => {
@@ -589,14 +579,14 @@ export default function KpiPerformanceHub({ currentUser }) {
                 >
                   <option value="">-- Chọn nhân sự --</option>
                   {staffPool.map(s => (
-                    <option key={s.id} value={s.userId || s.id}>{s.fullName} ({s.averageRating || 5}⭐)</option>
+                    <option key={s.id} value={s.userId || s.id}>{s.fullName} ({s.averageRating || 5})</option>
                   ))}
                 </select>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8, textAlign: 'center' }}>
                 <div>
-                  <label style={{ fontSize: '0.68rem', fontWeight: 700 }}>Đúng giờ</label>
+                  <label style={{ fontSize: '0.68rem', fontWeight: 600 }}>Đúng giờ</label>
                   <input
                     type="number" min="1" max="5"
                     value={seasonalForm.punctuality}
@@ -605,7 +595,7 @@ export default function KpiPerformanceHub({ currentUser }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.68rem', fontWeight: 700 }}>Trang phục</label>
+                  <label style={{ fontSize: '0.68rem', fontWeight: 600 }}>Trang phục</label>
                   <input
                     type="number" min="1" max="5"
                     value={seasonalForm.uniformAttire}
@@ -614,7 +604,7 @@ export default function KpiPerformanceHub({ currentUser }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.68rem', fontWeight: 700 }}>Thái độ</label>
+                  <label style={{ fontSize: '0.68rem', fontWeight: 600 }}>Thái độ</label>
                   <input
                     type="number" min="1" max="5"
                     value={seasonalForm.attitude}
@@ -623,7 +613,7 @@ export default function KpiPerformanceHub({ currentUser }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.68rem', fontWeight: 700 }}>Tuân thủ</label>
+                  <label style={{ fontSize: '0.68rem', fontWeight: 600 }}>Tuân thủ</label>
                   <input
                     type="number" min="1" max="5"
                     value={seasonalForm.procedureCompliance}
@@ -632,7 +622,7 @@ export default function KpiPerformanceHub({ currentUser }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.68rem', fontWeight: 700 }}>Sự cố</label>
+                  <label style={{ fontSize: '0.68rem', fontWeight: 600 }}>Sự cố</label>
                   <input
                     type="number" min="1" max="5"
                     value={seasonalForm.incidentHandling}
@@ -643,7 +633,7 @@ export default function KpiPerformanceHub({ currentUser }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Nhận xét sau ca</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Nhận xét sau ca</label>
                 <textarea
                   rows={2}
                   value={seasonalForm.leaderNote}
@@ -653,7 +643,7 @@ export default function KpiPerformanceHub({ currentUser }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Đề xuất cho HR xem xét (Không tự chặn)</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Đề xuất cho HR xem xét (Không tự chặn)</label>
                 <select
                   value={seasonalForm.hrRecommendation}
                   onChange={e => setSeasonalForm({ ...seasonalForm, hrRecommendation: e.target.value })}
@@ -667,7 +657,7 @@ export default function KpiPerformanceHub({ currentUser }) {
 
               {seasonalForm.hrRecommendation === 'PROPOSE_SUSPEND' && (
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#B91C1C' }}>Lý do đề xuất HR xem xét *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#B91C1C' }}>Lý do đề xuất HR xem xét *</label>
                   <textarea
                     rows={2}
                     required
@@ -683,7 +673,7 @@ export default function KpiPerformanceHub({ currentUser }) {
                 <button type="button" onClick={() => setShowSeasonalModal(false)} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #CBD5E1', background: '#F8FAFC' }}>
                   Hủy
                 </button>
-                <button type="submit" style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--spotlight)', color: '#fff', fontWeight: 700 }}>
+                <button type="submit" style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--spotlight)', color: '#fff', fontWeight: 600 }}>
                   Gửi Đánh Giá Ca
                 </button>
               </div>
@@ -700,11 +690,11 @@ export default function KpiPerformanceHub({ currentUser }) {
           zIndex: 1000, padding: 16
         }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 440 }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '1.2rem', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '1.2rem', fontWeight: 600 }}>
               Hiệu Chuẩn Điểm: {calibrationModal.targetUserName}
             </h3>
             <div style={{ marginBottom: 12 }}>
-              <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Điểm sau hiệu chuẩn (0 - 100)</label>
+              <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Điểm sau hiệu chuẩn (0 - 100)</label>
               <input
                 type="number"
                 min="0" max="100"
@@ -728,7 +718,7 @@ export default function KpiPerformanceHub({ currentUser }) {
               <button type="button" onClick={() => setCalibrationModal(null)} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #CBD5E1', background: '#F8FAFC' }}>
                 Đóng
               </button>
-              <button type="button" onClick={handleSaveCalibration} style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--spotlight)', color: '#fff', fontWeight: 700 }}>
+              <button type="button" onClick={handleSaveCalibration} style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--spotlight)', color: '#fff', fontWeight: 600 }}>
                 Lưu Hiệu Chuẩn
               </button>
             </div>

@@ -178,8 +178,7 @@ export default function EventPlanPrintModal({
         <body>
           <div class="no-print-toolbar" style="padding: 10px 0; margin-bottom: 20px; border-bottom: 1px dashed #ccc; display: flex; justify-content: space-between; align-items: center;">
             <span style="color: #666; font-size: 11pt;">Trang in khổ A4 chính thức Lumina EMS</span>
-            <button onclick="window.print()" style="padding: 8px 18px; background: #00F0FF; color: #000; border: none; font-weight: bold; border-radius: 6px; cursor: pointer;">
-              🖨️ Bấm Vào Đây Để In / Lưu PDF
+            <button onclick="window.print()" style="padding: 8px 18px; background: #5EA3E0; color: #000; border: none; font-weight: bold; border-radius: 6px; cursor: pointer;">Bấm Vào Đây Để In / Lưu PDF
             </button>
           </div>
           ${printElement.innerHTML}
@@ -286,7 +285,7 @@ export default function EventPlanPrintModal({
               <Printer size={20} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.08rem', color: '#fff', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '1.08rem', color: '#fff', fontWeight: 600 }}>
                 Xuất & In Kế Hoạch Tổ Chức Sự Kiện
               </h3>
               <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: '#888' }}>
@@ -304,14 +303,14 @@ export default function EventPlanPrintModal({
                 gap: 6,
                 padding: '9px 18px',
                 borderRadius: 8,
-                background: 'linear-gradient(135deg, #0284C7, #0369A1)',
+                background: '#2563EB',
                 color: '#FFFFFF',
                 border: 'none',
-                fontWeight: 800,
+                fontWeight: 600,
                 fontSize: '0.86rem',
                 cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(2, 132, 199, 0.35)',
-                transition: 'all 0.2s'
+                boxShadow: 'none',
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
               }}
             >
               <Printer size={16} /> In Ngay (Print A4)
@@ -328,7 +327,7 @@ export default function EventPlanPrintModal({
                 background: '#242a33',
                 color: '#fff',
                 border: '1px solid rgba(255,255,255,0.25)',
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: '0.86rem',
                 cursor: 'pointer'
               }}
@@ -391,7 +390,7 @@ export default function EventPlanPrintModal({
             justifyContent: 'space-between'
           }}
         >
-          <span>💡 <strong>Hướng dẫn xuất file PDF:</strong> Bấm <strong>In Ngay</strong> hoặc <strong>Xuất PDF</strong> &rarr; Chọn mục Đích đến (Destination): <strong>"Lưu dưới dạng PDF" (Save as PDF)</strong> để tải về máy.</span>
+          <span><strong>Hướng dẫn xuất file PDF:</strong> Bấm <strong>In Ngay</strong> hoặc <strong>Xuất PDF</strong> &rarr; Chọn mục Đích đến (Destination): <strong>"Lưu dưới dạng PDF" (Save as PDF)</strong> để tải về máy.</span>
           <span style={{ color: '#aaa' }}>Khổ giấy: A4 dọc • Tỷ lệ: 100%</span>
         </div>
 
@@ -419,10 +418,10 @@ export default function EventPlanPrintModal({
             {/* QUỐC HIỆU & TIÊU NGỮ / HEADER ĐƠN VỊ */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #111827', paddingBottom: 16, marginBottom: 24 }}>
               <div style={{ textAlign: 'left', width: '48%' }}>
-                <div style={{ fontSize: '11pt', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 0.5, color: '#111827' }}>
+                <div style={{ fontSize: '11pt', fontWeight: 600, textTransform: 'none', letterSpacing: 0.5, color: '#111827' }}>
                   CÔNG TY CỔ PHẦN LUMINA EMS
                 </div>
-                <div style={{ fontSize: '10pt', color: '#4B5563', textTransform: 'uppercase', marginTop: 2 }}>
+                <div style={{ fontSize: '10pt', color: '#4B5563', textTransform: 'none', marginTop: 2 }}>
                   BAN QUẢN LÝ DỰ ÁN & VẬN HÀNH SỰ KIỆN
                 </div>
                 <div style={{ fontSize: '9.5pt', color: '#4B5563', marginTop: 4, fontStyle: 'italic' }}>
@@ -431,10 +430,10 @@ export default function EventPlanPrintModal({
               </div>
 
               <div style={{ textAlign: 'center', width: '50%' }}>
-                <div style={{ fontSize: '11pt', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 0.5, color: '#111827' }}>
+                <div style={{ fontSize: '11pt', fontWeight: 600, textTransform: 'none', letterSpacing: 0.5, color: '#111827' }}>
                   CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
                 </div>
-                <div style={{ fontSize: '10.5pt', fontWeight: 'bold', borderBottom: '1px solid #111827', display: 'inline-block', paddingBottom: 2, marginTop: 2 }}>
+                <div style={{ fontSize: '10.5pt', fontWeight: 600, borderBottom: '1px solid #111827', display: 'inline-block', paddingBottom: 2, marginTop: 2 }}>
                   Độc lập - Tự do - Hạnh phúc
                 </div>
                 <div style={{ fontSize: '9.5pt', color: '#4B5563', fontStyle: 'italic', marginTop: 6 }}>
@@ -445,10 +444,10 @@ export default function EventPlanPrintModal({
 
             {/* TIÊU ĐỀ BẢN KẾ HOẠCH */}
             <div style={{ textAlign: 'center', margin: '24px 0 28px' }}>
-              <h1 style={{ margin: 0, fontSize: '16pt', fontWeight: 'bold', textTransform: 'uppercase', color: '#111827', letterSpacing: 0.5 }}>
+              <h1 style={{ margin: 0, fontSize: '16pt', fontWeight: 600, textTransform: 'none', color: '#111827', letterSpacing: 0.5 }}>
                 BẢN KẾ HOẠCH TỔ CHỨC SỰ KIỆN & PHƯƠNG ÁN TRIỂN KHAI TOÀN DIỆN
               </h1>
-              <div style={{ fontSize: '12pt', fontWeight: 'bold', color: '#1F2937', marginTop: 6, fontStyle: 'italic' }}>
+              <div style={{ fontSize: '12pt', fontWeight: 600, color: '#1F2937', marginTop: 6, fontStyle: 'italic' }}>
                 Dự án: {event?.title || 'Hòa nhạc mừng xuân năm 2027'}
               </div>
               <div style={{ fontSize: '10pt', color: '#4B5563', marginTop: 4 }}>
@@ -458,48 +457,48 @@ export default function EventPlanPrintModal({
 
             {/* MỤC I: THÔNG TIN TỔNG QUAN */}
             <div className="page-break-avoid" style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: '12pt', fontWeight: 'bold', textTransform: 'uppercase', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
+              <div style={{ fontSize: '12pt', fontWeight: 600, textTransform: 'none', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
                 I. THÔNG TIN CHUNG & QUY MÔ SỰ KIỆN
               </div>
               
               <table className="print-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10.5pt', marginBottom: 12 }}>
                 <tbody>
                   <tr>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', width: '25%', fontWeight: 'bold', background: '#F9FAFB' }}>Tên sự kiện:</td>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', width: '75%', fontWeight: 'bold' }}>{event?.title || 'Hòa nhạc mừng xuân năm 2027'}</td>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', width: '25%', fontWeight: 600, background: '#F9FAFB' }}>Tên sự kiện:</td>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', width: '75%', fontWeight: 600 }}>{event?.title || 'Hòa nhạc mừng xuân năm 2027'}</td>
                   </tr>
                   <tr>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 'bold', background: '#F9FAFB' }}>Mã kế hoạch:</td>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 600, background: '#F9FAFB' }}>Mã kế hoạch:</td>
                     <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF' }}>{event?.eventCode || 'EVT-2027-8899'}</td>
                   </tr>
                   <tr>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 'bold', background: '#F9FAFB' }}>Địa điểm tổ chức:</td>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 600, background: '#F9FAFB' }}>Địa điểm tổ chức:</td>
                     <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF' }}>{event?.location || 'Sân Vận Động Quân Khu 7, Tân Bình, TP.HCM'}</td>
                   </tr>
                   <tr>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 'bold', background: '#F9FAFB' }}>Ngày diễn D-Day:</td>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 'bold', color: '#047857' }}>{event?.date || '12/02/2027'}</td>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 600, background: '#F9FAFB' }}>Ngày diễn D-Day:</td>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 600, color: '#047857' }}>{event?.date || '12/02/2027'}</td>
                   </tr>
                   <tr>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 'bold', background: '#F9FAFB' }}>Ngày mở bán vé:</td>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 'bold', color: '#B45309' }}>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 600, background: '#F9FAFB' }}>Ngày mở bán vé:</td>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 600, color: '#B45309' }}>
                       {ticketSaleDate || event?.ticketSaleDate || '05/01/2027'}
                     </td>
                   </tr>
                   <tr>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 'bold', background: '#F9FAFB' }}>Quy mô khán giả:</td>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 600, background: '#F9FAFB' }}>Quy mô khán giả:</td>
                     <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF' }}>
                       <strong>{Number(event?.guestCount || 3000).toLocaleString()}</strong> khán giả mục tiêu (Sức chứa tối đa địa điểm: 3.500 chỗ)
                     </td>
                   </tr>
                   <tr>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 'bold', background: '#F9FAFB' }}>Tổng dự toán gói:</td>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 'bold', color: '#1D4ED8' }}>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 600, background: '#F9FAFB' }}>Tổng dự toán gói:</td>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 600, color: '#1D4ED8' }}>
                       {(Number(event?.budgetTotal || totalPlanBudget || 350000000)).toLocaleString('vi-VN')} VNĐ
                     </td>
                   </tr>
                   <tr>
-                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 'bold', background: '#F9FAFB' }}>Mô tả định vị:</td>
+                    <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontWeight: 600, background: '#F9FAFB' }}>Mô tả định vị:</td>
                     <td style={{ padding: '6px 10px', border: '1px solid #9CA3AF', fontStyle: 'italic' }}>
                       {event?.description || 'Kế hoạch tổ chức đại nhạc hội xuân 2027, bóc tách chi tiết kỹ thuật, khán đài và nhân sự.'}
                     </td>
@@ -510,7 +509,7 @@ export default function EventPlanPrintModal({
 
             {/* MỤC II: MỤC TIÊU & KPI */}
             <div className="page-break-avoid" style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: '12pt', fontWeight: 'bold', textTransform: 'uppercase', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
+              <div style={{ fontSize: '12pt', fontWeight: 600, textTransform: 'none', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
                 II. MỤC TIÊU & CHỈ SỐ KPI VẬN HÀNH TRỌNG YẾU
               </div>
               <table className="print-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10pt', marginBottom: 12 }}>
@@ -525,9 +524,9 @@ export default function EventPlanPrintModal({
                 <tbody>
                   {kpis.map((kpi, idx) => (
                     <tr key={kpi.id || idx}>
-                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold' }}>{kpi.id}</td>
+                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600 }}>{kpi.id}</td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF' }}>{kpi.name}</td>
-                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold' }}>{kpi.target}</td>
+                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600 }}>{kpi.target}</td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', color: '#047857' }}>{kpi.actual}</td>
                     </tr>
                   ))}
@@ -537,7 +536,7 @@ export default function EventPlanPrintModal({
 
             {/* MỤC III: BỐ TRÍ KHÔNG GIAN, KHÁN ĐÀI & SÂN KHẤU */}
             <div className="page-break-avoid" style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: '12pt', fontWeight: 'bold', textTransform: 'uppercase', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
+              <div style={{ fontSize: '12pt', fontWeight: 600, textTransform: 'none', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
                 III. PHƯƠNG ÁN KHÔNG GIAN, KHÁN ĐÀI & BẢN VẼ SÂN KHẤU
               </div>
               <div style={{ fontSize: '10.5pt', marginBottom: 8 }}>
@@ -561,9 +560,9 @@ export default function EventPlanPrintModal({
                     {bleacherTemplate.zones.map((zone, idx) => (
                       <tr key={idx}>
                         <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center' }}>{idx + 1}</td>
-                        <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', fontWeight: 'bold' }}>{zone.name}</td>
+                        <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', fontWeight: 600 }}>{zone.name}</td>
                         <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center' }}>{zone.capacity.toLocaleString()} khán giả</td>
-                        <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'right', fontWeight: 'bold', color: '#1D4ED8' }}>
+                        <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'right', fontWeight: 600, color: '#1D4ED8' }}>
                           {zone.price?.toLocaleString('vi-VN')} đ
                         </td>
                       </tr>
@@ -575,7 +574,7 @@ export default function EventPlanPrintModal({
 
             {/* MỤC IV: BÓC TÁCH DỰ TOÁN KỸ THUẬT & NGÂN SÁCH */}
             <div className="page-break-avoid" style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: '12pt', fontWeight: 'bold', textTransform: 'uppercase', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
+              <div style={{ fontSize: '12pt', fontWeight: 600, textTransform: 'none', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
                 IV. BÓC TÁCH DỰ TOÁN KỸ THUẬT & NGÂN SÁCH CHI TIẾT
               </div>
               <table className="print-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9.5pt', marginBottom: 12 }}>
@@ -591,19 +590,19 @@ export default function EventPlanPrintModal({
                 <tbody>
                   {budgetItems.map((b, idx) => (
                     <tr key={b.id || idx}>
-                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold' }}>{b.id}</td>
+                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600 }}>{b.id}</td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', fontWeight: '500' }}>{b.category}</td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF' }}>{b.vendor || 'Đội ngũ Lumina'}</td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'right' }}>
                         {Number(b.planCost).toLocaleString('vi-VN')} đ
                       </td>
-                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'right', fontWeight: 'bold', color: b.actualCost > b.planCost ? '#B91C1C' : '#047857' }}>
+                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'right', fontWeight: 600, color: b.actualCost > b.planCost ? '#B91C1C' : '#047857' }}>
                         {Number(b.actualCost || 0).toLocaleString('vi-VN')} đ
                       </td>
                     </tr>
                   ))}
-                  <tr style={{ background: '#F3F4F6', fontWeight: 'bold' }}>
-                    <td colSpan={3} style={{ padding: '8px 10px', border: '1px solid #9CA3AF', textAlign: 'right', textTransform: 'uppercase' }}>
+                  <tr style={{ background: '#F3F4F6', fontWeight: 600 }}>
+                    <td colSpan={3} style={{ padding: '8px 10px', border: '1px solid #9CA3AF', textAlign: 'right', textTransform: 'none' }}>
                       Tổng Cộng Dự Toán Chi Phí:
                     </td>
                     <td style={{ padding: '8px 8px', border: '1px solid #9CA3AF', textAlign: 'right', color: '#1D4ED8' }}>
@@ -622,7 +621,7 @@ export default function EventPlanPrintModal({
 
             {/* MỤC V: MA TRẬN NHÂN SỰ & ĐIỀU PHỐI */}
             <div className="page-break-avoid" style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: '12pt', fontWeight: 'bold', textTransform: 'uppercase', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
+              <div style={{ fontSize: '12pt', fontWeight: 600, textTransform: 'none', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
                 V. MA TRẬN PHÂN CÔNG ĐỘI NGŨ NHÂN SỰ ĐIỀU PHỐI (TỔNG: {totalPersonnelCount} NHÂN SỰ)
               </div>
               <table className="print-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9.5pt', marginBottom: 12 }}>
@@ -638,10 +637,10 @@ export default function EventPlanPrintModal({
                 <tbody>
                   {personnelTeams.map((team, idx) => (
                     <tr key={team.id || idx}>
-                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold' }}>{team.id}</td>
-                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', fontWeight: 'bold' }}>{team.teamName}</td>
+                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600 }}>{team.id}</td>
+                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', fontWeight: 600 }}>{team.teamName}</td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF' }}>{team.leadName}</td>
-                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold' }}>{team.count} người</td>
+                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600 }}>{team.count} người</td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', fontSize: '9pt', color: '#374151' }}>{team.note}</td>
                     </tr>
                   ))}
@@ -651,11 +650,11 @@ export default function EventPlanPrintModal({
 
             {/* MỤC VI: TIẾN ĐỘ WBS & CÁC MỐC MILESTONE */}
             <div className="page-break-avoid" style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: '12pt', fontWeight: 'bold', textTransform: 'uppercase', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
+              <div style={{ fontSize: '12pt', fontWeight: 600, textTransform: 'none', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
                 VI. TIẾN ĐỘ THỰC HIỆN & PHÂN RÃ CÔNG VIỆC WBS
               </div>
               
-              <div style={{ fontSize: '10.5pt', fontWeight: 'bold', marginBottom: 6 }}>1. Các mốc Milestone trọng điểm:</div>
+              <div style={{ fontSize: '10.5pt', fontWeight: 600, marginBottom: 6 }}>1. Các mốc Milestone trọng điểm:</div>
               <table className="print-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9.5pt', marginBottom: 12 }}>
                 <thead>
                   <tr style={{ background: '#F3F4F6' }}>
@@ -668,18 +667,18 @@ export default function EventPlanPrintModal({
                 <tbody>
                   {timelineMilestones.map((ml, idx) => (
                     <tr key={ml.id || idx}>
-                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold' }}>{ml.id}</td>
+                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600 }}>{ml.id}</td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', fontWeight: '500' }}>
                         [{ml.phase}] {ml.title}
                       </td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF' }}>{ml.location} - {ml.assignees}</td>
-                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold', color: '#047857' }}>{ml.targetDate}</td>
+                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600, color: '#047857' }}>{ml.targetDate}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
 
-              <div style={{ fontSize: '10.5pt', fontWeight: 'bold', marginBottom: 6 }}>2. Hạng mục công việc WBS tiêu biểu:</div>
+              <div style={{ fontSize: '10.5pt', fontWeight: 600, marginBottom: 6 }}>2. Hạng mục công việc WBS tiêu biểu:</div>
               <table className="print-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9.5pt', marginBottom: 12 }}>
                 <thead>
                   <tr style={{ background: '#F3F4F6' }}>
@@ -697,7 +696,7 @@ export default function EventPlanPrintModal({
                       <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF' }}>{tsk.title}</td>
                       <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF' }}>{tsk.assignee}</td>
                       <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF', textAlign: 'center' }}>{tsk.dueDate}</td>
-                      <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold' }}>
+                      <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600 }}>
                         {tsk.column === 'DONE' ? 'Hoàn thành' : tsk.column === 'IN_PROGRESS' ? 'Đang làm' : 'Chưa chạy'}
                       </td>
                     </tr>
@@ -708,7 +707,7 @@ export default function EventPlanPrintModal({
 
             {/* MỤC VII: MA TRẬN RỦI RO & PHƯƠNG ÁN DỰ PHÒNG B */}
             <div className="page-break-avoid" style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: '12pt', fontWeight: 'bold', textTransform: 'uppercase', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
+              <div style={{ fontSize: '12pt', fontWeight: 600, textTransform: 'none', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
                 VII. MA TRẬN QUẢN TRỊ RỦI RO & PHƯƠNG ÁN DỰ PHÒNG (PLAN B)
               </div>
               <table className="print-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9pt', marginBottom: 12 }}>
@@ -724,7 +723,7 @@ export default function EventPlanPrintModal({
                 <tbody>
                   {risks.map((r, idx) => (
                     <tr key={r.id || idx}>
-                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold' }}>{r.id}</td>
+                      <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600 }}>{r.id}</td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', fontWeight: '500' }}>{r.title}</td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF', textAlign: 'center' }}>{r.probability} / <strong>{r.impact}</strong></td>
                       <td style={{ padding: '6px 8px', border: '1px solid #9CA3AF' }}>{r.planB}</td>
@@ -737,7 +736,7 @@ export default function EventPlanPrintModal({
 
             {/* MỤC VIII: HỒ SƠ PHÁP LÝ & GIẤY PHÉP */}
             <div className="page-break-avoid" style={{ marginBottom: 28 }}>
-              <div style={{ fontSize: '12pt', fontWeight: 'bold', textTransform: 'uppercase', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
+              <div style={{ fontSize: '12pt', fontWeight: 600, textTransform: 'none', color: '#111827', borderBottom: '1px dashed #6B7280', paddingBottom: 4, marginBottom: 10 }}>
                 VIII. HỒ SƠ PHÁP LÝ & GIẤY PHÉP ĐÃ PHÊ DUYỆT
               </div>
               <table className="print-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9.5pt', marginBottom: 12 }}>
@@ -752,10 +751,10 @@ export default function EventPlanPrintModal({
                 <tbody>
                   {permits.map((pm, idx) => (
                     <tr key={pm.id || idx}>
-                      <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold' }}>{pm.id}</td>
+                      <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600 }}>{pm.id}</td>
                       <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF' }}>{pm.type}</td>
                       <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF' }}>{pm.authority}</td>
-                      <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 'bold', color: '#047857' }}>
+                      <td style={{ padding: '5px 8px', border: '1px solid #9CA3AF', textAlign: 'center', fontWeight: 600, color: '#047857' }}>
                         ✔ ĐÃ PHÊ DUYỆT
                       </td>
                     </tr>
@@ -766,7 +765,7 @@ export default function EventPlanPrintModal({
 
             {/* CHỮ KÝ 3 BÊN ĐẠI DIỆN & CON DẤU PHÊ DUYỆT */}
             <div className="page-break-avoid" style={{ marginTop: 32, paddingTop: 16, borderTop: '2px solid #111827' }}>
-              <div style={{ textAlign: 'center', fontWeight: 'bold', fontSize: '11pt', textTransform: 'uppercase', marginBottom: 20 }}>
+              <div style={{ textAlign: 'center', fontWeight: 600, fontSize: '11pt', textTransform: 'none', marginBottom: 20 }}>
                 XÁC NHẬN PHÊ DUYỆT KẾ HOẠCH TỔ CHỨC CỦA CÁC BÊN LIÊN QUAN
               </div>
 
@@ -774,7 +773,7 @@ export default function EventPlanPrintModal({
                 
                 {/* CỘT 1: ĐƠN VỊ TỔ CHỨC */}
                 <div style={{ width: '32%', position: 'relative' }}>
-                  <div style={{ fontWeight: 'bold', textTransform: 'uppercase', color: '#111827' }}>
+                  <div style={{ fontWeight: 600, textTransform: 'none', color: '#111827' }}>
                     ĐẠI DIỆN ĐƠN VỊ TỔ CHỨC
                   </div>
                   <div style={{ fontSize: '9pt', color: '#4B5563', fontStyle: 'italic', marginBottom: 40 }}>
@@ -796,20 +795,20 @@ export default function EventPlanPrintModal({
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontWeight: 'bold',
+                    fontWeight: 600,
                     fontSize: '7.5pt',
-                    textTransform: 'uppercase',
+                    textTransform: 'none',
                     textAlign: 'center',
                     padding: 4,
                     opacity: 0.85,
                     pointerEvents: 'none'
                   }}>
-                    <span>★ LUMINA EMS ★</span>
-                    <span style={{ fontSize: '8.5pt', margin: '2px 0' }}>ĐÃ PHÊ DUYỆT</span>
-                    <span style={{ fontSize: '6.5pt' }}>BAN QUẢN LÝ DỰ ÁN</span>
+                    <span>Lumina EMS </span>
+                    <span style={{ fontSize: '8.5pt', margin: '2px 0' }}>Đã phê duyệt</span>
+                    <span style={{ fontSize: '6.5pt' }}>Ban quản lý dự án</span>
                   </div>
 
-                  <div style={{ fontWeight: 'bold', fontSize: '11pt', marginTop: 24, color: '#111827' }}>
+                  <div style={{ fontWeight: 600, fontSize: '11pt', marginTop: 24, color: '#111827' }}>
                     Nguyễn Thành Nam
                   </div>
                   <div style={{ fontSize: '9pt', color: '#4B5563' }}>Event Director - Lumina EMS</div>
@@ -817,13 +816,13 @@ export default function EventPlanPrintModal({
 
                 {/* CỘT 2: TRƯỞNG BAN KỸ THUẬT */}
                 <div style={{ width: '32%' }}>
-                  <div style={{ fontWeight: 'bold', textTransform: 'uppercase', color: '#111827' }}>
+                  <div style={{ fontWeight: 600, textTransform: 'none', color: '#111827' }}>
                     TRƯỞNG BAN KỸ THUẬT & SẢN XUẤT
                   </div>
                   <div style={{ fontSize: '9pt', color: '#4B5563', fontStyle: 'italic', marginBottom: 65 }}>
                     (Ký và ghi rõ họ tên)
                   </div>
-                  <div style={{ fontWeight: 'bold', fontSize: '11pt', color: '#111827' }}>
+                  <div style={{ fontWeight: 600, fontSize: '11pt', color: '#111827' }}>
                     Trần Văn Nam
                   </div>
                   <div style={{ fontSize: '9pt', color: '#4B5563' }}>Production & Technical Lead</div>
@@ -831,13 +830,13 @@ export default function EventPlanPrintModal({
 
                 {/* CỘT 3: ĐẠI DIỆN ĐỐI TÁC */}
                 <div style={{ width: '32%' }}>
-                  <div style={{ fontWeight: 'bold', textTransform: 'uppercase', color: '#111827' }}>
+                  <div style={{ fontWeight: 600, textTransform: 'none', color: '#111827' }}>
                     ĐẠI DIỆN ĐỐI TÁC / KHÁCH HÀNG (B2B)
                   </div>
                   <div style={{ fontSize: '9pt', color: '#4B5563', fontStyle: 'italic', marginBottom: 65 }}>
                     (Ký, ghi rõ họ tên & Đóng dấu)
                   </div>
-                  <div style={{ fontWeight: 'bold', fontSize: '11pt', color: '#111827' }}>
+                  <div style={{ fontWeight: 600, fontSize: '11pt', color: '#111827' }}>
                     Lê Hoàng Long
                   </div>
                   <div style={{ fontSize: '9pt', color: '#4B5563' }}>Client Project Manager</div>

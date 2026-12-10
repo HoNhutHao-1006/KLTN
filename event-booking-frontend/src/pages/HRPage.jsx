@@ -3,13 +3,7 @@ import { fetchGraphQL } from '../api/axiosClient';
 import { seasonalWorkflowService } from '../features/personnel/seasonalWorkflowService';
 import StaffWeeklyScheduleView from '../features/shifts/StaffWeeklyScheduleView';
 import MasterDirectoryHub from '../features/management/MasterDirectoryHub';
-import {
-  Users, Calendar, Clock, CheckCircle, UserCheck, Award, FileText, AlertCircle,
-  PlusCircle, Search, RefreshCw, Ticket, AlertTriangle, MapPin, ShieldAlert,
-  ShieldCheck, XCircle, Check, Plus, Edit3, ChevronRight, Lock, Unlock,
-  DollarSign, FileSpreadsheet, Send, ThumbsDown, UserX, AlertOctagon, Phone, Mail,
-  LayoutDashboard, Star, ArrowLeft, Download, Filter, ArrowUpDown, ChevronDown, CheckSquare, Sparkles, Briefcase, Copy
-} from 'lucide-react';
+import { Users, Calendar, Clock, CheckCircle, UserCheck, Award, FileText, AlertCircle, PlusCircle, Search, RefreshCw, Ticket, AlertTriangle, MapPin, ShieldAlert, ShieldCheck, XCircle, Check, Plus, Edit3, ChevronRight, Lock, Unlock, DollarSign, FileSpreadsheet, Send, ThumbsDown, UserX, AlertOctagon, Phone, Mail, LayoutDashboard, Star, ArrowLeft, Download, Filter, ArrowUpDown, ChevronDown, CheckSquare, Cpu, Briefcase, Copy } from 'lucide-react';
 
 export default function HRPage({ view = 'hr-overview', currentUser }) {
   // ═══ MENU CHUẨN 6 MỤC THUẦN VIỆT CHO NHÂN SỰ ═══
@@ -364,14 +358,14 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
   const handleConfirmLock = () => {
     if (!lockModalTarget) return;
     if (!lockReasonInput.trim()) {
-      return alert('🚫 Bắt buộc phải nhập lý do khóa tài khoản để ghi vào sổ nhật ký hệ thống!');
+      return alert('Bắt buộc phải nhập lý do khóa tài khoản để ghi vào sổ nhật ký hệ thống!');
     }
     try {
       seasonalWorkflowService.toggleAccountStatus(lockModalTarget.id, 'LOCKED', lockReasonInput);
       refreshAllData();
       setLockModalTarget(null);
       setLockReasonInput('');
-      showToast(`🔒 Đã KHÓA tài khoản "${lockModalTarget.fullname}". Lý do: "${lockReasonInput}". Hệ thống đã TỰ ĐỘNG XÓA VECTOR KHUÔN MẶT theo Nghị định 13/2023. Tuyệt đối không xóa dữ liệu để bảo toàn lịch sử chấm công & chi tiền.`);
+      showToast(`Đã KHÓA tài khoản "${lockModalTarget.fullname}". Lý do: "${lockReasonInput}". Hệ thống đã TỰ ĐỘNG XÓA VECTOR KHUÔN MẶT theo Nghị định 13/2023. Tuyệt đối không xóa dữ liệu để bảo toàn lịch sử chấm công & chi tiền.`);
     } catch (err) {
       alert(err.message);
     }
@@ -381,7 +375,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
     try {
       seasonalWorkflowService.toggleAccountStatus(acc.id, 'ACTIVE', 'Mở khóa tài khoản');
       refreshAllData();
-      showToast(`🔓 Đã MỞ KHÓA tài khoản cho "${acc.fullname}". Nhân sự đã có thể tiếp tục nhận ca làm việc.`);
+      showToast(`Đã MỞ KHÓA tài khoản cho "${acc.fullname}". Nhân sự đã có thể tiếp tục nhận ca làm việc.`);
     } catch (err) {
       alert(err.message);
     }
@@ -404,7 +398,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
       await refreshAllData();
       showToast(`✓ Đã phê duyệt hồ sơ khuôn mặt cho nhân sự "${staffUser.fullname || staffUser.username}". Nhân sự đã đủ điều kiện điểm danh!`);
     } catch (err) {
-      showToast(`⚠️ Không thể duyệt hồ sơ: ${err.message}`);
+      showToast(`Không thể duyệt hồ sơ: ${err.message}`);
     } finally {
       setFaceReviewSubmitting(false);
     }
@@ -415,7 +409,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
     if (!faceRejectTarget || faceReviewSubmitting) return;
     const trimmedReason = faceRejectReasonInput.trim();
     if (!trimmedReason) {
-      showToast('⚠️ Bắt buộc phải nhập lý do từ chối hồ sơ khuôn mặt!');
+      showToast('Bắt buộc phải nhập lý do từ chối hồ sơ khuôn mặt!');
       return;
     }
     setFaceReviewSubmitting(true);
@@ -438,7 +432,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
       await refreshAllData();
       showToast(`✕ Đã từ chối hồ sơ khuôn mặt của "${faceRejectTarget.fullname || faceRejectTarget.username}" kèm lý do: "${trimmedReason}".`);
     } catch (err) {
-      showToast(`⚠️ Lỗi từ chối hồ sơ: ${err.message}`);
+      showToast(`Lỗi từ chối hồ sơ: ${err.message}`);
     } finally {
       setFaceReviewSubmitting(false);
     }
@@ -461,7 +455,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
       refreshAllData();
       showToast(`✓ Đã cập nhật trạng thái duyệt khuôn mặt cho nhân viên: ${newStatus === 'APPROVED' ? 'ĐÃ DUYỆT' : 'CHỜ DUYỆT'}`);
     } catch (err) {
-      showToast(`⚠️ ${err.message}`);
+      showToast(`${err.message}`);
     }
   };
 
@@ -557,7 +551,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
         emailSent: backendAccount?.emailSent || false
       });
 
-      showToast(`✅ Đã cấp hồ sơ & tài khoản thời vụ thật cho "${created.fullname}" (${created.username})!`);
+      showToast(`Đã cấp hồ sơ & tài khoản thời vụ thật cho "${created.fullname}" (${created.username})!`);
     } catch (err) {
       alert(err.message);
     }
@@ -573,7 +567,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
       seasonalWorkflowService.assignStaffToShift(assignForm.shiftId, assignForm.staffId, assignForm.position);
       refreshAllData();
       setShowAssignModal(false);
-      showToast(`📨 [NS-TV-04] Đã gửi lời mời ca tới thời vụ! Chuyển trạng thái sang INVITED để nhân sự bấm Nhận ca.`);
+      showToast(`[NS-TV-04] Đã gửi lời mời ca tới thời vụ! Chuyển trạng thái sang INVITED để nhân sự bấm Nhận ca.`);
     } catch (err) {
       alert(err.message);
     }
@@ -617,7 +611,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast(`📥 Đã xuất file "${filename}" thành công! File sẵn sàng bàn giao phòng Kế toán đối chiếu chi tiền công.`);
+    showToast(`Đã xuất file "${filename}" thành công! File sẵn sàng bàn giao phòng Kế toán đối chiếu chi tiền công.`);
   };
 
   // ═══ TÍNH TOÁN 4 CHỈ SỐ HỒ SƠ THỜI VỤ (CHUẨN ẢNH 3) ═══
@@ -659,9 +653,9 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
 
     // Trạng thái chi tiền công theo sự kiện (Form chuẩn Ảnh 1)
     const totalLaborBudget = 42350000; // 42.350.000 đ
-    const paidAmount = 28800000;       // 68%
-    const pendingAmount = 7200000;     // 17%
-    const unbilledAmount = 6350000;    // 15%
+    const paidAmount = 28800000; // 68%
+    const pendingAmount = 7200000; // 17%
+    const unbilledAmount = 6350000; // 15%
 
     return {
       totalStaffNeeded,
@@ -707,7 +701,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           display: 'flex',
           alignItems: 'center',
           gap: 10,
-          boxShadow: '0 4px 20px rgba(16, 185, 129, 0.25)',
+          boxShadow: 'none',
           animation: 'fadeIn 0.3s ease'
         }}>
           <CheckCircle size={18} color="#10B981" />
@@ -718,10 +712,10 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
       {/* ══ HEADER CHÍNH CỦA PHÂN HỆ NHÂN SỰ ══ */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <div style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--spotlight)', letterSpacing: '1.5px', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Sparkles size={14} /> LUMINA EMS • PHÂN HỆ QUẢN LÝ NHÂN SỰ SỰ KIỆN
+          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--spotlight)', letterSpacing: '0.01em', textTransform: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Cpu size={14} /> LUMINA EMS • PHÂN HỆ QUẢN LÝ NHÂN SỰ SỰ KIỆN
           </div>
-          <h1 style={{ fontSize: '1.65rem', fontWeight: 900, color: 'var(--text-headline)', margin: '4px 0 0' }}>
+          <h1 style={{ fontSize: '1.65rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0 0' }}>
             Nghiệp Vụ Nhân Sự &amp; Lực Lượng Thời Vụ
           </h1>
           <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -740,7 +734,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           <button
             className="btn"
             onClick={() => setShowCreateAccountModal(true)}
-            style={{ padding: '7px 14px', fontSize: '0.8rem', fontWeight: 800, background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: 6 }}
+            style={{ padding: '7px 14px', fontSize: '0.8rem', fontWeight: 600, background: '#2563EB', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: 6 }}
           >
             <Plus size={15} /> + Cấp Hồ Sơ Thời Vụ
           </button>
@@ -785,7 +779,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 boxShadow: isActive ? '0 4px 12px rgba(0,0,0,0.12)' : 'none',
                 cursor: 'pointer',
                 textAlign: 'left',
-                transition: 'all 0.2s ease',
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 4
@@ -795,7 +789,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 7,
-                fontWeight: 800,
+                fontWeight: 600,
                 fontSize: '0.86rem',
                 color: isActive ? 'var(--daylight)' : 'var(--text-headline)'
               }}>
@@ -821,9 +815,9 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           
           {/* BANNER ĐỒNG BỘ NGUỒN NHÂN SỰ TOÀN HỆ THỐNG */}
-          <div className="placard" style={{ padding: '14px 18px', background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(16, 185, 129, 0.15))', border: '1.5px solid #0284C7', borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div className="placard" style={{ padding: '14px 18px', background: 'var(--raised)', border: '1.5px solid #0284C7', borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.95rem', fontWeight: 800, color: '#38BDF8' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.95rem', fontWeight: 600, color: '#38BDF8' }}>
                 <Users size={18} /> LỰC LƯỢNG NHÂN SỰ TOÀN HỆ THỐNG: {accounts.length} NHÂN SỰ ĐÃ SẴN SÀNG
               </div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 3 }}>
@@ -832,7 +826,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             </div>
             <button
               className="btn"
-              style={{ background: '#0284C7', color: '#fff', fontWeight: 800, fontSize: '0.8rem', padding: '7px 14px', display: 'flex', alignItems: 'center', gap: 6 }}
+              style={{ background: '#0284C7', color: '#fff', fontWeight: 600, fontSize: '0.8rem', padding: '7px 14px', display: 'flex', alignItems: 'center', gap: 6 }}
               onClick={() => setActiveTab('hr-seasonal-staff')}
             >
               Xem Bảng Quản Lý Nhân Sự <ChevronRight size={16} />
@@ -841,12 +835,12 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
 
           {/* HÀNG 4 CHỈ SỐ TỔNG QUAN */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
-            <div className="placard" style={{ padding: 16, borderLeft: '4px solid #00F0FF' }}>
-              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+            <div className="placard" style={{ padding: 16, borderLeft: '4px solid #5EA3E0' }}>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'none' }}>
                 Người cần tuyển (Kế hoạch duyệt)
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 4 }}>
-                {overviewStats.totalStaffNeeded} <span style={{ fontSize: '0.9rem', color: 'var(--daylight)', fontWeight: 700 }}>nhân sự</span>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 4 }}>
+                {overviewStats.totalStaffNeeded} <span style={{ fontSize: '0.9rem', color: 'var(--daylight)', fontWeight: 600 }}>nhân sự</span>
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>
                 AV: 6 • Mojo: 25 • Soát vé: 12 • Sân khấu: 8 • Y tế: 4 • F&amp;B: 6
@@ -854,11 +848,11 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             </div>
 
             <div className="placard" style={{ padding: 16, borderLeft: '4px solid #EF4444' }}>
-              <div style={{ fontSize: '0.74rem', color: '#EF4444', fontWeight: 800, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ fontSize: '0.74rem', color: '#EF4444', fontWeight: 600, textTransform: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <AlertCircle size={14} /> Thiếu ca / Chưa lấp đầy
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#EF4444', marginTop: 4 }}>
-                {overviewStats.missingShifts} <span style={{ fontSize: '0.9rem', color: 'var(--text-headline)', fontWeight: 700 }}>vị trí khẩn</span>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#EF4444', marginTop: 4 }}>
+                {overviewStats.missingShifts} <span style={{ fontSize: '0.9rem', color: 'var(--text-headline)', fontWeight: 600 }}>vị trí khẩn</span>
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: 4 }}>
                 Cần xếp gấp 2 Soát vé Cổng 1 và 1 Hỗ trợ FOH
@@ -866,23 +860,23 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             </div>
 
             <div className="placard" style={{ padding: 16, borderLeft: '4px solid #F59E0B' }}>
-              <div style={{ fontSize: '0.74rem', color: '#F59E0B', fontWeight: 800, textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.74rem', color: '#F59E0B', fontWeight: 600, textTransform: 'none' }}>
                 Chờ duyệt hồ sơ &amp; FaceID
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#F59E0B', marginTop: 4 }}>
-                {overviewStats.pendingApprovalStaff} <span style={{ fontSize: '0.9rem', color: 'var(--text-headline)', fontWeight: 700 }}>ứng viên</span>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#F59E0B', marginTop: 4 }}>
+                {overviewStats.pendingApprovalStaff} <span style={{ fontSize: '0.9rem', color: 'var(--text-headline)', fontWeight: 600 }}>ứng viên</span>
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>
                 Chưa hoàn tất checklist 5 điều kiện nhận việc
               </div>
             </div>
 
-            <div className="placard" style={{ padding: 16, borderLeft: '4px solid #A855F7' }}>
-              <div style={{ fontSize: '0.74rem', color: '#A855F7', fontWeight: 800, textTransform: 'uppercase' }}>
+            <div className="placard" style={{ padding: 16, borderLeft: '4px solid #64748B' }}>
+              <div style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 600, textTransform: 'none' }}>
                 Yêu cầu báo nghỉ / Đổi ca
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 4 }}>
-                {overviewStats.emergencyPending} <span style={{ fontSize: '0.9rem', color: '#A855F7', fontWeight: 700 }}>phiếu chờ</span>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 4 }}>
+                {overviewStats.emergencyPending} <span style={{ fontSize: '0.9rem', color: '#64748B', fontWeight: 600 }}>phiếu chờ</span>
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>
                 Báo nghỉ đột xuất cần điều động nhân sự thay thế
@@ -894,14 +888,14 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           <div className="placard" style={{ padding: 20, border: '1px solid rgba(56, 189, 248, 0.35)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <UserCheck size={18} color="#38BDF8" /> Duyệt Hồ Sơ Khuôn Mặt Nhân Viên (Chỉ Phòng Nhân Sự Thực Hiện)
                 </h3>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>
                   Hệ thống chỉ lưu vector đặc trưng 128 chiều (không lưu ảnh gốc). Hồ sơ mới ở trạng thái <strong>PENDING</strong>, chỉ Nhân sự được duyệt hoặc từ chối kèm lý do bắt buộc.
                 </div>
               </div>
-              <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.18)', color: '#F59E0B', fontWeight: 800 }}>
+              <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.18)', color: '#F59E0B', fontWeight: 600 }}>
                 Chờ duyệt: {mongoFaceUsers.filter(u => u.faceApprovalStatus === 'PENDING' || u.faceApprovalStatus === 'PENDING_APPROVAL' || (u.daDangKyKhuonMat && !u.khuonMatDaDuyet && u.faceApprovalStatus !== 'REJECTED')).length} hồ sơ
               </span>
             </div>
@@ -916,10 +910,10 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-muted)' }}>
                       <th style={{ padding: '8px 10px' }}>NHÂN SỰ</th>
-                      <th style={{ padding: '8px 10px' }}>VAI TRÒ / LIÊN HỆ</th>
-                      <th style={{ padding: '8px 10px' }}>DỮ LIỆU SINH TRẮC HỌC</th>
-                      <th style={{ padding: '8px 10px' }}>TRẠNG THÁI</th>
-                      <th style={{ padding: '8px 10px', textAlign: 'right' }}>THAO TÁC NHÂN SỰ</th>
+                      <th style={{ padding: '8px 10px' }}>Vai trò / Liên hệ</th>
+                      <th style={{ padding: '8px 10px' }}>Dữ liệu sinh trắc học</th>
+                      <th style={{ padding: '8px 10px' }}>Trạng thái</th>
+                      <th style={{ padding: '8px 10px', textAlign: 'right' }}>Thao tác nhân sự</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -942,16 +936,16 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                           </td>
                           <td style={{ padding: '10px' }}>
                             {isApproved ? (
-                              <span className="badge" style={{ background: 'rgba(16,185,129,0.2)', color: '#10B981', fontWeight: 800 }}>✓ ĐÃ DUYỆT</span>
+                              <span className="badge" style={{ background: 'rgba(16,185,129,0.2)', color: '#10B981', fontWeight: 600 }}>✓ đã duyệt</span>
                             ) : isRejected ? (
                               <div>
-                                <span className="badge" style={{ background: 'rgba(239,68,68,0.2)', color: '#EF4444', fontWeight: 800 }}>✕ TỪ CHỐI</span>
+                                <span className="badge" style={{ background: 'rgba(239,68,68,0.2)', color: '#EF4444', fontWeight: 600 }}>✕ TỪ CHỐI</span>
                                 {u.faceRejectionReason && (
                                   <div style={{ fontSize: '0.7rem', color: '#FCA5A5', marginTop: 3 }}>Lý do: {u.faceRejectionReason}</div>
                                 )}
                               </div>
                             ) : (
-                              <span className="badge" style={{ background: 'rgba(245,158,11,0.2)', color: '#F59E0B', fontWeight: 800 }}>⏳ CHỜ DUYỆT (PENDING)</span>
+                              <span className="badge" style={{ background: 'rgba(245,158,11,0.2)', color: '#F59E0B', fontWeight: 600 }}>Chờ duyệt (Pending)</span>
                             )}
                           </td>
                           <td style={{ padding: '10px', textAlign: 'right' }}>
@@ -962,7 +956,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                                   disabled={faceReviewSubmitting}
                                   className="btn"
                                   onClick={() => handleApproveMongoFace(u)}
-                                  style={{ padding: '5px 10px', fontSize: '0.74rem', background: '#10B981', color: '#000', fontWeight: 800 }}
+                                  style={{ padding: '5px 10px', fontSize: '0.74rem', background: '#10B981', color: '#000', fontWeight: 600 }}
                                 >
                                   Duyệt hồ sơ
                                 </button>
@@ -973,7 +967,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                                   disabled={faceReviewSubmitting}
                                   className="btn outline"
                                   onClick={() => { setFaceRejectTarget(u); setFaceRejectReasonInput(''); }}
-                                  style={{ padding: '5px 10px', fontSize: '0.74rem', borderColor: '#EF4444', color: '#EF4444', fontWeight: 700 }}
+                                  style={{ padding: '5px 10px', fontSize: '0.74rem', borderColor: '#EF4444', color: '#EF4444', fontWeight: 600 }}
                                 >
                                   Từ chối kèm lý do
                                 </button>
@@ -993,7 +987,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           <div className="placard" style={{ padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <DollarSign size={18} color="#10B981" /> Trạng Thái Chi Tiền Công Theo Sự Kiện (Event Payment Status)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
@@ -1003,7 +997,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
 
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Tổng quỹ tiền công sự kiện:</div>
-                <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#10B981' }}>
+                <div style={{ fontSize: '1.35rem', fontWeight: 600, color: '#10B981' }}>
                   {overviewStats.totalLaborBudget.toLocaleString('vi-VN')} ₫
                 </div>
               </div>
@@ -1013,17 +1007,17 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             <div style={{ width: '100%', height: 16, borderRadius: 8, overflow: 'hidden', display: 'flex', background: 'rgba(255,255,255,0.06)', marginBottom: 14 }}>
               <div style={{ width: '68%', background: '#10B981' }} title="Đã chi: 68%" />
               <div style={{ width: '17%', background: '#F59E0B' }} title="Chờ duyệt: 17%" />
-              <div style={{ width: '15%', background: '#8B5CF6' }} title="Chưa lập đề nghị: 15%" />
+              <div style={{ width: '15%', background: '#64748B' }} title="Chưa lập đề nghị: 15%" />
             </div>
 
             {/* 3 Mục Trạng Thái Chi */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
               <div style={{ background: 'rgba(16, 185, 129, 0.08)', padding: '10px 14px', borderRadius: 8, border: '1px solid rgba(16, 185, 129, 0.2)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: '#10B981', fontWeight: 700 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: '#10B981', fontWeight: 600 }}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10B981' }} />
                   ĐÃ CHI (SUCCESSFULLY PAID) - 68%
                 </div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 4 }}>
+                <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 4 }}>
                   {overviewStats.paidAmount.toLocaleString('vi-VN')} ₫
                 </div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -1032,11 +1026,11 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               </div>
 
               <div style={{ background: 'rgba(245, 158, 11, 0.08)', padding: '10px 14px', borderRadius: 8, border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: '#F59E0B', fontWeight: 700 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: '#F59E0B', fontWeight: 600 }}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#F59E0B' }} />
                   CHỜ DUYỆT (PENDING APPROVAL) - 17%
                 </div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 4 }}>
+                <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 4 }}>
                   {overviewStats.pendingAmount.toLocaleString('vi-VN')} ₫
                 </div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -1045,11 +1039,11 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               </div>
 
               <div style={{ background: 'rgba(139, 92, 246, 0.08)', padding: '10px 14px', borderRadius: 8, border: '1px solid rgba(139, 92, 246, 0.2)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: '#A855F7', fontWeight: 700 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#A855F7' }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#64748B' }} />
                   CHƯA LẬP (UNPROCESSED) - 15%
                 </div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 4 }}>
+                <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 4 }}>
                   {overviewStats.unbilledAmount.toLocaleString('vi-VN')} ₫
                 </div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -1058,26 +1052,25 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               </div>
             </div>
 
-            <div style={{ marginTop: 12, padding: '8px 12px', background: 'rgba(0,0,0,0.3)', borderRadius: 6, fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-              🛡️ <strong>Lưu ý nghiệp vụ:</strong> Tuyệt đối không tính lương gộp, không tính thuế TNCN văn phòng 15-30% cho thời vụ. Tiền công được thanh toán trọn gói theo từng ca thực tế sau khi có xác nhận hiện trường từ Nhân viên tổ chức (NS-TV-06).
+            <div style={{ marginTop: 12, padding: '8px 12px', background: 'rgba(0,0,0,0.3)', borderRadius: 6, fontSize: '0.74rem', color: 'var(--text-muted)' }}><strong>Lưu ý nghiệp vụ:</strong> Tuyệt đối không tính lương gộp, không tính thuế TNCN văn phòng 15-30% cho thời vụ. Tiền công được thanh toán trọn gói theo từng ca thực tế sau khi có xác nhận hiện trường từ Nhân viên tổ chức (NS-TV-06).
             </div>
           </div>
 
           {/* ══ DANH SÁCH YÊU CẦU BÁO NGHỈ & ĐỔI CA (ẢNH 5 - STATUS TRACKER) ══ */}
           <div className="placard" style={{ padding: 20 }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '1rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Clock size={16} color="#A855F7" /> Phiếu Báo Nghỉ &amp; Đổi Ca Cần Xử Lý (Time-off &amp; Shift Swap Requests)
+            <h3 style={{ margin: '0 0 12px', fontSize: '1rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Clock size={16} color="#64748B" /> Phiếu Báo Nghỉ &amp; Đổi Ca Cần Xử Lý (Time-off &amp; Shift Swap Requests)
             </h3>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-muted)' }}>
                     <th style={{ padding: '8px 10px' }}>MÃ PHIẾU</th>
-                    <th style={{ padding: '8px 10px' }}>NHÂN SỰ BÁO NGHỈ</th>
-                    <th style={{ padding: '8px 10px' }}>CA LÀM VIỆC</th>
-                    <th style={{ padding: '8px 10px' }}>LÝ DO ĐỘT XUẤT</th>
-                    <th style={{ padding: '8px 10px' }}>NGƯỜI THAY THẾ (REPLACED BY)</th>
-                    <th style={{ padding: '8px 10px' }}>TRẠNG THÁI</th>
+                    <th style={{ padding: '8px 10px' }}>Nhân sự báo nghỉ</th>
+                    <th style={{ padding: '8px 10px' }}>Ca làm việc</th>
+                    <th style={{ padding: '8px 10px' }}>Lý do đột xuất</th>
+                    <th style={{ padding: '8px 10px' }}>Người thay thế (Replaced by)</th>
+                    <th style={{ padding: '8px 10px' }}>Trạng thái</th>
                     <th style={{ padding: '8px 10px', textAlign: 'right' }}>THAO TÁC</th>
                   </tr>
                 </thead>
@@ -1091,12 +1084,12 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                     <td style={{ padding: '10px' }}>Ca tối D-Day (16:00 - 22:30 ngày 08/03)</td>
                     <td style={{ padding: '10px', color: '#F59E0B' }}>Ốm sốt đột xuất, gửi giấy khám</td>
                     <td style={{ padding: '10px' }}>
-                      <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 800 }}>
+                      <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 600 }}>
                         Trần Thị Bình (Đã nhận thay)
                       </span>
                     </td>
                     <td style={{ padding: '10px' }}>
-                      <span className="badge" style={{ background: '#10B981', color: '#000', fontWeight: 900 }}>
+                      <span className="badge" style={{ background: '#10B981', color: '#000', fontWeight: 600 }}>
                         ✓ ĐÃ DUYỆT THAY
                       </span>
                     </td>
@@ -1134,7 +1127,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 type="button"
                 onClick={() => setStaffDirectoryMode('MASTER_STAFF')}
                 className={`btn btn-sm ${staffDirectoryMode === 'MASTER_STAFF' ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ fontSize: '0.82rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ fontSize: '0.82rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 <Users size={16} /> 1. Quản Lý Nhân Viên
               </button>
@@ -1142,7 +1135,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 type="button"
                 onClick={() => setStaffDirectoryMode('MASTER_CUSTOMERS')}
                 className={`btn btn-sm ${staffDirectoryMode === 'MASTER_CUSTOMERS' ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ fontSize: '0.82rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ fontSize: '0.82rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 <UserCheck size={16} /> 2. Quản Lý Khách Hàng
               </button>
@@ -1150,7 +1143,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 type="button"
                 onClick={() => setStaffDirectoryMode('MASTER_PARTNERS')}
                 className={`btn btn-sm ${staffDirectoryMode === 'MASTER_PARTNERS' ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ fontSize: '0.82rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ fontSize: '0.82rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 <Briefcase size={16} /> 3. Quản Lý Đối Tác Doanh Nghiệp
               </button>
@@ -1158,7 +1151,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 type="button"
                 onClick={() => setStaffDirectoryMode('ONBOARDING_WORKFLOW')}
                 className={`btn btn-sm ${staffDirectoryMode === 'ONBOARDING_WORKFLOW' ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ fontSize: '0.82rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ fontSize: '0.82rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 <ShieldCheck size={16} /> 4. Hồ Sơ Nhận Việc &amp; Điểm Danh Sự Kiện
               </button>
@@ -1198,7 +1191,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                   <button
                     className="btn outline"
                     onClick={() => handleExportAttendanceFile(selectedStaffProfile.fullname)}
-                    style={{ bordercolor: 'var(--daylight)', color: 'var(--daylight)', fontWeight: 700, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
+                    style={{ bordercolor: 'var(--daylight)', color: 'var(--daylight)', fontWeight: 600, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
                   >
                     <Download size={15} /> Xuất Hồ Sơ &amp; Bảng Công (File)
                   </button>
@@ -1208,7 +1201,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                     <button
                       className="btn"
                       onClick={() => handleUnlockAccount(selectedStaffProfile)}
-                      style={{ background: '#10B981', color: '#000', fontWeight: 900, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
+                      style={{ background: '#10B981', color: '#000', fontWeight: 600, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
                     >
                       <Unlock size={15} /> Mở Khóa Tài Khoản
                     </button>
@@ -1219,7 +1212,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                         setLockModalTarget(selectedStaffProfile);
                         setLockReasonInput('');
                       }}
-                      style={{ borderColor: '#EF4444', color: '#EF4444', fontWeight: 800, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
+                      style={{ borderColor: '#EF4444', color: '#EF4444', fontWeight: 600, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
                       title="Khóa tài khoản kèm lý do. Tuyệt đối không xóa để bảo toàn lịch sử chấm công và chi tiền công."
                     >
                       <Lock size={15} /> Khóa Tài Khoản Kèm Lý Do
@@ -1239,7 +1232,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                         <Calendar size={22} color="var(--daylight)" />
                       </div>
                       <div>
-                        <div style={{ fontSize: '1.45rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+                        <div style={{ fontSize: '1.45rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                           {metrics.totalAttendance}
                         </div>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
@@ -1254,7 +1247,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                         <Clock size={22} color="#10B981" />
                       </div>
                       <div>
-                        <div style={{ fontSize: '1.45rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+                        <div style={{ fontSize: '1.45rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                           {metrics.avgCheckIn}
                         </div>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
@@ -1269,7 +1262,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                         <CheckCircle size={22} color="#F59E0B" />
                       </div>
                       <div>
-                        <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#F59E0B' }}>
+                        <div style={{ fontSize: '1.45rem', fontWeight: 600, color: '#F59E0B' }}>
                           {metrics.onTimeRate}
                         </div>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
@@ -1281,10 +1274,10 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                     {/* Ô 4: Danh hiệu / Điểm đánh giá */}
                     <div className="placard" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
                       <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(168, 85, 247, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Award size={22} color="#A855F7" />
+                        <Award size={22} color="#64748B" />
                       </div>
                       <div>
-                        <div style={{ fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+                        <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                           {metrics.predicate}
                         </div>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
@@ -1301,34 +1294,34 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 
                 {/* ── CỘT TRÁI: THÔNG TIN NHÂN VIÊN THỜI VỤ ── */}
                 <div className="placard" style={{ padding: 22 }}>
-                  <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 10 }}>
+                  <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 10 }}>
                     Thông Tin Cá Nhân &amp; Vị Trí Làm Việc
                   </h3>
 
                   <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 20 }}>
                     <div style={{
                       width: 80, height: 80, borderRadius: 12,
-                      background: 'linear-gradient(135deg, #1E293B, #0F172A)',
+                      background: '#111827',
                       border: '2px solid var(--daylight)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: 'var(--daylight)', fontSize: '1.8rem', fontWeight: 900
+                      color: 'var(--daylight)', fontSize: '1.8rem', fontWeight: 600
                     }}>
                       {selectedStaffProfile.fullname.charAt(0)}
                     </div>
                     <div>
-                      <h4 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+                      <h4 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                         {selectedStaffProfile.fullname}
                       </h4>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--daylight)', fontWeight: 700, marginTop: 2 }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--daylight)', fontWeight: 600, marginTop: 2 }}>
                         Mã NV: {selectedStaffProfile.id} ({selectedStaffProfile.username})
                       </div>
                       <div style={{ marginTop: 6 }}>
                         <span className="badge" style={{
                           background: selectedStaffProfile.status === 'ACTIVE' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
                           color: selectedStaffProfile.status === 'ACTIVE' ? '#10B981' : '#EF4444',
-                          fontWeight: 900, fontSize: '0.72rem'
+                          fontWeight: 600, fontSize: '0.72rem'
                         }}>
-                          {selectedStaffProfile.status === 'ACTIVE' ? '✓ ĐANG HOẠT ĐỘNG' : '🔒 ĐÃ KHÓA TÀI KHOẢN'}
+                          {selectedStaffProfile.status === 'ACTIVE' ? '✓ ĐANG HOẠT ĐỘNG' : 'ĐÃ KHÓA TÀI KHOẢN'}
                         </span>
                       </div>
                     </div>
@@ -1370,7 +1363,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 <div className="placard" style={{ padding: 22 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 10 }}>
                     <div>
-                      <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                      <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                         Hồ Sơ Nhận Việc (Onboarding Checklist)
                       </h3>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -1379,7 +1372,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <span style={{
-                        fontSize: '0.85rem', fontWeight: 900,
+                        fontSize: '0.85rem', fontWeight: 600,
                         color: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#10B981' : '#F59E0B'
                       }}>
                         {selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '100% HOÀN THÀNH' : '80% ĐANG XỬ LÝ'}
@@ -1392,7 +1385,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                     <div style={{
                       width: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '100%' : '80%',
                       height: '100%',
-                      background: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? 'linear-gradient(90deg, #059669, #0284C7)' : 'linear-gradient(90deg, #F59E0B, #EAB308)',
+                      background: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#059669' : '#D97706',
                       transition: 'width 0.3s ease'
                     }} />
                   </div>
@@ -1405,11 +1398,11 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <CheckCircle size={18} color="#10B981" />
                         <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-headline)' }}>Ký Thỏa Thuận &amp; Hợp Đồng Thời Vụ</div>
+                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Ký Thỏa Thuận &amp; Hợp Đồng Thời Vụ</div>
                           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Đã ký điện tử cam kết tuân thủ nội quy</div>
                         </div>
                       </div>
-                      <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 800 }}>✓ ĐÃ KÝ</span>
+                      <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600 }}>✓ ĐÃ KÝ</span>
                     </div>
 
                     {/* Mục 2: Đăng ký khuôn mặt */}
@@ -1417,14 +1410,14 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <CheckCircle size={18} color={selectedStaffProfile.faceEnrolled ? '#10B981' : '#F59E0B'} />
                         <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-headline)' }}>Đăng Ký Khuôn Mặt (Face Enrollment)</div>
+                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Đăng Ký Khuôn Mặt (Face Enrollment)</div>
                           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Trích xuất vector 128 chiều, bảo mật NĐ 13/2023</div>
                         </div>
                       </div>
                       <span className="badge" style={{
                         background: selectedStaffProfile.faceEnrolled ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)',
                         color: selectedStaffProfile.faceEnrolled ? '#10B981' : '#F59E0B',
-                        fontWeight: 800
+                        fontWeight: 600
                       }}>
                         {selectedStaffProfile.faceEnrolled ? '✓ ĐÃ CÓ VECTOR' : 'CHƯA ĐĂNG KÝ'}
                       </span>
@@ -1435,13 +1428,13 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <UserCheck size={18} color={selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#10B981' : '#F59E0B'} />
                         <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-headline)' }}>Nhân Sự Duyệt Khuôn Mặt &amp; CCCD</div>
+                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Nhân Sự Duyệt Khuôn Mặt &amp; CCCD</div>
                           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Đối chiếu ảnh chân dung với giấy tờ tùy thân</div>
                         </div>
                       </div>
 
                       {selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? (
-                        <span className="badge" style={{ background: '#10B981', color: '#000', fontWeight: 900 }}>
+                        <span className="badge" style={{ background: '#10B981', color: '#000', fontWeight: 600 }}>
                           ✓ ĐÃ DUYỆT
                         </span>
                       ) : (
@@ -1449,7 +1442,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                           <button
                             className="btn"
                             onClick={() => handleToggleFaceApproval(selectedStaffProfile.id, 'APPROVED')}
-                            style={{ padding: '4px 8px', fontSize: '0.72rem', background: '#10B981', color: '#000', fontWeight: 800 }}
+                            style={{ padding: '4px 8px', fontSize: '0.72rem', background: '#10B981', color: '#000', fontWeight: 600 }}
                           >
                             Duyệt Ngay
                           </button>
@@ -1469,26 +1462,26 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <CheckCircle size={18} color="#10B981" />
                         <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-headline)' }}>Hướng Dẫn An Toàn &amp; PCCC Sự Kiện</div>
+                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Hướng Dẫn An Toàn &amp; PCCC Sự Kiện</div>
                           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Đã xem video an toàn thoát hiểm sân vận động</div>
                         </div>
                       </div>
-                      <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 800 }}>✓ 100% ĐẠT</span>
+                      <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600 }}>✓ 100% ĐẠT</span>
                     </div>
 
                     {/* Mục 5: Sẵn sàng xếp ca */}
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <ShieldCheck size={18} color={selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#00F0FF' : '#888'} />
+                        <ShieldCheck size={18} color={selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#5EA3E0' : '#888'} />
                         <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-headline)' }}>Điều Kiện Xếp Ca Sự Kiện (NS-TV-04)</div>
+                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Điều Kiện Xếp Ca Sự Kiện (NS-TV-04)</div>
                           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Mở quyền nhận ca làm việc tại hiện trường</div>
                         </div>
                       </div>
                       <span className="badge" style={{
                         background: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? 'rgba(2, 132, 199, 0.2)' : 'rgba(255,255,255,0.05)',
-                        color: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#00F0FF' : '#888',
-                        fontWeight: 900
+                        color: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#5EA3E0' : '#888',
+                        fontWeight: 600
                       }}>
                         {selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '✓ ĐỦ ĐIỀU KIỆN' : 'CHẶN XẾP CA'}
                       </span>
@@ -1503,7 +1496,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               <div className="placard" style={{ padding: 22 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Clock size={18} color="var(--daylight)" /> Lịch Sử Điểm Danh Của {selectedStaffProfile.fullname} (Attendance History)
                     </h3>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -1540,7 +1533,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                         >
                           {/* Top: Ngày & Badge Trạng Thái (Đúng giờ, Đi muộn, Vắng) */}
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                               <Clock size={15} color="#94A3B8" />
                               <span>{att.date || '08/03/2026'}</span>
                             </div>
@@ -1549,7 +1542,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                               padding: '3px 10px',
                               borderRadius: 20,
                               fontSize: '0.72rem',
-                              fontWeight: 800,
+                              fontWeight: 600,
                               background: isOnTime ? 'rgba(16, 185, 129, 0.15)' : isLate ? 'rgba(245, 158, 11, 0.15)' : 'rgba(239, 68, 68, 0.15)',
                               color: isOnTime ? '#10B981' : isLate ? '#F59E0B' : '#EF4444',
                               border: `1px solid ${isOnTime ? 'rgba(16, 185, 129, 0.3)' : isLate ? 'rgba(245, 158, 11, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
@@ -1562,13 +1555,13 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, paddingTop: 4 }}>
                             <div>
                               <div style={{ fontSize: '0.68rem', color: '#71717A', fontWeight: 600 }}>Check In Time</div>
-                              <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 2 }}>
+                              <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>
                                 {att.checkInTime}
                               </div>
                             </div>
                             <div>
                               <div style={{ fontSize: '0.68rem', color: '#71717A', fontWeight: 600 }}>Check Out Time</div>
-                              <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 2 }}>
+                              <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>
                                 {att.checkOutTime}
                               </div>
                             </div>
@@ -1598,7 +1591,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             <div className="placard" style={{ padding: 22 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                     Danh Sách Hồ Sơ Nhân Sự Toàn Hệ Thống (Nguồn Phân Công Của Ban Tổ Chức)
                   </h3>
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -1675,14 +1668,14 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
                   <thead>
-                    <tr style={{ borderBottom: '1.5px solid var(--border-default)', textAlign: 'left', color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 800 }}>
+                    <tr style={{ borderBottom: '1.5px solid var(--border-default)', textAlign: 'left', color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>
                       <th style={{ padding: '12px 10px' }}>MÃ NV &amp; LOẠI</th>
                       <th style={{ padding: '12px 10px' }}>HỌ VÀ TÊN &amp; VAI TRÒ</th>
-                      <th style={{ padding: '12px 10px' }}>TÀI KHOẢN ĐĂNG NHẬP</th>
+                      <th style={{ padding: '12px 10px' }}>Tài khoản đăng nhập</th>
                       <th style={{ padding: '12px 10px' }}>ĐIỆN THOẠI &amp; EMAIL</th>
-                      <th style={{ padding: '12px 10px' }}>VỊ TRÍ CHUYÊN TRÁCH</th>
-                      <th style={{ padding: '12px 10px' }}>TIẾN ĐỘ NHẬN VIỆC</th>
-                      <th style={{ padding: '12px 10px' }}>TRẠNG THÁI</th>
+                      <th style={{ padding: '12px 10px' }}>Vị trí chuyên trách</th>
+                      <th style={{ padding: '12px 10px' }}>Tiến độ nhận việc</th>
+                      <th style={{ padding: '12px 10px' }}>Trạng thái</th>
                       <th style={{ padding: '12px 10px', textAlign: 'right' }}>THAO TÁC</th>
                     </tr>
                   </thead>
@@ -1705,7 +1698,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                               <strong style={{ color: 'var(--daylight)', fontSize: '0.92rem' }}>{acc.id}</strong>
                               <span style={{
-                                fontSize: '0.74rem', fontWeight: 800, padding: '2px 8px', borderRadius: 4, width: 'fit-content',
+                                fontSize: '0.74rem', fontWeight: 600, padding: '2px 8px', borderRadius: 4, width: 'fit-content',
                                 background: acc.staffType === 'NỘI BỘ' ? 'rgba(2, 132, 199, 0.25)' : 'rgba(245, 158, 11, 0.25)',
                                 color: acc.staffType === 'NỘI BỘ' ? '#38BDF8' : '#FBBF24',
                                 border: `1px solid ${acc.staffType === 'NỘI BỘ' ? 'rgba(2, 132, 199, 0.5)' : 'rgba(245, 158, 11, 0.5)'}`
@@ -1715,16 +1708,16 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                             </div>
                           </td>
                           <td style={{ padding: '12px 10px' }}>
-                            <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{acc.fullname}</div>
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{acc.fullname}</div>
                             {acc.roleTitle && (
                               <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 2, fontWeight: 500 }}>{acc.roleTitle}</div>
                             )}
                           </td>
                           <td style={{ padding: '12px 10px' }}>
-                            <div style={{ fontSize: '0.88rem', color: 'var(--daylight)', fontWeight: 800 }}>
+                            <div style={{ fontSize: '0.88rem', color: 'var(--daylight)', fontWeight: 600 }}>
                               {acc.username || acc.id.toLowerCase()}
                             </div>
-                            <div style={{ fontSize: '0.76rem', color: '#34D399', fontWeight: 700, marginTop: 2 }}>
+                            <div style={{ fontSize: '0.76rem', color: '#34D399', fontWeight: 600, marginTop: 2 }}>
                               MK: {acc.staffType === 'NỘI BỘ' ? '123' : '123456'}
                             </div>
                           </td>
@@ -1742,7 +1735,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                               background: isFaceApproved ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)',
                               color: isFaceApproved ? '#34D399' : '#FBBF24',
                               border: `1px solid ${isFaceApproved ? 'rgba(16, 185, 129, 0.4)' : 'rgba(245, 158, 11, 0.4)'}`,
-                              fontWeight: 800,
+                              fontWeight: 600,
                               fontSize: '0.78rem',
                               padding: '3px 8px'
                             }}>
@@ -1754,17 +1747,17 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                               background: isLocked ? 'rgba(239, 68, 68, 0.25)' : 'rgba(16, 185, 129, 0.25)',
                               color: isLocked ? '#F87171' : '#34D399',
                               border: `1px solid ${isLocked ? '#EF4444' : '#10B981'}`,
-                              fontWeight: 900,
+                              fontWeight: 600,
                               fontSize: '0.78rem',
                               padding: '3px 8px'
                             }}>
-                              {isLocked ? '🔒 ĐÃ KHÓA' : '✓ HOẠT ĐỘNG'}
+                              {isLocked ? 'ĐÃ KHÓA' : '✓ HOẠT ĐỘNG'}
                             </span>
                           </td>
                           <td style={{ padding: '12px 10px', textAlign: 'right' }}>
                             <button
                               className="btn outline"
-                              style={{ padding: '5px 12px', fontSize: '0.78rem', fontWeight: 800, bordercolor: 'var(--daylight)', color: 'var(--daylight)' }}
+                              style={{ padding: '5px 12px', fontSize: '0.78rem', fontWeight: 600, bordercolor: 'var(--daylight)', color: 'var(--daylight)' }}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedStaffProfile(acc);
@@ -1796,7 +1789,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           <div className="placard" style={{ padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Users size={18} color="var(--daylight)" /> Nhu Cầu Nhân Sự Nhận Từ Kế Hoạch Tổ Chức (61 Người)
                 </h3>
                 <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -1807,7 +1800,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               <button
                 className="btn"
                 onClick={() => setShowAssignModal(true)}
-                style={{ padding: '6px 14px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ padding: '6px 14px', fontSize: '0.78rem', background: '#2563EB', color: '#FFFFFF', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 <Plus size={14} /> + Mời Ca &amp; Xếp Nhân Sự
               </button>
@@ -1833,8 +1826,8 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                       border: isShort ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid var(--border-subtle)'
                     }}
                   >
-                    <div style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--text-headline)' }}>{team.name}</div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 900, color: isShort ? '#EF4444' : '#10B981', marginTop: 4 }}>
+                    <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-headline)' }}>{team.name}</div>
+                    <div style={{ fontSize: '1.25rem', fontWeight: 600, color: isShort ? '#EF4444' : '#10B981', marginTop: 4 }}>
                       {team.assigned} / {team.needed} <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>người</span>
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -1854,10 +1847,10 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 style={{
                   padding: '8px 16px',
                   borderRadius: 8,
-                  border: 'none',
-                  background: shiftViewMode === 'WEEKLY_MATRIX' ? 'linear-gradient(135deg, #0284C7, #0369A1)' : 'rgba(255,255,255,0.06)',
-                  color: shiftViewMode === 'WEEKLY_MATRIX' ? '#000' : '#fff',
-                  fontWeight: 800,
+                  border: '1px solid var(--border-default)',
+                  background: shiftViewMode === 'WEEKLY_MATRIX' ? '#2563EB' : 'var(--raised)',
+                  color: shiftViewMode === 'WEEKLY_MATRIX' ? '#FFFFFF' : 'var(--text-headline)',
+                  fontWeight: 600,
                   fontSize: '0.82rem',
                   display: 'flex',
                   alignItems: 'center',
@@ -1873,10 +1866,10 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 style={{
                   padding: '8px 16px',
                   borderRadius: 8,
-                  border: 'none',
-                  background: shiftViewMode === 'LIST' ? 'linear-gradient(135deg, #0284C7, #0369A1)' : 'rgba(255,255,255,0.06)',
-                  color: shiftViewMode === 'LIST' ? '#000' : '#fff',
-                  fontWeight: 800,
+                  border: '1px solid var(--border-default)',
+                  background: shiftViewMode === 'LIST' ? '#2563EB' : 'var(--raised)',
+                  color: shiftViewMode === 'LIST' ? '#FFFFFF' : 'var(--text-headline)',
+                  fontWeight: 600,
                   fontSize: '0.82rem',
                   display: 'flex',
                   alignItems: 'center',
@@ -1899,7 +1892,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           ) : (
             /* HIỂN THỊ CHẾ ĐỘ 2: DANH SÁCH THẺ PHÂN CA THEO SỰ KIỆN */
             <div className="placard" style={{ padding: 20 }}>
-              <h3 style={{ margin: '0 0 14px', fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ margin: '0 0 14px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Calendar size={18} color="#F59E0B" /> Lịch Phân Ca Làm Việc Tuần (Schedule)
               </h3>
 
@@ -1917,15 +1910,14 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span className="badge" style={{ background: '#00F0FF', color: '#000', fontWeight: 900, fontSize: '0.7rem' }}>
+                          <span className="badge" style={{ background: '#5EA3E0', color: '#000', fontWeight: 600, fontSize: '0.7rem' }}>
                             {shift.id}
                           </span>
-                          <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                          <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                             {shift.eventName}
                           </h4>
                         </div>
-                        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                          📅 Ngày: <strong style={{ color: 'var(--text-headline)' }}>{shift.date}</strong> ({shift.startTime} - {shift.endTime}) • 📍 {shift.location} ({shift.gate})
+                        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 4 }}>Ngày: <strong style={{ color: 'var(--text-headline)' }}>{shift.date}</strong> ({shift.startTime} - {shift.endTime}) • {shift.location} ({shift.gate})
                         </div>
                       </div>
 
@@ -1937,7 +1929,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
 
                     {/* Danh sách nhân sự đã được xếp vào ca này */}
                     <div style={{ marginTop: 12, borderTop: '1px dashed var(--border-subtle)', paddingTop: 10 }}>
-                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: 8, fontWeight: 700 }}>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: 8, fontWeight: 600 }}>
                         Nhân sự đã xếp ({shift.assignedStaff.length} người):
                       </div>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1952,10 +1944,10 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                               fontSize: '0.74rem'
                             }}
                           >
-                            <span style={{ fontWeight: 800, color: 'var(--text-headline)' }}>{st.staffName}</span>
+                            <span style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{st.staffName}</span>
                             <span style={{ color: 'var(--text-muted)' }}>({st.position})</span>
                             <span style={{
-                              fontSize: '0.65rem', fontWeight: 900,
+                              fontSize: '0.65rem', fontWeight: 600,
                               color: st.inviteStatus === 'ACCEPTED' ? '#10B981' : '#F59E0B'
                             }}>
                               • {st.inviteStatus === 'ACCEPTED' ? 'Đã Nhận' : 'Chờ Nhận'}
@@ -1986,7 +1978,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               onClick={() => setAttendanceSubTab('TRACKER')}
               style={{
                 fontSize: '0.82rem',
-                fontWeight: 800,
+                fontWeight: 600,
                 padding: '9px 18px',
                 borderRadius: 8,
                 background: attendanceSubTab === 'TRACKER' ? 'var(--daylight)' : 'var(--raised)',
@@ -1995,8 +1987,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 boxShadow: attendanceSubTab === 'TRACKER' ? '0 2px 8px rgba(0,0,0,0.15)' : 'none',
                 cursor: 'pointer'
               }}
-            >
-              📋 Bảng Theo Dõi Ngày Diễn (Status Tracker)
+            >Bảng Theo Dõi Ngày Diễn (Status Tracker)
             </button>
 
             <button
@@ -2004,7 +1995,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               onClick={() => setAttendanceSubTab('HISTORY')}
               style={{
                 fontSize: '0.82rem',
-                fontWeight: 800,
+                fontWeight: 600,
                 padding: '9px 18px',
                 borderRadius: 8,
                 background: attendanceSubTab === 'HISTORY' ? 'var(--daylight)' : 'var(--raised)',
@@ -2013,8 +2004,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 boxShadow: attendanceSubTab === 'HISTORY' ? '0 2px 8px rgba(0,0,0,0.15)' : 'none',
                 cursor: 'pointer'
               }}
-            >
-              💳 Thẻ Lịch Sử Điểm Danh (Dark Cards)
+            >Thẻ Lịch Sử Điểm Danh (Dark Cards)
             </button>
           </div>
 
@@ -2023,7 +2013,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             <div className="placard" style={{ padding: 22 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                     Bảng Giám Sát Quân Số Hiện Trường Ngày Diễn (D-Day Live Tracker)
                   </h3>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -2047,10 +2037,10 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                     <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-muted)' }}>
                       <th style={{ padding: '8px 10px' }}>NHÂN SỰ</th>
                       <th style={{ padding: '8px 10px' }}>VỊ TRÍ &amp; CHỐT TRỰC</th>
-                      <th style={{ padding: '8px 10px' }}>GIỜ VÀO - RA</th>
-                      <th style={{ padding: '8px 10px' }}>TRẠNG THÁI (ẢNH 5)</th>
-                      <th style={{ padding: '8px 10px' }}>THAY THẾ BỞI (REPLACED BY)</th>
-                      <th style={{ padding: '8px 10px' }}>ĐỐI SOÁT HIỆN TRƯỜNG</th>
+                      <th style={{ padding: '8px 10px' }}>Giờ vào - ra</th>
+                      <th style={{ padding: '8px 10px' }}>Trạng thái (Ảnh 5)</th>
+                      <th style={{ padding: '8px 10px' }}>Thay thế bởi (Replaced by)</th>
+                      <th style={{ padding: '8px 10px' }}>Đối soát hiện trường</th>
                       <th style={{ padding: '8px 10px', textAlign: 'right' }}>THAO TÁC</th>
                     </tr>
                   </thead>
@@ -2064,7 +2054,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <strong style={{ color: 'var(--text-headline)', fontSize: '0.88rem' }}>{att.staffName}</strong>
                             {att.isLiveRecord && (
-                              <span className="badge" style={{ background: '#10B981', color: '#000', fontSize: '0.62rem', fontWeight: 900, padding: '1px 6px', borderRadius: 4 }}>
+                              <span className="badge" style={{ background: '#10B981', color: '#000', fontSize: '0.62rem', fontWeight: 600, padding: '1px 6px', borderRadius: 4 }}>
                                 VỪA ĐIỂM DANH
                               </span>
                             )}
@@ -2084,7 +2074,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                             background: att.status === 'ON_TIME' ? 'rgba(16, 185, 129, 0.15)' : att.status === 'LATE' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(239, 68, 68, 0.15)',
                             color: att.status === 'ON_TIME' ? '#059669' : att.status === 'LATE' ? '#D97706' : '#DC2626',
                             border: `1px solid ${att.status === 'ON_TIME' ? '#10B981' : att.status === 'LATE' ? '#F59E0B' : '#EF4444'}`,
-                            fontWeight: 800,
+                            fontWeight: 600,
                             padding: '3px 8px'
                           }}>
                             {att.status === 'ON_TIME' ? '✓ Đúng giờ' : att.status === 'LATE' ? `Đi muộn ${att.lateMinutes || 15}p` : 'Vắng mặt'}
@@ -2092,7 +2082,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                         </td>
                         <td style={{ padding: '10px' }}>
                           {att.status === 'ABSENT' ? (
-                            <span style={{ color: 'var(--daylight)', fontWeight: 700, fontSize: '0.74rem' }}>
+                            <span style={{ color: 'var(--daylight)', fontWeight: 600, fontSize: '0.74rem' }}>
                               Trần Thị Bình (Đã thay)
                             </span>
                           ) : (
@@ -2101,7 +2091,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                         </td>
                         <td style={{ padding: '10px' }}>
                           {att.fieldConfirmed ? (
-                            <span style={{ color: '#10B981', fontSize: '0.74rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <span style={{ color: '#10B981', fontSize: '0.74rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
                               <CheckCircle size={14} /> {att.confirmedBy || 'Đã xác nhận tay'}
                             </span>
                           ) : (
@@ -2113,7 +2103,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                             <button
                               className="btn"
                               onClick={() => handleOrganizerConfirmAttendance(att.id)}
-                              style={{ padding: '4px 8px', fontSize: '0.72rem', background: '#10B981', color: '#000', fontWeight: 800 }}
+                              style={{ padding: '4px 8px', fontSize: '0.72rem', background: '#10B981', color: '#000', fontWeight: 600 }}
                             >
                               Xác Nhận Tay
                             </button>
@@ -2132,7 +2122,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             <div className="placard" style={{ padding: 22 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                     Thẻ Lịch Sử Điểm Danh Toàn Bộ Nhân Sự (Attendance History)
                   </h3>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -2156,7 +2146,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                       style={{
                         padding: '6px 14px',
                         fontSize: '0.78rem',
-                        fontWeight: 800,
+                        fontWeight: 600,
                         background: attendanceFilter === f.id ? 'var(--daylight)' : 'var(--raised)',
                         color: attendanceFilter === f.id ? '#000000' : 'var(--text-headline)',
                         border: attendanceFilter === f.id ? '1.5px solid var(--daylight)' : '1px solid var(--border-default)',
@@ -2193,11 +2183,11 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                             <Clock size={15} color="var(--daylight)" />
                             <span>{att.date || '08/03/2026'}</span>
                             {att.isLiveRecord && (
-                              <span className="badge" style={{ background: '#10B981', color: '#000', fontSize: '0.62rem', fontWeight: 900, padding: '1px 5px', borderRadius: 4 }}>
+                              <span className="badge" style={{ background: '#10B981', color: '#000', fontSize: '0.62rem', fontWeight: 600, padding: '1px 5px', borderRadius: 4 }}>
                                 TRỰC TIẾP
                               </span>
                             )}
@@ -2207,7 +2197,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                             padding: '3px 10px',
                             borderRadius: 20,
                             fontSize: '0.74rem',
-                            fontWeight: 800,
+                            fontWeight: 600,
                             background: isOnTime ? 'rgba(16, 185, 129, 0.15)' : isLate ? 'rgba(245, 158, 11, 0.15)' : 'rgba(239, 68, 68, 0.15)',
                             color: isOnTime ? '#059669' : isLate ? '#D97706' : '#DC2626',
                             border: `1px solid ${isOnTime ? '#10B981' : isLate ? '#F59E0B' : '#EF4444'}`
@@ -2225,14 +2215,14 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
 
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, paddingTop: 4 }}>
                           <div>
-                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>Giờ Vào Ca (In)</div>
-                            <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#10B981', marginTop: 2 }}>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>Giờ Vào Ca (In)</div>
+                            <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#10B981', marginTop: 2 }}>
                               {att.checkInTime}
                             </div>
                           </div>
                           <div>
-                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>Giờ Tan Ca (Out)</div>
-                            <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 2 }}>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>Giờ Tan Ca (Out)</div>
+                            <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>
                               {att.checkOutTime}
                             </div>
                           </div>
@@ -2269,7 +2259,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           <div className="placard" style={{ padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <DollarSign size={18} color="#10B981" /> Trạng Thái Chi Tiền Công Sự Kiện (NS-TV-07)
                 </h3>
                 <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -2288,7 +2278,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 <button
                   className="btn"
                   onClick={() => showToast('Đã gửi đề nghị thanh toán (PR) tiền công thời vụ sang Quản lý duyệt & Kế toán giải ngân!')}
-                  style={{ fontSize: '0.78rem', padding: '6px 14px', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 900, display: 'flex', alignItems: 'center', gap: 6 }}
+                  style={{ fontSize: '0.78rem', padding: '6px 14px', background: '#059669', color: '#fff', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
                 >
                   <Send size={15} /> Lập Đề Nghị Chi Tiền (PR)
                 </button>
@@ -2298,20 +2288,20 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             <div style={{ width: '100%', height: 12, borderRadius: 6, overflow: 'hidden', display: 'flex', background: 'rgba(255,255,255,0.06)', marginBottom: 12 }}>
               <div style={{ width: '68%', background: '#10B981' }} />
               <div style={{ width: '17%', background: '#F59E0B' }} />
-              <div style={{ width: '15%', background: '#8B5CF6' }} />
+              <div style={{ width: '15%', background: '#64748B' }} />
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-              <div>🟢 <strong>Đã chi:</strong> 28.800.000 ₫ (68%)</div>
-              <div>🟡 <strong>Chờ duyệt:</strong> 7.200.000 ₫ (17%)</div>
-              <div>🟣 <strong>Chưa lập:</strong> 6.350.000 ₫ (15%)</div>
+              <div><strong>Đã chi:</strong> 28.800.000 ₫ (68%)</div>
+              <div><strong>Chờ duyệt:</strong> 7.200.000 ₫ (17%)</div>
+              <div><strong>Chưa lập:</strong> 6.350.000 ₫ (15%)</div>
               <div>Tổng quỹ: <strong style={{ color: '#10B981' }}>42.350.000 ₫</strong></div>
             </div>
           </div>
 
           {/* BẢNG TỔNG HỢP CÔNG THEO CA CỦA TỪNG NHÂN SỰ */}
           <div className="placard" style={{ padding: 20 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
               Bảng Tổng Hợp Tiền Công Thời Vụ Chi Tiết
             </h3>
 
@@ -2322,11 +2312,11 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                     <th style={{ padding: '10px' }}>MÃ NV</th>
                     <th style={{ padding: '10px' }}>HỌ VÀ TÊN</th>
                     <th style={{ padding: '10px' }}>VỊ TRÍ</th>
-                    <th style={{ padding: '10px' }}>SỐ CA HOÀN THÀNH</th>
-                    <th style={{ padding: '10px' }}>TỔNG GIỜ CÔNG</th>
-                    <th style={{ padding: '10px' }}>ĐƠN GIÁ CÔNG</th>
-                    <th style={{ padding: '10px' }}>THÀNH TIỀN (THỰC NHẬN)</th>
-                    <th style={{ padding: '10px' }}>TRẠNG THÁI</th>
+                    <th style={{ padding: '10px' }}>Số ca hoàn thành</th>
+                    <th style={{ padding: '10px' }}>Tổng giờ công</th>
+                    <th style={{ padding: '10px' }}>Đơn giá công</th>
+                    <th style={{ padding: '10px' }}>Thành tiền (Thực nhận)</th>
+                    <th style={{ padding: '10px' }}>Trạng thái</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2349,8 +2339,8 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                       <td style={{ padding: '10px' }}>
                         <span className="badge" style={{
                           background: row.status === 'PAID' ? 'rgba(16, 185, 129, 0.2)' : row.status === 'PENDING' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(139, 92, 246, 0.2)',
-                          color: row.status === 'PAID' ? '#10B981' : row.status === 'PENDING' ? '#F59E0B' : '#A855F7',
-                          fontWeight: 900
+                          color: row.status === 'PAID' ? '#10B981' : row.status === 'PENDING' ? '#F59E0B' : '#64748B',
+                          fontWeight: 600
                         }}>
                           {row.status === 'PAID' ? '✓ ĐÃ CHI' : row.status === 'PENDING' ? 'CHỜ DUYỆT' : 'CHƯA LẬP'}
                         </span>
@@ -2373,7 +2363,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           
           {/* NGUYÊN TẮC VẬN HÀNH "SỔ CHỈ THÊM, KHÔNG SỬA" */}
           <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1.5px solid #EF4444', borderRadius: 10, padding: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, color: '#EF4444', fontSize: '0.88rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#EF4444', fontSize: '0.88rem' }}>
               <ShieldAlert size={18} /> NGUYÊN TẮC BẢO TOÀN DỮ LIỆU: "SỔ CHỈ THÊM, KHÔNG SỬA"
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.4 }}>
@@ -2385,7 +2375,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           <div className="placard" style={{ padding: 22 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                   Danh Sách Không Nhận Việc &amp; Tài Khoản Bị Khóa
                 </h3>
                 <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -2398,12 +2388,12 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-muted)' }}>
-                    <th style={{ padding: '10px' }}>MÃ VI PHẠM</th>
+                    <th style={{ padding: '10px' }}>Mã VI phạm</th>
                     <th style={{ padding: '10px' }}>NHÂN SỰ</th>
-                    <th style={{ padding: '10px' }}>SỐ ĐIỆN THOẠI</th>
-                    <th style={{ padding: '10px' }}>LÝ DO KHÓA / KHÔNG NHẬN (BẮT BUỘC)</th>
-                    <th style={{ padding: '10px' }}>NGƯỜI ĐÁNH GIÁ</th>
-                    <th style={{ padding: '10px' }}>NGÀY GHI SỔ</th>
+                    <th style={{ padding: '10px' }}>Số điện thoại</th>
+                    <th style={{ padding: '10px' }}>Lý do khóa / Không nhận (Bắt buộc)</th>
+                    <th style={{ padding: '10px' }}>Người đánh giá</th>
+                    <th style={{ padding: '10px' }}>Ngày ghi sổ</th>
                     <th style={{ padding: '10px', textAlign: 'right' }}>THAO TÁC</th>
                   </tr>
                 </thead>
@@ -2412,7 +2402,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                     <tr key={bl.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                       <td style={{ padding: '12px 10px' }}><strong style={{ color: '#EF4444' }}>{bl.id}</strong></td>
                       <td style={{ padding: '12px 10px' }}>
-                        <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>{bl.staffName}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{bl.staffName}</div>
                         <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{bl.staffId}</div>
                       </td>
                       <td style={{ padding: '12px 10px' }}>{bl.phone}</td>
@@ -2453,8 +2443,8 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           zIndex: 1000, padding: 20
         }}>
-          <div className="placard" style={{ maxWidth: 520, width: '100%', padding: 24, border: '1.5px solid #00F0FF' }}>
-            <h3 style={{ margin: '0 0 6px', fontSize: '1.2rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+          <div className="placard" style={{ maxWidth: 520, width: '100%', padding: 24, border: '1.5px solid #5EA3E0' }}>
+            <h3 style={{ margin: '0 0 6px', fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-headline)' }}>
               + Cấp Hồ Sơ &amp; Tài Khoản Thời Vụ Mới (NS-TV-01)
             </h3>
             <p style={{ margin: '0 0 16px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
@@ -2463,7 +2453,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
 
             <form onSubmit={handleCreateAccountSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>Họ và tên nhân sự *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff' }}>Họ và tên nhân sự *</label>
                 <input
                   type="text"
                   required
@@ -2477,7 +2467,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>Số điện thoại *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff' }}>Số điện thoại *</label>
                   <input
                     type="tel"
                     required
@@ -2489,7 +2479,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>Ngày sinh (≥ 18 tuổi) *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff' }}>Ngày sinh (≥ 18 tuổi) *</label>
                   <input
                     type="date"
                     required
@@ -2503,7 +2493,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>Số CCCD định danh</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff' }}>Số CCCD định danh</label>
                   <input
                     type="text"
                     className="form-control"
@@ -2514,7 +2504,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>Vị trí làm việc</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff' }}>Vị trí làm việc</label>
                   <select
                     className="form-control"
                     value={newAccountForm.positions}
@@ -2540,7 +2530,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 <button
                   type="submit"
                   className="btn"
-                  style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 900 }}
+                  style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}
                 >
                   Xác Nhận Cấp Tài Khoản
                 </button>
@@ -2559,8 +2549,8 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           zIndex: 1100, padding: 20
         }}>
-          <div className="placard" style={{ maxWidth: 520, width: '100%', padding: 26, border: '1.5px solid #10B981', boxShadow: '0 20px 50px rgba(16, 185, 129, 0.25)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#10B981', fontWeight: 900, fontSize: '1.25rem', marginBottom: 6 }}>
+          <div className="placard" style={{ maxWidth: 520, width: '100%', padding: 26, border: '1.5px solid #10B981', boxShadow: 'none' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#10B981', fontWeight: 600, fontSize: '1.25rem', marginBottom: 6 }}>
               <CheckCircle size={26} /> Cấp Tài Khoản Thời Vụ Thành Công!
             </div>
             <p style={{ margin: '0 0 16px', fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
@@ -2584,7 +2574,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 </code>
 
                 <span style={{ color: 'var(--text-muted)' }}>Mật khẩu cấp sẵn:</span>
-                <strong style={{ color: '#10B981', fontSize: '1rem', letterSpacing: '1px' }}>
+                <strong style={{ color: '#10B981', fontSize: '1rem', letterSpacing: '0.01em' }}>
                   {createdAccountSuccess.temporaryPassword}
                 </strong>
 
@@ -2608,16 +2598,16 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                     `- Mật khẩu: ${createdAccountSuccess.temporaryPassword}\n` +
                     `* Vui lòng đăng nhập tại cổng hệ thống để xác nhận ca trực.`;
                   navigator.clipboard.writeText(text);
-                  showToast('📋 Đã sao chép toàn bộ thông tin đăng nhập vào Clipboard!');
+                  showToast('Đã sao chép toàn bộ thông tin đăng nhập vào Clipboard!');
                 }}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}
+                style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}
               >
                 <Copy size={16} /> Sao Chép Thông Tin Gửi Nhân Sự
               </button>
               <button
                 type="button"
                 className="btn"
-                style={{ background: '#10B981', color: '#000', fontWeight: 900 }}
+                style={{ background: '#10B981', color: '#000', fontWeight: 600 }}
                 onClick={() => setCreatedAccountSuccess(null)}
               >
                 Đóng
@@ -2637,7 +2627,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           zIndex: 1000, padding: 20
         }}>
           <div className="placard" style={{ maxWidth: 480, width: '100%', padding: 24, border: '1.5px solid #EF4444' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 900, fontSize: '1.15rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 600, fontSize: '1.15rem' }}>
               <Lock size={20} /> Khóa Tài Khoản Kèm Lý Do
             </div>
             <p style={{ margin: '8px 0 14px', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
@@ -2647,7 +2637,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             </p>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff', display: 'block', marginBottom: 4 }}>
+              <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff', display: 'block', marginBottom: 4 }}>
                 Lý do khóa tài khoản bắt buộc *
               </label>
               <textarea
@@ -2672,7 +2662,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 type="button"
                 className="btn"
                 onClick={handleConfirmLock}
-                style={{ background: '#EF4444', color: '#fff', fontWeight: 900 }}
+                style={{ background: '#EF4444', color: '#fff', fontWeight: 600 }}
               >
                 Xác Nhận Khóa Tài Khoản
               </button>
@@ -2690,8 +2680,8 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           zIndex: 1000, padding: 20
         }}>
-          <div className="placard" style={{ maxWidth: 500, width: '100%', padding: 24, border: '1.5px solid #00F0FF' }}>
-            <h3 style={{ margin: '0 0 6px', fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+          <div className="placard" style={{ maxWidth: 500, width: '100%', padding: 24, border: '1.5px solid #5EA3E0' }}>
+            <h3 style={{ margin: '0 0 6px', fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)' }}>
               + Mời Ca &amp; Xếp Nhân Sự Thời Vụ (NS-TV-04)
             </h3>
             <p style={{ margin: '0 0 14px', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
@@ -2700,7 +2690,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
 
             <form onSubmit={handleAssignStaffSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>Chọn ca làm việc *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff' }}>Chọn ca làm việc *</label>
                 <select
                   required
                   className="form-control"
@@ -2718,7 +2708,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>Chọn nhân sự thời vụ *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff' }}>Chọn nhân sự thời vụ *</label>
                 <select
                   required
                   className="form-control"
@@ -2738,7 +2728,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>Vị trí phân công cụ thể</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff' }}>Vị trí phân công cụ thể</label>
                 <input
                   type="text"
                   required
@@ -2761,7 +2751,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 <button
                   type="submit"
                   className="btn"
-                  style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 900 }}
+                  style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}
                 >
                   Gửi Lời Mời Ca
                 </button>
@@ -2779,7 +2769,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             onClick={(e) => e.stopPropagation()}
             style={{ maxWidth: 480, padding: 24, background: '#0F172A', border: '1.5px solid #EF4444', borderRadius: 12 }}
           >
-            <h3 style={{ margin: '0 0 8px', fontSize: '1.08rem', fontWeight: 800, color: '#EF4444', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '1.08rem', fontWeight: 600, color: '#EF4444', display: 'flex', alignItems: 'center', gap: 8 }}>
               <XCircle size={18} /> Từ Chối Hồ Sơ Khuôn Mặt Nhân Sự
             </h3>
             <p style={{ margin: '0 0 14px', fontSize: '0.8rem', color: '#CBD5E1', lineHeight: 1.5 }}>
@@ -2787,7 +2777,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             </p>
             <form onSubmit={handleConfirmRejectMongoFace} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>Lý do từ chối hồ sơ (*)</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff' }}>Lý do từ chối hồ sơ (*)</label>
                 <textarea
                   rows={3}
                   required
@@ -2810,7 +2800,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                   type="submit"
                   disabled={faceReviewSubmitting || !faceRejectReasonInput.trim()}
                   className="btn"
-                  style={{ background: '#EF4444', color: '#fff', fontWeight: 800 }}
+                  style={{ background: '#EF4444', color: '#fff', fontWeight: 600 }}
                 >
                   {faceReviewSubmitting ? 'Đang xử lý…' : 'Xác Nhận Từ Chối'}
                 </button>

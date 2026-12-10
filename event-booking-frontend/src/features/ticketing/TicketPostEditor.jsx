@@ -3,13 +3,13 @@ import { CheckCircle2, Circle, Plus, Trash2, Save, X, AlertTriangle, Image as Im
 import { AGE_LIMIT_OPTIONS, EMPTY_POST_CONTENT, validatePost } from './ticketPostContent';
 import { UPLOAD_IMAGE_URL, UPLOAD_AVATAR_URL, resolveFileUrl } from '../../api/config';
 
-const label = { fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)', display: 'block', marginBottom: 6 };
+const label = { fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary, #0f172a)', display: 'block', marginBottom: 6 };
 const hint = { fontSize: '0.74rem', color: 'var(--text-secondary, #475569)', marginTop: 4 };
 const section = { padding: 20, borderRadius: 14, border: '1px solid var(--border-default, #cbd5e1)', background: 'var(--panel-bg, #fff)', marginBottom: 16 };
-const sectionTitle = { margin: '0 0 14px', fontSize: '1rem', fontWeight: 900, color: 'var(--text-headline, #0f172a)', display: 'flex', alignItems: 'center', gap: 8 };
+const sectionTitle = { margin: '0 0 14px', fontSize: '1rem', fontWeight: 600, color: 'var(--text-headline, #0f172a)', display: 'flex', alignItems: 'center', gap: 8 };
 const grid = (cols) => ({ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 14, marginBottom: 14 });
 const num = (n) => (
-  <span style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--spotlight, #f59e0b)', color: '#000', fontSize: '0.78rem', fontWeight: 900, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{n}</span>
+  <span style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--spotlight, #f59e0b)', color: '#000', fontSize: '0.78rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{n}</span>
 );
 
 const fmtMoney = (v) => Number(v || 0).toLocaleString('vi-VN') + ' ₫';
@@ -124,7 +124,7 @@ export default function TicketPostEditor({
     e.preventDefault();
     if (!allOk) {
       setShowErrors(true);
-      alert(`⚠️ Bài đăng còn ${required.length - passed} yêu cầu bắt buộc chưa đạt. Xem danh sách kiểm tra bên phải.`);
+      alert(`Bài đăng còn ${required.length - passed} yêu cầu bắt buộc chưa đạt. Xem danh sách kiểm tra bên phải.`);
       return;
     }
     const cleanContent = {
@@ -195,7 +195,7 @@ export default function TicketPostEditor({
                     <button
                       type="button"
                       className="btn"
-                      style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#3B82F6', color: '#FFF', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                      style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#3B82F6', color: '#FFF', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                       onClick={() => coverFileInputRef.current?.click()}
                     >
                       <Upload size={14} /> Thay đổi tệp ảnh bìa khác
@@ -208,7 +208,7 @@ export default function TicketPostEditor({
                     >
                       <Trash2 size={14} /> Xóa ảnh
                     </button>
-                    <span style={{ fontSize: '0.74rem', color: '#10B981', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <span style={{ fontSize: '0.74rem', color: '#10B981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                       ✓ Đã có ảnh bìa hợp lệ
                     </span>
                   </div>
@@ -228,7 +228,7 @@ export default function TicketPostEditor({
                   title="Nhấn vào đây để tải tệp ảnh từ máy tính"
                 >
                   <Upload size={32} style={{ color: '#3B82F6', margin: '0 auto 8px' }} />
-                  <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-primary)' }}>
                     Bấm vào đây để chọn tệp ảnh bìa từ máy tính
                   </div>
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 4 }}>
@@ -237,9 +237,8 @@ export default function TicketPostEditor({
                   <button
                     type="button"
                     className="btn"
-                    style={{ marginTop: 12, padding: '7px 18px', fontSize: '0.82rem', background: '#3B82F6', color: '#FFF', fontWeight: 800 }}
-                  >
-                    📁 Chọn tệp ảnh bìa từ máy
+                    style={{ marginTop: 12, padding: '7px 18px', fontSize: '0.82rem', background: '#3B82F6', color: '#FFF', fontWeight: 600 }}
+                  >Chọn tệp ảnh bìa từ máy
                   </button>
                 </div>
               )}
@@ -295,10 +294,10 @@ export default function TicketPostEditor({
                 <button
                   type="button"
                   className="btn"
-                  style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#10B981', color: '#FFF', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                  style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#10B981', color: '#FFF', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                   onClick={() => galleryFileInputRef.current?.click()}
                 >
-                  <Upload size={14} /> 📁 Thêm tệp ảnh từ máy
+                  <Upload size={14} />Thêm tệp ảnh từ máy
                 </button>
                 <button
                   type="button"
@@ -440,8 +439,8 @@ export default function TicketPostEditor({
                   const upd = (patch) => setTiers(tiers.map((x, i) => i === idx ? { ...x, ...patch } : x));
                   return (
                     <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)', background: changed ? 'rgba(245,158,11,0.08)' : 'transparent' }}>
-                      <td style={{ padding: 8, fontWeight: 700 }}>
-                        <input className="form-control" style={{ minWidth: 130, padding: '4px 8px', fontWeight: 700 }} value={t.tierName} onChange={e => upd({ tierName: e.target.value })} placeholder="Tên hạng vé..." />
+                      <td style={{ padding: 8, fontWeight: 600 }}>
+                        <input className="form-control" style={{ minWidth: 130, padding: '4px 8px', fontWeight: 600 }} value={t.tierName} onChange={e => upd({ tierName: e.target.value })} placeholder="Tên hạng vé..." />
                       </td>
                       <td style={{ padding: 8, color: 'var(--text-secondary)' }}>{fmtMoney(t.originalPrice)}</td>
                       <td style={{ padding: 8 }}><input type="number" min={0} className="form-control" style={{ width: 130, padding: '4px 8px' }} value={t.price} onChange={e => upd({ price: Number(e.target.value) })} /></td>
@@ -528,7 +527,7 @@ export default function TicketPostEditor({
 
       {/* CHECKLIST */}
       <aside style={{ position: 'sticky', top: 12, ...section, marginBottom: 0 }}>
-        <div style={{ fontWeight: 900, color: 'var(--text-headline)', marginBottom: 8 }}>Yêu cầu đăng bài</div>
+        <div style={{ fontWeight: 600, color: 'var(--text-headline)', marginBottom: 8 }}>Yêu cầu đăng bài</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
           <span>Đạt {passed}/{required.length} yêu cầu bắt buộc</span>
           <strong style={{ color: allOk ? '#047857' : '#B45309' }}>{percent}%</strong>
@@ -539,7 +538,7 @@ export default function TicketPostEditor({
         <div style={{ maxHeight: 420, overflowY: 'auto', paddingRight: 4 }}>
           {groups.map(g => (
             <div key={g} style={{ marginBottom: 10 }}>
-              <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: 4 }}>{g}</div>
+              <div style={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'none', color: 'var(--text-secondary)', marginBottom: 4 }}>{g}</div>
               {checks.filter(c => c.group === g).map(c => (
                 <div key={c.key} style={{ display: 'flex', gap: 6, alignItems: 'flex-start', fontSize: '0.78rem', marginBottom: 4, color: c.ok ? '#047857' : (c.required ? 'var(--text-primary)' : 'var(--text-secondary)') }}>
                   {c.ok ? <CheckCircle2 size={14} style={{ flexShrink: 0, marginTop: 1 }} /> : <Circle size={14} style={{ flexShrink: 0, marginTop: 1, color: c.required ? '#DC2626' : '#94a3b8' }} />}

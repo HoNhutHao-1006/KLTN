@@ -1,9 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import {
-  Sparkles, X, Send, Bot, PhoneCall, FileText,
-  Minimize2, Maximize2, RotateCcw, Copy, Check,
-  ArrowRight, ShieldCheck, BarChart3, Clock, Database
-} from 'lucide-react';
+import { Cpu, X, Send, Bot, PhoneCall, FileText, Minimize2, Maximize2, RotateCcw, Copy, Check, ArrowRight, ShieldCheck, BarChart3, Clock, Database } from 'lucide-react';
 import {
   getPartnerEvents,
   getPartnerPendingActions
@@ -32,7 +28,7 @@ function renderFormattedText(text = '') {
       const token = match[0];
       if (token.startsWith('**') && token.endsWith('**')) {
         parts.push(
-          <strong key={`b-${lineIdx}-${keyIdx++}`} style={{ fontWeight: 800, color: 'var(--text-headline)' }}>
+          <strong key={`b-${lineIdx}-${keyIdx++}`} style={{ fontWeight: 600, color: 'var(--text-headline)' }}>
             {token.slice(2, -2)}
           </strong>
         );
@@ -423,7 +419,7 @@ export default function PartnerFloatingAICopilot({
       <div
         style={{
           padding: '13px 16px',
-          background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(139, 92, 246, 0.16))',
+          background: 'var(--raised)',
           borderBottom: '1px solid var(--border-subtle)',
           display: 'flex',
           justifyContent: 'space-between',
@@ -437,20 +433,20 @@ export default function PartnerFloatingAICopilot({
               width: 38,
               height: 38,
               borderRadius: 12,
-              background: 'linear-gradient(135deg, #38BDF8, #8B5CF6)',
+              background: '#2563EB',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 4px 12px rgba(56, 189, 248, 0.35)'
+              boxShadow: 'none'
             }}
           >
             <Bot size={21} color="#FFFFFF" />
           </div>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 900, fontSize: '0.94rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ fontWeight: 600, fontSize: '0.94rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <span>Trợ Lý Đối Tác Lumina</span>
-              <span style={{ fontSize: '0.64rem', padding: '1px 6px', borderRadius: 10, background: 'rgba(16, 185, 129, 0.18)', color: '#10B981', fontWeight: 800 }}>
+              <span style={{ fontSize: '0.64rem', padding: '1px 6px', borderRadius: 10, background: 'rgba(16, 185, 129, 0.18)', color: '#10B981', fontWeight: 600 }}>
                 Chỉ đọc • Chuẩn số liệu
               </span>
             </div>
@@ -522,7 +518,7 @@ export default function PartnerFloatingAICopilot({
               border: '1px solid var(--border-default)',
               background: 'var(--surface-card)',
               color: 'var(--text-headline)',
-              fontWeight: 700,
+              fontWeight: 600,
               maxWidth: 210
             }}
           >
@@ -541,7 +537,7 @@ export default function PartnerFloatingAICopilot({
           borderBottom: '1px solid rgba(16, 185, 129, 0.35)',
           color: '#34D399',
           fontSize: '0.74rem',
-          fontWeight: 700
+          fontWeight: 600
         }}>
           ✓ {draftBanner}
         </div>
@@ -576,7 +572,7 @@ export default function PartnerFloatingAICopilot({
                   padding: '11px 14px',
                   borderRadius: isUser ? '16px 16px 3px 16px' : '16px 16px 16px 3px',
                   background: isUser
-                    ? 'linear-gradient(135deg, #0284C7, #2563EB)'
+                    ? '#2563EB'
                     : 'var(--surface-panel)',
                   border: isUser ? 'none' : '1px solid var(--border-subtle)',
                   color: isUser ? '#FFFFFF' : 'var(--text-body)',
@@ -614,10 +610,10 @@ export default function PartnerFloatingAICopilot({
                             border: `1px solid ${colors.border}`
                           }}
                         >
-                          <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
+                          <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
                             {card.title}
                           </div>
-                          <div style={{ fontSize: '0.92rem', fontWeight: 900, color: colors.text, marginTop: 2 }}>
+                          <div style={{ fontSize: '0.92rem', fontWeight: 600, color: colors.text, marginTop: 2 }}>
                             {card.value}
                           </div>
                           {card.subValue && (
@@ -642,7 +638,7 @@ export default function PartnerFloatingAICopilot({
                       border: '1px solid var(--border-subtle)'
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.73rem', fontWeight: 800, color: 'var(--text-headline)', marginBottom: 7 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.73rem', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 7 }}>
                       <BarChart3 size={13} color="#38BDF8" />
                       <span>{m.chart.title}</span>
                     </div>
@@ -700,7 +696,7 @@ export default function PartnerFloatingAICopilot({
                         Thời điểm tính: <strong>{m.sources[m.sources.length - 1]?.calculatedAtVN || m.meta?.calculatedAtVN}</strong>
                       </span>
                       {m.meta?.fallbackUsed && (
-                        <span style={{ color: '#FBBF24', fontWeight: 700 }}>
+                        <span style={{ color: '#FBBF24', fontWeight: 600 }}>
                           Hiển thị trực tiếp từ công cụ tính số
                         </span>
                       )}
@@ -728,7 +724,7 @@ export default function PartnerFloatingAICopilot({
                             background: isDraft ? 'rgba(16, 185, 129, 0.12)' : 'rgba(56, 189, 248, 0.12)',
                             color: isDraft ? '#34D399' : '#38BDF8',
                             fontSize: '0.73rem',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             cursor: 'pointer'
                           }}
                         >
@@ -787,7 +783,7 @@ export default function PartnerFloatingAICopilot({
               gap: 8
             }}
           >
-            <Sparkles size={14} className="spin" />
+            <Cpu size={14} className="spin" />
             <span>Đang gọi công cụ tính toán số liệu từ máy chủ...</span>
           </div>
         )}
@@ -814,7 +810,7 @@ export default function PartnerFloatingAICopilot({
             style={{
               cursor: isTyping ? 'not-allowed' : 'pointer',
               fontSize: '0.72rem',
-              fontWeight: 700,
+              fontWeight: 600,
               padding: '5px 10px',
               borderRadius: 999,
               whiteSpace: 'nowrap',
@@ -823,8 +819,7 @@ export default function PartnerFloatingAICopilot({
               color: 'var(--text-headline)',
               flexShrink: 0
             }}
-          >
-            ✦ {qText}
+          >{qText}
           </button>
         ))}
       </div>
@@ -855,7 +850,7 @@ export default function PartnerFloatingAICopilot({
             style={{
               padding: '9px 14px',
               borderRadius: 10,
-              background: input.trim() && !isTyping ? 'linear-gradient(135deg, #0284C7, #2563EB)' : 'var(--raised)',
+              background: input.trim() && !isTyping ? '#2563EB' : 'var(--raised)',
               color: input.trim() && !isTyping ? '#FFFFFF' : 'var(--text-secondary)',
               border: 'none',
               cursor: input.trim() && !isTyping ? 'pointer' : 'not-allowed'
@@ -868,7 +863,7 @@ export default function PartnerFloatingAICopilot({
         <div style={{ marginTop: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <a
             href="tel:0988123456"
-            style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
           >
             <PhoneCall size={12} /> Đường dây nóng Nhân viên tổ chức: 0988.123.456
           </a>
@@ -878,7 +873,7 @@ export default function PartnerFloatingAICopilot({
                 <button
                   type="button"
                   onClick={() => handleActionClick({ actionType: 'OPEN_SCREEN', targetView: 'ai-chat' })}
-                  style={{ background: 'transparent', border: 'none', fontSize: '0.72rem', color: '#38BDF8', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'transparent', border: 'none', fontSize: '0.72rem', color: '#38BDF8', fontWeight: 600, cursor: 'pointer', padding: 0 }}
                 >
                   Mở toàn màn hình ↗
                 </button>
@@ -915,20 +910,20 @@ export default function PartnerFloatingAICopilot({
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            background: 'linear-gradient(135deg, #0284C7, #7C3AED)',
+            background: '#2563EB',
             color: '#FFFFFF',
             border: '1px solid rgba(255, 255, 255, 0.22)',
             padding: '12px 18px',
             borderRadius: 999,
             cursor: 'pointer',
-            boxShadow: '0 10px 28px rgba(37, 99, 235, 0.42)',
+            boxShadow: 'none',
             transition: 'transform 0.2s ease, box-shadow 0.2s ease'
           }}
           onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px) scale(1.03)'; }}
           onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; }}
         >
-          <Sparkles size={19} color="#FFFFFF" />
-          <span style={{ fontWeight: 800, fontSize: '0.86rem', color: '#FFFFFF' }}>Trợ Lý Đối Tác Lumina</span>
+          <Cpu size={19} color="#FFFFFF" />
+          <span style={{ fontWeight: 600, fontSize: '0.86rem', color: '#FFFFFF' }}>Trợ Lý Đối Tác Lumina</span>
           {urgentCount > 0 ? (
             <span
               style={{
@@ -937,7 +932,7 @@ export default function PartnerFloatingAICopilot({
                 background: '#EF4444',
                 color: '#FFFFFF',
                 fontSize: '0.7rem',
-                fontWeight: 900
+                fontWeight: 600
               }}
             >
               {urgentCount}

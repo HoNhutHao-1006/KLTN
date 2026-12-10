@@ -1,10 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ArrowLeft, ClipboardList, CheckCircle, Clock, AlertTriangle, Users,
-  Building2, MapPin, DollarSign, Calendar, Sparkles, ShieldCheck, CheckSquare,
-  Lock, Unlock, Edit3, XCircle, Send, FileText, ChevronRight, Award, History,
-  Info, RefreshCw
-} from 'lucide-react';
+import { ArrowLeft, ClipboardList, CheckCircle, Clock, AlertTriangle, Users, Building2, MapPin, DollarSign, Calendar, Cpu, ShieldCheck, CheckSquare, Lock, Unlock, Edit3, XCircle, Send, FileText, ChevronRight, Award, History, Info, RefreshCw } from 'lucide-react';
 
 export default function ProposalDetailDedicatedPage({
   proposal,
@@ -98,12 +93,12 @@ export default function ProposalDetailDedicatedPage({
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span 
             className={`badge ${proposal.status === 'SUBMITTED' ? 'warning' : proposal.status === 'UNDER_REVIEW' ? 'info' : proposal.status === 'QUOTED' ? 'spotlight' : 'success'}`} 
-            style={{ fontWeight: 800, padding: '8px 16px', fontSize: '0.86rem', borderRadius: 12, letterSpacing: '0.2px' }}
+            style={{ fontWeight: 600, padding: '8px 16px', fontSize: '0.86rem', borderRadius: 12, letterSpacing: '0.2px' }}
           >
-            {proposal.status === 'SUBMITTED' ? '⏳ 1. SUBMITTED (Chờ Thẩm Định)' : 
-             proposal.status === 'UNDER_REVIEW' ? '🔍 2. UNDER_REVIEW (Đang Khảo Sát)' : 
-             proposal.status === 'QUOTED' ? '📋 3. QUOTED (Đã Báo Giá)' : 
-             '✅ 4. ACCEPTED (Khách Đã Chốt)'}
+            {proposal.status === 'SUBMITTED' ? '1. SUBMITTED (Chờ Thẩm Định)' : 
+             proposal.status === 'UNDER_REVIEW' ? '2. UNDER_REVIEW (Đang Khảo Sát)' : 
+             proposal.status === 'QUOTED' ? '3. QUOTED (Đã Báo Giá)' : 
+             '4. ACCEPTED (Khách Đã Chốt)'}
           </span>
         </div>
       </div>
@@ -123,16 +118,16 @@ export default function ProposalDetailDedicatedPage({
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, fontSize: '0.88rem' }}>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: 4 }}>👤 Họ và tên đại diện</div>
-                <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{proposal.contactName || 'Chưa cung cấp'}</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: 4 }}>Họ và tên đại diện</div>
+                <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{proposal.contactName || 'Chưa cung cấp'}</div>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: 4 }}>📞 Số điện thoại liên hệ</div>
-                <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{proposal.contactPhone || '—'}</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: 4 }}>Số điện thoại liên hệ</div>
+                <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{proposal.contactPhone || '—'}</div>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: 4 }}>✉️ Thư điện tử (Email)</div>
-                <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{proposal.contactEmail || '—'}</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: 4 }}>Thư điện tử (Email)</div>
+                <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{proposal.contactEmail || '—'}</div>
               </div>
             </div>
           </div>
@@ -145,37 +140,36 @@ export default function ProposalDetailDedicatedPage({
             
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, fontSize: '0.88rem', marginBottom: 16 }}>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>🏷️ Tiêu đề: </span>
+                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Tiêu đề: </span>
                 <strong style={{ color: 'var(--text-headline)', display: 'block', marginTop: 2 }}>{proposal.title}</strong>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>🎭 Loại hình sự kiện: </span>
+                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Loại hình sự kiện: </span>
                 <strong style={{ color: 'var(--spotlight)', display: 'block', marginTop: 2 }}>{proposal.eventType || 'PUBLIC'}</strong>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>📅 Ngày dự kiến diễn ra: </span>
+                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Ngày dự kiến diễn ra: </span>
                 <strong style={{ color: 'var(--warmlight)', display: 'block', marginTop: 2 }}>{proposal.expectedDate}</strong>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>👥 Quy mô khách mời: </span>
+                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Quy mô khách mời: </span>
                 <strong style={{ color: 'var(--text-headline)', display: 'block', marginTop: 2 }}>
                   {proposal.guestCount || '—'} khách ({Math.ceil((proposal.guestCount || 0) / 10)} bàn tiệc)
                 </strong>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>💰 Ngân sách mục tiêu: </span>
+                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Ngân sách mục tiêu: </span>
                 <strong style={{ color: 'var(--limelight)', display: 'block', marginTop: 2 }}>{formatMoney(proposal.budget)}</strong>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>📍 Khu vực / Địa điểm đề xuất: </span>
+                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Khu vực / Địa điểm đề xuất: </span>
                 <strong style={{ color: 'var(--text-headline)', display: 'block', marginTop: 2 }}>{proposal.expectedLocation || 'Chưa xác định'}</strong>
               </div>
             </div>
 
             {proposal.description && (
               <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 14 }}>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600 }}>
-                  📝 Chi tiết mô tả yêu cầu từ khách hàng:
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600 }}>Chi tiết mô tả yêu cầu từ khách hàng:
                 </div>
                 <div style={{ fontSize: '0.88rem', color: '#eee', lineHeight: 1.6, background: 'rgba(0,0,0,0.25)', padding: 14, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                   {proposal.description}
@@ -189,7 +183,7 @@ export default function ProposalDetailDedicatedPage({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Sparkles size={18} /> Bảng Đọc Hiểu AI &amp; Sàng Lọc Trường Dữ Liệu (NT-02)
+                  <Cpu size={18} /> Bảng Đọc Hiểu AI &amp; Sàng Lọc Trường Dữ Liệu (NT-02)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                   Trích xuất trường thông minh từ yêu cầu. Nhân viên có quyền sửa trường AI đọc sai và bấm khóa bảo vệ.
@@ -210,10 +204,10 @@ export default function ProposalDetailDedicatedPage({
                 {parsedFields.map(f => (
                   <tr key={f.key} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td style={{ padding: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>{f.label}</td>
-                    <td style={{ padding: '12px', fontWeight: 700, color: 'var(--text-headline)' }}>{f.value}</td>
+                    <td style={{ padding: '12px', fontWeight: 600, color: 'var(--text-headline)' }}>{f.value}</td>
                     <td style={{ padding: '12px' }}>
                       <span className="badge" style={{ background: f.locked ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)', color: f.locked ? '#10B981' : '#F59E0B' }}>
-                        {f.locked ? '🔒 Đã khóa' : '✏️ Cho phép sửa'}
+                        {f.locked ? 'Đã khóa' : '✏️ Cho phép sửa'}
                       </span>
                     </td>
                     <td style={{ padding: '12px', textAlign: 'right' }}>
@@ -244,8 +238,8 @@ export default function ProposalDetailDedicatedPage({
               <h3 style={{ margin: 0, fontSize: '1rem', color: feasibility.hasCritical ? '#EF4444' : '#10B981', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <ShieldCheck size={20} /> Kết Quả Thẩm Định Khả Dụng (NT-02)
               </h3>
-              <span className={`badge ${feasibility.hasCritical ? 'danger' : 'success'}`} style={{ fontWeight: 800 }}>
-                {feasibility.hasCritical ? '🔴 CÓ XUNG ĐỘT' : '🟢 100% KHẢ DỤNG'}
+              <span className={`badge ${feasibility.hasCritical ? 'danger' : 'success'}`} style={{ fontWeight: 600 }}>
+                {feasibility.hasCritical ? 'CÓ XUNG ĐỘT' : '100% KHẢ DỤNG'}
               </span>
             </div>
 
@@ -260,28 +254,27 @@ export default function ProposalDetailDedicatedPage({
             {/* 3 Thẻ chỉ số đối soát */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 14 }}>
               <div style={{ background: 'rgba(0,0,0,0.3)', padding: 10, borderRadius: 8, textAlign: 'center' }}>
-                <div style={{ fontSize: '0.72rem', color: '#888' }}>📅 Ngày khảo sát</div>
-                <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#fff', marginTop: 2 }}>{activeDate}</div>
+                <div style={{ fontSize: '0.72rem', color: '#888' }}>Ngày khảo sát</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem', color: '#fff', marginTop: 2 }}>{activeDate}</div>
                 <div style={{ fontSize: '0.7rem', color: feasibility.hasCritical ? '#EF4444' : '#10B981', marginTop: 2 }}>
-                  {feasibility.hasCritical ? '⚠️ Trùng lịch' : '✓ Lịch trống'}
+                  {feasibility.hasCritical ? 'Trùng lịch' : '✓ Lịch trống'}
                 </div>
               </div>
               <div style={{ background: 'rgba(0,0,0,0.3)', padding: 10, borderRadius: 8, textAlign: 'center' }}>
-                <div style={{ fontSize: '0.72rem', color: '#888' }}>📍 Khu vực</div>
-                <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#fff', marginTop: 2 }}>{activeLoc || 'GEM Center'}</div>
+                <div style={{ fontSize: '0.72rem', color: '#888' }}>Khu vực</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem', color: '#fff', marginTop: 2 }}>{activeLoc || 'GEM Center'}</div>
                 <div style={{ fontSize: '0.7rem', color: '#10B981', marginTop: 2 }}>✓ Khả dụng</div>
               </div>
               <div style={{ background: 'rgba(0,0,0,0.3)', padding: 10, borderRadius: 8, textAlign: 'center' }}>
-                <div style={{ fontSize: '0.72rem', color: '#888' }}>👥 Sức chứa</div>
-                <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#fff', marginTop: 2 }}>{proposal.guestCount || 100} khách</div>
+                <div style={{ fontSize: '0.72rem', color: '#888' }}>Sức chứa</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem', color: '#fff', marginTop: 2 }}>{proposal.guestCount || 100} khách</div>
                 <div style={{ fontSize: '0.7rem', color: '#10B981', marginTop: 2 }}>✓ Đúng định mức</div>
               </div>
             </div>
 
             {/* Thông báo thời tiết: Chỉ khi ngày diễn <= 7 ngày (NT-02) */}
             <div style={{ padding: '10px 14px', borderRadius: 8, background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.2)', marginBottom: 14 }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', fontWeight: 700, marginBottom: 2 }}>
-                🌤️ Dự báo thời tiết ngày diễn:
+              <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', fontWeight: 600, marginBottom: 2 }}>Dự báo thời tiết ngày diễn:
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                 {showWeather 
@@ -293,14 +286,13 @@ export default function ProposalDetailDedicatedPage({
             {/* Thông báo kết quả thẩm định */}
             <div style={{ padding: 12, borderRadius: 8, background: feasibility.hasCritical ? 'rgba(239,68,68,0.1)' : 'rgba(16,185,129,0.1)', color: feasibility.hasCritical ? '#fca5a5' : '#a7f3d0', fontSize: '0.82rem', lineHeight: 1.5, marginBottom: 14 }}>
               {feasibility.hasCritical 
-                ? '⚠️ Phát hiện sự kiện khác đã đăng ký vào cùng ngày tại khu vực này. Cần thương lượng dời lịch.'
+                ? 'Phát hiện sự kiện khác đã đăng ký vào cùng ngày tại khu vực này. Cần thương lượng dời lịch.'
                 : `✓ Thẩm định thành công: Không phát hiện bất kỳ sự kiện nào trùng lịch tại khu vực ${activeLoc} vào ngày ${activeDate}. Lực lượng kỹ thuật và thiết bị sẵn sàng triển khai.`}
             </div>
 
             {/* Gợi ý ngày dự phòng */}
             <div style={{ borderTop: '1px dashed var(--border-subtle)', paddingTop: 10 }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 6 }}>
-                💡 Gợi ý ngày dự phòng &amp; kiểm tra nhanh:
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 6 }}>Gợi ý ngày dự phòng &amp; kiểm tra nhanh:
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {datePlus7 && (
@@ -351,8 +343,7 @@ export default function ProposalDetailDedicatedPage({
 
             {/* Ô ghi chú thẩm định */}
             <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>
-                📝 Ghi chú thẩm định &amp; Kế hoạch khảo sát thực tế (Lưu Audit Log):
+              <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>Ghi chú thẩm định &amp; Kế hoạch khảo sát thực tế (Lưu Audit Log):
               </label>
               <textarea 
                 className="form-control" 
@@ -370,7 +361,7 @@ export default function ProposalDetailDedicatedPage({
                 <>
                   <button 
                     className="btn" 
-                    style={{ width: '100%', justifyContent: 'center', padding: 12, fontWeight: 800, background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF' }}
+                    style={{ width: '100%', justifyContent: 'center', padding: 12, fontWeight: 600, background: '#2563EB', color: '#FFFFFF' }}
                     onClick={() => onConfirmReview(proposal.id)}
                   >
                     <CheckCircle size={16} /> Xác Nhận Tiếp Nhận Khảo Sát (UNDER_REVIEW)
@@ -390,7 +381,7 @@ export default function ProposalDetailDedicatedPage({
                 <>
                   <button 
                     className="btn" 
-                    style={{ width: '100%', justifyContent: 'center', padding: 12, fontWeight: 800, background: 'linear-gradient(135deg, #10B981, #059669)' }}
+                    style={{ width: '100%', justifyContent: 'center', padding: 12, fontWeight: 600, background: '#059669' }}
                     onClick={() => onCreatePlan(proposal)}
                   >
                     <Calendar size={16} /> Khởi Tạo Kế Hoạch Tổ Chức (WBS)
@@ -409,14 +400,13 @@ export default function ProposalDetailDedicatedPage({
               {proposal.status === 'REVISION_REQUESTED' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div style={{ textAlign: 'left', padding: 14, background: 'rgba(245, 158, 11, 0.15)', borderRadius: 10, border: '2px solid #F59E0B', color: '#FDE68A', fontWeight: 600, fontSize: '0.86rem' }}>
-                    <div style={{ fontWeight: 800, color: '#F59E0B', marginBottom: 4 }}>
-                      ⚠️ ĐỐI TÁC YÊU CẦU ĐIỀU CHỈNH BÁO GIÁ (Lần {proposal.revisionCount || 1}/{proposal.maxRevisionsAllowed || 3})
+                    <div style={{ fontWeight: 600, color: '#F59E0B', marginBottom: 4 }}>ĐỐI TÁC YÊU CẦU ĐIỀU CHỈNH BÁO GIÁ (Lần {proposal.revisionCount || 1}/{proposal.maxRevisionsAllowed || 3})
                     </div>
                     <div>Ghi chú của khách: <strong>"{proposal.revisionNote || 'Yêu cầu xem lại phương án'}"</strong></div>
                   </div>
                   <button 
                     className="btn" 
-                    style={{ width: '100%', justifyContent: 'center', padding: 12, fontWeight: 800, background: 'linear-gradient(135deg, #F59E0B, #D97706)', color: '#FFFFFF' }}
+                    style={{ width: '100%', justifyContent: 'center', padding: 12, fontWeight: 600, background: '#D97706', color: '#FFFFFF' }}
                     onClick={() => onOpenQuote(proposal)}
                   >
                     <DollarSign size={16} /> Điều Chỉnh &amp; Phát Hành Lại Báo Giá Mới
@@ -426,12 +416,11 @@ export default function ProposalDetailDedicatedPage({
 
               {proposal.status === 'QUOTED' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div style={{ textAlign: 'center', padding: 14, background: 'rgba(245, 158, 11, 0.1)', borderRadius: 10, border: '1px solid rgba(245, 158, 11, 0.35)', color: '#F59E0B', fontWeight: 700, fontSize: '0.86rem' }}>
-                    ⏳ Đã phát hành báo giá 3 phương án. Đang chờ khách hàng xem xét &amp; chọn phương án tại Cổng Đối Tác B2B.
+                  <div style={{ textAlign: 'center', padding: 14, background: 'rgba(245, 158, 11, 0.1)', borderRadius: 10, border: '1px solid rgba(245, 158, 11, 0.35)', color: '#F59E0B', fontWeight: 600, fontSize: '0.86rem' }}>Đã phát hành báo giá 3 phương án. Đang chờ khách hàng xem xét &amp; chọn phương án tại Cổng Đối Tác B2B.
                   </div>
                   <button 
                     className="btn outline" 
-                    style={{ width: '100%', justifyContent: 'center', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', padding: 10, fontWeight: 700 }}
+                    style={{ width: '100%', justifyContent: 'center', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', padding: 10, fontWeight: 600 }}
                     onClick={() => onOpenQuote(proposal)}
                   >
                     <DollarSign size={16} /> Xem Lại &amp; Điều Chỉnh Báo Giá 3 Phương Án
@@ -441,12 +430,11 @@ export default function ProposalDetailDedicatedPage({
 
               {proposal.status === 'ACCEPTED' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div style={{ textAlign: 'center', padding: 14, background: 'rgba(16, 185, 129, 0.1)', borderRadius: 10, border: '1px solid rgba(16, 185, 129, 0.35)', color: '#10B981', fontWeight: 700, fontSize: '0.86rem' }}>
-                    ✅ Khách hàng đã chốt phương án &amp; chấp thuận báo giá! Sẵn sàng khởi tạo kế hoạch chi tiết (WBS).
+                  <div style={{ textAlign: 'center', padding: 14, background: 'rgba(16, 185, 129, 0.1)', borderRadius: 10, border: '1px solid rgba(16, 185, 129, 0.35)', color: '#10B981', fontWeight: 600, fontSize: '0.86rem' }}>Khách hàng đã chốt phương án &amp; chấp thuận báo giá! Sẵn sàng khởi tạo kế hoạch chi tiết (WBS).
                   </div>
                   <button 
                     className="btn" 
-                    style={{ width: '100%', justifyContent: 'center', padding: 12, fontWeight: 800, background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff' }}
+                    style={{ width: '100%', justifyContent: 'center', padding: 12, fontWeight: 600, background: '#059669', color: '#fff' }}
                     onClick={() => onCreatePlan(proposal)}
                   >
                     <Calendar size={16} /> Khởi Tạo Kế Hoạch Tổ Chức (WBS)

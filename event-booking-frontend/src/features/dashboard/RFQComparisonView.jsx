@@ -1,12 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { 
-  ClipboardList, CheckCircle, XCircle, Printer, Filter, 
-  ArrowUpDown, Shield, AlertTriangle, Building, User, Phone, 
-  Mail, Calendar, Clock, DollarSign, Award, Star, RefreshCw, 
-  PlusCircle, Trash2, Check, ChevronDown, Sparkles, FileText, 
-  ExternalLink, Info, CheckSquare
-} from 'lucide-react';
+import { ClipboardList, CheckCircle, XCircle, Printer, Filter, ArrowUpDown, Shield, AlertTriangle, Building, User, Phone, Mail, Calendar, Clock, DollarSign, Award, Star, RefreshCw, PlusCircle, Trash2, Check, ChevronDown, Cpu, FileText, ExternalLink, Info, CheckSquare } from 'lucide-react';
 
 export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) {
   const [rfqs, setRfqs] = useState([]);
@@ -234,9 +228,9 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
 
       const updated = res?.proposeSupplier;
       if (updated?.status === 'AWARDED') {
-        alert('🎉 XÁC NHẬN CHỌN NHÀ CUNG CẤP THÀNH CÔNG!\n\n• Báo giá đã được phê duyệt tự động (dưới hạn mức 50M & trong ngân sách).\n• Hệ thống đã tự động sao chép toàn bộ điều khoản thành Hợp Đồng Mua Sắm Nháp (VendorContract).\n• Các nhà cung cấp còn lại đã chuyển sang trạng thái "Không Được Chọn".');
+        alert('XÁC NHẬN CHỌN NHÀ CUNG CẤP THÀNH CÔNG!\n\n• Báo giá đã được phê duyệt tự động (dưới hạn mức 50M & trong ngân sách).\n• Hệ thống đã tự động sao chép toàn bộ điều khoản thành Hợp Đồng Mua Sắm Nháp (VendorContract).\n• Các nhà cung cấp còn lại đã chuyển sang trạng thái "Không Được Chọn".');
       } else {
-        alert('⚠️ ĐÃ CHỌN NHÀ CUNG CẤP!\n\nDo giá trị gói thầu vượt hạn mức (≥ 50M) hoặc vượt ngân sách dự toán, đơn hàng nháp đã được gửi sang bước kiểm tra ngân sách để Quản Lý / Ban Giám Đốc phê duyệt.');
+        alert('ĐÃ CHỌN NHÀ CUNG CẤP!\n\nDo giá trị gói thầu vượt hạn mức (≥ 50M) hoặc vượt ngân sách dự toán, đơn hàng nháp đã được gửi sang bước kiểm tra ngân sách để Quản Lý / Ban Giám Đốc phê duyệt.');
       }
 
       setShowSelectModal(false);
@@ -245,7 +239,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
       loadComparisonTable(comparisonData.rfq.id);
       loadRFQs();
     } catch (err) {
-      alert('❌ Lỗi khi chọn nhà cung cấp: ' + err.message);
+      alert('Lỗi khi chọn nhà cung cấp: ' + err.message);
     }
     setSubmittingAward(false);
   };
@@ -263,11 +257,11 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
           }
         }
       `, { rfqId: comparisonData.rfq.id });
-      alert('✅ Đã hủy yêu cầu báo giá thành công.');
+      alert('Đã hủy yêu cầu báo giá thành công.');
       loadComparisonTable(comparisonData.rfq.id);
       loadRFQs();
     } catch (err) {
-      alert('❌ Lỗi hủy RFQ: ' + err.message);
+      alert('Lỗi hủy RFQ: ' + err.message);
     }
   };
 
@@ -292,13 +286,13 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
         supplierIds: newSupplierIds,
         newDeadline: newDeadline || null
       });
-      alert('✅ Đã gia hạn và gửi lời mời bổ sung tới các nhà cung cấp được chọn!');
+      alert('Đã gia hạn và gửi lời mời bổ sung tới các nhà cung cấp được chọn!');
       setShowInviteMoreModal(false);
       setNewSupplierIds([]);
       setNewDeadline('');
       loadComparisonTable(comparisonData.rfq.id);
     } catch (err) {
-      alert('❌ Lỗi mời thêm NCC: ' + err.message);
+      alert('Lỗi mời thêm NCC: ' + err.message);
     }
   };
 
@@ -400,7 +394,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
       <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 14 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg, var(--spotlight), #10B981)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontWeight: 900 }}>
+            <div style={{ width: 44, height: 44, borderRadius: 12, background: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', fontWeight: 600 }}>
               <ArrowUpDown size={24} />
             </div>
             <div>
@@ -417,7 +411,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
           <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Chọn RFQ:</label>
           <select 
             className="form-control" 
-            style={{ minWidth: 260, fontWeight: 700 }}
+            style={{ minWidth: 260, fontWeight: 600 }}
             value={selectedRfqId}
             onChange={(e) => setSelectedRfqId(e.target.value)}
           >
@@ -443,11 +437,10 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <h3 style={{ margin: 0, fontSize: '1.35rem', color: 'var(--text-headline)' }}>{rfq.title}</h3>
                   <span className={`badge ${rfq.status === 'AWARDED' ? 'success' : rfq.status === 'CANCELLED' ? 'error' : 'warning'}`}>
-                    {rfq.status === 'AWARDED' ? '✅ ĐÃ CHỐT NHÀ CUNG CẤP' : rfq.status === 'CANCELLED' ? '❌ ĐÃ HỦY' : '🟢 ĐANG NHẬN & ĐÁNH GIÁ'}
+                    {rfq.status === 'AWARDED' ? 'ĐÃ CHỐT NHÀ CUNG CẤP' : rfq.status === 'CANCELLED' ? 'ĐÃ HỦY' : 'ĐANG NHẬN & ĐÁNH GIÁ'}
                   </span>
                 </div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--spotlight)', marginTop: 4, fontWeight: 600 }}>
-                  🎪 Sự kiện: {rfq.eventId?.title || 'Chưa liên kết sự kiện'} • Hạng mục: <strong>{rfq.serviceCategory}</strong>
+                <div style={{ fontSize: '0.9rem', color: 'var(--spotlight)', marginTop: 4, fontWeight: 600 }}>Sự kiện: {rfq.eventId?.title || 'Chưa liên kết sự kiện'} • Hạng mục: <strong>{rfq.serviceCategory}</strong>
                 </div>
                 <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 4 }}>
                   {rfq.description || 'Yêu cầu báo giá thiết bị và dịch vụ phục vụ sự kiện trọn gói.'}
@@ -457,8 +450,8 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
               {/* Tiến độ phản hồi & Ngân sách */}
               <div style={{ display: 'flex', gap: 16, textAlign: 'right' }}>
                 <div style={{ background: 'var(--ground)', padding: '10px 16px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Tiến Độ Phản Hồi</div>
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#10B981' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'none' }}>Tiến Độ Phản Hồi</div>
+                  <div style={{ fontSize: '1.3rem', fontWeight: 600, color: '#10B981' }}>
                     Đã nhận {comparisonData?.totalSubmitted || 0}/{comparisonData?.totalInvited || 0} NCC
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
@@ -467,8 +460,8 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                 </div>
 
                 <div style={{ background: 'var(--ground)', padding: '10px 16px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Ngân Sách Dự Toán</div>
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--spotlight)' }} className="mono-amount">
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'none' }}>Ngân Sách Dự Toán</div>
+                  <div style={{ fontSize: '1.3rem', fontWeight: 600, color: 'var(--spotlight)' }} className="mono-amount">
                     {formatMoney(rfq.referenceBudget)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
@@ -480,7 +473,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
 
             {/* Điều kiện ban đầu hệ thống đã mời thầu (Baseline Criteria) */}
             <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-subtle)', background: 'rgba(2, 132, 199, 0.02)', padding: 12, borderRadius: 8 }}>
-              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--spotlight)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--spotlight)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Shield size={15} /> ĐIỀU KIỆN MỜI THẦU BAN ĐẦU CỦA LUMINA EMS (Chuẩn đối chiếu):
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, fontSize: '0.8rem' }}>
@@ -531,16 +524,14 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                 className={`btn ${sortOption === 'rating' ? '' : 'outline'}`} 
                 style={{ padding: '5px 12px', fontSize: '0.8rem' }}
                 onClick={() => setSortOption('rating')}
-              >
-                ⭐ Đánh giá uy tín cao nhất
+              >Đánh giá uy tín cao nhất
               </button>
             </div>
 
             {/* Các nút hành động chính */}
             <div style={{ display: 'flex', gap: 10 }}>
               {rfq.selectionHistory && rfq.selectionHistory.length > 0 && (
-                <button className="btn outline" style={{ padding: '6px 14px', fontSize: '0.82rem' }} onClick={() => setShowHistoryModal(true)}>
-                  📜 Xem Lịch Sử Chọn ({rfq.selectionHistory.length})
+                <button className="btn outline" style={{ padding: '6px 14px', fontSize: '0.82rem' }} onClick={() => setShowHistoryModal(true)}>Xem Lịch Sử Chọn ({rfq.selectionHistory.length})
                 </button>
               )}
               <button className="btn outline" style={{ padding: '6px 14px', fontSize: '0.82rem' }} onClick={() => setShowInviteMoreModal(true)}>
@@ -549,7 +540,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
               <button className="btn outline" style={{ color: '#EF4444', borderColor: '#EF4444', padding: '6px 14px', fontSize: '0.82rem' }} onClick={handleCancelRFQ}>
                 <Trash2 size={15} /> Hủy Yêu Cầu Này
               </button>
-              <button className="btn" style={{ padding: '6px 16px', fontSize: '0.82rem', background: 'var(--limelight)', color: '#000', fontWeight: 800 }} onClick={handlePrintReport}>
+              <button className="btn" style={{ padding: '6px 16px', fontSize: '0.82rem', background: 'var(--limelight)', color: '#000', fontWeight: 600 }} onClick={handlePrintReport}>
                 <Printer size={15} /> In Báo Cáo So Sánh (PDF)
               </button>
             </div>
@@ -586,12 +577,10 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                 >
                   {/* Banner Giá tốt nhất / Đã chọn */}
                   {isAwarded ? (
-                    <div style={{ background: 'var(--spotlight)', color: '#000', padding: '6px 12px', fontWeight: 900, fontSize: '0.8rem', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      🎉 ĐÃ ĐƯỢC CHỌN (AWARDED)
+                    <div style={{ background: 'var(--spotlight)', color: '#000', padding: '6px 12px', fontWeight: 600, fontSize: '0.8rem', textAlign: 'center', textTransform: 'none', letterSpacing: '0.04em' }}>ĐÃ ĐƯỢC CHỌN (AWARDED)
                     </div>
                   ) : isBestPrice ? (
-                    <div style={{ background: '#10B981', color: '#000', padding: '6px 12px', fontWeight: 900, fontSize: '0.8rem', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      ⭐ GIÁ TỐT NHẤT HỆ THỐNG
+                    <div style={{ background: '#10B981', color: '#000', padding: '6px 12px', fontWeight: 600, fontSize: '0.8rem', textAlign: 'center', textTransform: 'none', letterSpacing: '0.04em' }}>GIÁ TỐT NHẤT HỆ THỐNG
                     </div>
                   ) : null}
 
@@ -599,7 +588,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                   <div style={{ padding: 16, borderBottom: '1px solid var(--border-subtle)', background: 'var(--ground)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div>
-                        <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--text-headline)' }}>
+                        <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-headline)' }}>
                           {sup.companyName}
                         </div>
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 2 }}>
@@ -607,21 +596,19 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                         </div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <span className="badge" style={{ background: 'rgba(250, 204, 21, 0.15)', color: '#FACC15', border: '1px solid rgba(250, 204, 21, 0.3)' }}>
-                          ⭐ {sup.avgRating?.toFixed(1) || '5.0'} ({sup.reliabilityScore}% uy tín)
+                        <span className="badge" style={{ background: 'rgba(250, 204, 21, 0.15)', color: '#FACC15', border: '1px solid rgba(250, 204, 21, 0.3)' }}>{sup.avgRating?.toFixed(1) || '5.0'} ({sup.reliabilityScore}% uy tín)
                         </span>
                       </div>
                     </div>
 
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <div>👤 Liên hệ: <strong>{sup.contactPerson || sup.supplierName}</strong></div>
+                      <div>Liên hệ: <strong>{sup.contactPerson || sup.supplierName}</strong></div>
                     </div>
                   </div>
 
                   {/* Bảng chi tiết từng mặt hàng */}
                   <div style={{ padding: '12px 14px', flex: 1 }}>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 8, letterSpacing: '0.04em' }}>
-                      📦 Chi Tiết Báo Giá Từng Mặt Hàng:
+                    <div style={{ fontSize: '0.78rem', fontWeight: 600, textTransform: 'none', color: 'var(--text-muted)', marginBottom: 8, letterSpacing: '0.04em' }}>Chi Tiết Báo Giá Từng Mặt Hàng:
                     </div>
 
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
@@ -655,7 +642,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                                   {formatMoney(item.unitPrice)}
                                 </span>
                               </td>
-                              <td style={{ padding: '8px 4px', textAlign: 'right', fontWeight: 700 }} className="mono-amount">
+                              <td style={{ padding: '8px 4px', textAlign: 'right', fontWeight: 600 }} className="mono-amount">
                                 {formatMoney(item.subtotal)}
                               </td>
                             </tr>
@@ -674,8 +661,8 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                         <span>Thuế VAT ({sup.taxPercent || 8}%):</span>
                         <span className="mono-amount">+{formatMoney(sup.taxAmount)}</span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1rem', fontWeight: 800, marginTop: 6, paddingTop: 6, borderTop: '1px dashed var(--border-subtle)', color: isBestPrice ? '#10B981' : 'var(--spotlight)' }}>
-                        <span>TỔNG THANH TOÁN:</span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1rem', fontWeight: 600, marginTop: 6, paddingTop: 6, borderTop: '1px dashed var(--border-subtle)', color: isBestPrice ? '#10B981' : 'var(--spotlight)' }}>
+                        <span>Tổng thanh toán:</span>
                         <span className="mono-amount">{formatMoney(sup.grandTotal || sup.totalAmount)}</span>
                       </div>
                       {sup.priceDiffVsBudget !== 0 && (
@@ -687,8 +674,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
 
                     {/* Khối thông tin điều kiện so sánh với đề bài gốc */}
                     <div style={{ marginTop: 12, padding: 10, borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)', fontSize: '0.78rem' }}>
-                      <div style={{ fontWeight: 800, color: 'var(--text-muted)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                        📋 Điều Kiện Thực Tế Đề Xuất:
+                      <div style={{ fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, textTransform: 'none', letterSpacing: '0.04em' }}>Điều Kiện Thực Tế Đề Xuất:
                       </div>
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -721,8 +707,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                           <span>Bàn giao <strong>{sup.deliveryDays} ngày</strong> trước giờ G ({sup.estimatedDeliveryTime || 'Theo kế hoạch'})</span>
                         </div>
                         {sup.deliveryNote && (
-                          <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)', marginTop: 2 }}>
-                            💬 "{sup.deliveryNote}"
+                          <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)', marginTop: 2 }}>"{sup.deliveryNote}"
                           </div>
                         )}
                       </div>
@@ -742,7 +727,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                     ) : (
                       <button 
                         className="btn" 
-                        style={{ width: '100%', background: isBestPrice ? '#10B981' : 'var(--spotlight)', color: '#000', fontWeight: 800 }}
+                        style={{ width: '100%', background: isBestPrice ? '#10B981' : 'var(--spotlight)', color: '#000', fontWeight: 600 }}
                         onClick={() => {
                           setSelectedSupplierForAward(sup);
                           setShowSelectModal(true);
@@ -769,7 +754,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
 
             <div style={{ background: 'var(--ground)', padding: 14, borderRadius: 8, marginBottom: 16 }}>
               <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>Nhà cung cấp được chọn:</div>
-              <div style={{ fontWeight: 800, fontSize: '1.15rem', color: 'var(--text-headline)', margin: '2px 0 6px' }}>
+              <div style={{ fontWeight: 600, fontSize: '1.15rem', color: 'var(--text-headline)', margin: '2px 0 6px' }}>
                 {selectedSupplierForAward.companyName}
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
@@ -778,8 +763,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
               </div>
             </div>
 
-            <div style={{ background: 'rgba(2, 132, 199, 0.05)', padding: 12, borderRadius: 8, border: '1px solid rgba(2, 132, 199, 0.2)', marginBottom: 16, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              ⚡ <strong>Cơ chế tự động hóa P2P:</strong>
+            <div style={{ background: 'rgba(2, 132, 199, 0.05)', padding: 12, borderRadius: 8, border: '1px solid rgba(2, 132, 199, 0.2)', marginBottom: 16, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}><strong>Cơ chế tự động hóa P2P:</strong>
               <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
                 <li>Nhà cung cấp này sẽ chuyển sang trạng thái <strong>"Đã Chọn" (SELECTED)</strong>.</li>
                 <li>Tất cả các báo giá còn lại của RFQ này sẽ tự động chuyển sang <strong>"Không Được Chọn" (REJECTED)</strong>.</li>
@@ -789,7 +773,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
                 Ghi chú lý do lựa chọn (Lưu vào Lịch sử & Audit Trail):
               </label>
               <textarea 
@@ -805,7 +789,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
               <button className="btn outline" onClick={() => setShowSelectModal(false)}>Hủy</button>
               <button 
                 className="btn" 
-                style={{ background: '#10B981', color: '#000', fontWeight: 800 }}
+                style={{ background: '#10B981', color: '#000', fontWeight: 600 }}
                 onClick={handleConfirmAward}
                 disabled={submittingAward}
               >
@@ -828,7 +812,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
             </p>
 
             <div style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, display: 'block', marginBottom: 6 }}>Hạn Chót Nộp Bổ Sung (Nếu gia hạn):</label>
+              <label style={{ fontSize: '0.82rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>Hạn Chót Nộp Bổ Sung (Nếu gia hạn):</label>
               <input 
                 type="date" 
                 className="form-control" 
@@ -838,7 +822,7 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, display: 'block', marginBottom: 6 }}>Chọn Nhà Cung Cấp Bổ Sung:</label>
+              <label style={{ fontSize: '0.82rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>Chọn Nhà Cung Cấp Bổ Sung:</label>
               <div style={{ maxHeight: 220, overflowY: 'auto', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: 8 }}>
                 {allSuppliers.map(sup => (
                   <label key={sup.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderBottom: '1px solid var(--border-subtle)', cursor: 'pointer', fontSize: '0.85rem' }}>
@@ -852,8 +836,8 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
                       }}
                     />
                     <div>
-                      <div style={{ fontWeight: 700 }}>{sup.companyName}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>MST: {sup.taxCode} • ⭐ {sup.avgRating || 5.0}</div>
+                      <div style={{ fontWeight: 600 }}>{sup.companyName}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>MST: {sup.taxCode} • {sup.avgRating || 5.0}</div>
                     </div>
                   </label>
                 ))}
@@ -874,28 +858,24 @@ export default function RFQComparisonView({ currentUser, rfqId: initialRfqId }) 
       {showHistoryModal && rfq?.selectionHistory && (
         <div className="modal-overlay" onClick={() => setShowHistoryModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 600 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>
-              📜 Lịch Sử Lựa Chọn Nhà Cung Cấp
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>Lịch Sử Lựa Chọn Nhà Cung Cấp
             </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {rfq.selectionHistory.map((h, i) => (
                 <div key={i} style={{ background: 'var(--ground)', padding: 12, borderRadius: 8, borderLeft: '4px solid #10B981' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontWeight: 800, color: 'var(--text-headline)' }}>Bản ghi #{i + 1}: {h.status}</span>
+                    <span style={{ fontWeight: 600, color: 'var(--text-headline)' }}>Bản ghi #{i + 1}: {h.status}</span>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                       {h.selectedAt ? new Date(h.selectedAt).toLocaleString('vi-VN') : '—'}
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.85rem', marginTop: 4 }}>
-                    👤 Người thực hiện: <strong>{h.selectedByName || 'Organizer'}</strong>
+                  <div style={{ fontSize: '0.85rem', marginTop: 4 }}>Người thực hiện: <strong>{h.selectedByName || 'Organizer'}</strong>
                   </div>
-                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 4, fontStyle: 'italic' }}>
-                    💬 Lý do: "{h.reason}"
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 4, fontStyle: 'italic' }}>Lý do: "{h.reason}"
                   </div>
                   {h.contractDraftId && (
-                    <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', marginTop: 4 }}>
-                      📄 Mã Hợp Đồng Nháp Tự Sinh: #{h.contractDraftId}
+                    <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', marginTop: 4 }}>Mã Hợp Đồng Nháp Tự Sinh: #{h.contractDraftId}
                     </div>
                   )}
                 </div>

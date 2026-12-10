@@ -144,9 +144,9 @@ export const TECHNICAL_PRICE_CATALOG = {
       name: 'Sân Khấu & Khung Truss Nhôm Chịu Lực',
       desc: 'Sân khấu module khung nhôm T6082 chống trượt, giàn truss treo đèn, bục nâng, lan can an toàn',
       prices: {
-        small: 18000000,   // < 1.000 khách (Sân khấu 8x6m)
-        medium: 35000000,  // 1.000 - 3.000 khách (Sân khấu 12x8m)
-        large: 75000000    // > 3.000 khách (Sân khấu đại nhạc hội 18x12m)
+        small: 18000000, // < 1.000 khách (Sân khấu 8x6m)
+        medium: 35000000, // 1.000 - 3.000 khách (Sân khấu 12x8m)
+        large: 75000000 // > 3.000 khách (Sân khấu đại nhạc hội 18x12m)
       },
       specs: {
         small: 'Sân khấu 8m x 6m, cao 1.2m, khung truss đơn',
@@ -160,9 +160,9 @@ export const TECHNICAL_PRICE_CATALOG = {
       name: 'Hệ Thống Âm Thanh Line Array Biểu Diễn Chuyên Dụng',
       desc: 'Line array JBL VTX / L-Acoustics K2, sub-bass kép, monitor in-ear, mixer kỹ thuật số FOH',
       prices: {
-        small: 15000000,   // Line array mini 8 top + 4 sub
-        medium: 35000000,  // Line array 16 top + 8 sub kép
-        large: 70000000    // Full concert rig 24 top + 16 sub kép + 2 tháp delay
+        small: 15000000, // Line array mini 8 top + 4 sub
+        medium: 35000000, // Line array 16 top + 8 sub kép
+        large: 70000000 // Full concert rig 24 top + 16 sub kép + 2 tháp delay
       },
       specs: {
         small: 'Line array 8 top + 4 sub, Mixer Yamaha TF5 32ch, 4 mic Shure UHF',
@@ -192,9 +192,9 @@ export const TECHNICAL_PRICE_CATALOG = {
       name: 'Màn Hình LED P2.5 / P3 Siêu Nét & Visual Mapping',
       desc: 'Cabinet đúc nhôm 3840Hz chống sọc máy quay, bộ xử lý hình ảnh 4K, visual graphic theo bài hát',
       prices: {
-        small: 15000000,  // 18m2 LED P3
+        small: 15000000, // 18m2 LED P3
         medium: 28000000, // 32m2 LED P2.5
-        large: 60000000   // 80m2 LED P2.5 cong + 2 cánh gà
+        large: 60000000 // 80m2 LED P2.5 cong + 2 cánh gà
       },
       specs: {
         small: 'Màn LED P3 phẳng 18m² (6m x 3m) + Bộ xử lý hình ảnh Full HD',
@@ -1052,7 +1052,7 @@ export function parseNaturalLanguageRequest(rawPrompt, lockedFields = {}) {
       leadDaysWarning = {
         leadDaysDiff: diffDays,
         leadDaysMin: currentTypeConfig.leadDaysMin,
-        message: `⚠️ Thời gian chuẩn bị khá gấp (${diffDays} ngày nữa diễn ra). Đối với "${currentTypeConfig.name}", thời gian xin giấy phép biểu diễn, dàn dựng sân khấu và mở bán vé tối thiểu là ${currentTypeConfig.leadDaysMin} ngày. Lumina sẽ kích hoạt quy trình ưu tiên khẩn cấp!`
+        message: `Thời gian chuẩn bị khá gấp (${diffDays} ngày nữa diễn ra). Đối với "${currentTypeConfig.name}", thời gian xin giấy phép biểu diễn, dàn dựng sân khấu và mở bán vé tối thiểu là ${currentTypeConfig.leadDaysMin} ngày. Lumina sẽ kích hoạt quy trình ưu tiên khẩn cấp!`
       };
     }
   }
@@ -1150,7 +1150,7 @@ export function filterVenuesForDraft(draftFields, typeConfig) {
         isDirectDistrict: false,
         distanceKm: distKm,
         reasons: [
-          `ℹ️ Khu vực lân cận ${v.district} (cách ${draftFields.locationDistrict?.value || 'nơi yêu cầu'} khoảng ${distKm} km)`,
+          `Khu vực lân cận ${v.district} (cách ${draftFields.locationDistrict?.value || 'nơi yêu cầu'} khoảng ${distKm} km)`,
           `✓ Sức chứa tối đa ${v.capacityMax.toLocaleString('vi-VN')} khán giả`,
           `✓ Cơ sở hạ tầng: ${v.logistics.powerKW}, ${v.logistics.loadingDocks} cửa container chuyên dụng`
         ]

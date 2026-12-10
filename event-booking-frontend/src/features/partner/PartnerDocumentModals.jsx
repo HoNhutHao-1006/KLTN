@@ -33,20 +33,20 @@ export function CorporateRedSeal({ companyName = 'CÔNG TY CP CÔNG NGHỆ LUMIN
           userSelect: 'none'
         }}
       >
-        <div style={{ fontSize: '8.5px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.2px', lineHeight: 1.15, maxWidth: 120 }}>
+        <div style={{ fontSize: '8.5px', fontWeight: 600, textTransform: 'none', letterSpacing: '0.2px', lineHeight: 1.15, maxWidth: 120 }}>
           {companyName}
         </div>
-        <div style={{ fontSize: '11px', margin: '3px 0', color: '#dc2626' }}>★ ★ ★</div>
-        <div style={{ fontSize: '8px', fontWeight: 800, textTransform: 'uppercase', lineHeight: 1.2 }}>
+        <span style={{ display: "none" }} />
+        <div style={{ fontSize: '8px', fontWeight: 600, textTransform: 'none', lineHeight: 1.2 }}>
           M.S.T: 0317898989
         </div>
-        <div style={{ fontSize: '7.5px', fontWeight: 700, marginTop: 2, textTransform: 'uppercase' }}>
+        <div style={{ fontSize: '7.5px', fontWeight: 600, marginTop: 2, textTransform: 'none' }}>
           TP. HỒ CHÍ MINH
         </div>
       </div>
 
       {/* Dòng chữ ký số điện tử */}
-      <div style={{ marginTop: 8, textAlign: 'center', fontSize: '11px', color: '#b91c1c', fontWeight: 700 }}>
+      <div style={{ marginTop: 8, textAlign: 'center', fontSize: '11px', color: '#b91c1c', fontWeight: 600 }}>
         <div>Ký bởi: {signer}</div>
         <div style={{ fontSize: '10px', color: '#475569', fontWeight: 'normal' }}>Ngày ký: {date} (E-Sign Valid)</div>
       </div>
@@ -85,7 +85,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
         </head>
         <body>
           <div style="text-align: right; margin-bottom: 15px;" class="no-print">
-            <button onclick="window.print()" style="padding: 8px 20px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🖨️ Tiến Hành In / Lưu PDF</button>
+            <button onclick="window.print()" style="padding: 8px 20px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Tiến Hành In / Lưu PDF</button>
           </div>
           ${printContent.innerHTML}
         </body>
@@ -141,7 +141,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
               <FileText size={22} color="var(--spotlight)" />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                 Văn Bản Hợp Đồng Pháp Lý: #{contract.id}
               </h3>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -153,7 +153,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
               className="btn"
-              style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, fontSize: '0.82rem', padding: '8px 16px' }}
+              style={{ background: '#D97706', color: '#000', fontWeight: 600, fontSize: '0.82rem', padding: '8px 16px' }}
               onClick={handlePrint}
             >
               <Printer size={15} style={{ marginRight: 6 }} /> In Hợp Đồng (Print / PDF)
@@ -163,7 +163,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
               style={{ fontSize: '0.82rem', padding: '8px 14px' }}
               onClick={handleDownloadDoc}
             >
-              <Download size={15} style={{ marginRight: 6 }} /> Tải Bản Word (.doc)
+              <Download size={15} style={{ marginRight: 6 }} /> Tải Bản Word (!!doc)
             </button>
             <button
               className="btn outline"
@@ -197,7 +197,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                transition: 'all 0.2s ease'
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
               }}
             >
               <tab.icon size={15} /> {tab.label}
@@ -225,11 +225,11 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
           >
             {/* Quốc Hiệu & Tiêu Ngữ */}
             <div style={{ textAlign: 'center', marginBottom: 28 }}>
-              <div style={{ fontSize: '13px', fontWeight: 'bold', letterSpacing: '0.5px' }}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
-              <div style={{ fontSize: '14px', fontWeight: 'bold', marginTop: 2 }}>Độc lập - Tự do - Hạnh phúc</div>
+              <div style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0.5px' }}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+              <div style={{ fontSize: '14px', fontWeight: 600, marginTop: 2 }}>Độc lập - Tự do - Hạnh phúc</div>
               <div style={{ width: 120, height: 1.5, background: '#111', margin: '8px auto 20px' }}></div>
 
-              <h2 style={{ fontSize: '20px', fontWeight: 'bold', margin: '0 0 6px', textTransform: 'uppercase', color: '#000' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, margin: '0 0 6px', textTransform: 'none', color: '#000' }}>
                 HỢP ĐỒNG KINH TẾ DỊCH VỤ TỔ CHỨC SỰ KIỆN TRỌN GÓI
               </h2>
               <div style={{ fontSize: '13px', fontStyle: 'italic', color: '#444' }}>
@@ -245,11 +245,11 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
                   - Căn cứ vào nhu cầu tổ chức sự kiện và năng lực cung cấp dịch vụ chuyên nghiệp của hai bên.
                 </p>
 
-                <p style={{ fontWeight: 'bold', margin: '14px 0 6px' }}>Hôm nay, ngày {contract.createdAt}, tại trụ sở Lumina EMS, chúng tôi gồm có:</p>
+                <p style={{ fontWeight: 600, margin: '14px 0 6px' }}>Hôm nay, ngày {contract.createdAt}, tại trụ sở Lumina EMS, chúng tôi gồm có:</p>
 
                 {/* BÊN A */}
                 <div style={{ background: '#f8fafc', padding: '12px 16px', border: '1px solid #cbd5e1', borderRadius: 6, marginBottom: 14 }}>
-                  <div style={{ fontWeight: 'bold', fontSize: '14px', color: '#0f172a' }}>
+                  <div style={{ fontWeight: 600, fontSize: '14px', color: '#0f172a' }}>
                     BÊN A: CÔNG TY CỔ PHẦN CÔNG NGHỆ VÀ TỔ CHỨC SỰ KIỆN LUMINA EMS (Bên Cung Cấp Dịch Vụ)
                   </div>
                   <table style={{ width: '100%', border: 'none', margin: '6px 0 0', fontSize: '13px' }}>
@@ -274,7 +274,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
 
                 {/* BÊN B */}
                 <div style={{ background: '#f8fafc', padding: '12px 16px', border: '1px solid #cbd5e1', borderRadius: 6, marginBottom: 18 }}>
-                  <div style={{ fontWeight: 'bold', fontSize: '14px', color: '#0f172a' }}>
+                  <div style={{ fontWeight: 600, fontSize: '14px', color: '#0f172a' }}>
                     BÊN B: CÔNG TY CỔ PHẦN GIẢI TRÍ SPACESPEAKERS (Bên Thuê Dịch Vụ / Khách Hàng B2B)
                   </div>
                   <table style={{ width: '100%', border: 'none', margin: '6px 0 0', fontSize: '13px' }}>
@@ -294,7 +294,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
                   </table>
                 </div>
 
-                <div style={{ fontWeight: 'bold', fontSize: '14px', margin: '16px 0 8px', borderBottom: '1.5px solid #333', paddingBottom: 4 }}>
+                <div style={{ fontWeight: 600, fontSize: '14px', margin: '16px 0 8px', borderBottom: '1.5px solid #333', paddingBottom: 4 }}>
                   ĐIỀU 1: PHẠM VI DỊCH VỤ VÀ QUY MÔ SỰ KIỆN
                 </div>
                 <p>
@@ -302,18 +302,18 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
                   1.2. Hạng mục triển khai bao gồm: Thiết kế và lắp dựng sân khấu biểu diễn tiêu chuẩn quốc tế; Giàn khung nhôm Truss chịu lực; Màn hình LED P2.5 cong; Hệ thống âm thanh Line Array L-Acoustics K2; Ánh sáng DMX 512 lập trình visual; Hệ thống cổng soát vé và bảo mật QR Code; Đội ngũ kỹ thuật viên điều phối hiện trường.
                 </p>
 
-                <div style={{ fontWeight: 'bold', fontSize: '14px', margin: '16px 0 8px', borderBottom: '1.5px solid #333', paddingBottom: 4 }}>
+                <div style={{ fontWeight: 600, fontSize: '14px', margin: '16px 0 8px', borderBottom: '1.5px solid #333', paddingBottom: 4 }}>
                   ĐIỀU 2: GIÁ TRỊ HỢP ĐỒNG VÀ PHƯƠNG THỨC THANH TOÁN
                 </div>
                 <p>
                   2.1. Tổng giá trị hợp đồng trọn gói (đã bao gồm thuế GTGT và toàn bộ phí nhân sự kỹ thuật):<br />
-                  <span style={{ fontSize: '16px', fontWeight: 'bold', color: '#b91c1c' }}>
+                  <span style={{ fontSize: '16px', fontWeight: 600, color: '#b91c1c' }}>
                     {contract.totalAmount.toLocaleString('vi-VN')} VNĐ (Bằng chữ: Một tỷ tám trăm năm mươi triệu đồng chẵn).
                   </span><br />
                   2.2. Lộ trình giải ngân thanh toán chia làm 03 đợt theo Phụ lục đính kèm: Đợt 1 Cọc 30% khi ký kết; Đợt 2 Tạm ứng 50% trước tổng duyệt; Đợt 3 Quyết toán 20% còn lại sau khi hoàn thành nghiệm thu.
                 </p>
 
-                <div style={{ fontWeight: 'bold', fontSize: '14px', margin: '16px 0 8px', borderBottom: '1.5px solid #333', paddingBottom: 4 }}>
+                <div style={{ fontWeight: 600, fontSize: '14px', margin: '16px 0 8px', borderBottom: '1.5px solid #333', paddingBottom: 4 }}>
                   ĐIỀU 3: CAM KẾT CHẤT LƯỢNG & BỒI THƯỜNG VI PHẠM
                 </div>
                 <p>
@@ -322,7 +322,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
                   3.3. <strong>Hủy bỏ hợp đồng:</strong> Nếu một trong hai bên đơn phương chấm dứt hợp đồng trước ngày diễn ra sự kiện 15 ngày mà không do lỗi bất khả kháng, bên vi phạm sẽ chịu phạt 20% tổng giá trị hợp đồng.
                 </p>
 
-                <div style={{ fontWeight: 'bold', fontSize: '14px', margin: '16px 0 8px', borderBottom: '1.5px solid #333', paddingBottom: 4 }}>
+                <div style={{ fontWeight: 600, fontSize: '14px', margin: '16px 0 8px', borderBottom: '1.5px solid #333', paddingBottom: 4 }}>
                   ĐIỀU 4: HIỆU LỰC HỢP ĐỒNG & CHỮ KÝ PHÁP LÝ
                 </div>
                 <p>
@@ -332,32 +332,32 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
                 {/* Phần Ký Tên & Con Dấu Mộc Đỏ */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 40, paddingTop: 20, borderTop: '1px dashed #ccc' }}>
                   <div style={{ textAlign: 'center', width: '45%' }}>
-                    <div style={{ fontWeight: 'bold', textTransform: 'uppercase', fontSize: '13px' }}>ĐẠI DIỆN BÊN B (KHÁCH HÀNG)</div>
+                    <div style={{ fontWeight: 600, textTransform: 'none', fontSize: '13px' }}>ĐẠI DIỆN BÊN B (KHÁCH HÀNG)</div>
                     <div style={{ fontStyle: 'italic', fontSize: '11px', color: 'var(--text-muted)', marginBottom: 12 }}>(Ký điện tử E-Sign, ghi rõ họ tên)</div>
 
                     <div style={{ height: 90, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                      <div style={{ fontFamily: "'Dancing Script', cursive, serif", fontSize: '24px', color: '#0369a1', fontWeight: 'bold' }}>
+                      <div style={{ fontFamily: "'Dancing Script', cursive, serif", fontSize: '24px', color: '#0369a1', fontWeight: 600 }}>
                         {(contract?.signedBy && !contract.signedBy.includes('Entertainment')) ? contract.signedBy.split('(')[0].trim() : (currentUser?.fullname && currentUser.fullname !== 'SpaceSpeakers Entertainment' ? currentUser.fullname : 'Nguyễn Hoàng')}
                       </div>
-                      <div style={{ fontSize: '10px', color: '#10B981', fontWeight: 'bold', marginTop: 4 }}>
+                      <div style={{ fontSize: '10px', color: '#10B981', fontWeight: 600, marginTop: 4 }}>
                         ✓ Chữ Ký Số E-Sign Đã Xác Thực OTP (19/09/2026)
                       </div>
                     </div>
 
-                    <div style={{ fontWeight: 'bold', fontSize: '13px' }}>
+                    <div style={{ fontWeight: 600, fontSize: '13px' }}>
                       {(contract?.signedBy && !contract.signedBy.includes('Entertainment')) ? contract.signedBy : (currentUser?.fullname && currentUser.fullname !== 'SpaceSpeakers Entertainment' ? currentUser.fullname : 'Nguyễn Hoàng')}
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Tổng Giám Đốc SpaceSpeakers Group</div>
                   </div>
 
                   <div style={{ textAlign: 'center', width: '45%' }}>
-                    <div style={{ fontWeight: 'bold', textTransform: 'uppercase', fontSize: '13px' }}>ĐẠI DIỆN BÊN A (LUMINA EMS)</div>
+                    <div style={{ fontWeight: 600, textTransform: 'none', fontSize: '13px' }}>ĐẠI DIỆN BÊN A (LUMINA EMS)</div>
                     <div style={{ fontStyle: 'italic', fontSize: '11px', color: 'var(--text-muted)', marginBottom: 12 }}>(Ký điện tử & đóng dấu tròn pháp nhân)</div>
 
                     {/* Mộc đỏ công ty */}
                     <CorporateRedSeal companyName="CÔNG TY CP CÔNG NGHỆ LUMINA EMS" signer="Lê Hoàng Nam" date={contract.createdAt} />
 
-                    <div style={{ fontWeight: 'bold', fontSize: '13px', marginTop: 6 }}>
+                    <div style={{ fontWeight: 600, fontSize: '13px', marginTop: 6 }}>
                       Lê Hoàng Nam
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Tổng Giám Đốc Lumina EMS JSC</div>
@@ -368,7 +368,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
 
             {activeTab === 'appendix' && (
               <>
-                <h3 style={{ fontSize: '16px', fontWeight: 'bold', textAlign: 'center', margin: '0 0 4px', textTransform: 'uppercase' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: 600, textAlign: 'center', margin: '0 0 4px', textTransform: 'none' }}>
                   PHỤ LỤC 01: BẢNG BÓC TÁCH DỰ TOÁN THIẾT BỊ & HẠNG MỤC DỊCH VỤ
                 </h3>
                 <div style={{ textAlign: 'center', fontSize: '12px', fontStyle: 'italic', marginBottom: 16 }}>
@@ -404,10 +404,10 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
                         <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>Gói</td>
                         <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>{item.qty || 1}</td>
                         <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right' }}>{(item.unitPrice || 0).toLocaleString('vi-VN')}</td>
-                        <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>{(item.total || 0).toLocaleString('vi-VN')}</td>
+                        <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', fontWeight: 600 }}>{(item.total || 0).toLocaleString('vi-VN')}</td>
                       </tr>
                     ))}
-                    <tr style={{ background: '#f8fafc', fontWeight: 'bold' }}>
+                    <tr style={{ background: '#f8fafc', fontWeight: 600 }}>
                       <td colSpan={5} style={{ border: '1px solid #444', padding: '10px', textAlign: 'right' }}>TỔNG CỘNG GIÁ TRỊ PHỤ LỤC (ĐÃ GỒM THUẾ GTGT):</td>
                       <td style={{ border: '1px solid #444', padding: '10px', textAlign: 'right', color: '#b91c1c', fontSize: '15px' }}>
                         {(contract?.totalAmount || 0).toLocaleString('vi-VN')} VNĐ
@@ -420,7 +420,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
 
             {activeTab === 'payment' && (
               <>
-                <h3 style={{ fontSize: '16px', fontWeight: 'bold', textAlign: 'center', margin: '0 0 4px', textTransform: 'uppercase' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: 600, textAlign: 'center', margin: '0 0 4px', textTransform: 'none' }}>
                   PHỤ LỤC 02: KẾ HOẠCH THANH TOÁN & ĐIỀU KIỆN KÍCH HOẠT ĐỢT TIỀN
                 </h3>
                 <div style={{ textAlign: 'center', fontSize: '12px', fontStyle: 'italic', marginBottom: 16 }}>
@@ -441,7 +441,7 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
                   <tbody>
                     {(contract?.paymentSchedule || []).map(p => (
                       <tr key={p.installment}>
-                        <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center', fontWeight: 'bold' }}>Đợt {p.installment}</td>
+                        <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center', fontWeight: 600 }}>Đợt {p.installment}</td>
                         <td style={{ border: '1px solid #666', padding: '8px' }}>
                           {p.desc || p.description || p.title || (
                             p.installment === 1
@@ -452,10 +452,10 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
                           )}
                         </td>
                         <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>{p.installment === 1 ? '30%' : p.installment === 2 ? '50%' : '20%'}</td>
-                        <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', fontWeight: 'bold', color: '#b91c1c' }}>{p.amount.toLocaleString('vi-VN')} ₫</td>
+                        <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', fontWeight: 600, color: '#b91c1c' }}>{p.amount.toLocaleString('vi-VN')} ₫</td>
                         <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>{p.dueDate}</td>
                         <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>
-                          <span style={{ padding: '2px 8px', borderRadius: 4, fontSize: '11px', fontWeight: 'bold', background: p.status === 'PAID' ? '#dcfce7' : '#fef3c7', color: p.status === 'PAID' ? '#166534' : '#92400e' }}>
+                          <span style={{ padding: '2px 8px', borderRadius: 4, fontSize: '11px', fontWeight: 600, background: p.status === 'PAID' ? '#dcfce7' : '#fef3c7', color: p.status === 'PAID' ? '#166534' : '#92400e' }}>
                             {p.status === 'PAID' ? 'Đã Thanh Toán' : 'Chờ Chuyển Khoản'}
                           </span>
                         </td>
@@ -510,7 +510,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
         </head>
         <body>
           <div style="text-align: right; margin-bottom: 12px;" class="no-print">
-            <button onclick="window.print()" style="padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🖨️ In Hóa Đơn Điện Tử</button>
+            <button onclick="window.print()" style="padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">In Hóa Đơn Điện Tử</button>
           </div>
           ${printContent.innerHTML}
         </body>
@@ -544,7 +544,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
               <Receipt size={22} color="#10B981" />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                 Hóa Đơn Giá Trị Gia Tăng Điện Tử (VAT E-Invoice)
               </h3>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -556,7 +556,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
               className="btn"
-              style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, fontSize: '0.82rem', padding: '8px 16px' }}
+              style={{ background: '#059669', color: '#fff', fontWeight: 600, fontSize: '0.82rem', padding: '8px 16px' }}
               onClick={handlePrintInvoice}
             >
               <Printer size={15} style={{ marginRight: 6 }} /> In Hóa Đơn (Print / PDF)
@@ -593,7 +593,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
             {/* Header hóa đơn */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #059669', paddingBottom: 16, marginBottom: 16 }}>
               <div>
-                <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#059669', letterSpacing: '0.5px' }}>
+                <div style={{ fontSize: '18px', fontWeight: 600, color: '#059669', letterSpacing: '0.5px' }}>
                   LUMINA EMS CORPORATION
                 </div>
                 <div style={{ fontSize: '12px', color: '#444' }}>Hệ thống Quản lý Sự kiện & Hóa đơn Điện tử Doanh Nghiệp</div>
@@ -610,7 +610,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
 
             {/* Tiêu đề chính */}
             <div style={{ textAlign: 'center', marginBottom: 20 }}>
-              <h2 style={{ fontSize: '22px', fontWeight: 'bold', margin: '0 0 4px', textTransform: 'uppercase', color: '#b91c1c' }}>
+              <h2 style={{ fontSize: '22px', fontWeight: 600, margin: '0 0 4px', textTransform: 'none', color: '#b91c1c' }}>
                 HÓA ĐƠN GIÁ TRỊ GIA TĂNG
               </h2>
               <div style={{ fontSize: '12.5px', fontStyle: 'italic' }}>
@@ -624,7 +624,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
             {/* Thông tin Bên Bán */}
             <div style={{ borderBottom: '1px solid #ccc', paddingBottom: 10, marginBottom: 10 }}>
               <div><strong>Đơn vị bán hàng (Seller):</strong> CÔNG TY CỔ PHẦN CÔNG NGHỆ VÀ TỔ CHỨC SỰ KIỆN LUMINA EMS</div>
-              <div><strong>Mã số thuế (Tax Code):</strong> <span style={{ color: '#b91c1c', fontWeight: 'bold' }}>0317898989</span></div>
+              <div><strong>Mã số thuế (Tax Code):</strong> <span style={{ color: '#b91c1c', fontWeight: 600 }}>0317898989</span></div>
               <div><strong>Địa chỉ (Address):</strong> Tầng 18, Tòa nhà Landmark 81, 720A Điện Biên Phủ, Phường 22, Q. Bình Thạnh, TP.HCM</div>
               <div><strong>Số tài khoản (Bank A/C):</strong> 0974174376 tại Ngân hàng TMCP Quân Đội (MBBank)</div>
             </div>
@@ -633,7 +633,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
             <div style={{ borderBottom: '1px solid #ccc', paddingBottom: 10, marginBottom: 16 }}>
               <div><strong>Tên người mua hàng (Buyer):</strong> {contract?.signedBy ? contract.signedBy.split('(')[0].trim() : (currentUser?.fullname || currentUser?.username || 'Khách hàng B2B')}</div>
               <div><strong>Tên đơn vị (Company):</strong> {currentUser?.companyName || 'CÔNG TY CP ĐỐI TÁC KHÁCH HÀNG'}</div>
-              <div><strong>Mã số thuế (Tax Code):</strong> <span style={{ color: '#b91c1c', fontWeight: 'bold' }}>0108999888</span></div>
+              <div><strong>Mã số thuế (Tax Code):</strong> <span style={{ color: '#b91c1c', fontWeight: 600 }}>0108999888</span></div>
               <div><strong>Địa chỉ (Address):</strong> 58 Trúc Khê, Phường Láng Hạ, Quận Đống Đa, TP. Hà Nội</div>
               <div><strong>Hình thức thanh toán (Payment Method):</strong> Chuyển khoản qua ngân hàng (TM/CK)</div>
             </div>
@@ -660,24 +660,24 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
                   <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>Đợt</td>
                   <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>1</td>
                   <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right' }}>{subtotal.toLocaleString('vi-VN')}</td>
-                  <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>{subtotal.toLocaleString('vi-VN')}</td>
+                  <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', fontWeight: 600 }}>{subtotal.toLocaleString('vi-VN')}</td>
                 </tr>
 
                 <tr>
                   <td colSpan={5} style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right' }}>Cộng tiền hàng (Subtotal):</td>
-                  <td style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right', fontWeight: 'bold' }}>{subtotal.toLocaleString('vi-VN')} ₫</td>
+                  <td style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>{subtotal.toLocaleString('vi-VN')} ₫</td>
                 </tr>
                 <tr>
                   <td colSpan={5} style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right' }}>
                     Thuế suất GTGT (VAT Rate): <strong>8%</strong> (Nghị quyết kích cầu kinh tế) &nbsp;|&nbsp; Tiền thuế GTGT:
                   </td>
-                  <td style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right', fontWeight: 'bold' }}>{vatAmount.toLocaleString('vi-VN')} ₫</td>
+                  <td style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>{vatAmount.toLocaleString('vi-VN')} ₫</td>
                 </tr>
                 <tr style={{ background: '#fef2f2' }}>
-                  <td colSpan={5} style={{ border: '1px solid #444', padding: '8px', textAlign: 'right', fontWeight: 'bold', fontSize: '14px' }}>
+                  <td colSpan={5} style={{ border: '1px solid #444', padding: '8px', textAlign: 'right', fontWeight: 600, fontSize: '14px' }}>
                     TỔNG CỘNG TIỀN THANH TOÁN (TOTAL):
                   </td>
-                  <td style={{ border: '1px solid #444', padding: '8px', textAlign: 'right', fontWeight: 'bold', color: '#b91c1c', fontSize: '15px' }}>
+                  <td style={{ border: '1px solid #444', padding: '8px', textAlign: 'right', fontWeight: 600, color: '#b91c1c', fontSize: '15px' }}>
                     {payment.amount.toLocaleString('vi-VN')} ₫
                   </td>
                 </tr>
@@ -691,21 +691,21 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
             {/* Chữ ký số điện tử của Tổng cục Thuế & Đơn vị bán */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 20, paddingTop: 16, borderTop: '1px solid #eee' }}>
               <div style={{ textAlign: 'center', width: '45%' }}>
-                <div style={{ fontWeight: 'bold', fontSize: '13px' }}>NGƯỜI MUA HÀNG (BUYER)</div>
+                <div style={{ fontWeight: 600, fontSize: '13px' }}>NGƯỜI MUA HÀNG (BUYER)</div>
                 <div style={{ fontStyle: 'italic', fontSize: '11px', color: 'var(--text-muted)' }}>(Ký, ghi rõ họ tên hoặc xác nhận E-Sign)</div>
-                <div style={{ height: 70, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284c7', fontWeight: 'bold' }}>
+                <div style={{ height: 70, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284c7', fontWeight: 600 }}>
                   Đã Ký Xác Nhận Thanh Toán
                 </div>
-                <div style={{ fontWeight: 'bold', fontSize: '12px' }}>Nguyễn Hoàng</div>
+                <div style={{ fontWeight: 600, fontSize: '12px' }}>Nguyễn Hoàng</div>
               </div>
 
               <div style={{ textAlign: 'center', width: '48%' }}>
-                <div style={{ fontWeight: 'bold', fontSize: '13px' }}>NGƯỜI BÁN HÀNG (SELLER)</div>
+                <div style={{ fontWeight: 600, fontSize: '13px' }}>NGƯỜI BÁN HÀNG (SELLER)</div>
                 <div style={{ fontStyle: 'italic', fontSize: '11px', color: 'var(--text-muted)', marginBottom: 8 }}>(Chữ ký số, chứng thư số điện tử hợp lệ)</div>
 
                 {/* Box chữ ký số điện tử chuẩn cơ quan thuế */}
                 <div style={{ border: '2px solid #dc2626', background: '#fef2f2', padding: '8px 12px', borderRadius: 6, textAlign: 'left', fontSize: '11.5px', color: '#991b1b' }}>
-                  <div style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
                     ✓ KÝ BỞI: CÔNG TY CP CÔNG NGHỆ LUMINA EMS
                   </div>
                   <div>Đại diện pháp luật: Lê Hoàng Nam (Tổng Giám Đốc)</div>
@@ -754,7 +754,7 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
         </head>
         <body>
           <div style="text-align: right; margin-bottom: 12px;" class="no-print">
-            <button onclick="window.print()" style="padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🖨️ In Chứng Từ</button>
+            <button onclick="window.print()" style="padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">In Chứng Từ</button>
           </div>
           ${printContent.innerHTML}
         </body>
@@ -787,7 +787,7 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
               <CreditCard size={22} color="var(--spotlight)" />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                 Hồ Sơ Chứng Từ Thanh Toán Hợp Lệ
               </h3>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -799,7 +799,7 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
               className="btn"
-              style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, fontSize: '0.82rem', padding: '8px 16px' }}
+              style={{ background: '#D97706', color: '#000', fontWeight: 600, fontSize: '0.82rem', padding: '8px 16px' }}
               onClick={handlePrintDoc}
             >
               <Printer size={15} style={{ marginRight: 6 }} /> In Chứng Từ
@@ -828,8 +828,7 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
               fontSize: '0.85rem',
               cursor: 'pointer'
             }}
-          >
-            🏛️ Giấy Báo Có MB Bank (Bank Credit Advice)
+          >Giấy Báo Có MB Bank (Bank Credit Advice)
           </button>
           <button
             onClick={() => setDocTab('receipt')}
@@ -843,8 +842,7 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
               fontSize: '0.85rem',
               cursor: 'pointer'
             }}
-          >
-            📋 Phiếu Thu Tiền Doanh Nghiệp (Mẫu 01-TT)
+          >Phiếu Thu Tiền Doanh Nghiệp (Mẫu 01-TT)
           </button>
         </div>
 
@@ -871,7 +869,7 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
                 {/* Giấy Báo Có MB Bank */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #002D72', paddingBottom: 12, marginBottom: 16 }}>
                   <div>
-                    <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#002D72' }}>
+                    <div style={{ fontSize: '18px', fontWeight: 600, color: '#002D72' }}>
                       NGÂN HÀNG THƯƠNG MẠI CỔ PHẦN QUÂN ĐỘI (MB BANK)
                     </div>
                     <div style={{ fontSize: '12px', color: '#555' }}>Chi nhánh: TP. Hồ Chí Minh • Hệ thống giao dịch tự động Core-Banking</div>
@@ -883,7 +881,7 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
                 </div>
 
                 <div style={{ textAlign: 'center', margin: '20px 0' }}>
-                  <h2 style={{ fontSize: '20px', fontWeight: 'bold', margin: '0 0 4px', color: '#002D72', textTransform: 'uppercase' }}>
+                  <h2 style={{ fontSize: '20px', fontWeight: 600, margin: '0 0 4px', color: '#002D72', textTransform: 'none' }}>
                     GIẤY BÁO CÓ (CREDIT ADVICE)
                   </h2>
                   <div style={{ fontSize: '13px', fontStyle: 'italic', color: 'var(--text-muted)' }}>
@@ -896,15 +894,15 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
                     <tbody>
                       <tr>
                         <td style={{ border: 'none', padding: '6px 0', width: '35%', color: '#555' }}>Tài khoản ghi nợ (Bên chuyển):</td>
-                        <td style={{ border: 'none', padding: '6px 0', fontWeight: 'bold' }}>0912345678 (CÔNG TY CP GIẢI TRÍ SPACESPEAKERS)</td>
+                        <td style={{ border: 'none', padding: '6px 0', fontWeight: 600 }}>0912345678 (CÔNG TY CP GIẢI TRÍ SPACESPEAKERS)</td>
                       </tr>
                       <tr>
                         <td style={{ border: 'none', padding: '6px 0', color: '#555' }}>Tài khoản ghi có (Bên nhận):</td>
-                        <td style={{ border: 'none', padding: '6px 0', fontWeight: 'bold', color: '#002D72' }}>1903 6688 9999 (CONG TY CP CONG NGHE LUMINA EMS)</td>
+                        <td style={{ border: 'none', padding: '6px 0', fontWeight: 600, color: '#002D72' }}>1903 6688 9999 (CONG TY CP CONG NGHE LUMINA EMS)</td>
                       </tr>
                       <tr>
                         <td style={{ border: 'none', padding: '6px 0', color: '#555' }}>Số tiền ghi có:</td>
-                        <td style={{ border: 'none', padding: '6px 0', fontWeight: 'bold', fontSize: '17px', color: '#059669' }}>
+                        <td style={{ border: 'none', padding: '6px 0', fontWeight: 600, fontSize: '17px', color: '#059669' }}>
                           +{payment.amount.toLocaleString('vi-VN')} VNĐ
                         </td>
                       </tr>
@@ -916,13 +914,13 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
                       </tr>
                       <tr>
                         <td style={{ border: 'none', padding: '6px 0', color: '#555' }}>Nội dung chuyển tiền:</td>
-                        <td style={{ border: 'none', padding: '6px 0', fontWeight: 'bold' }}>
+                        <td style={{ border: 'none', padding: '6px 0', fontWeight: 600 }}>
                           LUMINA {contract.id} DOT1 THANH TOAN COC TOUR SPACESPEAKERS
                         </td>
                       </tr>
                       <tr>
                         <td style={{ border: 'none', padding: '6px 0', color: '#555' }}>Trạng thái giao dịch:</td>
-                        <td style={{ border: 'none', padding: '6px 0', color: '#059669', fontWeight: 'bold' }}>
+                        <td style={{ border: 'none', padding: '6px 0', color: '#059669', fontWeight: 600 }}>
                           ✓ HẠCH TOÁN THÀNH CÔNG (SUCCESSFUL)
                         </td>
                       </tr>
@@ -933,8 +931,8 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
                 {/* Dấu mộc ngân hàng */}
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 30 }}>
                   <div style={{ textAlign: 'center', width: 220 }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '13px' }}>MB BANK - HỆ THỐNG GIAO DỊCH SỐ</div>
-                    <div style={{ border: '2px solid #002D72', color: '#002D72', padding: '8px', borderRadius: 8, marginTop: 8, fontSize: '11px', fontWeight: 'bold', transform: 'rotate(-3deg)' }}>
+                    <div style={{ fontWeight: 600, fontSize: '13px' }}>MB BANK - HỆ THỐNG GIAO DỊCH SỐ</div>
+                    <div style={{ border: '2px solid #002D72', color: '#002D72', padding: '8px', borderRadius: 8, marginTop: 8, fontSize: '11px', fontWeight: 600, transform: 'rotate(-3deg)' }}>
                       NGÂN HÀNG TMCP QUÂN ĐỘI<br />
                       ĐÃ HẠCH TOÁN TỰ ĐỘNG<br />
                       19/09/2026 10:15:32
@@ -947,18 +945,18 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
                 {/* Phiếu Thu Tiền */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid #ccc', paddingBottom: 10, marginBottom: 16 }}>
                   <div>
-                    <div style={{ fontWeight: 'bold', fontSize: '14px' }}>CÔNG TY CỔ PHẦN CÔNG NGHỆ LUMINA EMS</div>
+                    <div style={{ fontWeight: 600, fontSize: '14px' }}>CÔNG TY CỔ PHẦN CÔNG NGHỆ LUMINA EMS</div>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Landmark 81, P.22, Q.Bình Thạnh, TP.HCM • MST: 0317898989</div>
                   </div>
                   <div style={{ textAlign: 'right', fontSize: '12px' }}>
-                    <div style={{ fontWeight: 'bold' }}>Mẫu số: 01 - TT</div>
+                    <div style={{ fontWeight: 600 }}>Mẫu số: 01 - TT</div>
                     <div>(Ban hành theo TT số 200/2014/TT-BTC)</div>
                     <div>Số: <strong style={{ color: '#b91c1c' }}>PT-2026-09-0142</strong></div>
                   </div>
                 </div>
 
                 <div style={{ textAlign: 'center', margin: '20px 0' }}>
-                  <h2 style={{ fontSize: '20px', fontWeight: 'bold', margin: '0 0 4px', textTransform: 'uppercase' }}>
+                  <h2 style={{ fontSize: '20px', fontWeight: 600, margin: '0 0 4px', textTransform: 'none' }}>
                     PHIẾU THU TIỀN ĐIỆN TỬ
                   </h2>
                   <div style={{ fontSize: '13px' }}>Ngày 19 tháng 09 năm 2026</div>
@@ -976,22 +974,22 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
                 {/* Chữ ký phiếu thu */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 40, textAlign: 'center' }}>
                   <div>
-                    <div style={{ fontWeight: 'bold' }}>Giám Đốc</div>
+                    <div style={{ fontWeight: 600 }}>Giám Đốc</div>
                     <div style={{ fontStyle: 'italic', fontSize: '11px', color: 'var(--text-muted)' }}>(Ký, đóng dấu)</div>
                     <div style={{ height: 50 }}></div>
-                    <div style={{ fontWeight: 'bold' }}>Lê Hoàng Nam</div>
+                    <div style={{ fontWeight: 600 }}>Lê Hoàng Nam</div>
                   </div>
                   <div>
-                    <div style={{ fontWeight: 'bold' }}>Kế Toán Trưởng</div>
+                    <div style={{ fontWeight: 600 }}>Kế Toán Trưởng</div>
                     <div style={{ fontStyle: 'italic', fontSize: '11px', color: 'var(--text-muted)' }}>(Ký, họ tên)</div>
                     <div style={{ height: 50 }}></div>
-                    <div style={{ fontWeight: 'bold' }}>Trần Thị Thu Thảo</div>
+                    <div style={{ fontWeight: 600 }}>Trần Thị Thu Thảo</div>
                   </div>
                   <div>
-                    <div style={{ fontWeight: 'bold' }}>Người Nộp Tiền</div>
+                    <div style={{ fontWeight: 600 }}>Người Nộp Tiền</div>
                     <div style={{ fontStyle: 'italic', fontSize: '11px', color: 'var(--text-muted)' }}>(Ký, họ tên)</div>
                     <div style={{ height: 50 }}></div>
-                    <div style={{ fontWeight: 'bold' }}>{contract?.signedBy ? contract.signedBy.split('(')[0].trim() : (currentUser?.fullname || currentUser?.username || 'Nguyễn Hoàng')}</div>
+                    <div style={{ fontWeight: 600 }}>{contract?.signedBy ? contract.signedBy.split('(')[0].trim() : (currentUser?.fullname || currentUser?.username || 'Nguyễn Hoàng')}</div>
                   </div>
                 </div>
               </>
@@ -1027,8 +1025,7 @@ export function PartnerPaymentNoticeModal({ payment, contract, onClose }) {
         }}
       >
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--surface-panel)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)' }}>
-            📄 Giấy Đề Nghị Thanh Toán & Tạm Ứng Đợt {payment.installment}
+          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>Giấy Đề Nghị Thanh Toán & Tạm Ứng Đợt {payment.installment}
           </h3>
           <button className="btn outline" style={{ padding: '6px 10px' }} onClick={onClose}>
             <X size={16} />
@@ -1051,10 +1048,10 @@ export function PartnerPaymentNoticeModal({ payment, contract, onClose }) {
             }}
           >
             <div style={{ textAlign: 'center', marginBottom: 20 }}>
-              <div style={{ fontSize: '13px', fontWeight: 'bold' }}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
-              <div style={{ fontSize: '14px', fontWeight: 'bold' }}>Độc lập - Tự do - Hạnh phúc</div>
+              <div style={{ fontSize: '13px', fontWeight: 600 }}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+              <div style={{ fontSize: '14px', fontWeight: 600 }}>Độc lập - Tự do - Hạnh phúc</div>
               <div style={{ width: 100, height: 1, background: '#111', margin: '6px auto 16px' }}></div>
-              <h2 style={{ fontSize: '18px', fontWeight: 'bold', margin: '0 0 4px', textTransform: 'uppercase' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 600, margin: '0 0 4px', textTransform: 'none' }}>
                 GIẤY ĐỀ NGHỊ THANH TOÁN TẠM ỨNG
               </h2>
               <div style={{ fontSize: '13px', fontStyle: 'italic', color: '#555' }}>
@@ -1088,11 +1085,11 @@ export function PartnerPaymentNoticeModal({ payment, contract, onClose }) {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 30 }}>
               <div style={{ textAlign: 'center', width: 220 }}>
-                <div style={{ fontWeight: 'bold' }}>LUMINA EMS CORPORATION</div>
+                <div style={{ fontWeight: 600 }}>LUMINA EMS CORPORATION</div>
                 <div style={{ fontStyle: 'italic', fontSize: '12px', color: 'var(--text-muted)' }}>Trưởng Ban Tài Chính - Kế Toán</div>
                 <div style={{ height: 20 }}></div>
                 <CorporateRedSeal companyName="CÔNG TY CP CÔNG NGHỆ LUMINA EMS" signer="Trần Thị Thu Thảo" date="19/09/2026" />
-                <div style={{ fontWeight: 'bold', fontSize: '13px', marginTop: 6 }}>Trần Thị Thu Thảo</div>
+                <div style={{ fontWeight: 600, fontSize: '13px', marginTop: 6 }}>Trần Thị Thu Thảo</div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Kế Toán Trưởng Lumina EMS</div>
               </div>
             </div>
@@ -1128,7 +1125,7 @@ export function PartnerQuotationDocModal({ plan, currentUser, onClose }) {
         </head>
         <body>
           <div style="text-align: right; margin-bottom: 12px;" class="no-print">
-            <button onclick="window.print()" style="padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🖨️ In Báo Giá</button>
+            <button onclick="window.print()" style="padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">In Báo Giá</button>
           </div>
           ${printContent.innerHTML}
         </body>
@@ -1160,7 +1157,7 @@ export function PartnerQuotationDocModal({ plan, currentUser, onClose }) {
               <FileText size={22} color="var(--spotlight)" />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                 Bản Báo Giá Dự Toán Chi Tiết Có Dấu Mộc Pháp Nhân
               </h3>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -1172,7 +1169,7 @@ export function PartnerQuotationDocModal({ plan, currentUser, onClose }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
               className="btn"
-              style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, fontSize: '0.82rem', padding: '8px 16px' }}
+              style={{ background: '#D97706', color: '#000', fontWeight: 600, fontSize: '0.82rem', padding: '8px 16px' }}
               onClick={handlePrintQuote}
             >
               <Printer size={15} style={{ marginRight: 6 }} /> In Báo Giá (Print / PDF)
@@ -1202,7 +1199,7 @@ export function PartnerQuotationDocModal({ plan, currentUser, onClose }) {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #000', paddingBottom: 12, marginBottom: 16 }}>
               <div>
-                <div style={{ fontSize: '17px', fontWeight: 'bold', color: '#002D72' }}>CÔNG TY CỔ PHẦN CÔNG NGHỆ LUMINA EMS</div>
+                <div style={{ fontSize: '17px', fontWeight: 600, color: '#002D72' }}>CÔNG TY CỔ PHẦN CÔNG NGHỆ LUMINA EMS</div>
                 <div style={{ fontSize: '12px', color: '#555' }}>Tầng 18, Landmark 81, 720A Điện Biên Phủ, P. 22, Q. Bình Thạnh, TP.HCM</div>
                 <div style={{ fontSize: '12px', color: '#555' }}>Hotline: 1900 888 999 • MST: 0317898989</div>
               </div>
@@ -1214,14 +1211,14 @@ export function PartnerQuotationDocModal({ plan, currentUser, onClose }) {
             </div>
 
             <div style={{ textAlign: 'center', margin: '20px 0' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: 'bold', margin: '0 0 4px', textTransform: 'uppercase' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, margin: '0 0 4px', textTransform: 'none' }}>
                 BẢNG BÁO GIÁ DỰ TOÁN CHI PHÍ SỰ KIỆN
               </h2>
               <div style={{ fontSize: '13px', fontStyle: 'italic', color: 'var(--text-muted)' }}>
                 Kính gửi: <strong>{plan?.companyName || currentUser?.companyName || 'CÔNG TY CỔ PHẦN GIẢI TRÍ SPACESPEAKERS'}</strong>
               </div>
               {plan?.eventTitle && (
-                <div style={{ fontSize: '13px', color: '#0369a1', fontWeight: 'bold', marginTop: 4 }}>
+                <div style={{ fontSize: '13px', color: '#0369a1', fontWeight: 600, marginTop: 4 }}>
                   Dự án: {plan.eventTitle} {plan.location ? `• Địa điểm dự kiến: ${plan.location}` : ''}
                 </div>
               )}
@@ -1246,10 +1243,10 @@ export function PartnerQuotationDocModal({ plan, currentUser, onClose }) {
                     </td>
                     <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>{it.qty || 1}</td>
                     <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right' }}>{(Number(it.unitPrice) || 0).toLocaleString('vi-VN')}</td>
-                    <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>{(Number(it.total) || 0).toLocaleString('vi-VN')}</td>
+                    <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', fontWeight: 600 }}>{(Number(it.total) || 0).toLocaleString('vi-VN')}</td>
                   </tr>
                 ))}
-                <tr style={{ background: '#f8fafc', fontWeight: 'bold' }}>
+                <tr style={{ background: '#f8fafc', fontWeight: 600 }}>
                   <td colSpan={4} style={{ border: '1px solid #444', padding: '8px', textAlign: 'right' }}>TỔNG CHI PHÍ DỰ TOÁN TRỌN GÓI:</td>
                   <td style={{ border: '1px solid #444', padding: '8px', textAlign: 'right', color: '#b91c1c', fontSize: '15px' }}>
                     {(Number(plan?.total) || 0).toLocaleString('vi-VN')} ₫
@@ -1266,10 +1263,10 @@ export function PartnerQuotationDocModal({ plan, currentUser, onClose }) {
                 </div>
               </div>
               <div style={{ textAlign: 'center', width: 220 }}>
-                <div style={{ fontWeight: 'bold' }}>ĐẠI DIỆN LUMINA EMS</div>
+                <div style={{ fontWeight: 600 }}>ĐẠI DIỆN LUMINA EMS</div>
                 <div style={{ fontStyle: 'italic', fontSize: '11px', color: 'var(--text-muted)', marginBottom: 8 }}>Phòng Kinh Doanh & Dự Án B2B</div>
                 <CorporateRedSeal companyName="CÔNG TY CP CÔNG NGHỆ LUMINA EMS" signer="Nguyễn Văn Thành" date="19/09/2026" />
-                <div style={{ fontWeight: 'bold', fontSize: '13px', marginTop: 6 }}>Nguyễn Văn Thành</div>
+                <div style={{ fontWeight: 600, fontSize: '13px', marginTop: 6 }}>Nguyễn Văn Thành</div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Trưởng Nhóm Kinh Doanh B2B</div>
               </div>
             </div>
@@ -1310,7 +1307,7 @@ export function PartnerSettlementModal({ currentUser, activeEvent, ticketData, i
         </head>
         <body>
           <div style="text-align: right; margin-bottom: 12px;" class="no-print">
-            <button onclick="window.print()" style="padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🖨️ In Bảng Kê Đối Soát</button>
+            <button onclick="window.print()" style="padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">In Bảng Kê Đối Soát</button>
           </div>
           ${printContent.innerHTML}
         </body>
@@ -1337,13 +1334,12 @@ export function PartnerSettlementModal({ currentUser, activeEvent, ticketData, i
         }}
       >
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--surface-panel)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)' }}>
-            📊 Biên Bản Đối Soát Quyết Toán Doanh Thu Vé: {evTitle}
+          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>Biên Bản Đối Soát Quyết Toán Doanh Thu Vé: {evTitle}
           </h3>
           <div style={{ display: 'flex', gap: 10 }}>
             <button
               className="btn"
-              style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, fontSize: '0.82rem', padding: '8px 16px' }}
+              style={{ background: '#D97706', color: '#000', fontWeight: 600, fontSize: '0.82rem', padding: '8px 16px' }}
               onClick={handlePrintSettlement}
             >
               <Printer size={15} style={{ marginRight: 6 }} /> In Bản Kê (Print / PDF)
@@ -1372,10 +1368,10 @@ export function PartnerSettlementModal({ currentUser, activeEvent, ticketData, i
             }}
           >
             <div style={{ textAlign: 'center', marginBottom: 20 }}>
-              <div style={{ fontSize: '13px', fontWeight: 'bold' }}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
-              <div style={{ fontSize: '14px', fontWeight: 'bold' }}>Độc lập - Tự do - Hạnh phúc</div>
+              <div style={{ fontSize: '13px', fontWeight: 600 }}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+              <div style={{ fontSize: '14px', fontWeight: 600 }}>Độc lập - Tự do - Hạnh phúc</div>
               <div style={{ width: 100, height: 1, background: '#111', margin: '6px auto 16px' }}></div>
-              <h2 style={{ fontSize: '19px', fontWeight: 'bold', margin: '0 0 4px', textTransform: 'uppercase' }}>
+              <h2 style={{ fontSize: '19px', fontWeight: 600, margin: '0 0 4px', textTransform: 'none' }}>
                 BIÊN BẢN ĐỐI SOÁT & QUYẾT TOÁN DOANH THU VÉ
               </h2>
               <div style={{ fontSize: '13px', fontStyle: 'italic', color: '#555' }}>
@@ -1397,8 +1393,8 @@ export function PartnerSettlementModal({ currentUser, activeEvent, ticketData, i
               <tbody>
                 <tr>
                   <td style={{ border: '1px solid #666', padding: '8px' }}><strong>1. Tổng Doanh Thu Bán Vé Gộp (Gross)</strong></td>
-                  <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center', fontWeight: 'bold' }}>{ticketsCount.toLocaleString('vi-VN')} vé</td>
-                  <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', fontWeight: 'bold', color: '#059669' }}>+{gross.toLocaleString('vi-VN')} ₫</td>
+                  <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center', fontWeight: 600 }}>{ticketsCount.toLocaleString('vi-VN')} vé</td>
+                  <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', fontWeight: 600, color: '#059669' }}>+{gross.toLocaleString('vi-VN')} ₫</td>
                   <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>{gross > 0 ? '100%' : 'Chưa có doanh thu'}</td>
                 </tr>
                 <tr>
@@ -1407,7 +1403,7 @@ export function PartnerSettlementModal({ currentUser, activeEvent, ticketData, i
                   <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'right', color: '#b91c1c' }}>-{fee.toLocaleString('vi-VN')} ₫</td>
                   <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>10% theo hợp đồng</td>
                 </tr>
-                <tr style={{ background: '#f8fafc', fontWeight: 'bold' }}>
+                <tr style={{ background: '#f8fafc', fontWeight: 600 }}>
                   <td style={{ border: '1px solid #444', padding: '8px' }}>3. DOANH THU THỰC NHẬN CHUYỂN VỀ TÀI KHOẢN:</td>
                   <td style={{ border: '1px solid #444', padding: '8px', textAlign: 'center' }}>-</td>
                   <td style={{ border: '1px solid #444', padding: '8px', textAlign: 'right', color: '#059669', fontSize: '15px' }}>
@@ -1421,8 +1417,7 @@ export function PartnerSettlementModal({ currentUser, activeEvent, ticketData, i
             </table>
 
             {gross === 0 && (
-              <div style={{ background: '#fffbeb', border: '1px solid #fde68a', padding: '12px 16px', borderRadius: 6, marginBottom: 16, fontSize: '12px', color: '#92400e' }}>
-                ℹ️ <strong>Xác nhận số liệu hiện tại:</strong> Sự kiện "{evTitle}" hiện tại chưa phát sinh giao dịch mua vé thực tế nào trên hệ thống Lumina EMS (Tổng thu vé: 0 ₫). Biên bản đối soát hiển thị số liệu 0 ₫ đúng theo hiện trạng thực tế.
+              <div style={{ background: '#fffbeb', border: '1px solid #fde68a', padding: '12px 16px', borderRadius: 6, marginBottom: 16, fontSize: '12px', color: '#92400e' }}><strong>Xác nhận số liệu hiện tại:</strong> Sự kiện "{evTitle}" hiện tại chưa phát sinh giao dịch mua vé thực tế nào trên hệ thống Lumina EMS (Tổng thu vé: 0 ₫). Biên bản đối soát hiển thị số liệu 0 ₫ đúng theo hiện trạng thực tế.
               </div>
             )}
 

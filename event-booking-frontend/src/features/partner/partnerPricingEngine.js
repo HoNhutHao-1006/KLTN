@@ -3,8 +3,8 @@
  * 
  * NGUYÊN TẮC BẢO MẬT & KINH DOANH:
  * 1. Giá các phương án và bảng bóc tách ĐƯỢC TÍNH TỪ DANH MỤC DỊCH VỤ + BIÊN LÃI (MARGIN),
- *    TUYỆT ĐỐI KHÔNG nhân hệ số cố định với ngân sách (0.8 / 1.0 / 1.35 * budget)
- *    và KHÔNG chia tỷ lệ cố định theo ngân sách.
+ * TUYỆT ĐỐI KHÔNG nhân hệ số cố định với ngân sách (0.8 / 1.0 / 1.35 * budget)
+ * và KHÔNG chia tỷ lệ cố định theo ngân sách.
  * 2. Đổi ngân sách mục tiêu KHÔNG làm đổi đơn giá/thành tiền 3 gói, chỉ thay đổi độ lệch (diff).
  * 3. Đơn giá hiển thị nhân số lượng PHẢI BẰNG ĐÚNG thành tiền: Đơn giá x Số lượng = Thành tiền.
  * 4. Tổng các hạng mục khớp 100% với Tổng trước thuế.
@@ -59,17 +59,17 @@ const VENDOR_BASE_CATALOG = {
   },
   // 6. Cổng kiểm soát vé & Vận hành
   TICKETING_PER_TICKET: {
-    BASIC: 25000,    // 25.000đ/vé
+    BASIC: 25000, // 25.000đ/vé
     STANDARD: 30000, // 30.000đ/vé
-    PREMIUM: 35000   // 35.000đ/vé
+    PREMIUM: 35000 // 35.000đ/vé
   }
 };
 
 // Biên lãi gộp dịch vụ của Lumina EMS
 const LUMINA_MARGINS = {
-  BASIC: 0.16,    // 16% margin
+  BASIC: 0.16, // 16% margin
   STANDARD: 0.18, // 18% margin
-  PREMIUM: 0.20   // 20% margin
+  PREMIUM: 0.20 // 20% margin
 };
 
 /**
@@ -174,12 +174,12 @@ export function calculateCatalogQuotationPlans(proposal = {}) {
       name: planName,
       tag: planTag,
       color: planColor,
-      total: subtotal,          // Giá trước thuế (khớp với bảng bóc tách)
-      subtotal: subtotal,       // Rõ ràng trước thuế
+      total: subtotal, // Giá trước thuế (khớp với bảng bóc tách)
+      subtotal: subtotal, // Rõ ràng trước thuế
       vatRate: LUMINA_BANK_CONFIG.vatRate * 100, // 8%
-      vatAmount: vatAmount,     // Tiền thuế VAT
-      grandTotal: grandTotal,   // Tổng thanh toán đã gồm VAT
-      diff: diff,               // Độ lệch so với ngân sách mục tiêu
+      vatAmount: vatAmount, // Tiền thuế VAT
+      grandTotal: grandTotal, // Tổng thanh toán đã gồm VAT
+      diff: diff, // Độ lệch so với ngân sách mục tiêu
       summary,
       aiExplanation,
       items
@@ -199,7 +199,7 @@ export function calculateCatalogQuotationPlans(proposal = {}) {
       'STANDARD',
       'Phương Án 2: Tiêu Chuẩn (Khuyên Dùng)',
       'Chuẩn Concert biểu diễn chuyên nghiệp',
-      'var(--spotlight, #00F0FF)',
+      'var(--spotlight, #5EA3E0)',
       `Hệ thống Line Array JBL VTX chuyên dụng, Màn LED P2.5 siêu nét 36m², 32 Moving Beam + Laser show, Hàng rào Mojo Barricade.`,
       `Phương án này nâng cấp lên Line Array JBL VTX 16 tops + 8 subs kép, Màn LED P2.5 siêu nét trình chiếu Visual 3D và hàng rào Mojo Barricade chống tràn an toàn tuyệt đối.`
     ),
@@ -207,7 +207,7 @@ export function calculateCatalogQuotationPlans(proposal = {}) {
       'PREMIUM',
       'Phương Án 3: Cao Cấp (VIP Experience)',
       'Đại nhạc hội Mega Concert đỉnh cao',
-      '#A855F7',
+      '#64748B',
       `Full Concert Rig 24 tops + tháp Delay Tower, Màn LED cong P2.5 84m² visual 3D mapping, 4 Laser 30W, 2 máy phát 500kVA hòa đồng bộ.`,
       `Phương án đẳng cấp phục vụ Mega Concert quy mô lớn, hệ thống âm thanh phủ đều với tháp Delay Tower và hiệu ứng visual 3D mapping chuẩn tour quốc tế.`
     )

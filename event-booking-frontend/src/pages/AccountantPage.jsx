@@ -4,15 +4,7 @@ import FaceCheckin from '../components/FaceCheckin';
 import EventBrainDashboard from '../components/EventBrainDashboard';
 import { getDepositRequests, reconcileDepositByAccountant } from '../features/partner/partnerDataService';
 import AccountantSepayManagement from '../features/accountant/AccountantSepayManagement';
-import {
-  DollarSign, TrendingUp, BarChart3, FileText, CheckCircle, AlertTriangle,
-  ArrowUpRight, ArrowDownRight, CreditCard, Wallet, Users, UserCheck,
-  AlertCircle, RefreshCw, ShieldAlert, Check, Eye, Calculator, Sparkles,
-  Banknote, Clock, Send, Filter, Receipt, Printer, XCircle, ChevronRight,
-  ShieldCheck, Lock, Building2, Search, Download, Layers, Table, Calendar,
-  PieChart, HelpCircle, Info, Sliders, Mail, Phone, Shield, Award,
-  MessageSquare, CalendarRange, ChevronDown, CheckCheck, FileCheck, ExternalLink, Bell
-} from 'lucide-react';
+import { DollarSign, TrendingUp, BarChart3, FileText, CheckCircle, AlertTriangle, ArrowUpRight, ArrowDownRight, CreditCard, Wallet, Users, UserCheck, AlertCircle, RefreshCw, ShieldAlert, Check, Eye, Calculator, Cpu, Banknote, Clock, Send, Filter, Receipt, Printer, XCircle, ChevronRight, ShieldCheck, Lock, Building2, Search, Download, Layers, Table, Calendar, PieChart, HelpCircle, Info, Sliders, Mail, Phone, Shield, Award, MessageSquare, CalendarRange, ChevronDown, CheckCheck, FileCheck, ExternalLink, Bell } from 'lucide-react';
 
 export default function AccountantPage({ view = 'dashboard', currentUser }) {
   const [loading, setLoading] = useState(false);
@@ -896,8 +888,8 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           return v;
         }));
         setSuccessBanner(isApproved
-          ? `✅ ĐÃ PHÊ DUYỆT TÀI KHOẢN NGÂN HÀNG MỚI CHO ${item.vendorName}!\nTài khoản đã chính thức có hiệu lực trên hệ thống thanh toán.`
-          : `❌ ĐÃ TỪ CHỐI YÊU CẦU ĐỔI TÀI KHOẢN CỦA ${item.vendorName}.`
+          ? `ĐÃ PHÊ DUYỆT TÀI KHOẢN NGÂN HÀNG MỚI CHO ${item.vendorName}!\nTài khoản đã chính thức có hiệu lực trên hệ thống thanh toán.`
+          : `ĐÃ TỪ CHỐI YÊU CẦU ĐỔI TÀI KHOẢN CỦA ${item.vendorName}.`
         );
         loadContractsAndEvents();
         return;
@@ -1263,7 +1255,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
       message: isConfirmed 
         ? `✓ Đã xác nhận đủ cọc cho ${target.eventTitle} (${formatMoney(actualReceived)}). Phiếu thu: ${reconcileResult.receiptNo}. Sự kiện đã MỞ KHÓA triển khai (EXECUTING)!`
         : finalAction === 'PARTIALLY_PAID'
-        ? `⚠️ Đã ghi nhận cọc THIẾU (${formatMoney(actualReceived)} / ${formatMoney(required)}). Sự kiện CHƯA MỞ KHÓA.`
+        ? `Đã ghi nhận cọc THIẾU (${formatMoney(actualReceived)} / ${formatMoney(required)}). Sự kiện CHƯA MỞ KHÓA.`
         : `✕ Đã từ chối cọc cho hợp đồng #${target.id}.`
     });
   };
@@ -1274,13 +1266,13 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
     if (!po) return;
 
     if (po.amount > po.wbsAllocatedBudget) {
-      alert(`🚫 CẢNH BÁO KIỂM SOÁT NGÂN SÁCH:\nĐơn mua "${po.item}" có giá trị ${formatMoney(po.amount)}, VƯỢT DỰ TOÁN WBS (${formatMoney(po.wbsAllocatedBudget)}).\n\nKế toán từ chối và trả lại đơn mua về bộ phận tổ chức để điều chỉnh.`);
+      alert(`CẢNH BÁO KIỂM SOÁT NGÂN SÁCH:\nĐơn mua "${po.item}" có giá trị ${formatMoney(po.amount)}, VƯỢT DỰ TOÁN WBS (${formatMoney(po.wbsAllocatedBudget)}).\n\nKế toán từ chối và trả lại đơn mua về bộ phận tổ chức để điều chỉnh.`);
       setPurchaseOrders(purchaseOrders.map(p => p.id === poId ? { ...p, status: 'REJECTED_OVERBUDGET' } : p));
       return;
     }
 
     setPurchaseOrders(purchaseOrders.map(p => p.id === poId ? { ...p, status: 'APPROVED_BY_ACCOUNTANT' } : p));
-    alert(`✅ KIỂM TRA ĐẠT TIÊU CHUẨN!\nĐơn mua "${po.item}" nằm trong định mức WBS. Hồ sơ đã được chuyển lên Quản lý (Manager) để phê duyệt ký PO.`);
+    alert(`KIỂM TRA ĐẠT TIÊU CHUẨN!\nĐơn mua "${po.item}" nằm trong định mức WBS. Hồ sơ đã được chuyển lên Quản lý (Manager) để phê duyệt ký PO.`);
   };
 
   // ═══ CHI THANH TOÁN (CHỈ KHI QUẢN LÝ DUYỆT) ═══
@@ -1290,7 +1282,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
     // Quy tắc chặn: Chưa duyệt thì không chi
     if (!req.managerApproved) {
-      return alert(`🚫 QUY TẮC PHÊ DUYỆT THANH TOÁN:\nĐề nghị thanh toán "${req.id}" CHƯA ĐƯỢC QUẢN LÝ PHÊ DUYỆT.\n\nKế toán tuyệt đối không được thực hiện lệnh chi khi chưa có chữ ký số của Quản lý.`);
+      return alert(`QUY TẮC PHÊ DUYỆT THANH TOÁN:\nĐề nghị thanh toán "${req.id}" CHƯA ĐƯỢC QUẢN LÝ PHÊ DUYỆT.\n\nKế toán tuyệt đối không được thực hiện lệnh chi khi chưa có chữ ký số của Quản lý.`);
     }
 
     const updatedPR = paymentRequests.map(r => {
@@ -1308,7 +1300,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
       localStorage.setItem('accounting_payment_requests', JSON.stringify(updatedPR));
     } catch (_) { }
 
-    alert(`✅ ĐÃ THỰC HIỆN LỆNH CHI TIỀN THÀNH CÔNG!\n\n• Nhà cung cấp: ${req.vendorName}\n• Số tiền: ${formatMoney(req.requestedAmount)}\n• Ghi sổ cái: Đã lưu vết giao dịch vào Sổ cái kế toán.`);
+    alert(`ĐÃ THỰC HIỆN LỆNH CHI TIỀN THÀNH CÔNG!\n\n• Nhà cung cấp: ${req.vendorName}\n• Số tiền: ${formatMoney(req.requestedAmount)}\n• Ghi sổ cái: Đã lưu vết giao dịch vào Sổ cái kế toán.`);
   };
 
   // ═══ CHI TRẢ ĐỐI TÁC MÔ HÌNH B ═══
@@ -1316,11 +1308,11 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
     const p = partnerPayouts.find(x => x.id === payoutId);
     if (!p) return;
     if (!p.managerApproved || !p.managerGuaranteed) {
-      alert(`🚫 ĐIỀU KIỆN BẢO LÃNH CHI TRẢ:\nLệnh chi trả ${p.id} CHƯA ĐỦ ĐIỀU KIỆN!\n\nBắt buộc phải có Quản lý (Manager) phê duyệt và ký bảo lãnh trước khi giải ngân tiền cho đối tác.`);
+      alert(`ĐIỀU KIỆN BẢO LÃNH CHI TRẢ:\nLệnh chi trả ${p.id} CHƯA ĐỦ ĐIỀU KIỆN!\n\nBắt buộc phải có Quản lý (Manager) phê duyệt và ký bảo lãnh trước khi giải ngân tiền cho đối tác.`);
       return;
     }
     setPartnerPayouts(partnerPayouts.map(x => x.id === payoutId ? { ...x, status: 'PAID', paidAt: new Date().toLocaleDateString('vi-VN') } : x));
-    alert(`✅ ĐÃ XÁC NHẬN CHI TRẢ ĐỐI TÁC THÀNH CÔNG!\n\n• Số tiền giải ngân: ${formatMoney(p.amount)}\n• Đối tác: ${p.partnerName}\n• Đã ghi nhận lệnh giải ngân vào sổ cái.`);
+    alert(`ĐÃ XÁC NHẬN CHI TRẢ ĐỐI TÁC THÀNH CÔNG!\n\n• Số tiền giải ngân: ${formatMoney(p.amount)}\n• Đối tác: ${p.partnerName}\n• Đã ghi nhận lệnh giải ngân vào sổ cái.`);
   };
 
   // ═══ KT-12: XUẤT HÓA ĐƠN ĐIỆN TỬ CHO ĐỐI TÁC (QUY TẮC CHẶN: PHẢI ĐỐI SOÁT TRƯỚC) ═══
@@ -1341,7 +1333,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
       }
       return i;
     }));
-    alert(`✅ ĐÃ PHÁT HÀNH & KÝ SỐ HÓA ĐƠN ĐIỆN TỬ THÀNH CÔNG (KT-12)!\n\n• Số HĐ: 1C26TAA-XXXXXX\n• Đối tác: ${inv.partnerName}\n• Tổng tiền: ${formatMoney(inv.total)}\n• Chữ ký số: VNPT-CA Chuyên Dùng Doanh Nghiệp\n• Quy tắc: Hóa đơn điện tử đã phát hành không được sửa tay, chỉ được phép lập hóa đơn điều chỉnh.`);
+    alert(`ĐÃ PHÁT HÀNH & KÝ SỐ HÓA ĐƠN ĐIỆN TỬ THÀNH CÔNG (KT-12)!\n\n• Số HĐ: 1C26TAA-XXXXXX\n• Đối tác: ${inv.partnerName}\n• Tổng tiền: ${formatMoney(inv.total)}\n• Chữ ký số: VNPT-CA Chuyên Dùng Doanh Nghiệp\n• Quy tắc: Hóa đơn điện tử đã phát hành không được sửa tay, chỉ được phép lập hóa đơn điều chỉnh.`);
   };
 
   // ═══ KT-14: HOÀN ỨNG QUỸ KHẨN CẤP (QUY TẮC CHẶN: CHƯA HOÀN ỨNG THÌ KHÔNG ĐÓNG SỰ KIỆN) ═══
@@ -1367,7 +1359,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
       return a;
     }));
 
-    alert(`✅ ĐÃ HOÀN TẤT THỦ TỤC HOÀN ỨNG QUỸ KHẨN CẤP (KT-14)!\n\n• Số tiền tạm ứng: ${formatMoney(adv.advanceAmount)}\n• Thực chi có chứng từ: ${formatMoney(actualSpent)}\n• Thu hồi nộp hoàn quỹ: ${formatMoney(refunded > 0 ? refunded : 0)}\n\nKhoản tạm ứng đã thanh quyết toán đầy đủ (ĐỦ ĐIỀU KIỆN ĐÓNG SỰ KIỆN).`);
+    alert(`ĐÃ HOÀN TẤT THỦ TỤC HOÀN ỨNG QUỸ KHẨN CẤP (KT-14)!\n\n• Số tiền tạm ứng: ${formatMoney(adv.advanceAmount)}\n• Thực chi có chứng từ: ${formatMoney(actualSpent)}\n• Thu hồi nộp hoàn quỹ: ${formatMoney(refunded > 0 ? refunded : 0)}\n\nKhoản tạm ứng đã thanh quyết toán đầy đủ (ĐỦ ĐIỀU KIỆN ĐÓNG SỰ KIỆN).`);
   };
 
   // ═══ KT-15: IN / XUẤT BẢN QUYẾT TOÁN P&L ═══
@@ -1414,7 +1406,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
       <body>
         <div class="header">
           <div>
-            <div class="company">LUMINA EVENT MANAGEMENT SYSTEM</div>
+            <div class="company">Lumina event management system</div>
             <div style="font-size: 11px; color: #666;">Phân Hệ Kế Toán & Quản Trị Tài Chính Doanh Nghiệp (KT-15)</div>
           </div>
           <div style="text-align: right; font-size: 12px;">
@@ -1423,7 +1415,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           </div>
         </div>
 
-        <div class="title">BẢNG QUYẾT TOÁN TÀI CHÍNH LÃI LỖ SỰ KIỆN (P&L SETTLEMENT)</div>
+        <div class="title">Bảng quyết toán tài chính lãi lỗ sự kiện (P&l settlement)</div>
         <div class="subtitle">Áp dụng đối soát nghiệm thu mặt bằng (NT-20) & hoàn ứng hiện trường (KT-14)</div>
 
         <div class="event-meta">
@@ -1431,8 +1423,8 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           <div><strong>Mã sự kiện:</strong> #${ev.code || ev.id}</div>
           <div><strong>Đối tác B2B:</strong> ${ev.partnerName}</div>
           <div><strong>Thời gian & Địa điểm:</strong> ${ev.date} - ${ev.venue}</div>
-          <div><strong>Nghiệm thu mặt bằng (NT-20):</strong> ${ev.siteAuditPassed ? '✓ Đã hoàn tất & ký biên bản' : '⚠️ Chưa hoàn tất'}</div>
-          <div><strong>Tạm ứng hiện trường (KT-14):</strong> ${ev.pendingAdvancesCount === 0 ? '✓ Đã hoàn ứng 100%' : '⚠️ Còn khoản chưa hoàn'}</div>
+          <div><strong>Nghiệm thu mặt bằng (NT-20):</strong> ${ev.siteAuditPassed ? '✓ Đã hoàn tất & ký biên bản' : 'Chưa hoàn tất'}</div>
+          <div><strong>Tạm ứng hiện trường (KT-14):</strong> ${ev.pendingAdvancesCount === 0 ? '✓ Đã hoàn ứng 100%' : 'Còn khoản chưa hoàn'}</div>
         </div>
 
         <table>
@@ -1446,7 +1438,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           </thead>
           <tbody>
             <tr style="background: #f8fafc;">
-              <td><strong>A. TỔNG DOANH THU SỰ KIỆN</strong></td>
+              <td><strong>A. tổng doanh thu sự kiện</strong></td>
               <td class="num">${formatMoney(ev.budgetPlan?.revenue || 0)}</td>
               <td class="num highlight">${formatMoney(ev.revenue?.total || 0)}</td>
               <td class="num" style="color: ${(ev.revenue?.total || 0) >= (ev.budgetPlan?.revenue || 0) ? '#16a34a' : '#dc2626'};">
@@ -1467,7 +1459,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             </tr>
 
             <tr style="background: #f8fafc;">
-              <td><strong>B. TỔNG CHI PHÍ VẬN HÀNH (COGS & VẬN HÀNH)</strong></td>
+              <td><strong>B. tổng chi phí vận hành (Cogs & vận hành)</strong></td>
               <td class="num">${formatMoney(ev.budgetPlan?.costs || 0)}</td>
               <td class="num" style="color: #dc2626;">${formatMoney(ev.costs?.total || 0)}</td>
               <td class="num" style="color: ${(ev.costs?.total || 0) <= (ev.budgetPlan?.costs || 0) ? '#16a34a' : '#dc2626'};">
@@ -1554,8 +1546,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
     return (
       <div className="curtain-reveal">
         <div style={{ maxWidth: 540, margin: '0 auto', padding: 20 }}>
-          <h2 className="page-title" style={{ textAlign: 'center', marginBottom: 16 }}>
-            👤 Chấm Công Nhận Diện Khuôn Mặt
+          <h2 className="page-title" style={{ textAlign: 'center', marginBottom: 16 }}>Chấm Công Nhận Diện Khuôn Mặt
           </h2>
           <FaceCheckin eventId="all" mode="A" />
         </div>
@@ -1576,7 +1567,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             Quản trị chu trình dòng tiền sự kiện tuân thủ nghiêm ngặt quy tắc kiểm soát nội bộ.
           </p>
         </div>
-        <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', padding: '6px 14px', borderRadius: 8, fontWeight: 700 }}>
+        <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', padding: '6px 14px', borderRadius: 8, fontWeight: 600 }}>
           Vai trò: Kế Toán
         </span>
       </div>
@@ -1590,13 +1581,13 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           border: '1px solid #10B981',
           color: '#10B981',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 600,
           marginBottom: 16,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between'
         }}>
-          <span>🚀 {successBanner}</span>
+          <span>{successBanner}</span>
           <button className="btn outline" style={{ padding: '2px 8px', fontSize: '0.75rem' }} onClick={() => setSuccessBanner('')}>Đóng</button>
         </div>
       )}
@@ -1617,7 +1608,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               alignItems: 'center',
               flexWrap: 'wrap',
               gap: 12,
-              boxShadow: '0 4px 14px rgba(245,158,11,0.15)'
+              boxShadow: 'none'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                 <div style={{
@@ -1634,8 +1625,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <Wallet size={24} />
                 </div>
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: '0.98rem', color: '#92400E' }}>
-                    ⚠️ CÓ {vendorBankChanges.filter(v => v.status === 'PENDING_VERIFY').length} YÊU CẦU ĐỔI TÀI KHOẢN NGÂN HÀNG NCC ĐANG CHỜ XÁC NHẬN (KT-06)
+                  <div style={{ fontWeight: 600, fontSize: '0.98rem', color: '#92400E' }}>CÓ {vendorBankChanges.filter(v => v.status === 'PENDING_VERIFY').length} YÊU CẦU ĐỔI TÀI KHOẢN NGÂN HÀNG NCC ĐANG CHỜ XÁC NHẬN (KT-06)
                   </div>
                   <div style={{ fontSize: '0.82rem', color: '#B45309', marginTop: 2 }}>
                     Nhà cung cấp đã gửi số tài khoản và thông tin đối soát. Kế toán cần kiểm tra tính hợp lệ trước khi kích hoạt cho các lệnh chi.
@@ -1647,12 +1637,12 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 type="button"
                 className="btn"
                 style={{
-                  background: 'linear-gradient(135deg, #D97706, #B45309)',
+                  background: '#D97706',
                   color: '#FFFFFF',
                   border: 'none',
                   padding: '8px 18px',
                   borderRadius: 8,
-                  fontWeight: 800,
+                  fontWeight: 600,
                   fontSize: '0.84rem',
                   cursor: 'pointer',
                   display: 'flex',
@@ -1670,14 +1660,14 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           )}
 
           {/* SƠ ĐỒ CHU TRÌNH 6 CHỨC NĂNG KẾ TOÁN LIÊN KẾT ĐA VAI TRÒ */}
-          <div className="placard" style={{ padding: '20px 24px', background: 'linear-gradient(135deg, rgba(15,23,42,0.8), rgba(30,41,59,0.7))', border: '1px solid rgba(2, 132, 199, 0.25)', borderRadius: 16 }}>
+          <div className="placard" style={{ padding: '20px 24px', background: 'var(--ground)', border: '1px solid rgba(2, 132, 199, 0.25)', borderRadius: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(2, 132, 199, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--daylight)' }}>
                   <TrendingUp size={20} />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                     Chu Trình 6 Chức Năng Kế Toán &amp; Luồng Dữ Liệu Xuyên Suốt Đa Vai Trò
                   </h3>
                   <p style={{ margin: '3px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
@@ -1685,46 +1675,46 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   </p>
                 </div>
               </div>
-              <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', fontWeight: 800, padding: '5px 12px', borderRadius: 8 }}>
+              <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', fontWeight: 600, padding: '5px 12px', borderRadius: 8 }}>
                 ✓ Chuẩn Nghiệp Vụ Lumina EMS
               </span>
             </div>
 
             {/* Quy trình tuần tự dạng flowchart */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, background: 'rgba(0,0,0,0.25)', padding: 14, borderRadius: 12, border: '1px solid rgba(255,255,255,0.06)' }}>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, borderLeft: '3px solid #00F0FF' }}>
-                <div style={{ fontSize: '0.7rem', color: 'var(--daylight)', fontWeight: 800 }}>BƯỚC 1: KHỞI TẠO</div>
-                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>NV Tổ Chức Ký HĐ</div>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, borderLeft: '3px solid #5EA3E0' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--daylight)', fontWeight: 600 }}>Bước 1: Khởi tạo</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>NV Tổ Chức Ký HĐ</div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Chốt phương án &amp; dự toán</div>
               </div>
 
               <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, borderLeft: '3px solid #10B981' }}>
-                <div style={{ fontSize: '0.7rem', color: '#10B981', fontWeight: 800 }}>CHỨC NĂNG 2</div>
-                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>2. Thu Tiền Cọc</div>
+                <div style={{ fontSize: '0.7rem', color: '#10B981', fontWeight: 600 }}>Chức năng 2</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>2. Thu Tiền Cọc</div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Khách nộp cọc ➔ Mở khóa triển khai</div>
               </div>
 
               <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, borderLeft: '3px solid #F59E0B' }}>
-                <div style={{ fontSize: '0.7rem', color: '#F59E0B', fontWeight: 800 }}>CHỨC NĂNG 3</div>
-                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>3. Chi Tiền &amp; Tạm Ứng</div>
+                <div style={{ fontSize: '0.7rem', color: '#F59E0B', fontWeight: 600 }}>Chức năng 3</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>3. Chi Tiền &amp; Tạm Ứng</div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Đề nghị NV + Hóa đơn NCC ➔ Duyệt chi</div>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, borderLeft: '3px solid #8B5CF6' }}>
-                <div style={{ fontSize: '0.7rem', color: '#8B5CF6', fontWeight: 800 }}>CHỨC NĂNG 4</div>
-                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>4. Vé &amp; Thu Hộ</div>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, borderLeft: '3px solid #64748B' }}>
+                <div style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 600 }}>Chức năng 4</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>4. Vé &amp; Thu Hộ</div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Vé bán, hoàn tiền ➔ Chi trả đối tác</div>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, borderLeft: '3px solid #EC4899' }}>
-                <div style={{ fontSize: '0.7rem', color: '#EC4899', fontWeight: 800 }}>CHỨC NĂNG 5</div>
-                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>5. Lương &amp; Thù Lao</div>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, borderLeft: '3px solid #D97706' }}>
+                <div style={{ fontSize: '0.7rem', color: '#D97706', fontWeight: 600 }}>Chức năng 5</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>5. Lương &amp; Thù Lao</div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>HR chốt công AI ➔ Quản lý duyệt ➔ Chi</div>
               </div>
 
               <div style={{ background: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 8, borderLeft: '3px solid #EF4444' }}>
-                <div style={{ fontSize: '0.7rem', color: '#EF4444', fontWeight: 800 }}>CHỨC NĂNG 6</div>
-                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>6. Quyết Toán P&amp;L</div>
+                <div style={{ fontSize: '0.7rem', color: '#EF4444', fontWeight: 600 }}>Chức năng 6</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-headline)', margin: '4px 0' }}>6. Quyết Toán P&amp;L</div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Gom 2-5 ➔ Quản lý duyệt đóng sổ (QL-11)</div>
               </div>
             </div>
@@ -1735,32 +1725,32 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: '#10B981' }} />
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Doanh Thu Lumina (Thuần)</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#10B981', margin: '6px 0' }}>1.915.250.000 ₫</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#10B981', margin: '6px 0' }}>1.915.250.000 ₫</div>
               <div style={{ fontSize: '0.75rem', color: '#10B981' }}>Hoa hồng dịch vụ &amp; phí nền tảng</div>
             </div>
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: '#F59E0B' }} />
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Quỹ Đang Giữ Hộ Escrow (Mô Hình B)</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#F59E0B', margin: '6px 0' }}>5.793.750.000 ₫</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#F59E0B', margin: '6px 0' }}>5.793.750.000 ₫</div>
               <div style={{ fontSize: '0.75rem', color: '#F59E0B' }}>Tiền bán vé đang giữ hộ đối tác</div>
             </div>
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: '#EF4444' }} />
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Công Nợ Chờ Thanh Toán (AP)</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#EF4444', margin: '6px 0' }}>130.000.000 ₫</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#EF4444', margin: '6px 0' }}>130.000.000 ₫</div>
               <div style={{ fontSize: '0.75rem', color: '#EF4444' }}>Đã qua 3-way matching, chờ chi trả</div>
             </div>
             <div className="placard">
-              <div className="placard-phase-bar" style={{ background: '#00F0FF' }} />
+              <div className="placard-phase-bar" style={{ background: '#5EA3E0' }} />
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Công Nợ Phải Thu (AR)</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: 'var(--daylight)', margin: '6px 0' }}>418.750.000 ₫</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--daylight)', margin: '6px 0' }}>418.750.000 ₫</div>
               <div style={{ fontSize: '0.75rem', color: 'var(--daylight)' }}>Cọc chưa nộp &amp; phí dịch vụ e-Invoice</div>
             </div>
           </div>
 
           {/* BẢNG MA TRẬN PHÂN QUYỀN VAI TRÒ (ROLE INPUT / OUTPUT / RESTRICTIONS) */}
           <div className="placard" style={{ padding: 20 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
               <Users size={18} color="var(--daylight)" /> Bảng Ma Trận Phân Quyền Giữa Các Roles (Đưa Gì - Nhận Gì - Không Được Thấy)
             </h3>
             <div style={{ overflowX: 'auto' }}>
@@ -1770,48 +1760,48 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     <th style={{ padding: '10px 14px' }}>Vai Trò (Role)</th>
                     <th style={{ padding: '10px 14px' }}>Đưa Cho Kế Toán</th>
                     <th style={{ padding: '10px 14px' }}>Nhận Lại Từ Kế Toán</th>
-                    <th style={{ padding: '10px 14px', color: '#EF4444' }}>🚫 Không Được Thấy</th>
+                    <th style={{ padding: '10px 14px', color: '#EF4444' }}>Không Được Thấy</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--daylight)' }}>Nhân viên tổ chức</td>
+                    <td style={{ padding: '10px 14px', fontWeight: 600, color: 'var(--daylight)' }}>Nhân viên tổ chức</td>
                     <td style={{ padding: '10px 14px' }}>Hợp đồng, dự toán, đề nghị mua, nghiệm thu</td>
                     <td style={{ padding: '10px 14px', color: '#10B981' }}>Xác nhận cọc (mở khóa), kết quả duyệt/chi</td>
                     <td style={{ padding: '10px 14px', color: '#EF4444' }}>Lương người khác</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '10px 14px', fontWeight: 700, color: '#F59E0B' }}>Nhân viên bán vé</td>
+                    <td style={{ padding: '10px 14px', fontWeight: 600, color: '#F59E0B' }}>Nhân viên bán vé</td>
                     <td style={{ padding: '10px 14px' }}>Đơn vé, yêu cầu hoàn/đổi, vé đoàn B2B</td>
                     <td style={{ padding: '10px 14px', color: '#10B981' }}>Kết quả hoàn, đối soát vé bán</td>
                     <td style={{ padding: '10px 14px', color: '#EF4444' }}>Hợp đồng, chi phí, lợi nhuận, lương</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(2, 132, 199, 0.03)' }}>
-                    <td style={{ padding: '10px 14px', fontWeight: 800, color: '#fff' }}>Quản lý (Manager)</td>
+                    <td style={{ padding: '10px 14px', fontWeight: 600, color: '#fff' }}>Quản lý (Manager)</td>
                     <td style={{ padding: '10px 14px' }}>(Người duyệt hồ sơ và lệnh chi)</td>
                     <td style={{ padding: '10px 14px', color: '#10B981' }}>Đề nghị chi, hoàn lớn, kỳ lương, Mô hình B, quyết toán</td>
                     <td style={{ padding: '10px 14px', color: '#10B981' }}>— (Thấy toàn quyền)</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '10px 14px', fontWeight: 700, color: '#EC4899' }}>HR (Nhân sự)</td>
+                    <td style={{ padding: '10px 14px', fontWeight: 600, color: '#D97706' }}>HR (Nhân sự)</td>
                     <td style={{ padding: '10px 14px' }}>Bảng công đã duyệt, hợp đồng lao động</td>
                     <td style={{ padding: '10px 14px', color: '#10B981' }}>Trạng thái chi trả lương cho nhân sự</td>
                     <td style={{ padding: '10px 14px', color: '#EF4444' }}>Các khoản chi khác</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '10px 14px', fontWeight: 700, color: '#8B5CF6' }}>Nhà cung cấp (Vendor)</td>
+                    <td style={{ padding: '10px 14px', fontWeight: 600, color: '#64748B' }}>Nhà cung cấp (Vendor)</td>
                     <td style={{ padding: '10px 14px' }}>Báo giá, hóa đơn VAT, tài khoản ngân hàng</td>
                     <td style={{ padding: '10px 14px', color: '#10B981' }}>Xác nhận tài khoản, trạng thái thanh toán</td>
                     <td style={{ padding: '10px 14px', color: '#EF4444' }}>Giá của nhà cung cấp khác</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '10px 14px', fontWeight: 700, color: '#10B981' }}>Khách hàng / Đối tác</td>
+                    <td style={{ padding: '10px 14px', fontWeight: 600, color: '#10B981' }}>Khách hàng / Đối tác</td>
                     <td style={{ padding: '10px 14px' }}>Tiền cọc, tiền đợt theo hợp đồng</td>
                     <td style={{ padding: '10px 14px', color: '#10B981' }}>Phiếu thu, tiền chi trả, báo cáo quyết toán</td>
                     <td style={{ padding: '10px 14px', color: '#EF4444' }}>Chi phí nội bộ của Lumina</td>
                   </tr>
                   <tr>
-                    <td style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)' }}>Nhân viên (Thời vụ/chính thức)</td>
+                    <td style={{ padding: '10px 14px', fontWeight: 600, color: 'var(--text-muted)' }}>Nhân viên (Thời vụ/chính thức)</td>
                     <td style={{ padding: '10px 14px' }}>Chấm công quét mặt AI hiện trường</td>
                     <td style={{ padding: '10px 14px', color: '#10B981' }}>Phiếu lương cá nhân của chính mình</td>
                     <td style={{ padding: '10px 14px', color: '#EF4444' }}>Lương của người khác</td>
@@ -1824,50 +1814,46 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           {/* KHUNG CẢNH BÁO TÀI CHÍNH THÔNG MINH (SMART ALERTS) */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
             <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.35)', borderRadius: 12, padding: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 800, marginBottom: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 600, marginBottom: 6 }}>
                 <AlertCircle size={18} /> Cảnh Báo Thiếu Tiền Cọc
               </div>
               <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                 Hợp đồng <strong>CT-2026-003</strong> (Công Ty Sao Mai) chưa thanh toán tiền cọc 75.000.000 ₫.
               </div>
-              <div style={{ fontSize: '0.76rem', color: '#EF4444', marginTop: 6, fontWeight: 700 }}>
-                🔒 Hệ thống đang khóa, chặn NV tổ chức chuyển sang giai đoạn Triển khai.
+              <div style={{ fontSize: '0.76rem', color: '#EF4444', marginTop: 6, fontWeight: 600 }}>Hệ thống đang khóa, chặn NV tổ chức chuyển sang giai đoạn Triển khai.
               </div>
             </div>
 
             <div style={{ background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.35)', borderRadius: 12, padding: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#F59E0B', fontWeight: 800, marginBottom: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#F59E0B', fontWeight: 600, marginBottom: 6 }}>
                 <Clock size={18} /> Cảnh Báo Nợ Quá Hạn (AR)
               </div>
               <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                 Khoản phải thu <strong>AR-02</strong> (75.000.000 ₫) đã quá hạn thanh toán 2 ngày.
               </div>
-              <div style={{ fontSize: '0.76rem', color: '#F59E0B', marginTop: 6, fontWeight: 700 }}>
-                ⚠️ Đã gửi cảnh báo tự động sang Quản lý và NV phụ trách đối tác.
+              <div style={{ fontSize: '0.76rem', color: '#F59E0B', marginTop: 6, fontWeight: 600 }}>Đã gửi cảnh báo tự động sang Quản lý và NV phụ trách đối tác.
               </div>
             </div>
 
             <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.35)', borderRadius: 12, padding: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 800, marginBottom: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 600, marginBottom: 6 }}>
                 <ShieldAlert size={18} /> Cảnh Báo Chi Vượt Dự Toán WBS
               </div>
               <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                 Đơn mua <strong>PO-2026-02</strong> (Màn hình LED) có giá trị 110M ₫, vượt định mức WBS 15M ₫.
               </div>
-              <div style={{ fontSize: '0.76rem', color: '#EF4444', marginTop: 6, fontWeight: 700 }}>
-                🚫 Kế toán đã từ chối và yêu cầu Quản lý thẩm quyền duyệt ngoại lệ.
+              <div style={{ fontSize: '0.76rem', color: '#EF4444', marginTop: 6, fontWeight: 600 }}>Kế toán đã từ chối và yêu cầu Quản lý thẩm quyền duyệt ngoại lệ.
               </div>
             </div>
 
             <div style={{ background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.35)', borderRadius: 12, padding: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#8B5CF6', fontWeight: 800, marginBottom: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#64748B', fontWeight: 600, marginBottom: 6 }}>
                 <Lock size={18} /> Cảnh Báo Tạm Ứng Chưa Hoàn Ứng
               </div>
               <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                 Tạm ứng <strong>ADV-2026-02</strong> (20.000.000 ₫) hiện trường chưa nộp chứng từ hoàn ứng.
               </div>
-              <div style={{ fontSize: '0.76rem', color: '#8B5CF6', marginTop: 6, fontWeight: 700 }}>
-                🔒 Theo quy tắc KT-14: Sự kiện sẽ bị khóa cứng không cho đóng nếu chưa hoàn ứng đủ.
+              <div style={{ fontSize: '0.76rem', color: '#64748B', marginTop: 6, fontWeight: 600 }}>Theo quy tắc KT-14: Sự kiện sẽ bị khóa cứng không cho đóng nếu chưa hoàn ứng đủ.
               </div>
             </div>
           </div>
@@ -1880,7 +1866,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--warmlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
                     <TrendingUp size={18} /> Sổ Chi Tiết Theo Dõi Công Nợ (Phải Thu &amp; Phải Trả)
                   </h3>
-                  <span className="badge" style={{ background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontSize: '0.72rem', fontWeight: 800 }}>
+                  <span className="badge" style={{ background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontSize: '0.72rem', fontWeight: 600 }}>
                     Nghiệp Vụ KT-13
                   </span>
                 </div>
@@ -1892,8 +1878,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
             {/* Phần 1: Phải trả Nhà cung cấp (AP) */}
             <div style={{ marginBottom: 16 }}>
-              <h4 style={{ margin: '0 0 10px', fontSize: '0.92rem', color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                📦 1. Công Nợ Phải Trả Nhà Cung Cấp (Accounts Payable - AP)
+              <h4 style={{ margin: '0 0 10px', fontSize: '0.92rem', color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 6 }}>1. Công Nợ Phải Trả Nhà Cung Cấp (Accounts Payable - AP)
               </h4>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
                 <thead>
@@ -1910,15 +1895,15 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 <tbody>
                   {apDebts.map(d => (
                     <tr key={d.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <td style={{ padding: 10, fontWeight: 700 }}>{d.vendorName}</td>
+                      <td style={{ padding: 10, fontWeight: 600 }}>{d.vendorName}</td>
                       <td style={{ padding: 10, color: 'var(--text-muted)' }}>{d.poRef} • {d.eventName}</td>
                       <td style={{ padding: 10, textAlign: 'right' }}>{formatMoney(d.totalAmount)}</td>
                       <td style={{ padding: 10, textAlign: 'right', color: '#10B981' }}>{formatMoney(d.paidAmount)}</td>
-                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 800, color: d.remainingDebt > 0 ? '#EF4444' : '#10B981' }}>{formatMoney(d.remainingDebt)}</td>
+                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 600, color: d.remainingDebt > 0 ? '#EF4444' : '#10B981' }}>{formatMoney(d.remainingDebt)}</td>
                       <td style={{ padding: 10 }}>{d.dueDate}</td>
                       <td style={{ padding: 10, textAlign: 'right' }}>
                         <span className={`badge ${d.status === 'CLEARED' ? 'success' : d.status === 'DUE_SOON' ? 'warning' : 'info'}`}>
-                          {d.status === 'CLEARED' ? '✓ Đã Tất Toán' : d.status === 'DUE_SOON' ? '⚠️ Sắp Đến Hạn' : 'Trong Hạn'}
+                          {d.status === 'CLEARED' ? '✓ Đã Tất Toán' : d.status === 'DUE_SOON' ? 'Sắp Đến Hạn' : 'Trong Hạn'}
                         </span>
                       </td>
                     </tr>
@@ -1929,8 +1914,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
             {/* Phần 2: Phải thu Đối tác (AR) */}
             <div>
-              <h4 style={{ margin: '0 0 10px', fontSize: '0.92rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: 6 }}>
-                💵 2. Công Nợ Phải Thu Đối Tác (Accounts Receivable - AR)
+              <h4 style={{ margin: '0 0 10px', fontSize: '0.92rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: 6 }}>2. Công Nợ Phải Thu Đối Tác (Accounts Receivable - AR)
               </h4>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
                 <thead>
@@ -1946,17 +1930,17 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 <tbody>
                   {arDebts.map(r => (
                     <tr key={r.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <td style={{ padding: 10, fontWeight: 700 }}>{r.partnerName}</td>
+                      <td style={{ padding: 10, fontWeight: 600 }}>{r.partnerName}</td>
                       <td style={{ padding: 10 }}>
                         <div>{r.debtType}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{r.eventName}</div>
                       </td>
-                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 800, color: '#10B981' }}>{formatMoney(r.amount)}</td>
+                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 600, color: '#10B981' }}>{formatMoney(r.amount)}</td>
                       <td style={{ padding: 10 }}>{r.dueDate}</td>
                       <td style={{ padding: 10, fontSize: '0.8rem', color: 'var(--text-muted)' }}>{r.note}</td>
                       <td style={{ padding: 10, textAlign: 'right' }}>
                         <span className={`badge ${r.status === 'OVERDUE' ? 'danger' : 'success'}`}>
-                          {r.status === 'OVERDUE' ? '🚨 Quá Hạn Cần Thu' : '✓ Trong Hạn'}
+                          {r.status === 'OVERDUE' ? 'Quá Hạn Cần Thu' : '✓ Trong Hạn'}
                         </span>
                       </td>
                     </tr>
@@ -1996,7 +1980,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               <button 
                 type="button" 
                 onClick={() => setInlineNotice(null)} 
-                style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontWeight: 800 }}
+                style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600 }}
               >
                 ✕
               </button>
@@ -2010,7 +1994,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <CheckCircle size={18} /> Lập Phiếu Thu Tiền Đặt Cọc
                 </h3>
-                <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', fontSize: '0.72rem', fontWeight: 800 }}>
+                <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', fontSize: '0.72rem', fontWeight: 600 }}>
                   Nghiệp Vụ KT-01
                 </span>
               </div>
@@ -2036,7 +2020,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 padding: '6px 14px',
                 borderRadius: 8,
                 fontSize: '0.8rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 border: '1px solid',
                 cursor: 'pointer',
                 background: depositFilter === 'ALL' ? 'var(--spotlight)' : 'transparent',
@@ -2053,15 +2037,14 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 padding: '6px 14px',
                 borderRadius: 8,
                 fontSize: '0.8rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 border: '1px solid',
                 cursor: 'pointer',
                 background: depositFilter === 'PENDING' ? '#F59E0B' : 'transparent',
                 borderColor: depositFilter === 'PENDING' ? '#F59E0B' : 'var(--border-subtle)',
                 color: depositFilter === 'PENDING' ? '#000' : 'var(--text-secondary)'
               }}
-            >
-              ⏳ Chờ Đối Soát &amp; Xác Nhận ({contracts.filter(c => c.depositStatus === 'PENDING_CONFIRM' || c.depositStatus === 'PARTIALLY_PAID').length})
+            >Chờ Đối Soát &amp; Xác Nhận ({contracts.filter(c => c.depositStatus === 'PENDING_CONFIRM' || c.depositStatus === 'PARTIALLY_PAID').length})
             </button>
             <button
               type="button"
@@ -2070,7 +2053,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 padding: '6px 14px',
                 borderRadius: 8,
                 fontSize: '0.8rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 border: '1px solid',
                 cursor: 'pointer',
                 background: depositFilter === 'CONFIRMED' ? '#10B981' : 'transparent',
@@ -2105,20 +2088,20 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 const depRateText = c.depositRate ? `${c.depositRate}%` : '30%';
                 return (
                   <tr key={c.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: 12, fontWeight: 700, color: 'var(--spotlight)' }}>{c.id}</td>
+                    <td style={{ padding: 12, fontWeight: 600, color: 'var(--spotlight)' }}>{c.id}</td>
                     <td style={{ padding: 12 }}>
-                      <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{c.eventTitle}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{c.eventTitle}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{c.partnerName} • Ngày: {c.date}</div>
                     </td>
-                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 700 }}>{formatMoney(c.totalAmount)}</td>
-                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 800, color: '#F59E0B' }}>
+                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 600 }}>{formatMoney(c.totalAmount)}</td>
+                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 600, color: '#F59E0B' }}>
                       {formatMoney(c.depositRequired)}
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>({depRateText})</div>
                     </td>
                     <td style={{ padding: 12, fontFamily: 'monospace', color: c.bankTxRef ? 'var(--spotlight)' : '#888' }}>
                       {c.bankTxRef ? (
                         <div>
-                          <span style={{ color: '#10B981', fontWeight: 700 }}>{c.bankTxRef}</span>
+                          <span style={{ color: '#10B981', fontWeight: 600 }}>{c.bankTxRef}</span>
                           {c.actualReceived > 0 && c.actualReceived !== c.depositRequired && (
                             <div style={{ fontSize: '0.72rem', color: '#F59E0B' }}>
                               Thực nhận: {formatMoney(c.actualReceived)}
@@ -2126,12 +2109,12 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                           )}
                         </div>
                       ) : (
-                        <span style={{ color: '#F59E0B' }}>⏳ Chờ chuyển khoản</span>
+                        <span style={{ color: '#F59E0B' }}>Chờ chuyển khoản</span>
                       )}
                     </td>
                     <td style={{ padding: 12, textAlign: 'center' }}>
                       <span className={`badge ${c.eventStatus === 'EXECUTING' ? 'success' : 'warning'}`}>
-                        {c.eventStatus === 'EXECUTING' ? '✓ EXECUTING (Đang chạy)' : '⏳ Bị Khóa (Chờ cọc)'}
+                        {c.eventStatus === 'EXECUTING' ? '✓ EXECUTING (Đang chạy)' : 'Bị Khóa (Chờ cọc)'}
                       </span>
                     </td>
                     <td style={{ padding: 12, textAlign: 'right' }}>
@@ -2148,7 +2131,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                         </div>
                       ) : c.depositStatus === 'PARTIALLY_PAID' ? (
                         <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }}>
-                          <span className="badge" style={{ background: 'rgba(239,68,68,0.2)', color: '#EF4444' }}>⚠️ Báo Thiếu</span>
+                          <span className="badge" style={{ background: 'rgba(239,68,68,0.2)', color: '#EF4444' }}>Báo Thiếu</span>
                           <button
                             className="btn outline"
                             style={{ padding: '4px 10px', fontSize: '0.75rem', borderColor: '#F59E0B', color: '#F59E0B' }}
@@ -2171,7 +2154,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                       ) : c.depositStatus === 'PENDING_CONFIRM' ? (
                         <button 
                           className="btn" 
-                          style={{ padding: '6px 14px', fontSize: '0.8rem', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, boxShadow: '0 2px 8px rgba(16,185,129,0.3)' }}
+                          style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#059669', color: '#fff', fontWeight: 600, boxShadow: 'none' }}
                           onClick={() => handleOpenReconcileModal(c)}
                         >
                           ✓ Đối Soát &amp; Xác Nhận
@@ -2199,10 +2182,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 620, maxWidth: '95vw' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 12, marginBottom: 16 }}>
                 <div>
-                  <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', fontSize: '0.72rem', fontWeight: 800 }}>
+                  <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', fontSize: '0.72rem', fontWeight: 600 }}>
                     NGHIỆP VỤ KT-01: ĐỐI SOÁT SAO KÊ &amp; LẬP PHIẾU THU CỌC
                   </span>
-                  <h3 style={{ margin: '4px 0 0', color: 'var(--text-headline)', fontSize: '1.25rem', fontWeight: 900 }}>
+                  <h3 style={{ margin: '4px 0 0', color: 'var(--text-headline)', fontSize: '1.25rem', fontWeight: 600 }}>
                     Hợp Đồng #{reconcileModalTarget.id} • {reconcileModalTarget.eventTitle}
                   </h3>
                   <div style={{ fontSize: '0.82rem', color: '#aaa', marginTop: 2 }}>
@@ -2222,17 +2205,17 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, background: 'rgba(255,255,255,0.02)', padding: 14, borderRadius: 10, marginBottom: 16, fontSize: '0.84rem' }}>
                 <div>
                   <div style={{ color: 'var(--text-muted)' }}>Tổng giá trị hợp đồng:</div>
-                  <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>{formatMoney(reconcileModalTarget.totalAmount)}</div>
+                  <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{formatMoney(reconcileModalTarget.totalAmount)}</div>
                 </div>
                 <div>
                   <div style={{ color: 'var(--text-muted)' }}>Tiền cọc quy định theo HĐ:</div>
-                  <div style={{ fontWeight: 900, color: 'var(--limelight)', fontSize: '1.05rem' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--limelight)', fontSize: '1.05rem' }}>
                     {formatMoney(reconcileModalTarget.depositRequired)} ({reconcileModalTarget.depositRate || 30}%)
                   </div>
                 </div>
                 <div>
                   <div style={{ color: 'var(--text-muted)' }}>Mã giao dịch đối tác khai báo:</div>
-                  <div style={{ fontWeight: 700, color: 'var(--spotlight)', fontFamily: 'monospace' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'monospace' }}>
                     {reconcileModalTarget.bankTxRef || 'Chưa cung cấp'}
                   </div>
                 </div>
@@ -2256,17 +2239,17 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     value={reconcileActualAmount}
                     onChange={e => setReconcileActualAmount(e.target.value)}
                     placeholder={`VD: ${reconcileModalTarget.depositRequired}`}
-                    style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--limelight)' }}
+                    style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--limelight)' }}
                   />
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 3 }}>
                     <span>Cọc quy định: {formatMoney(reconcileModalTarget.depositRequired)}</span>
                     {Number(reconcileActualAmount) > 0 && (
-                      <span style={{ color: Number(reconcileActualAmount) >= Number(reconcileModalTarget.depositRequired) ? '#10B981' : '#EF4444', fontWeight: 700 }}>
+                      <span style={{ color: Number(reconcileActualAmount) >= Number(reconcileModalTarget.depositRequired) ? '#10B981' : '#EF4444', fontWeight: 600 }}>
                         {Number(reconcileActualAmount) === Number(reconcileModalTarget.depositRequired)
                           ? '✓ Khớp chính xác 100%'
                           : Number(reconcileActualAmount) > Number(reconcileModalTarget.depositRequired)
                           ? `✓ Chuyển thừa ${formatMoney(Number(reconcileActualAmount) - Number(reconcileModalTarget.depositRequired))}`
-                          : `⚠️ Chuyển thiếu ${formatMoney(Number(reconcileModalTarget.depositRequired) - Number(reconcileActualAmount))}`}
+                          : `Chuyển thiếu ${formatMoney(Number(reconcileModalTarget.depositRequired) - Number(reconcileActualAmount))}`}
                       </span>
                     )}
                   </div>
@@ -2289,7 +2272,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               {/* Kết quả đối soát thành công (Bút toán & Phiếu thu) */}
               {reconcileSuccessRecord && (
                 <div style={{ padding: 14, background: '#064e3b', borderRadius: 10, border: '1px solid #10b981', marginBottom: 16 }}>
-                  <div style={{ fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 6 }}>
                     <CheckCircle size={18} color="#34d399" />
                     Đã lập Phiếu Thu Điện Tử #{reconcileSuccessRecord.receiptNo}
                   </div>
@@ -2305,7 +2288,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 <button
                   type="button"
                   className="btn"
-                  style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, fontSize: '0.84rem' }}
+                  style={{ background: '#059669', color: '#fff', fontWeight: 600, fontSize: '0.84rem' }}
                   onClick={() => handleExecuteReconcile('CONFIRMED')}
                 >
                   ✓ Xác Nhận Đủ Cọc (CONFIRMED)
@@ -2314,10 +2297,9 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 <button
                   type="button"
                   className="btn"
-                  style={{ background: 'rgba(245,158,11,0.2)', color: '#F59E0B', border: '1px solid #F59E0B', fontWeight: 800, fontSize: '0.84rem' }}
+                  style={{ background: 'rgba(245,158,11,0.2)', color: '#F59E0B', border: '1px solid #F59E0B', fontWeight: 600, fontSize: '0.84rem' }}
                   onClick={() => handleExecuteReconcile('PARTIALLY_PAID')}
-                >
-                  ⚠️ Báo Thiếu Tiền (Khóa)
+                >Báo Thiếu Tiền (Khóa)
                 </button>
 
                 <button
@@ -2389,8 +2371,8 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   borderRadius: 999,
                   padding: '2px 8px',
                   fontSize: '0.72rem',
-                  fontWeight: 900,
-                  boxShadow: '0 2px 6px rgba(239,68,68,0.4)'
+                  fontWeight: 600,
+                  boxShadow: 'none'
                 }}>
                   {vendorBankChanges.filter(v => v.status === 'PENDING_VERIFY').length} chờ duyệt
                 </span>
@@ -2430,27 +2412,26 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                       const isOver = po.amount > po.wbsAllocatedBudget;
                       return (
                         <tr key={po.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                          <td style={{ padding: '12px 14px', fontWeight: 800 }} className="mono-amount">{po.id}</td>
+                          <td style={{ padding: '12px 14px', fontWeight: 600 }} className="mono-amount">{po.id}</td>
                           <td style={{ padding: '12px 14px' }}>
-                            <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{po.item}</div>
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{po.item}</div>
                             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{po.eventName} • {po.category}</div>
                           </td>
                           <td style={{ padding: '12px 14px' }}>{po.vendor}</td>
-                          <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 800, color: isOver ? '#EF4444' : 'var(--text-headline)' }} className="mono-amount">
+                          <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: isOver ? '#EF4444' : 'var(--text-headline)' }} className="mono-amount">
                             {formatMoney(po.amount)}
                           </td>
-                          <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700, color: 'var(--text-secondary)' }} className="mono-amount">
+                          <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: 'var(--text-secondary)' }} className="mono-amount">
                             {formatMoney(po.wbsAllocatedBudget)}
                           </td>
                           <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                             {po.status === 'APPROVED_BY_ACCOUNTANT' ? (
                               <span className="badge success">✓ Trong Định Mức WBS</span>
                             ) : po.status === 'REJECTED_OVERBUDGET' ? (
-                              <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 800 }}>
-                                🚫 Vượt Dự Toán WBS
+                              <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 600 }}>Vượt Dự Toán WBS
                               </span>
                             ) : (
-                              <span className="badge warning">⏳ Chờ Kế Toán Soát</span>
+                              <span className="badge warning">Chờ Kế Toán Soát</span>
                             )}
                             {po.note && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>{po.note}</div>}
                           </td>
@@ -2466,7 +2447,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                             ) : (
                               <button
                                 className="btn"
-                                style={{ padding: '5px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff' }}
+                                style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#059669', color: '#fff' }}
                                 onClick={() => handleVerifyPoBudget(po.id)}
                               >
                                 Kiểm Soát &amp; Duyệt
@@ -2513,24 +2494,23 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                       const isMatched = inv.matchStatus === 'MATCHED';
                       return (
                         <tr key={inv.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                          <td style={{ padding: '12px 14px', fontWeight: 800 }} className="mono-amount">{inv.invoiceNumber}</td>
+                          <td style={{ padding: '12px 14px', fontWeight: 600 }} className="mono-amount">{inv.invoiceNumber}</td>
                           <td style={{ padding: '12px 14px' }}>
-                            <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{inv.vendorName}</div>
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{inv.vendorName}</div>
                             <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>MST: {inv.taxCode} • Ngày: {inv.date}</div>
                           </td>
                           <td style={{ padding: '12px 14px', fontFamily: 'monospace', color: 'var(--spotlight)' }}>{inv.poRef}</td>
-                          <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 800 }} className="mono-amount">
+                          <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600 }} className="mono-amount">
                             {formatMoney(inv.invoiceAmount)}
                           </td>
-                          <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700 }} className="mono-amount">
+                          <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600 }} className="mono-amount">
                             {formatMoney(inv.grnAmount)}
                           </td>
                           <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                             {isMatched ? (
                               <span className="badge success">✓ Khớp Tuyệt Đối 3 Chiều</span>
                             ) : (
-                              <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 800 }}>
-                                ⚠️ Lệch Số Tiền Hóa Đơn &amp; GRN
+                              <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 600 }}>Lệch Số Tiền Hóa Đơn &amp; GRN
                               </span>
                             )}
                           </td>
@@ -2538,7 +2518,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                             {isMatched ? (
                               <button
                                 className="btn"
-                                style={{ padding: '5px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800 }}
+                                style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}
                                 onClick={() => {
                                   setExpenditureTab('payment-requests');
                                   alert(`Đã nạp Hóa đơn ${inv.invoiceNumber} (${formatMoney(inv.invoiceAmount)}) vào hàng đợi lập Đề Nghị Thanh Toán (PR).`);
@@ -2550,7 +2530,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                               <button
                                 className="btn outline"
                                 style={{ padding: '4px 10px', fontSize: '0.78rem', color: '#EF4444', borderColor: '#EF4444' }}
-                                onClick={() => alert(`🚫 Hóa đơn ${inv.invoiceNumber} bị chặn thanh toán do lệch ${formatMoney(Math.abs(inv.invoiceAmount - inv.grnAmount))} so với biên bản bàn giao GRN.`)}
+                                onClick={() => alert(`Hóa đơn ${inv.invoiceNumber} bị chặn thanh toán do lệch ${formatMoney(Math.abs(inv.invoiceAmount - inv.grnAmount))} so với biên bản bàn giao GRN.`)}
                               >
                                 Chặn &amp; Yêu Cầu Giải Trình
                               </button>
@@ -2594,26 +2574,26 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <tbody>
                     {paymentRequests.map(pr => (
                       <tr key={pr.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: 800 }} className="mono-amount">{pr.id}</td>
+                        <td style={{ padding: '12px 14px', fontWeight: 600 }} className="mono-amount">{pr.id}</td>
                         <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{pr.vendorName}</div>
+                          <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{pr.vendorName}</div>
                           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{pr.bankName} • {pr.accountNumber} ({pr.accountHolder})</div>
                         </td>
                         <td style={{ padding: '12px 14px', fontFamily: 'monospace', color: 'var(--spotlight)' }}>{pr.invoiceRef}</td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 800, color: 'var(--text-headline)' }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: 'var(--text-headline)' }} className="mono-amount">
                           {formatMoney(pr.requestedAmount)}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                           {pr.managerApproved ? (
                             <span className="badge success">✓ Quản Lý Đã Duyệt</span>
                           ) : (
-                            <span className="badge warning">⏳ Chờ Quản Lý Duyệt</span>
+                            <span className="badge warning">Chờ Quản Lý Duyệt</span>
                           )}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                           {pr.paymentStatus === 'PAID' ? (
                             <div>
-                              <span className="badge success">✓ ĐÃ CHI TIỀN (UNC)</span>
+                              <span className="badge success">✓ đã chi tiền (Unc)</span>
                               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>{pr.ledgerTxId}</div>
                             </div>
                           ) : (
@@ -2622,11 +2602,11 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                           {pr.paymentStatus === 'PAID' ? (
-                            <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 700 }}>Đã ghi sổ cái</span>
+                            <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 600 }}>Đã ghi sổ cái</span>
                           ) : pr.managerApproved ? (
                             <button
                               className="btn"
-                              style={{ padding: '5px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }}
+                              style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#059669', color: '#fff', fontWeight: 600 }}
                               onClick={() => handleExecutePayment(pr.id)}
                             >
                               Ký UNC &amp; Chuyển Tiền ➔
@@ -2683,42 +2663,41 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <tbody>
                     {emergencyAdvances.map(adv => (
                       <tr key={adv.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: 800 }} className="mono-amount">{adv.id}</td>
+                        <td style={{ padding: '12px 14px', fontWeight: 600 }} className="mono-amount">{adv.id}</td>
                         <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{adv.eventTitle}</div>
+                          <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{adv.eventTitle}</div>
                           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{adv.requesterName} • Ngày: {adv.date}</div>
                         </td>
                         <td style={{ padding: '12px 14px', maxWidth: 220 }}>
                           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{adv.requestReason}</div>
                         </td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 800, color: '#F59E0B' }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: '#F59E0B' }} className="mono-amount">
                           {formatMoney(adv.advanceAmount)}
                         </td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700 }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600 }} className="mono-amount">
                           {formatMoney(adv.actualSpent)}
                         </td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700, color: '#10B981' }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: '#10B981' }} className="mono-amount">
                           {formatMoney(adv.refundedAmount)}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                           {adv.settledStatus === 'SETTLED' ? (
                             <span className="badge success">✓ Đã Hoàn Ứng Đủ (Hợp lệ)</span>
                           ) : (
-                            <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 800 }}>
-                              ⏳ Chưa Hoàn Ứng (Khóa Chốt Sổ)
+                            <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 600 }}>Chưa Hoàn Ứng (Khóa Chốt Sổ)
                             </span>
                           )}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                           {adv.settledStatus === 'SETTLED' ? (
-                            <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 700 }}>Đã tất toán</span>
+                            <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 600 }}>Đã tất toán</span>
                           ) : (
                             <button
                               className="btn"
-                              style={{ padding: '5px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }}
+                              style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#059669', color: '#fff', fontWeight: 600 }}
                               onClick={() => {
                                 setEmergencyAdvances(emergencyAdvances.map(a => a.id === adv.id ? { ...a, settledStatus: 'SETTLED', actualSpent: adv.advanceAmount - 1000000, refundedAmount: 1000000, invoicesCount: 2 } : a));
-                                alert(`✅ ĐÃ XÁC NHẬN HOÀN ỨNG THÀNH CÔNG CHO ${adv.id}!\nNhân viên đã nộp đủ hóa đơn tài chính và hoàn trả tiền thừa về quỹ.`);
+                                alert(`ĐÃ XÁC NHẬN HOÀN ỨNG THÀNH CÔNG CHO ${adv.id}!\nNhân viên đã nộp đủ hóa đơn tài chính và hoàn trả tiền thừa về quỹ.`);
                               }}
                             >
                               Xác Nhận Hóa Đơn Hoàn Ứng
@@ -2738,7 +2717,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Wallet size={20} color="#8B5CF6" /> 5. Xác Nhận Thay Đổi Tài Khoản Ngân Hàng NCC (KT-06)
+                    <Wallet size={20} color="#64748B" /> 5. Xác Nhận Thay Đổi Tài Khoản Ngân Hàng NCC (KT-06)
                   </h3>
                   <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Nguyên tắc kiểm soát 4 mắt (Four-eyes): QT-04 cập nhật hồ sơ, Kế toán đối chiếu phụ lục HĐ/giấy xác nhận NH để kích hoạt tài khoản thanh toán.
@@ -2762,15 +2741,15 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <tbody>
                     {vendorBankChanges.map(vbc => (
                       <tr key={vbc.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: 800 }} className="mono-amount">{vbc.id}</td>
+                        <td style={{ padding: '12px 14px', fontWeight: 600 }} className="mono-amount">{vbc.id}</td>
                         <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{vbc.vendorName}</div>
+                          <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{vbc.vendorName}</div>
                           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>MST: {vbc.taxCode}</div>
                         </td>
                         <td style={{ padding: '12px 14px', color: 'var(--text-secondary)', textDecoration: 'line-through' }}>
                           {vbc.oldBank}
                         </td>
-                        <td style={{ padding: '12px 14px', color: '#10B981', fontWeight: 700 }}>
+                        <td style={{ padding: '12px 14px', color: '#10B981', fontWeight: 600 }}>
                           <div>{vbc.newBank}</div>
                           {vbc.reason && (
                             <div style={{ fontSize: '0.74rem', color: '#64748B', fontStyle: 'italic', marginTop: 4 }}>
@@ -2786,19 +2765,19 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                           {vbc.status === 'VERIFIED' ? (
                             <span className="badge success">✓ Đã Xác Nhận</span>
                           ) : vbc.status === 'REJECTED' ? (
-                            <span className="badge error">❌ Đã Từ Chối</span>
+                            <span className="badge error">Đã Từ Chối</span>
                           ) : (
-                            <span className="badge warning">⏳ Chờ Kế Toán Xác Nhận</span>
+                            <span className="badge warning">Chờ Kế Toán Xác Nhận</span>
                           )}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                           {vbc.status === 'VERIFIED' ? (
-                            <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 700 }}>Tài khoản đã kích hoạt</span>
+                            <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 600 }}>Tài khoản đã kích hoạt</span>
                           ) : (
                             <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                               <button
                                 className="btn"
-                                style={{ padding: '6px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, border: 'none', borderRadius: 6, cursor: 'pointer' }}
+                                style={{ padding: '6px 12px', fontSize: '0.78rem', background: '#059669', color: '#fff', fontWeight: 600, border: 'none', borderRadius: 6, cursor: 'pointer' }}
                                 onClick={() => handleVerifyBankChange(vbc, true)}
                               >
                                 ✓ Xác Nhận
@@ -2899,30 +2878,30 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <tbody>
                     {ticketSettlements.map(ts => (
                       <tr key={ts.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: 800 }} className="mono-amount">{ts.id}</td>
+                        <td style={{ padding: '12px 14px', fontWeight: 600 }} className="mono-amount">{ts.id}</td>
                         <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{ts.eventTitle}</div>
+                          <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{ts.eventTitle}</div>
                           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{ts.period}</div>
                         </td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700 }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600 }} className="mono-amount">
                           {Number(ts.totalTicketsSold).toLocaleString('vi-VN')} vé
                         </td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 800, color: '#10B981' }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: '#10B981' }} className="mono-amount">
                           {formatMoney(ts.grossTicketRevenue)}
                         </td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 800, color: 'var(--daylight)' }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: 'var(--daylight)' }} className="mono-amount">
                           {formatMoney(ts.platformCommission)}
                         </td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700, color: '#EF4444' }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: '#EF4444' }} className="mono-amount">
                           {formatMoney(ts.refundAmount)}
                         </td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 800, color: '#F59E0B' }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: '#F59E0B' }} className="mono-amount">
                           {formatMoney(ts.escrowHeldAmount)}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                           <button
                             className="btn"
-                            style={{ padding: '5px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800 }}
+                            style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}
                             onClick={() => handleOpenSubmitModal(ts, 'TICKET_SETTLEMENT')}
                           >
                             Trình Quản Lý Duyệt ➔
@@ -2966,7 +2945,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     {eventPaymentAccounts.map(acc => (
                       <tr key={acc.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                         <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>{acc.eventTitle}</div>
+                          <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{acc.eventTitle}</div>
                           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Mã: {acc.id}</div>
                         </td>
                         <td style={{ padding: '12px 14px' }}>
@@ -2978,13 +2957,13 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                           {acc.escrowAccountB}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                          {acc.isEscrowSeparate ? <span style={{ color: '#10B981', fontWeight: 800 }}>✓ Đạt</span> : <span style={{ color: '#EF4444' }}>Chưa</span>}
+                          {acc.isEscrowSeparate ? <span style={{ color: '#10B981', fontWeight: 600 }}>✓ Đạt</span> : <span style={{ color: '#EF4444' }}>Chưa</span>}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                          {acc.hasRefundReserve ? <span style={{ color: '#10B981', fontWeight: 800 }}>✓ Đã nạp</span> : <span style={{ color: '#EF4444' }}>Thiếu</span>}
+                          {acc.hasRefundReserve ? <span style={{ color: '#10B981', fontWeight: 600 }}>✓ Đã nạp</span> : <span style={{ color: '#EF4444' }}>Thiếu</span>}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                          {acc.isInvoicePartyConfirmed ? <span style={{ color: '#10B981', fontWeight: 800 }}>✓ Đã chốt</span> : <span style={{ color: '#EF4444' }}>Chưa</span>}
+                          {acc.isInvoicePartyConfirmed ? <span style={{ color: '#10B981', fontWeight: 600 }}>✓ Đã chốt</span> : <span style={{ color: '#EF4444' }}>Chưa</span>}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                           {acc.modelBReady ? (
@@ -3036,26 +3015,26 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <tbody>
                     {partnerPayouts.map(po => (
                       <tr key={po.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: 800 }} className="mono-amount">{po.id}</td>
+                        <td style={{ padding: '12px 14px', fontWeight: 600 }} className="mono-amount">{po.id}</td>
                         <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{po.partnerName}</div>
+                          <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{po.partnerName}</div>
                           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{po.bankInfo}</div>
                         </td>
                         <td style={{ padding: '12px 14px', fontSize: '0.8rem' }}>{po.batchName}</td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 800, color: '#10B981' }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: '#10B981' }} className="mono-amount">
                           {formatMoney(po.amount)}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                           {po.managerGuaranteed ? (
                             <span className="badge success">✓ Đã Ký Bảo Lãnh</span>
                           ) : (
-                            <span className="badge warning">⏳ Chờ Ký Bảo Lãnh</span>
+                            <span className="badge warning">Chờ Ký Bảo Lãnh</span>
                           )}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                           {po.status === 'PAID' ? (
                             <div>
-                              <span className="badge success">✓ ĐÃ GIẢI NGÂN</span>
+                              <span className="badge success">✓ đã giải ngân</span>
                               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>{po.paidAt}</div>
                             </div>
                           ) : (
@@ -3064,11 +3043,11 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                           {po.status === 'PAID' ? (
-                            <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 700 }}>Đã thanh toán</span>
+                            <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 600 }}>Đã thanh toán</span>
                           ) : po.managerApproved && po.managerGuaranteed ? (
                             <button
                               className="btn"
-                              style={{ padding: '5px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }}
+                              style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#059669', color: '#fff', fontWeight: 600 }}
                               onClick={() => handleConfirmPayout(po.id)}
                             >
                               Thực Hiện Giải Ngân ➔
@@ -3096,7 +3075,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Receipt size={20} color="#8B5CF6" /> 4. Xuất Hóa Đơn Điện Tử e-Invoice (KT-12)
+                    <Receipt size={20} color="#64748B" /> 4. Xuất Hóa Đơn Điện Tử e-Invoice (KT-12)
                   </h3>
                   <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Tách bạch thuế: Lumina chỉ xuất hóa đơn cho Doanh thu hoa hồng dịch vụ nền tảng. Vé xem show do Pháp nhân đối tác xuất cho khán giả.
@@ -3121,29 +3100,29 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <tbody>
                     {eInvoices.map(inv => (
                       <tr key={inv.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: 800 }} className="mono-amount">{inv.invoiceNo}</td>
+                        <td style={{ padding: '12px 14px', fontWeight: 600 }} className="mono-amount">{inv.invoiceNo}</td>
                         <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{inv.partnerName}</div>
+                          <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{inv.partnerName}</div>
                           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>MST: {inv.taxCode} • {inv.eventTitle}</div>
                         </td>
                         <td style={{ padding: '12px 14px', fontSize: '0.8rem' }}>{inv.serviceType}</td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700 }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600 }} className="mono-amount">
                           {formatMoney(inv.amount)}
                         </td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700, color: 'var(--text-secondary)' }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: 'var(--text-secondary)' }} className="mono-amount">
                           {formatMoney(inv.vat)}
                         </td>
-                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 800, color: '#10B981' }} className="mono-amount">
+                        <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: '#10B981' }} className="mono-amount">
                           {formatMoney(inv.total)}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                           {inv.status === 'ISSUED' ? (
                             <div>
-                              <span className="badge success">✓ ĐÃ KÝ SỐ CKS</span>
+                              <span className="badge success">✓ đã ký số cks</span>
                               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>{inv.signedDate}</div>
                             </div>
                           ) : (
-                            <span className="badge warning">⏳ Chờ Ký Số</span>
+                            <span className="badge warning">Chờ Ký Số</span>
                           )}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'right' }}>
@@ -3153,15 +3132,15 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                               style={{ padding: '4px 10px', fontSize: '0.78rem' }}
                               onClick={() => alert(`Đang tải file hóa đơn điện tử XML & PDF cho số ${inv.invoiceNo}...`)}
                             >
-                              Tải XML / PDF 📥
+                              Tải XML / PDF 
                             </button>
                           ) : (
                             <button
                               className="btn"
-                              style={{ padding: '5px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }}
+                              style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#059669', color: '#fff', fontWeight: 600 }}
                               onClick={() => {
                                 setEInvoices(eInvoices.map(i => i.id === inv.id ? { ...i, status: 'ISSUED', invoiceNo: '1C26TAA-000190', signedDate: new Date().toLocaleDateString('vi-VN') } : i));
-                                alert(`✅ ĐÃ KÝ SỐ CKS &amp; PHÁT HÀNH HÓA ĐƠN THÀNH CÔNG!\nSố hóa đơn: 1C26TAA-000190 đã được gửi sang cổng Cơ quan Thuế.`);
+                                alert(`ĐÃ KÝ SỐ CKS &amp; PHÁT HÀNH HÓA ĐƠN THÀNH CÔNG!\nSố hóa đơn: 1C26TAA-000190 đã được gửi sang cổng Cơ quan Thuế.`);
                               }}
                             >
                               Ký Số Điện Tử (CKS) ➔
@@ -3183,7 +3162,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           {/* ── HEADER CHÀO MỪNG & LINK HƯỚNG DẪN ── */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 900, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
                 Chào {currentUser?.fullname || 'Vũ Ngọc Sim'},
               </h2>
               <p style={{ margin: '4px 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
@@ -3202,9 +3181,9 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 borderRadius: 20,
                 padding: '6px 14px',
                 fontSize: '0.82rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
-                transition: 'all 0.2s'
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
               }}
             >
               <HelpCircle size={15} /> Hướng dẫn quy trình kế toán tiền lương <ChevronDown size={14} />
@@ -3218,16 +3197,16 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               onClick={() => setShowPayrollStepModal({
                 step: 1,
                 title: '1. Khai Báo Thành Phần Lương',
-                gradient: 'linear-gradient(135deg, #10B981, #059669)',
+                gradient: '#059669',
                 desc: 'Thiết lập danh mục các khoản cấu thành thu nhập: Lương cơ bản theo chức danh, Đơn giá ca trực hiện trường (Part-time / Crew), Phụ cấp ăn trưa 40.000 ₫/bữa, Phụ cấp trực đêm D-Day, Thưởng chỉ số KPI và Thưởng doanh số vé.'
               })}
               style={{
-                background: 'linear-gradient(135deg, #10B981, #059669)',
+                background: '#059669',
                 borderRadius: 14,
                 padding: '16px 18px',
                 color: '#fff',
                 cursor: 'pointer',
-                boxShadow: '0 4px 15px rgba(16, 185, 129, 0.25)',
+                boxShadow: 'none',
                 transition: 'transform 0.2s, box-shadow 0.2s',
                 display: 'flex',
                 flexDirection: 'column',
@@ -3240,7 +3219,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <FileText size={18} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 800 }}>1. Khai báo thành phần lương</div>
+                  <div style={{ fontSize: '0.86rem', fontWeight: 600 }}>1. Khai báo thành phần lương</div>
                   <div style={{ fontSize: '0.72rem', opacity: 0.9 }}>Lương, ca trực, phụ cấp, KPI</div>
                 </div>
               </div>
@@ -3254,16 +3233,16 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               onClick={() => setShowPayrollStepModal({
                 step: 2,
                 title: '2. Tạo Mẫu Bảng Lương & Công Thức',
-                gradient: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+                gradient: '#2563EB',
                 desc: 'Xây dựng 2 mẫu bảng lương riêng biệt: (A) Nhân sự Chính thức Fulltime: Lương Gross - BHXH 10.5% - Thuế TNCN lũy tiến = Thực nhận (Net); (B) Nhân sự Hiện trường / Thời vụ: Số ca * Đơn giá + Phụ cấp - Tạm ứng đã nhận - Thuế TNCN vãng lai 10% (nếu thu nhập > 2tr) = Thực nhận.'
               })}
               style={{
-                background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+                background: '#2563EB',
                 borderRadius: 14,
                 padding: '16px 18px',
                 color: '#fff',
                 cursor: 'pointer',
-                boxShadow: '0 4px 15px rgba(99, 102, 241, 0.25)',
+                boxShadow: 'none',
                 transition: 'transform 0.2s, box-shadow 0.2s',
                 display: 'flex',
                 flexDirection: 'column',
@@ -3276,7 +3255,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <Table size={18} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 800 }}>2. Tạo mẫu bảng lương</div>
+                  <div style={{ fontSize: '0.86rem', fontWeight: 600 }}>2. Tạo mẫu bảng lương</div>
                   <div style={{ fontSize: '0.72rem', opacity: 0.9 }}>Gross ➔ Thuế/BHXH ➔ Net</div>
                 </div>
               </div>
@@ -3290,16 +3269,16 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               onClick={() => setShowPayrollStepModal({
                 step: 3,
                 title: '3. Tổng Hợp Dữ Liệu Tính Lương',
-                gradient: 'linear-gradient(135deg, #F59E0B, #D97706)',
+                gradient: '#D97706',
                 desc: 'Tự động tổng hợp bảng công: Nhận dữ liệu chấm công Quét mặt AI (FaceCheckin) tại 4 cổng sự kiện, đối chiếu số giờ thực tế, kiểm tra xác nhận bất thường từ Trưởng ca và trừ các khoản tiền tạm ứng đã chi ở Chức năng 3.'
               })}
               style={{
-                background: 'linear-gradient(135deg, #F59E0B, #D97706)',
+                background: '#D97706',
                 borderRadius: 14,
                 padding: '16px 18px',
                 color: '#fff',
                 cursor: 'pointer',
-                boxShadow: '0 4px 15px rgba(245, 158, 11, 0.25)',
+                boxShadow: 'none',
                 transition: 'transform 0.2s, box-shadow 0.2s',
                 display: 'flex',
                 flexDirection: 'column',
@@ -3312,7 +3291,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <UserCheck size={18} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 800 }}>3. Tổng hợp dữ liệu tính lương</div>
+                  <div style={{ fontSize: '0.86rem', fontWeight: 600 }}>3. Tổng hợp dữ liệu tính lương</div>
                   <div style={{ fontSize: '0.72rem', opacity: 0.9 }}>Bảng công HR + Quét mặt AI</div>
                 </div>
               </div>
@@ -3325,12 +3304,12 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             <div
               onClick={() => handleSubmitPayrollToManager(selectedPayrollPeriodId)}
               style={{
-                background: 'linear-gradient(135deg, #F43F5E, #E11D48)',
+                background: '#DC2626',
                 borderRadius: 14,
                 padding: '16px 18px',
                 color: '#fff',
                 cursor: 'pointer',
-                boxShadow: '0 4px 15px rgba(244, 63, 94, 0.25)',
+                boxShadow: 'none',
                 transition: 'transform 0.2s, box-shadow 0.2s',
                 display: 'flex',
                 flexDirection: 'column',
@@ -3343,7 +3322,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <Calculator size={18} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 800 }}>4. Lập bảng lương</div>
+                  <div style={{ fontSize: '0.86rem', fontWeight: 600 }}>4. Lập bảng lương</div>
                   <div style={{ fontSize: '0.72rem', opacity: 0.9 }}>Rà soát &amp; Trình Quản lý duyệt</div>
                 </div>
               </div>
@@ -3356,12 +3335,12 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             <div
               onClick={() => handlePaySalary(selectedPayrollPeriodId)}
               style={{
-                background: 'linear-gradient(135deg, #06B6D4, #2563EB)',
+                background: '#2563EB',
                 borderRadius: 14,
                 padding: '16px 18px',
                 color: '#fff',
                 cursor: 'pointer',
-                boxShadow: '0 4px 15px rgba(6, 182, 212, 0.25)',
+                boxShadow: 'none',
                 transition: 'transform 0.2s, box-shadow 0.2s',
                 display: 'flex',
                 flexDirection: 'column',
@@ -3374,7 +3353,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <CreditCard size={18} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 800 }}>5. Chi trả lương</div>
+                  <div style={{ fontSize: '0.86rem', fontWeight: 600 }}>5. Chi trả lương</div>
                   <div style={{ fontSize: '0.72rem', opacity: 0.9 }}>Xuất lệnh chi &amp; Gửi phiếu lương</div>
                 </div>
               </div>
@@ -3387,10 +3366,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           {/* ── BỘ LỌC KỲ LƯƠNG & CHỌN SỰ KIỆN ── */}
           <div className="panel" style={{ padding: '14px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--text-secondary)' }}>Kỳ lương &amp; Sự kiện:</span>
+              <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Kỳ lương &amp; Sự kiện:</span>
               <select
                 className="form-control"
-                style={{ minWidth: 260, height: 38, fontSize: '0.85rem', fontWeight: 700 }}
+                style={{ minWidth: 260, height: 38, fontSize: '0.85rem', fontWeight: 600 }}
                 value={selectedPayrollPeriodId}
                 onChange={e => setSelectedPayrollPeriodId(e.target.value)}
               >
@@ -3405,9 +3384,9 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 background: selectedPayrollPeriodId === 'PAYROLL-2026-11-01' ? 'rgba(245,158,11,0.15)' : 'rgba(16,185,129,0.15)',
                 color: selectedPayrollPeriodId === 'PAYROLL-2026-11-01' ? '#F59E0B' : '#10B981',
                 padding: '6px 12px',
-                fontWeight: 800
+                fontWeight: 600
               }}>
-                {selectedPayrollPeriodId === 'PAYROLL-2026-11-01' ? '⏳ Chờ Quản lý phê duyệt' : '✓ Đã chi trả qua ngân hàng'}
+                {selectedPayrollPeriodId === 'PAYROLL-2026-11-01' ? 'Chờ Quản lý phê duyệt' : '✓ Đã chi trả qua ngân hàng'}
               </span>
             </div>
 
@@ -3415,7 +3394,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               <button
                 className="btn outline"
                 onClick={() => {
-                  alert('📄 Đã xuất bảng lương ra file Excel (Lumina_Payroll_Report_2026.xlsx) thành công!');
+                  alert('Đã xuất bảng lương ra file Excel (Lumina_Payroll_Report_2026.xlsx) thành công!');
                 }}
                 style={{ padding: '7px 14px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6 }}
               >
@@ -3424,7 +3403,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               <button
                 className="btn"
                 onClick={() => handleSubmitPayrollToManager(selectedPayrollPeriodId)}
-                style={{ padding: '7px 16px', fontSize: '0.82rem', background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ padding: '7px 16px', fontSize: '0.82rem', background: '#2563EB', color: '#FFFFFF', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 <Send size={14} /> Trình Quản Lý Phê Duyệt
               </button>
@@ -3438,19 +3417,11 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
 
               {/* THẺ TỔNG HỢP LƯƠNG (KPI CARD) */}
-              <div className="panel" style={{ padding: 22, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 18, background: 'linear-gradient(135deg, rgba(255,255,255,0.03), rgba(2, 132, 199, 0.02))' }}>
+              <div className="panel" style={{ padding: 22, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 18, background: 'var(--raised)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{
-                    width: 56, height: 56, borderRadius: 16,
-                    background: 'rgba(16, 185, 129, 0.15)',
-                    border: '1px solid rgba(16, 185, 129, 0.3)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '1.8rem'
-                  }}>
-                    💰
-                  </div>
+                  <span style={{ display: "none" }} />
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                       Tổng hợp lương
                     </h3>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -3461,10 +3432,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
                 <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap', alignItems: 'center' }}>
                   <div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600, letterSpacing: '0.5px' }}>
                       TỔNG LƯƠNG (GROSS)
                     </div>
-                    <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--daylight)' }}>
+                    <div style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--daylight)' }}>
                       {formatMoney(staffPayrolls.reduce((sum, s) => sum + s.grossSalary, 0))}
                     </div>
                   </div>
@@ -3472,10 +3443,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <div style={{ width: 1, height: 36, background: 'var(--border-subtle)' }} />
 
                   <div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600, letterSpacing: '0.5px' }}>
                       THUẾ TNCN
                     </div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#F59E0B' }}>
+                    <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#F59E0B' }}>
                       {formatMoney(staffPayrolls.reduce((sum, s) => sum + s.taxDeduction, 0))}
                     </div>
                   </div>
@@ -3483,10 +3454,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <div style={{ width: 1, height: 36, background: 'var(--border-subtle)' }} />
 
                   <div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600, letterSpacing: '0.5px' }}>
                       BẢO HIỂM (BHXH)
                     </div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#6366F1' }}>
+                    <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#0284C7' }}>
                       {formatMoney(staffPayrolls.reduce((sum, s) => sum + s.socialInsurance, 0))}
                     </div>
                   </div>
@@ -3494,10 +3465,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <div style={{ width: 1, height: 36, background: 'var(--border-subtle)' }} />
 
                   <div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600, letterSpacing: '0.5px' }}>
                       THỰC CHI (NET)
                     </div>
-                    <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#10B981' }}>
+                    <div style={{ fontSize: '1.35rem', fontWeight: 600, color: '#10B981' }}>
                       {formatMoney(staffPayrolls.reduce((sum, s) => sum + s.netSalary, 0))}
                     </div>
                   </div>
@@ -3510,7 +3481,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 {/* 1. Phân tích mức lương nhân viên (Horizontal Bar Chart) */}
                 <div className="panel" style={{ padding: 20 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                    <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                       Phân tích mức lương nhân viên
                     </h4>
                   </div>
@@ -3522,7 +3493,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     {[
                       { range: 'Trên 30', count: staffPayrolls.filter(s => s.grossSalary >= 30000000).length, percent: 18, color: '#10B981' },
                       { range: 'Từ 20 đến 30', count: staffPayrolls.filter(s => s.grossSalary >= 20000000 && s.grossSalary < 30000000).length, percent: 36, color: 'var(--daylight)' },
-                      { range: 'Từ 10 đến 20', count: staffPayrolls.filter(s => s.grossSalary >= 10000000 && s.grossSalary < 20000000).length, percent: 18, color: '#6366F1' },
+                      { range: 'Từ 10 đến 20', count: staffPayrolls.filter(s => s.grossSalary >= 10000000 && s.grossSalary < 20000000).length, percent: 18, color: '#0284C7' },
                       { range: 'Dưới 10', count: staffPayrolls.filter(s => s.grossSalary < 10000000).length, percent: 55, color: '#F59E0B' }
                     ].map((row, i) => (
                       <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: '0.82rem' }}>
@@ -3536,7 +3507,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                             transition: 'width 0.4s ease'
                           }} />
                         </div>
-                        <div style={{ width: 85, textAlign: 'right', fontWeight: 800, color: row.color }}>
+                        <div style={{ width: 85, textAlign: 'right', fontWeight: 600, color: row.color }}>
                           {row.count} nhân viên
                         </div>
                       </div>
@@ -3547,7 +3518,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 {/* 2. Cơ cấu thu nhập (Donut Chart SVG) */}
                 <div className="panel" style={{ padding: 20 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                    <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                       Cơ cấu thu nhập
                     </h4>
                   </div>
@@ -3567,10 +3538,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                         <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#F59E0B" strokeWidth="6"
                           strokeDasharray="28.6 71.4" strokeDashoffset="-29.6" />
                         {/* Thưởng kicker: 14.3% */}
-                        <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#8B5CF6" strokeWidth="6"
+                        <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#64748B" strokeWidth="6"
                           strokeDasharray="14.3 85.7" strokeDashoffset="-58.2" />
                         {/* Thưởng NVXS: 1.8% */}
-                        <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#EC4899" strokeWidth="6"
+                        <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#D97706" strokeWidth="6"
                           strokeDasharray="1.8 98.2" strokeDashoffset="-72.5" />
                         {/* Hiếu hỷ / ăn ca: 0.7% */}
                         <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="var(--daylight)" strokeWidth="6"
@@ -3578,7 +3549,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                       </svg>
                       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Cơ cấu</span>
-                        <span style={{ fontSize: '0.92rem', fontWeight: 900, color: '#10B981' }}>100%</span>
+                        <span style={{ fontSize: '0.92rem', fontWeight: 600, color: '#10B981' }}>100%</span>
                       </div>
                     </div>
 
@@ -3593,15 +3564,15 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                         <span>Thù lao ca/show: <strong>28.6%</strong></span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <span style={{ width: 10, height: 10, borderRadius: 3, background: '#8B5CF6' }} />
+                        <span style={{ width: 10, height: 10, borderRadius: 3, background: '#64748B' }} />
                         <span>Thưởng KPI: <strong>14.3%</strong></span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <span style={{ width: 10, height: 10, borderRadius: 3, background: '#EC4899' }} />
+                        <span style={{ width: 10, height: 10, borderRadius: 3, background: '#D97706' }} />
                         <span>Thưởng NVXS: <strong>1.8%</strong></span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <span style={{ width: 10, height: 10, borderRadius: 3, background: '#00F0FF' }} />
+                        <span style={{ width: 10, height: 10, borderRadius: 3, background: '#5EA3E0' }} />
                         <span>Phụ cấp ăn ca: <strong>0.7%</strong></span>
                       </div>
                     </div>
@@ -3615,10 +3586,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 {/* 3. Thu nhập bình quân theo thời gian (Line Chart sóng lượn T1 - T6) */}
                 <div className="panel" style={{ padding: 20 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                    <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                       Thu nhập bình quân theo thời gian
                     </h4>
-                    <span style={{ fontSize: '0.75rem', color: '#10B981', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.75rem', color: '#10B981', fontWeight: 600 }}>
                       Tháng 11: 17.500.000 ₫
                     </span>
                   </div>
@@ -3666,7 +3637,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 {/* 4. Thu nhập bình quân theo đơn vị / phòng ban (Bar Chart) */}
                 <div className="panel" style={{ padding: 20 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                    <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                       Thu nhập bình quân theo đơn vị
                     </h4>
                   </div>
@@ -3678,12 +3649,12 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     {[
                       { unit: 'QL Dự án', val: '27.5tr', height: 95, color: '#10B981' },
                       { unit: 'Kỹ thuật AV', val: '24.9tr', height: 86, color: 'var(--daylight)' },
-                      { unit: 'An ninh Barricade', val: '14.2tr', height: 55, color: '#6366F1' },
+                      { unit: 'An ninh Barricade', val: '14.2tr', height: 55, color: '#0284C7' },
                       { unit: 'Lễ tân Ushers', val: '12.8tr', height: 48, color: '#F59E0B' },
-                      { unit: 'Hậu cần F&B', val: '11.5tr', height: 42, color: '#EC4899' }
+                      { unit: 'Hậu cần F&B', val: '11.5tr', height: 42, color: '#D97706' }
                     ].map((col, idx) => (
                       <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, gap: 6 }}>
-                        <span style={{ fontSize: '0.68rem', fontWeight: 800, color: col.color }}>{col.val}</span>
+                        <span style={{ fontSize: '0.68rem', fontWeight: 600, color: col.color }}>{col.val}</span>
                         <div style={{
                           width: 24,
                           height: col.height,
@@ -3707,17 +3678,17 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               {/* 1. THẺ PHẢN HỒI PHIẾU LƯƠNG */}
               <div className="panel" style={{ padding: 18 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                  <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
                     <MessageSquare size={16} color="var(--daylight)" /> Phản hồi phiếu lương
                   </h4>
-                  <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 800, fontSize: '0.72rem' }}>
+                  <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 600, fontSize: '0.72rem' }}>
                     2 Kỳ lương
                   </span>
                 </div>
 
                 {/* Bảng lương tháng 11 */}
                 <div style={{ padding: 12, background: 'rgba(255,255,255,0.03)', borderRadius: 10, marginBottom: 12, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 800, fontSize: '0.85rem', color: 'var(--text-primary)' }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-primary)' }}>
                     Bảng lương Tháng 11 - 2026
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '2px 0 8px' }}>
@@ -3730,7 +3701,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                       <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" alt="avatar" style={{ width: 26, height: 26, borderRadius: '50%', border: '2px solid var(--surface-card)', marginLeft: -4 }} />
                       <img src="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=100" alt="avatar" style={{ width: 26, height: 26, borderRadius: '50%', border: '2px solid var(--surface-card)', marginLeft: -8 }} />
                       <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" alt="avatar" style={{ width: 26, height: 26, borderRadius: '50%', border: '2px solid var(--surface-card)', marginLeft: -8 }} />
-                      <span style={{ fontSize: '0.72rem', background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: 10, marginLeft: -6, border: '1px solid var(--border-subtle)', fontWeight: 700 }}>+3</span>
+                      <span style={{ fontSize: '0.72rem', background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: 10, marginLeft: -6, border: '1px solid var(--border-subtle)', fontWeight: 600 }}>+3</span>
                     </div>
 
                     <button
@@ -3751,7 +3722,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
                 {/* Bảng lương tháng 10 */}
                 <div style={{ padding: 12, background: 'rgba(255,255,255,0.03)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 800, fontSize: '0.85rem', color: 'var(--text-primary)' }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-primary)' }}>
                     Bảng lương Tháng 10 - 2026
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '2px 0 8px' }}>
@@ -3762,7 +3733,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100" alt="avatar" style={{ width: 26, height: 26, borderRadius: '50%', border: '2px solid var(--surface-card)', marginLeft: -4 }} />
                       <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100" alt="avatar" style={{ width: 26, height: 26, borderRadius: '50%', border: '2px solid var(--surface-card)', marginLeft: -8 }} />
-                      <span style={{ fontSize: '0.72rem', background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: 10, marginLeft: -6, border: '1px solid var(--border-subtle)', fontWeight: 700 }}>+1</span>
+                      <span style={{ fontSize: '0.72rem', background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: 10, marginLeft: -6, border: '1px solid var(--border-subtle)', fontWeight: 600 }}>+1</span>
                     </div>
 
                     <button
@@ -3783,22 +3754,22 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
               {/* 2. THẺ LỜI NHẮC NGHIỆP VỤ */}
               <div className="panel" style={{ padding: 18 }}>
-                <h4 style={{ margin: '0 0 14px', fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h4 style={{ margin: '0 0 14px', fontSize: '0.96rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Bell size={16} color="#F59E0B" /> Lời nhắc kế toán lương
                 </h4>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   {/* Nhắc 1: Chưa gửi phiếu lương */}
                   <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                    <span style={{ fontSize: '1.2rem' }}>✉️</span>
+                    <span style={{ display: "none" }} />
                     <div>
-                      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#F59E0B' }}>CHƯA GỬI PHIẾU LƯƠNG</div>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#F59E0B' }}>Chưa gửi phiếu lương</div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                         Kỳ lương Tháng 11 - Sự kiện Siêu Nhạc Hội KOSMIK (48 nhân sự)
                       </div>
                       <button
                         className="btn"
-                        onClick={() => alert('✉️ Đã gửi Phiếu lương điện tử đến 48 nhân viên thành công qua Email và Ứng dụng di động!')}
+                        onClick={() => alert('Đã gửi Phiếu lương điện tử đến 48 nhân viên thành công qua Email và Ứng dụng di động!')}
                         style={{ marginTop: 6, padding: '3px 10px', fontSize: '0.72rem', background: 'rgba(245,158,11,0.2)', color: '#F59E0B', border: '1px solid #F59E0B' }}
                       >
                         Gửi Phiếu Lương Ngay
@@ -3810,9 +3781,9 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
                   {/* Nhắc 2: Nhân viên chưa tham gia BHXH / Chưa MST */}
                   <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                    <span style={{ fontSize: '1.2rem' }}>🛡️</span>
+                    <span style={{ display: "none" }} />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#6366F1' }}>NHÂN VIÊN CHƯA ĐĂNG KÝ MST / BHXH</div>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0284C7' }}>Nhân viên chưa đăng ký MST / BHXH</div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.74rem' }}>
                           <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100" alt="avatar" style={{ width: 22, height: 22, borderRadius: '50%' }} />
@@ -3836,9 +3807,9 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
                   {/* Nhắc 3: Mức đóng BH ngoài quy định */}
                   <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                    <span style={{ fontSize: '1.2rem' }}>⚠️</span>
+                    <span style={{ display: "none" }} />
                     <div>
-                      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#10B981' }}>LƯƠNG ĐÓNG BH ĐÃ ĐẠT CHUẨN</div>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#10B981' }}>Lương đóng bh đã đạt chuẩn</div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                         Đã áp dụng mức lương cơ sở mới nhất năm 2026, tự động chặn trần 20 lần mức lương tối thiểu vùng.
                       </div>
@@ -3853,8 +3824,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           <div className="placard" style={{ padding: 22 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 10 }}>
-                  👤 Bảng Lương Chi Tiết Từng Nhân Viên (Chính Thức &amp; Thời Vụ Hiện Trường)
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 10 }}>Bảng Lương Chi Tiết Từng Nhân Viên (Chính Thức &amp; Thời Vụ Hiện Trường)
                 </h3>
                 <p style={{ margin: '3px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                   Minh bạch từng thành phần thu nhập, số ca/giờ đối soát FaceID, khấu trừ tạm ứng/thuế và thực lĩnh Net.
@@ -3916,7 +3886,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     <th style={{ padding: '12px 10px', textAlign: 'right' }}>Thưởng KPI</th>
                     <th style={{ padding: '12px 10px', textAlign: 'right' }}>Tổng Thu Nhập (Gross)</th>
                     <th style={{ padding: '12px 10px', textAlign: 'right' }}>Giảm Trừ</th>
-                    <th style={{ padding: '12px 10px', textAlign: 'right', color: '#10B981', fontWeight: 900 }}>THỰC LĨNH (NET)</th>
+                    <th style={{ padding: '12px 10px', textAlign: 'right', color: '#10B981', fontWeight: 600 }}>Thực lĩnh (Net)</th>
                     <th style={{ padding: '12px 10px', textAlign: 'center' }}>Chấm Công AI</th>
                     <th style={{ padding: '12px 10px', textAlign: 'center' }}>Trạng Thái</th>
                     <th style={{ padding: '12px 10px', textAlign: 'right' }}>Thao Tác</th>
@@ -3944,15 +3914,15 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                               <img src={s.avatar} alt={s.staffName} style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid var(--border-subtle)' }} />
                               <div>
-                                <div style={{ fontWeight: 800, color: 'var(--text-primary)' }}>{s.staffName}</div>
-                                <div style={{ fontSize: '0.72rem', color: 'var(--spotlight)', fontWeight: 700 }}>{s.staffCode}</div>
+                                <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{s.staffName}</div>
+                                <div style={{ fontSize: '0.72rem', color: 'var(--spotlight)', fontWeight: 600 }}>{s.staffCode}</div>
                               </div>
                             </div>
                           </td>
 
                           {/* 2. Vị trí & Phòng ban */}
                           <td style={{ padding: '10px 10px' }}>
-                            <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{s.roleTitle}</div>
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{s.roleTitle}</div>
                             <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>{s.department}</div>
                           </td>
 
@@ -3962,10 +3932,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                               padding: '3px 8px',
                               borderRadius: 6,
                               fontSize: '0.72rem',
-                              fontWeight: 800,
-                              background: s.contractType === 'CHÍNH THỨC' ? 'rgba(99, 102, 241, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                              fontWeight: 600,
+                              background: s.contractType === 'CHÍNH THỨC' ? 'rgba(2, 132, 199, 0.15)' : 'rgba(245, 158, 11, 0.15)',
                               color: s.contractType === 'CHÍNH THỨC' ? '#818CF8' : '#F59E0B',
-                              border: `1px solid ${s.contractType === 'CHÍNH THỨC' ? 'rgba(99, 102, 241, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`
+                              border: `1px solid ${s.contractType === 'CHÍNH THỨC' ? 'rgba(2, 132, 199, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`
                             }}>
                               {s.contractType}
                             </span>
@@ -3998,12 +3968,12 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                           </td>
 
                           {/* 7. Thưởng KPI */}
-                          <td style={{ padding: '10px 10px', textAlign: 'right', color: s.kpiBonus > 0 ? '#10B981' : 'var(--text-muted)', fontWeight: 700 }}>
+                          <td style={{ padding: '10px 10px', textAlign: 'right', color: s.kpiBonus > 0 ? '#10B981' : 'var(--text-muted)', fontWeight: 600 }}>
                             {s.kpiBonus > 0 ? `+${formatMoney(s.kpiBonus)}` : '0 ₫'}
                           </td>
 
                           {/* 8. Tổng thu nhập (Gross) */}
-                          <td style={{ padding: '10px 10px', textAlign: 'right', fontWeight: 800 }}>
+                          <td style={{ padding: '10px 10px', textAlign: 'right', fontWeight: 600 }}>
                             {formatMoney(s.grossSalary)}
                           </td>
 
@@ -4022,13 +3992,13 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                           </td>
 
                           {/* 10. THỰC LĨNH (NET) */}
-                          <td style={{ padding: '10px 10px', textAlign: 'right', fontWeight: 900, color: '#10B981', fontSize: '0.94rem' }}>
+                          <td style={{ padding: '10px 10px', textAlign: 'right', fontWeight: 600, color: '#10B981', fontSize: '0.94rem' }}>
                             {formatMoney(s.netSalary)}
                           </td>
 
                           {/* 11. Chấm công AI FaceID */}
                           <td style={{ padding: '10px 10px', textAlign: 'center' }}>
-                            <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 6, background: 'rgba(16,185,129,0.12)', color: '#10B981', fontWeight: 700, border: '1px solid rgba(16,185,129,0.25)' }}>
+                            <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 6, background: 'rgba(16,185,129,0.12)', color: '#10B981', fontWeight: 600, border: '1px solid rgba(16,185,129,0.25)' }}>
                               ✓ FaceID 100%
                             </span>
                           </td>
@@ -4036,7 +4006,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                           {/* 12. Trạng thái */}
                           <td style={{ padding: '10px 10px', textAlign: 'center' }}>
                             <span className={`badge ${s.status === 'PAID' ? 'success' : 'warning'}`}>
-                              {s.status === 'PAID' ? '✓ Đã Chi' : '⏳ Chờ Chi'}
+                              {s.status === 'PAID' ? '✓ Đã Chi' : 'Chờ Chi'}
                             </span>
                           </td>
 
@@ -4056,9 +4026,9 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                                   className="btn"
                                   onClick={() => {
                                     setStaffPayrolls(staffPayrolls.map(item => item.id === s.id ? { ...item, status: 'PAID' } : item));
-                                    alert(`✅ Đã chi trả thành công lương ròng ${formatMoney(s.netSalary)} cho nhân sự ${s.staffName}! Lệnh chuyển khoản ngân hàng đã được thực thi.`);
+                                    alert(`Đã chi trả thành công lương ròng ${formatMoney(s.netSalary)} cho nhân sự ${s.staffName}! Lệnh chuyển khoản ngân hàng đã được thực thi.`);
                                   }}
-                                  style={{ padding: '4px 8px', fontSize: '0.74rem', background: '#10B981', color: '#000', fontWeight: 800 }}
+                                  style={{ padding: '4px 8px', fontSize: '0.74rem', background: '#10B981', color: '#000', fontWeight: 600 }}
                                 >
                                   Chi
                                 </button>
@@ -4084,10 +4054,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               <div className="placard" style={{ width: '100%', maxWidth: 560, padding: 26, borderRadius: 18, border: '2px solid var(--spotlight)', maxHeight: '90vh', overflowY: 'auto' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 14, marginBottom: 16 }}>
                   <div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--spotlight)', fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--spotlight)', fontWeight: 600, letterSpacing: '0.01em', textTransform: 'none' }}>
                       LUMINA EVENT MANAGEMENT SYSTEM
                     </div>
-                    <h3 style={{ margin: '4px 0 0', fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <h3 style={{ margin: '4px 0 0', fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Receipt size={22} color="var(--spotlight)" /> Phiếu Lương Cá Nhân Điện Tử
                     </h3>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
@@ -4101,11 +4071,11 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: 14, background: 'rgba(255,255,255,0.04)', borderRadius: 12, marginBottom: 16, fontSize: '0.84rem' }}>
                   <div>
                     <span style={{ color: 'var(--text-muted)' }}>Họ và tên:</span>
-                    <div style={{ fontWeight: 800, fontSize: '0.98rem', color: 'var(--text-primary)' }}>{selectedPayslip.staffName}</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.98rem', color: 'var(--text-primary)' }}>{selectedPayslip.staffName}</div>
                   </div>
                   <div>
                     <span style={{ color: 'var(--text-muted)' }}>Mã nhân viên:</span>
-                    <div style={{ fontWeight: 800, color: 'var(--spotlight)' }}>{selectedPayslip.staffCode}</div>
+                    <div style={{ fontWeight: 600, color: 'var(--spotlight)' }}>{selectedPayslip.staffCode}</div>
                   </div>
                   <div>
                     <span style={{ color: 'var(--text-muted)' }}>Vị trí &amp; Phòng ban:</span>
@@ -4119,7 +4089,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
                 {/* CHI TIẾT THU NHẬP (A) */}
                 <div style={{ marginBottom: 14 }}>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#10B981', textTransform: 'uppercase', marginBottom: 6 }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#10B981', textTransform: 'none', marginBottom: 6 }}>
                     A. Các Khoản Thu Nhập (Gross Income)
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.84rem', padding: '10px 14px', background: 'rgba(16,185,129,0.05)', borderRadius: 8 }}>
@@ -4141,7 +4111,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                         <strong style={{ color: '#10B981' }}>+{formatMoney(selectedPayslip.kpiBonus)}</strong>
                       </div>
                     )}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: 6, fontWeight: 800 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: 6, fontWeight: 600 }}>
                       <span>Tổng Thu Nhập Trước Thuế (Gross):</span>
                       <span style={{ color: 'var(--daylight)' }}>{formatMoney(selectedPayslip.grossSalary)}</span>
                     </div>
@@ -4150,7 +4120,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
                 {/* CHI TIẾT GIẢM TRỪ (B) */}
                 <div style={{ marginBottom: 16 }}>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#EF4444', textTransform: 'uppercase', marginBottom: 6 }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#EF4444', textTransform: 'none', marginBottom: 6 }}>
                     B. Các Khoản Giảm Trừ &amp; Khấu Trừ (Deductions)
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.84rem', padding: '10px 14px', background: 'rgba(239,68,68,0.05)', borderRadius: 8 }}>
@@ -4172,7 +4142,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                         <strong style={{ color: '#EF4444' }}>-{formatMoney(selectedPayslip.taxDeduction)}</strong>
                       </div>
                     )}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: 6, fontWeight: 800 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: 6, fontWeight: 600 }}>
                       <span>Tổng Khấu Trừ:</span>
                       <span style={{ color: '#EF4444' }}>
                         -{formatMoney((selectedPayslip.advanceDeduction || 0) + (selectedPayslip.socialInsurance || 0) + (selectedPayslip.taxDeduction || 0))}
@@ -4185,7 +4155,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 <div style={{
                   padding: 16,
                   borderRadius: 12,
-                  background: 'linear-gradient(135deg, rgba(16,185,129,0.18), rgba(2, 132, 199, 0.1))',
+                  background: 'var(--raised)',
                   border: '1.5px solid #10B981',
                   marginBottom: 16,
                   display: 'flex',
@@ -4193,14 +4163,14 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   alignItems: 'center'
                 }}>
                   <div>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#10B981', textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#10B981', textTransform: 'none' }}>
                       C. Thực Lĩnh Chuyển Khoản (Net Salary)
                     </div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                       Phương thức: {selectedPayslip.paymentMethod}
                     </div>
                   </div>
-                  <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#10B981' }}>
+                  <div style={{ fontSize: '1.45rem', fontWeight: 600, color: '#10B981' }}>
                     {formatMoney(selectedPayslip.netSalary)}
                   </div>
                 </div>
@@ -4218,7 +4188,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     onClick={() => {
                       window.print();
                     }}
-                    style={{ padding: '8px 18px', background: 'var(--spotlight)', color: '#000', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                    style={{ padding: '8px 18px', background: 'var(--spotlight)', color: '#000', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
                   >
                     <Printer size={15} /> In Phiếu Lương
                   </button>
@@ -4240,7 +4210,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             }}>
               <div className="placard" style={{ width: '100%', maxWidth: 640, padding: 24, borderRadius: 18, border: '2px solid #10B981', maxHeight: '90vh', overflowY: 'auto' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 12, marginBottom: 16 }}>
-                  <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: '#10B981', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: '#10B981', display: 'flex', alignItems: 'center', gap: 8 }}>
                     <HelpCircle size={20} /> Quy Trình Chuẩn Kế Toán Tiền Lương (Lumina EMS)
                   </h3>
                   <button className="btn outline" style={{ padding: '3px 8px' }} onClick={() => setShowPayrollGuideModal(false)}>✕</button>
@@ -4252,8 +4222,8 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     <p style={{ margin: '4px 0 0' }}>Xác định rõ ràng cơ cấu lương cố định theo hợp đồng lao động và đơn giá thù lao theo ca trực (4h/ca hoặc 8h/ca) của đội ngũ sự kiện tại hiện trường.</p>
                   </div>
 
-                  <div style={{ padding: 12, borderRadius: 10, background: 'rgba(99,102,241,0.08)', borderLeft: '4px solid #6366F1' }}>
-                    <strong style={{ color: '#6366F1' }}>2. Tạo mẫu bảng lương &amp; Công thức khấu trừ:</strong>
+                  <div style={{ padding: 12, borderRadius: 10, background: 'rgba(2, 132, 199,0.08)', borderLeft: '4px solid #0284C7' }}>
+                    <strong style={{ color: '#0284C7' }}>2. Tạo mẫu bảng lương &amp; Công thức khấu trừ:</strong>
                     <p style={{ margin: '4px 0 0' }}>Phân biệt công thức tính của Nhân viên chính thức (đóng 10.5% BHXH, giảm trừ gia cảnh 11tr/tháng) và Nhân sự thời vụ (khấu trừ 10% thuế TNCN vãng lai cho khoản chi từ 2 triệu đồng trở lên nếu không làm cam kết mẫu 08).</p>
                   </div>
 
@@ -4290,7 +4260,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             }}>
               <div className="placard" style={{ width: '100%', maxWidth: 520, padding: 24, borderRadius: 18, border: '2px solid var(--spotlight)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 12, marginBottom: 14 }}>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-primary)' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                     {showPayrollStepModal.title}
                   </h3>
                   <button className="btn outline" style={{ padding: '2px 8px' }} onClick={() => setShowPayrollStepModal(null)}>✕</button>
@@ -4299,7 +4269,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   {showPayrollStepModal.desc}
                 </p>
                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                  <button className="btn" onClick={() => setShowPayrollStepModal(null)} style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 800 }}>
+                  <button className="btn" onClick={() => setShowPayrollStepModal(null)} style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 600 }}>
                     Xác nhận
                   </button>
                 </div>
@@ -4317,7 +4287,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             }}>
               <div className="placard" style={{ width: '100%', maxWidth: 560, padding: 24, borderRadius: 18, border: '2px solid var(--daylight)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 12, marginBottom: 16 }}>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: 'var(--daylight)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--daylight)', display: 'flex', alignItems: 'center', gap: 8 }}>
                     <MessageSquare size={18} /> Phản Hồi Khiếu Nại: {showFeedbackModal.periodName}
                   </h3>
                   <button className="btn outline" style={{ padding: '2px 8px' }} onClick={() => setShowFeedbackModal(null)}>✕</button>
@@ -4331,7 +4301,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                           <strong>{fb.name}</strong> <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>({fb.role})</span>
                         </div>
                         <span className={`badge ${fb.status === 'RESOLVED' ? 'success' : 'warning'}`}>
-                          {fb.status === 'RESOLVED' ? '✓ Đã Giải Quyết' : '⏳ Chờ Xử Lý'}
+                          {fb.status === 'RESOLVED' ? '✓ Đã Giải Quyết' : 'Chờ Xử Lý'}
                         </span>
                       </div>
                       <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
@@ -4361,7 +4331,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
         const handleConfirmEventSettlement = () => {
           if (!currentEvent.siteAuditPassed) {
             return alert(
-              `🚫 QUY TẮC CHẶN QUYẾT TOÁN (NGHIỆP VỤ NT-20 & KT-15):\n\n` +
+              `QUY TẮC CHẶN QUYẾT TOÁN (NGHIỆP VỤ NT-20 & KT-15):\n\n` +
               `Sự kiện "${currentEvent.title}" (${currentEvent.code}) CHƯA ĐƯỢC NGHIỆM THU MẶT BẰNG & BÀN GIAO HIỆN TRƯỜNG!\n\n` +
               `• Trạng thái hiện tại: ${currentEvent.statusLabel}\n` +
               `• Điều kiện bắt buộc: Nhân viên Tổ chức hiện trường và Đơn vị quản lý địa điểm phải ký biên bản nghiệm thu hoàn trả mặt bằng (NT-20) mới đủ điều kiện chốt sổ quyết toán.`
@@ -4370,7 +4340,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
           if (currentEvent.pendingAdvancesCount > 0) {
             return alert(
-              `🚫 QUY TẮC CHẶN QUYẾT TOÁN (NGHIỆP VỤ KT-14 & KT-15):\n\n` +
+              `QUY TẮC CHẶN QUYẾT TOÁN (NGHIỆP VỤ KT-14 & KT-15):\n\n` +
               `Sự kiện "${currentEvent.title}" hiện còn ${currentEvent.pendingAdvancesCount} khoản tạm ứng hiện trường CHƯA ĐƯỢC HOÀN ỨNG!\n\n` +
               `• Toàn bộ chi phí tạm ứng khẩn cấp phát sinh phải được hoàn ứng hoặc nộp đủ hóa đơn/chứng từ hợp lệ trước khi chốt P&L.`
             );
@@ -4407,7 +4377,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           }
 
           alert(
-            `✅ ĐÃ HOÀN TẤT CHỐT SỔ QUYẾT TOÁN P&L THÀNH CÔNG!\n\n` +
+            `ĐÃ HOÀN TẤT CHỐT SỔ QUYẾT TOÁN P&L THÀNH CÔNG!\n\n` +
             `• Sự kiện: ${currentEvent.title} (#${currentEvent.code})\n` +
             `• Doanh thu ghi nhận: ${formatMoney(currentEvent.revenue?.total)}\n` +
             `• Chi phí quyết toán: ${formatMoney(currentEvent.costs?.total)}\n` +
@@ -4420,7 +4390,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             {/* Banner quy tắc luồng kế toán */}
             <div style={{ padding: '14px 20px', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 12, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, color: '#10B981', fontWeight: 800 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, color: '#10B981', fontWeight: 600 }}>
                 <TrendingUp size={18} /> QUY TẮC LUỒNG LIÊN KẾT ĐỐI SOÁT P&amp;L (KT-15):
               </div>
               Kế toán tự động tổng hợp số liệu thực tế từ <strong>Chức năng 2</strong> (Hợp đồng &amp; Tiền cọc), <strong>Chức năng 3</strong> (Chi phí NCC &amp; Hoàn ứng KT-14), <strong>Chức năng 4</strong> (Doanh thu bán vé), <strong>Chức năng 5</strong> (Thù lao &amp; Lương nhân sự) và so sánh đối chiếu với Dự toán WBS ban đầu.
@@ -4431,10 +4401,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 18 }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 900 }}>
+                    <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
                       <CalendarRange size={20} /> Hồ Sơ Quyết Toán Sự Kiện Cụ Thể (P&amp;L)
                     </h3>
-                    <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontSize: '0.72rem', fontWeight: 800 }}>
+                    <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontSize: '0.72rem', fontWeight: 600 }}>
                       Nghiệp Vụ KT-15
                     </span>
                   </div>
@@ -4444,7 +4414,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-headline)', whiteSpace: 'nowrap' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-headline)', whiteSpace: 'nowrap' }}>
                     Chọn sự kiện:
                   </label>
                   <select
@@ -4456,21 +4426,21 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                       background: 'var(--raised)',
                       color: 'var(--text-headline)',
                       border: '1px solid var(--border-subtle)',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       fontSize: '0.88rem',
                       minWidth: 320
                     }}
                   >
                     {settlementEventsList.map(evItem => (
                       <option key={evItem.id} value={evItem.id}>
-                        {evItem.title} ({evItem.code}) — {evItem.siteAuditPassed ? '✓ Đủ ĐK Nghiệm Thu' : '⚠️ Chưa Nghiệm Thu'}
+                        {evItem.title} ({evItem.code}) — {evItem.siteAuditPassed ? '✓ Đủ ĐK Nghiệm Thu' : 'Chưa Nghiệm Thu'}
                       </option>
                     ))}
                   </select>
 
                   <button 
                     className="btn" 
-                    style={{ background: 'linear-gradient(135deg, #059669, #047857)', color: '#FFFFFF', fontWeight: 800, whiteSpace: 'nowrap' }} 
+                    style={{ background: '#059669', color: '#FFFFFF', fontWeight: 600, whiteSpace: 'nowrap' }} 
                     onClick={() => handlePrintPlSettlement(currentEvent)}
                   >
                     <Printer size={16} /> Xuất Báo Cáo P&amp;L (PDF)
@@ -4481,14 +4451,14 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               {/* THÔNG TIN HỒ SƠ SỰ KIỆN ĐANG CHỌN */}
               <div style={{ 
                 padding: '16px 20px', 
-                background: 'linear-gradient(135deg, rgba(255,255,255,0.03), rgba(2, 132, 199, 0.04))', 
+                background: 'var(--raised)', 
                 borderRadius: 12, 
                 border: '1px solid var(--border-subtle)',
                 marginBottom: 20 
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                   <div>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--text-headline)', marginBottom: 4 }}>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 4 }}>
                       {currentEvent.title}
                     </div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', gap: 14, flexWrap: 'wrap' }}>
@@ -4506,23 +4476,23 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <span 
                       className={`badge ${currentEvent.siteAuditPassed ? 'success' : 'danger'}`}
-                      style={{ fontSize: '0.76rem', padding: '6px 12px', fontWeight: 800 }}
+                      style={{ fontSize: '0.76rem', padding: '6px 12px', fontWeight: 600 }}
                     >
-                      {currentEvent.siteAuditPassed ? '✓ Nghiệm Thu Mặt Bằng (NT-20) Đạt' : '⚠️ Chưa Nghiệm Thu Mặt Bằng (NT-20)'}
+                      {currentEvent.siteAuditPassed ? '✓ Nghiệm Thu Mặt Bằng (NT-20) Đạt' : 'Chưa Nghiệm Thu Mặt Bằng (NT-20)'}
                     </span>
 
                     <span 
                       className={`badge ${currentEvent.pendingAdvancesCount === 0 ? 'success' : 'warning'}`}
-                      style={{ fontSize: '0.76rem', padding: '6px 12px', fontWeight: 800 }}
+                      style={{ fontSize: '0.76rem', padding: '6px 12px', fontWeight: 600 }}
                     >
-                      {currentEvent.pendingAdvancesCount === 0 ? '✓ Đã Hoàn Ứng Hiện Trường 100%' : `⚠️ Còn ${currentEvent.pendingAdvancesCount} Tạm Ứng Chưa Hoàn (KT-14)`}
+                      {currentEvent.pendingAdvancesCount === 0 ? '✓ Đã Hoàn Ứng Hiện Trường 100%' : `Còn ${currentEvent.pendingAdvancesCount} Tạm Ứng Chưa Hoàn (KT-14)`}
                     </span>
 
                     <span 
                       className={`badge ${isSettled ? 'success' : 'outline'}`}
-                      style={{ fontSize: '0.76rem', padding: '6px 12px', fontWeight: 800 }}
+                      style={{ fontSize: '0.76rem', padding: '6px 12px', fontWeight: 600 }}
                     >
-                      {isSettled ? '🎉 ĐÃ HOÀN TẤT QUYẾT TOÁN' : '⏳ Chờ Chốt Sổ P&L'}
+                      {isSettled ? 'ĐÃ HOÀN TẤT QUYẾT TOÁN' : 'Chờ Chốt Sổ P&L'}
                     </span>
                   </div>
                 </div>
@@ -4531,10 +4501,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               {/* 3 THẺ CHỈ SỐ P&L CỦA SỰ KIỆN ĐANG CHỌN */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, marginBottom: 22 }}>
                 <div style={{ background: 'var(--canvas)', padding: 18, borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>
                     Tổng Doanh Thu Thực Tế (A)
                   </div>
-                  <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#10B981', marginTop: 4 }}>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#10B981', marginTop: 4 }}>
                     {formatMoney(currentEvent.revenue?.total)}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 6 }}>
@@ -4544,10 +4514,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 </div>
 
                 <div style={{ background: 'var(--canvas)', padding: 18, borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>
                     Tổng Chi Phí Vận Hành (B)
                   </div>
-                  <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#EF4444', marginTop: 4 }}>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#EF4444', marginTop: 4 }}>
                     {formatMoney(currentEvent.costs?.total)}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 6 }}>
@@ -4556,23 +4526,23 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   </div>
                 </div>
 
-                <div style={{ background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(16, 185, 129, 0.08))', padding: 18, borderRadius: 12, border: '1px solid rgba(2, 132, 199, 0.3)' }}>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--spotlight)', textTransform: 'uppercase', fontWeight: 800 }}>
+                <div style={{ background: 'var(--raised)', padding: 18, borderRadius: 12, border: '1px solid rgba(2, 132, 199, 0.3)' }}>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--spotlight)', textTransform: 'none', fontWeight: 600 }}>
                     Lợi Nhuận Ròng P&amp;L (A - B)
                   </div>
-                  <div style={{ fontSize: '1.6rem', fontWeight: 900, color: 'var(--spotlight)', marginTop: 4 }}>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--spotlight)', marginTop: 4 }}>
                     {formatMoney(netProfit)}
                     <span style={{ fontSize: '1rem', marginLeft: 8, color: '#10B981' }}>({margin}%)</span>
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: profitVariance >= 0 ? '#10B981' : '#EF4444', marginTop: 6, fontWeight: 700 }}>
-                    {profitVariance >= 0 ? `✓ Vượt dự toán: +${formatMoney(profitVariance)}` : `⚠️ Thấp hơn dự toán: -${formatMoney(Math.abs(profitVariance))}`}
+                  <div style={{ fontSize: '0.78rem', color: profitVariance >= 0 ? '#10B981' : '#EF4444', marginTop: 6, fontWeight: 600 }}>
+                    {profitVariance >= 0 ? `✓ Vượt dự toán: +${formatMoney(profitVariance)}` : `Thấp hơn dự toán: -${formatMoney(Math.abs(profitVariance))}`}
                   </div>
                 </div>
               </div>
 
               {/* BẢNG BÓC TÁCH CHI TIẾT DOANH THU & CHI PHÍ THỰC TẾ SO VỚI DỰ TOÁN WBS */}
               <div style={{ marginBottom: 20 }}>
-                <h4 style={{ margin: '0 0 12px', fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h4 style={{ margin: '0 0 12px', fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Table size={18} color="var(--spotlight)" /> Bảng Đối Chiếu Dự Toán WBS vs Số Liệu Thực Tế (#{currentEvent.code})
                 </h4>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.86rem' }}>
@@ -4586,8 +4556,8 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                   </thead>
                   <tbody>
                     {/* HÀNG DOANH THU */}
-                    <tr style={{ background: 'rgba(16, 185, 129, 0.05)', fontWeight: 800 }}>
-                      <td style={{ padding: '10px 14px', color: '#10B981' }}>A. TỔNG DOANH THU SỰ KIỆN</td>
+                    <tr style={{ background: 'rgba(16, 185, 129, 0.05)', fontWeight: 600 }}>
+                      <td style={{ padding: '10px 14px', color: '#10B981' }}>A. tổng doanh thu sự kiện</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right' }}>{formatMoney(currentEvent.budgetPlan?.revenue)}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right', color: '#10B981' }}>{formatMoney(currentEvent.revenue?.total)}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right', color: (currentEvent.revenue?.total || 0) >= (currentEvent.budgetPlan?.revenue || 0) ? '#10B981' : '#EF4444' }}>
@@ -4608,8 +4578,8 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     </tr>
 
                     {/* HÀNG CHI PHÍ */}
-                    <tr style={{ background: 'rgba(239, 68, 68, 0.05)', fontWeight: 800 }}>
-                      <td style={{ padding: '10px 14px', color: '#EF4444' }}>B. TỔNG CHI PHÍ VẬN HÀNH (COGS)</td>
+                    <tr style={{ background: 'rgba(239, 68, 68, 0.05)', fontWeight: 600 }}>
+                      <td style={{ padding: '10px 14px', color: '#EF4444' }}>B. tổng chi phí vận hành (Cogs)</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right' }}>{formatMoney(currentEvent.budgetPlan?.costs)}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right', color: '#EF4444' }}>{formatMoney(currentEvent.costs?.total)}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right', color: (currentEvent.costs?.total || 0) <= (currentEvent.budgetPlan?.costs || 0) ? '#10B981' : '#EF4444' }}>
@@ -4648,7 +4618,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     </tr>
 
                     {/* HÀNG TỔNG KẾT LỢI NHUẬN RÒNG */}
-                    <tr style={{ background: 'rgba(2, 132, 199, 0.08)', fontWeight: 900, borderTop: '2px solid var(--border-subtle)' }}>
+                    <tr style={{ background: 'rgba(2, 132, 199, 0.08)', fontWeight: 600, borderTop: '2px solid var(--border-subtle)' }}>
                       <td style={{ padding: '12px 14px', color: 'var(--spotlight)', fontSize: '0.94rem' }}>
                         LỢI NHUẬN RÒNG P&amp;L (A - B) — BIÊN LÃI {margin}%
                       </td>
@@ -4666,11 +4636,11 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, paddingTop: 14, borderTop: '1px solid var(--border-subtle)' }}>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                   {isSettled ? (
-                    <span style={{ color: '#10B981', fontWeight: 800 }}>✓ Hồ sơ sự kiện này đã được chốt sổ và lưu trữ thành công.</span>
+                    <span style={{ color: '#10B981', fontWeight: 600 }}>✓ Hồ sơ sự kiện này đã được chốt sổ và lưu trữ thành công.</span>
                   ) : currentEvent.siteAuditPassed && currentEvent.pendingAdvancesCount === 0 ? (
-                    <span style={{ color: '#10B981', fontWeight: 700 }}>✓ Sự kiện đã đáp ứng đủ 100% điều kiện nghiệm thu và hoàn ứng để chốt sổ.</span>
+                    <span style={{ color: '#10B981', fontWeight: 600 }}>✓ Sự kiện đã đáp ứng đủ 100% điều kiện nghiệm thu và hoàn ứng để chốt sổ.</span>
                   ) : (
-                    <span style={{ color: '#F59E0B', fontWeight: 700 }}>⚠️ Cần hoàn tất nghiệm thu mặt bằng và hoàn ứng trước khi chốt sổ.</span>
+                    <span style={{ color: '#F59E0B', fontWeight: 600 }}>Cần hoàn tất nghiệm thu mặt bằng và hoàn ứng trước khi chốt sổ.</span>
                   )}
                 </div>
 
@@ -4679,10 +4649,10 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                     className="btn"
                     disabled={isSettled}
                     style={{
-                      background: isSettled ? 'rgba(255,255,255,0.05)' : currentEvent.siteAuditPassed && currentEvent.pendingAdvancesCount === 0 ? 'linear-gradient(135deg, #10B981, #059669)' : 'rgba(239, 68, 68, 0.2)',
+                      background: isSettled ? 'rgba(255,255,255,0.05)' : currentEvent.siteAuditPassed && currentEvent.pendingAdvancesCount === 0 ? '#059669' : 'rgba(239, 68, 68, 0.2)',
                       color: isSettled ? '#888' : currentEvent.siteAuditPassed && currentEvent.pendingAdvancesCount === 0 ? '#fff' : '#EF4444',
                       border: currentEvent.siteAuditPassed && currentEvent.pendingAdvancesCount === 0 ? 'none' : '1px solid #EF4444',
-                      fontWeight: 800,
+                      fontWeight: 600,
                       cursor: isSettled ? 'not-allowed' : 'pointer'
                     }}
                     onClick={handleConfirmEventSettlement}
@@ -4729,8 +4699,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
             </div>
 
             <div className="form-group" style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-headline)', display: 'block', marginBottom: 6 }}>
-                📝 Lời nhắn &amp; thông tin gửi sếp duyệt (*):
+              <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-headline)', display: 'block', marginBottom: 6 }}>Lời nhắn &amp; thông tin gửi sếp duyệt (*):
               </label>
               <textarea
                 className="form-control"
@@ -4744,7 +4713,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
 
             {/* Gợi ý lời nhắn nhanh */}
             <div style={{ marginBottom: 16 }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 6 }}>💡 Gợi ý lời nhắn nhanh:</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 6 }}>Gợi ý lời nhắn nhanh:</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {[
                   'Gửi sếp duyệt giúp em hồ sơ này với ạ.',
@@ -4773,7 +4742,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
                 {[
                   { id: 'NORMAL', label: 'Bình thường' },
                   { id: 'HIGH', label: 'Ưu tiên cao' },
-                  { id: 'URGENT', label: '⚡ Khẩn cấp' }
+                  { id: 'URGENT', label: 'Khẩn cấp' }
                 ].map(u => (
                   <label key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', cursor: 'pointer' }}>
                     <input
@@ -4797,7 +4766,7 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
               <button
                 type="button"
                 className="btn"
-                style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800 }}
+                style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}
                 onClick={handleConfirmSubmitToManager}
               >
                 <Send size={15} /> Gửi Quản Lý Phê Duyệt

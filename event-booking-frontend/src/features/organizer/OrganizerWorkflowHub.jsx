@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Calendar, CheckCircle, Clock, AlertTriangle, Users, MapPin, Sparkles,
-  FileText, CheckSquare, Building2, ShoppingBag, ArrowRight, ShieldCheck,
-  RefreshCw, XCircle, Tag, Eye, Lock, CheckCircle2, DollarSign, Package,
-  Wrench, UserCheck, Ticket, Search, AlertCircle, TrendingUp, Layers,
-  ChevronRight, Award, Plus, Upload, Camera, HelpCircle, ShieldAlert,
-  Printer, Send, FileDown
-} from 'lucide-react';
+import { Calendar, CheckCircle, Clock, AlertTriangle, Users, MapPin, Cpu, FileText, CheckSquare, Building2, ShoppingBag, ArrowRight, ShieldCheck, RefreshCw, XCircle, Tag, Eye, Lock, CheckCircle2, DollarSign, Package, Wrench, UserCheck, Ticket, Search, AlertCircle, TrendingUp, Layers, ChevronRight, Award, Plus, Upload, Camera, HelpCircle, ShieldAlert, Printer, Send, FileDown } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import { resolveFileUrl } from '../../api/config';
 import { notify } from '../../utils/luminaNotification';
@@ -57,8 +50,7 @@ export function MyTasksDashboardView({ currentUser, events = [], setView }) {
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
-          <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', padding: '8px 14px', borderRadius: 10, fontWeight: 700, fontSize: '0.85rem' }}>
-            📅 {new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', padding: '8px 14px', borderRadius: 10, fontWeight: 600, fontSize: '0.85rem' }}>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </span>
         </div>
       </div>
@@ -68,14 +60,14 @@ export function MyTasksDashboardView({ currentUser, events = [], setView }) {
         <div className="placard" style={{ padding: 18 }}>
           <div className="placard-phase-bar" style={{ background: 'var(--spotlight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Sự Kiện Tôi Phụ Trách</div>
-          <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--spotlight)', margin: '4px 0' }}>{events.length}</div>
+          <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--spotlight)', margin: '4px 0' }}>{events.length}</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Đang trong tiến trình vận hành</div>
         </div>
 
         <div className="placard" style={{ padding: 18 }}>
           <div className="placard-phase-bar" style={{ background: 'var(--warmlight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Việc Cần Làm Hôm Nay</div>
-          <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--warmlight)', margin: '4px 0' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--warmlight)', margin: '4px 0' }}>
             {tasks.filter(t => t.status !== 'Completed').length}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Ưu tiên xử lý đúng deadline</div>
@@ -84,14 +76,14 @@ export function MyTasksDashboardView({ currentUser, events = [], setView }) {
         <div className="placard" style={{ padding: 18 }}>
           <div className="placard-phase-bar" style={{ background: 'var(--limelight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Chứng Từ Đang Chờ Duyệt</div>
-          <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--limelight)', margin: '4px 0' }}>{pendingApprovals.length}</div>
+          <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--limelight)', margin: '4px 0' }}>{pendingApprovals.length}</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Gửi Quản lý &amp; Kế toán thẩm định</div>
         </div>
 
         <div className="placard" style={{ padding: 18 }}>
           <div className="placard-phase-bar" style={{ background: '#EF4444' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Cảnh Báo &amp; Điều Kiện</div>
-          <div style={{ fontSize: '2rem', fontWeight: 900, color: '#EF4444', margin: '4px 0' }}>{alerts.length}</div>
+          <div style={{ fontSize: '2rem', fontWeight: 600, color: '#EF4444', margin: '4px 0' }}>{alerts.length}</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Cần chú ý trước giờ G</div>
         </div>
       </div>
@@ -104,7 +96,7 @@ export function MyTasksDashboardView({ currentUser, events = [], setView }) {
               <TrendingUp size={18} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                 Biểu Đồ Vận Hành &amp; Mức Độ Sẵn Sàng D-Day
               </h3>
               <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
@@ -117,7 +109,7 @@ export function MyTasksDashboardView({ currentUser, events = [], setView }) {
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10B981' }} /> Hoàn thành tốt (&ge;80%)
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#00F0FF' }} /> Đúng tiến độ (60-79%)
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#5EA3E0' }} /> Đúng tiến độ (60-79%)
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#F59E0B' }} /> Cần chú ý (&lt;60%)
@@ -132,14 +124,14 @@ export function MyTasksDashboardView({ currentUser, events = [], setView }) {
               { title: 'Siêu Nhạc Hội KOSMIK 2026', dDay: 'D-4', score: 85, color: '#10B981', tasksDone: '18/21 việc' },
               { title: 'Vietnam Tech Innovation Summit 2026', dDay: 'D-12', score: 78, color: 'var(--daylight)', tasksDone: '14/18 việc' },
               { title: 'Đại Nhạc Hội Rock Hè: Saigon Rock Revival', dDay: 'D-25', score: 62, color: '#F59E0B', tasksDone: '9/15 việc' },
-              { title: 'SMTOWN LIVE Vietnam 2026', dDay: 'D-40', score: 45, color: '#A855F7', tasksDone: '6/14 việc' }
+              { title: 'SMTOWN LIVE Vietnam 2026', dDay: 'D-40', score: 45, color: '#64748B', tasksDone: '6/14 việc' }
             ].map((ev, idx) => (
               <div key={idx}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.84rem', marginBottom: 4 }}>
-                  <span style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{ev.title}</span>
+                  <span style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{ev.title}</span>
                   <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                     <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{ev.tasksDone}</span>
-                    <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 6, background: `${ev.color}22`, color: ev.color, fontWeight: 800 }}>
+                    <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 6, background: `${ev.color}22`, color: ev.color, fontWeight: 600 }}>
                       {ev.dDay} • {ev.score}%
                     </span>
                   </div>
@@ -175,8 +167,8 @@ export function MyTasksDashboardView({ currentUser, events = [], setView }) {
                 <circle cx="18" cy="18" r="15.915" fill="none" stroke="#EF4444" strokeWidth="3.2" strokeDasharray="5, 100" strokeDashoffset="-95" />
               </svg>
               <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#10B981' }}>88%</span>
-                <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Đúng hạn</span>
+                <span style={{ fontSize: '1.15rem', fontWeight: 600, color: '#10B981' }}>88%</span>
+                <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', textTransform: 'none' }}>Đúng hạn</span>
               </div>
             </div>
 
@@ -186,7 +178,7 @@ export function MyTasksDashboardView({ currentUser, events = [], setView }) {
                 <span>Hoàn thành: <strong>50%</strong> (16 việc)</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ width: 10, height: 10, borderRadius: 3, background: '#00F0FF' }} />
+                <span style={{ width: 10, height: 10, borderRadius: 3, background: '#5EA3E0' }} />
                 <span>Đang xử lý: <strong>30%</strong> (10 việc)</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -238,13 +230,13 @@ export function MyTasksDashboardView({ currentUser, events = [], setView }) {
               <div key={e.id} style={{ padding: 14, borderRadius: 12, background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)', display: 'flex', gap: 14, alignItems: 'center' }}>
                 <img src={e.coverImg || 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400'} alt="" style={{ width: 72, height: 54, objectFit: 'cover', borderRadius: 8 }} />
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-headline)', marginBottom: 2 }}>{e.title}</div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>📅 {e.date} • 📍 {e.location}</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-headline)', marginBottom: 2 }}>{e.title}</div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{e.date} • {e.location}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
                     <div style={{ flex: 1, height: 6, borderRadius: 10, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
-                      <div style={{ width: `${e.readinessScore || 70}%`, height: '100%', background: 'linear-gradient(90deg, var(--spotlight), var(--limelight))' }} />
+                      <div style={{ width: `${e.readinessScore || 70}%`, height: '100%', background: '#059669' }} />
                     </div>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--spotlight)' }}>{e.readinessScore || 70}% sẵn sàng</span>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--spotlight)' }}>{e.readinessScore || 70}% sẵn sàng</span>
                   </div>
                 </div>
                 <button className="btn" style={{ padding: '6px 14px', fontSize: '0.78rem', whiteSpace: 'nowrap' }} onClick={() => setView('event-plans')}>
@@ -300,10 +292,10 @@ export function MyTasksDashboardView({ currentUser, events = [], setView }) {
               {pendingApprovals.map(p => (
                 <div key={p.id} style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-headline)' }}>{p.title}</div>
+                    <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-headline)' }}>{p.title}</div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Gửi {p.target} • {p.sentDate}</div>
                   </div>
-                  <span style={{ fontSize: '0.75rem', padding: '3px 10px', borderRadius: 8, background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.75rem', padding: '3px 10px', borderRadius: 8, background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 600 }}>
                     {p.status}
                   </span>
                 </div>
@@ -358,25 +350,25 @@ export function QuotationsAndContractsView({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 20 }}>
         <div className="placard" style={{ padding: '16px 20px', borderLeft: '4px solid var(--spotlight)' }}>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Tổng số Hợp đồng quản lý</div>
-          <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-headline)', marginTop: 4 }}>
+          <div style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 4 }}>
             {contracts.length} <span style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--text-muted)' }}>hợp đồng</span>
           </div>
         </div>
         <div className="placard" style={{ padding: '16px 20px', borderLeft: '4px solid #10B981' }}>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Đã ký &amp; Xác nhận cọc</div>
-          <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#10B981', marginTop: 4 }}>
+          <div style={{ fontSize: '1.4rem', fontWeight: 600, color: '#10B981', marginTop: 4 }}>
             {approvedContracts.length} <span style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--text-muted)' }}>hiệu lực</span>
           </div>
         </div>
         <div className="placard" style={{ padding: '16px 20px', borderLeft: '4px solid #F59E0B' }}>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Chờ đàm phán / Ký kết</div>
-          <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#F59E0B', marginTop: 4 }}>
+          <div style={{ fontSize: '1.4rem', fontWeight: 600, color: '#F59E0B', marginTop: 4 }}>
             {pendingContracts.length} <span style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--text-muted)' }}>chờ xử lý</span>
           </div>
         </div>
-        <div className="placard" style={{ padding: '16px 20px', borderLeft: '4px solid #8B5CF6' }}>
+        <div className="placard" style={{ padding: '16px 20px', borderLeft: '4px solid #64748B' }}>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Tổng giá trị ký kết</div>
-          <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--spotlight)', marginTop: 4 }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--spotlight)', marginTop: 4 }}>
             {formatMoney(totalContractVal)}
           </div>
         </div>
@@ -400,7 +392,7 @@ export function QuotationsAndContractsView({
             fontSize: '0.85rem',
             background: activeTab === 'CONTRACTS' ? 'var(--spotlight)' : 'rgba(255,255,255,0.05)',
             color: activeTab === 'CONTRACTS' ? '#000' : 'var(--text-primary)',
-            fontWeight: 700
+            fontWeight: 600
           }}
           onClick={() => setActiveTab('CONTRACTS')}
         >
@@ -415,11 +407,11 @@ export function QuotationsAndContractsView({
             fontSize: '0.85rem',
             background: activeTab === 'READY_EVENTS' ? 'var(--spotlight)' : 'rgba(255,255,255,0.05)',
             color: activeTab === 'READY_EVENTS' ? '#000' : 'var(--text-primary)',
-            fontWeight: 700
+            fontWeight: 600
           }}
           onClick={() => setActiveTab('READY_EVENTS')}
         >
-          <Sparkles size={15} style={{ marginRight: 6, verticalAlign: -2 }} />
+          <Cpu size={15} style={{ marginRight: 6, verticalAlign: -2 }} />
           Sự kiện đang phụ trách ({events.length})
         </button>
       </div>
@@ -430,7 +422,7 @@ export function QuotationsAndContractsView({
           {contracts.length === 0 ? (
             <div className="placard" style={{ textAlign: 'center', padding: 40 }}>
               <FileText size={48} color="var(--text-muted)" style={{ margin: '0 auto 14px' }} />
-              <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-headline)', marginBottom: 6 }}>
+              <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 6 }}>
                 Chưa có hợp đồng nào được phân công tổ chức
               </div>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', maxWidth: 600, margin: '0 auto 18px', lineHeight: 1.6 }}>
@@ -443,7 +435,7 @@ export function QuotationsAndContractsView({
                   </button>
                 )}
                 {onNavigateToPlans && (
-                  <button className="btn" style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 700 }} onClick={onNavigateToPlans}>
+                  <button className="btn" style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 600 }} onClick={onNavigateToPlans}>
                     Xem Kế hoạch tổ chức
                   </button>
                 )}
@@ -454,14 +446,14 @@ export function QuotationsAndContractsView({
               <div key={c.id} className="placard" style={{ padding: 20 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                   <div>
-                    <h3 style={{ margin: '0 0 4px', fontSize: '1.05rem', fontWeight: 800 }}>
+                    <h3 style={{ margin: '0 0 4px', fontSize: '1.05rem', fontWeight: 600 }}>
                       {c.proposalTitle || `Hợp đồng tổ chức #${c.id.slice(-6)}`}
                     </h3>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                       Ngày tạo: {formatDate(c.createdAt)} • Khách hàng ID: {c.memberId || 'Khách hàng'}
                     </div>
                   </div>
-                  <span className="badge" style={{ background: c.status === 'Approved' || c.status === 'Deposited' || c.status === 'Paid' ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)', color: c.status === 'Approved' || c.status === 'Deposited' || c.status === 'Paid' ? '#10B981' : '#F59E0B', fontWeight: 700 }}>
+                  <span className="badge" style={{ background: c.status === 'Approved' || c.status === 'Deposited' || c.status === 'Paid' ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)', color: c.status === 'Approved' || c.status === 'Deposited' || c.status === 'Paid' ? '#10B981' : '#F59E0B', fontWeight: 600 }}>
                     {c.status === 'Approved' ? '✓ Đã duyệt' : c.status === 'Deposited' ? '✓ Đã đặt cọc 30%' : c.status === 'Paid' ? '✓ Đã thanh toán đủ' : c.status}
                   </span>
                 </div>
@@ -477,7 +469,7 @@ export function QuotationsAndContractsView({
 
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn outline" style={{ padding: '6px 14px', fontSize: '0.8rem' }} onClick={() => onOpenAiPlan(c)}>
-                      <Sparkles size={14} /> AI Dự toán
+                      <Cpu size={14} /> AI Dự toán
                     </button>
                     <button className="btn outline" style={{ padding: '6px 14px', fontSize: '0.8rem' }} onClick={() => onSelectContract(c)}>
                       <Eye size={14} /> Xem HĐ chi tiết
@@ -504,7 +496,7 @@ export function QuotationsAndContractsView({
             events.map(ev => (
               <div key={ev.id} className="placard" style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                 <div>
-                  <h4 style={{ margin: '0 0 4px', fontSize: '0.98rem', fontWeight: 800 }}>{ev.title}</h4>
+                  <h4 style={{ margin: '0 0 4px', fontSize: '0.98rem', fontWeight: 600 }}>{ev.title}</h4>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                     Ngày tổ chức: {ev.date} • Địa điểm: {ev.location} • Quy mô: {ev.eventType}
                   </div>
@@ -583,7 +575,7 @@ export function PermitsAndReadinessView({ currentUser, events = [] }) {
       <div style={{ padding: '16px 20px', borderRadius: 14, background: 'rgba(239,68,68,0.1)', border: '2px solid rgba(239,68,68,0.4)', marginBottom: 24, display: 'flex', gap: 14, alignItems: 'flex-start' }}>
         <ShieldAlert size={26} color="#EF4444" style={{ flexShrink: 0, marginTop: 2 }} />
         <div>
-          <div style={{ fontWeight: 800, fontSize: '0.98rem', color: '#EF4444', marginBottom: 4 }}>
+          <div style={{ fontWeight: 600, fontSize: '0.98rem', color: '#EF4444', marginBottom: 4 }}>
             QUY TẮC PHÂN QUYỀN: NHÂN VIÊN TỔ CHỨC KHÔNG ĐƯỢC ĐĂNG BÀI BÁN VÉ
           </div>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
@@ -624,9 +616,9 @@ export function PermitsAndReadinessView({ currentUser, events = [] }) {
             {permits.map(p => (
               <div key={p.id} style={{ padding: 14, borderRadius: 10, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-headline)' }}>{p.title}</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-headline)' }}>{p.title}</div>
                   <span className="badge" style={{ background: p.status === 'Approved' ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)', color: p.status === 'Approved' ? '#10B981' : '#F59E0B' }}>
-                    {p.status === 'Approved' ? '✅ Quản lý đã duyệt' : '⏳ Chờ Quản lý xác nhận'}
+                    {p.status === 'Approved' ? 'Quản lý đã duyệt' : 'Chờ Quản lý xác nhận'}
                   </span>
                 </div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 4 }}>Cơ quan: {p.authority}</div>
@@ -674,8 +666,8 @@ export function PermitsAndReadinessView({ currentUser, events = [] }) {
           </div>
 
           <div style={{ padding: 14, borderRadius: 10, background: isAllReady ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)', border: `1px solid ${isAllReady ? '#10B981' : '#EF4444'}`, textAlign: 'center' }}>
-            <div style={{ fontWeight: 800, color: isAllReady ? '#10B981' : '#EF4444', fontSize: '0.95rem' }}>
-              {isAllReady ? '✅ ĐÃ ĐỦ ĐIỀU KIỆN MỞ BÁN VÉ' : '⚠️ CHƯA ĐỦ ĐIỀU KIỆN — KHÓA CỔNG MỞ BÁN'}
+            <div style={{ fontWeight: 600, color: isAllReady ? '#10B981' : '#EF4444', fontSize: '0.95rem' }}>
+              {isAllReady ? 'ĐÃ ĐỦ ĐIỀU KIỆN MỞ BÁN VÉ' : 'CHƯA ĐỦ ĐIỀU KIỆN — KHÓA CỔNG MỞ BÁN'}
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
               {isAllReady ? 'Nhân viên bán vé (Sales) có thể tiến hành bấm nút mở bán vé công khai.' : 'Cần hoàn tất cấu hình thanh toán đối tác và hồ sơ pháp lý trước khi cấp quyền mở bán.'}
@@ -709,10 +701,10 @@ export function AssignmentAndProgressView({ currentUser, events = [], staffList 
         </div>
         {events.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--surface-panel)', border: '1px solid var(--border-default)', padding: '6px 12px', borderRadius: 10 }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Sự kiện đang chọn:</span>
+            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Sự kiện đang chọn:</span>
             <select
               className="form-control"
-              style={{ minWidth: 220, fontWeight: 800, height: 34, padding: '4px 10px', fontSize: '0.85rem' }}
+              style={{ minWidth: 220, fontWeight: 600, height: 34, padding: '4px 10px', fontSize: '0.85rem' }}
               value={currentEventId || ''}
               onChange={(e) => onSelectEventId && onSelectEventId(e.target.value)}
             >
@@ -739,7 +731,7 @@ export function AssignmentAndProgressView({ currentUser, events = [], staffList 
           { id: 'RUNDOWN', label: 'Timeline & Kịch Bản Chương Trình', icon: <Clock size={16} /> },
           { id: 'SEATING', label: 'Sơ Đồ Khu Vực & Mặt Bằng', icon: <Layers size={16} /> },
           { id: 'SHIFTS', label: 'Lịch Làm Việc & Ca Trực', icon: <Calendar size={16} /> },
-          { id: 'STAFF_MONITOR', label: '⚡ Tiến Độ Nhận Việc & Báo Cáo Ca', icon: <UserCheck size={16} /> }
+          { id: 'STAFF_MONITOR', label: 'Tiến Độ Nhận Việc & Báo Cáo Ca', icon: <UserCheck size={16} /> }
         ].map(t => (
           <button
             key={t.id}
@@ -858,14 +850,13 @@ function printOperationalReport({ docTitle, subtitle, event, reportCode, creator
         <div>
           <strong>Bản xem trước in ấn & xuất PDF</strong> • Nhấn nút bên phải để xuất file PDF hoặc in ra giấy A4.
         </div>
-        <button onclick="window.print()" style="background: #0284c7; color: #fff; border: none; padding: 8px 22px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px;">
-          🖨️ Xuất File PDF / In Ngay
+        <button onclick="window.print()" style="background: #0284c7; color: #fff; border: none; padding: 8px 22px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px;">Xuất File PDF / In Ngay
         </button>
       </div>
 
       <div class="header">
         <div>
-          <div class="company-name">LUMINA EVENT MANAGEMENT SYSTEM</div>
+          <div class="company-name">Lumina event management system</div>
           <div class="company-sub">Hệ Thống Số Hóa &amp; Vận Hành Tổ Chức Sự Kiện Chuyên Nghiệp</div>
         </div>
         <div class="meta-right">
@@ -1021,7 +1012,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div>
           <h2 className="page-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Sparkles color="var(--spotlight)" size={28} /> Lắp Dựng Và Ngày Diễn
+            <Cpu color="var(--spotlight)" size={28} /> Lắp Dựng Và Ngày Diễn
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '4px 0 0' }}>
             Checklist kiểm tra kỹ thuật D-7 &amp; D-1, chỉ huy ngày diễn, điểm danh khuôn mặt nhân sự, soát vé QR và báo cáo sự cố hiện trường.
@@ -1038,13 +1029,13 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
           border: '1px solid #10B981',
           color: '#10B981',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 600,
           marginBottom: 16,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between'
         }}>
-          <span>🚀 {submitSuccessMessage}</span>
+          <span>{submitSuccessMessage}</span>
           <button className="btn outline" style={{ padding: '2px 8px', fontSize: '0.75rem' }} onClick={() => setSubmitSuccessMessage('')}>Đóng</button>
         </div>
       )}
@@ -1052,12 +1043,11 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
       {/* ══ BỘ CHỌN SỰ KIỆN ĐANG VẬN HÀNH (EVENT SELECTOR HEADER BAR) ══ */}
       <div className="placard" style={{ padding: '14px 20px', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, background: 'rgba(2, 132, 199, 0.03)', border: '1px solid rgba(2, 132, 199, 0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <label style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 6, margin: 0 }}>
-            🎯 Chọn sự kiện vận hành:
+          <label style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 6, margin: 0 }}>Chọn sự kiện vận hành:
           </label>
           <select
             className="form-control"
-            style={{ minWidth: 320, fontWeight: 700, padding: '8px 14px', fontSize: '0.9rem', borderColor: 'var(--spotlight)' }}
+            style={{ minWidth: 320, fontWeight: 600, padding: '8px 14px', fontSize: '0.9rem', borderColor: 'var(--spotlight)' }}
             value={selectedEventId}
             onChange={e => setSelectedEventId(e.target.value)}
           >
@@ -1070,14 +1060,11 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
         </div>
 
         <div style={{ display: 'flex', gap: 10, fontSize: '0.82rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
-          <span className="badge" style={{ background: 'rgba(255,255,255,0.05)', color: '#fff' }}>
-            📅 Ngày diễn: <strong style={{ color: 'var(--warmlight)' }}>{currentEvent.date}</strong>
+          <span className="badge" style={{ background: 'rgba(255,255,255,0.05)', color: '#fff' }}>Ngày diễn: <strong style={{ color: 'var(--warmlight)' }}>{currentEvent.date}</strong>
           </span>
-          <span className="badge" style={{ background: 'rgba(255,255,255,0.05)', color: '#fff' }}>
-            📍 Địa điểm: <strong style={{ color: 'var(--spotlight)' }}>{currentEvent.location}</strong>
+          <span className="badge" style={{ background: 'rgba(255,255,255,0.05)', color: '#fff' }}>Địa điểm: <strong style={{ color: 'var(--spotlight)' }}>{currentEvent.location}</strong>
           </span>
-          <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981' }}>
-            👥 Quy mô: <strong>{(currentEvent.venueCapacity || 2000).toLocaleString('vi-VN')} người</strong>
+          <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981' }}>Quy mô: <strong>{(currentEvent.venueCapacity || 2000).toLocaleString('vi-VN')} người</strong>
           </span>
         </div>
       </div>
@@ -1106,8 +1093,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
         <div className="placard" style={{ maxWidth: 860, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 14 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                📋 Bảng Kiểm Tra Kỹ Thuật &amp; An Toàn Sân Khấu
+              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>Bảng Kiểm Tra Kỹ Thuật &amp; An Toàn Sân Khấu
               </h3>
               <div style={{ fontSize: '0.85rem', color: 'var(--spotlight)', marginTop: 4 }}>
                 Áp dụng cho sự kiện: <strong>{currentEvent.title}</strong> • Địa điểm: <strong>{currentEvent.location}</strong>
@@ -1126,7 +1112,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
               <button
                 type="button"
                 className="btn"
-                style={{ padding: '7px 16px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800 }}
+                style={{ padding: '7px 16px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}
                 onClick={handleOpenApprovalModal}
               >
                 <Send size={15} /> Trình Quản Lý Duyệt
@@ -1147,7 +1133,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
                   onChange={() => toggleCheck(c.id)}
                   style={{ width: 18, height: 18, cursor: 'pointer', accentColor: '#10B981' }}
                 />
-                <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', padding: '2px 8px', fontSize: '0.75rem', fontWeight: 700 }}>
+                <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', padding: '2px 8px', fontSize: '0.75rem', fontWeight: 600 }}>
                   {c.phase}
                 </span>
                 <span style={{ flex: 1, fontSize: '0.88rem', color: c.checked ? 'var(--text-headline)' : 'var(--text-muted)', fontWeight: c.checked ? 600 : 400 }}>
@@ -1161,8 +1147,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
           </div>
 
           <div style={{ marginBottom: 20 }}>
-            <label style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>
-              📝 Ghi chú kiểm tra hiện trường &amp; ý kiến của Kỹ thuật viên trưởng:
+            <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>Ghi chú kiểm tra hiện trường &amp; ý kiến của Kỹ thuật viên trưởng:
             </label>
             <textarea
               className="form-control"
@@ -1184,7 +1169,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
               </button>
               <button
                 className="btn"
-                style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }}
+                style={{ background: '#059669', color: '#fff', fontWeight: 600 }}
                 onClick={handleOpenApprovalModal}
               >
                 <Send size={15} /> Gửi Báo Cáo Sang Quản Lý Duyệt
@@ -1223,8 +1208,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
             </div>
 
             <div className="form-group" style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-headline)', display: 'block', marginBottom: 6 }}>
-                📝 Lời nhắn &amp; thông tin gửi sếp duyệt (*):
+              <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-headline)', display: 'block', marginBottom: 6 }}>Lời nhắn &amp; thông tin gửi sếp duyệt (*):
               </label>
               <textarea
                 className="form-control"
@@ -1238,7 +1222,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
 
             {/* Gợi ý lời nhắn nhanh */}
             <div style={{ marginBottom: 16 }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 6 }}>💡 Gợi ý lời nhắn nhanh:</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 6 }}>Gợi ý lời nhắn nhanh:</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {[
                   'Gửi sếp duyệt giúp em với ạ.',
@@ -1267,7 +1251,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
                 {[
                   { id: 'NORMAL', label: 'Bình thường' },
                   { id: 'HIGH', label: 'Ưu tiên cao' },
-                  { id: 'URGENT', label: '⚡ Khẩn cấp' }
+                  { id: 'URGENT', label: 'Khẩn cấp' }
                 ].map(u => (
                   <label key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', cursor: 'pointer' }}>
                     <input
@@ -1291,7 +1275,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
               <button
                 type="button"
                 className="btn"
-                style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800 }}
+                style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}
                 onClick={handleConfirmSubmitReport}
               >
                 <Send size={15} /> Gửi Quản Lý Phê Duyệt
@@ -1305,8 +1289,7 @@ export function StagingAndEventDayView({ currentUser, events = [], selectedEvent
       {activeTab === 'FACE_CHECKIN' && (
         <div style={{ maxWidth: 640, margin: '0 auto' }}>
           <div className="placard" style={{ padding: 24 }}>
-            <h3 style={{ margin: '0 0 6px', textAlign: 'center', fontSize: '1.05rem' }}>
-              👤 Điểm Danh Nhân Sự Bằng Camera AI &amp; Định Vị GPS
+            <h3 style={{ margin: '0 0 6px', textAlign: 'center', fontSize: '1.05rem' }}>Điểm Danh Nhân Sự Bằng Camera AI &amp; Định Vị GPS
             </h3>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textAlign: 'center', marginBottom: 16 }}>
               Sự kiện: <strong style={{ color: 'var(--spotlight)' }}>{currentEvent.title}</strong> tại <strong style={{ color: '#fff' }}>{currentEvent.location}</strong>
@@ -1412,13 +1395,13 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
           border: '1px solid #10B981',
           color: '#10B981',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 600,
           marginBottom: 16,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between'
         }}>
-          <span>🚀 {handoverSuccessMsg}</span>
+          <span>{handoverSuccessMsg}</span>
           <button className="btn outline" style={{ padding: '2px 8px', fontSize: '0.75rem' }} onClick={() => setHandoverSuccessMsg('')}>Đóng</button>
         </div>
       )}
@@ -1426,12 +1409,11 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
       {/* ══ BỘ CHỌN SỰ KIỆN ĐANG NGHIỆM THU ══ */}
       <div className="placard" style={{ padding: '14px 20px', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, background: 'rgba(2, 132, 199, 0.03)', border: '1px solid rgba(2, 132, 199, 0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <label style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 6, margin: 0 }}>
-            🎯 Chọn sự kiện nghiệm thu:
+          <label style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 6, margin: 0 }}>Chọn sự kiện nghiệm thu:
           </label>
           <select
             className="form-control"
-            style={{ minWidth: 320, fontWeight: 700, padding: '8px 14px', fontSize: '0.9rem', borderColor: 'var(--spotlight)' }}
+            style={{ minWidth: 320, fontWeight: 600, padding: '8px 14px', fontSize: '0.9rem', borderColor: 'var(--spotlight)' }}
             value={selectedEventId}
             onChange={e => setSelectedEventId(e.target.value)}
           >
@@ -1444,14 +1426,11 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
         </div>
 
         <div style={{ display: 'flex', gap: 10, fontSize: '0.82rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
-          <span className="badge" style={{ background: 'rgba(255,255,255,0.05)', color: '#fff' }}>
-            📅 Ngày diễn: <strong style={{ color: 'var(--warmlight)' }}>{currentEvent.date}</strong>
+          <span className="badge" style={{ background: 'rgba(255,255,255,0.05)', color: '#fff' }}>Ngày diễn: <strong style={{ color: 'var(--warmlight)' }}>{currentEvent.date}</strong>
           </span>
-          <span className="badge" style={{ background: 'rgba(255,255,255,0.05)', color: '#fff' }}>
-            📍 Địa điểm: <strong style={{ color: 'var(--spotlight)' }}>{currentEvent.location}</strong>
+          <span className="badge" style={{ background: 'rgba(255,255,255,0.05)', color: '#fff' }}>Địa điểm: <strong style={{ color: 'var(--spotlight)' }}>{currentEvent.location}</strong>
           </span>
-          <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981' }}>
-            👥 Quy mô: <strong>{(currentEvent.venueCapacity || 2000).toLocaleString('vi-VN')} người</strong>
+          <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981' }}>Quy mô: <strong>{(currentEvent.venueCapacity || 2000).toLocaleString('vi-VN')} người</strong>
           </span>
         </div>
       </div>
@@ -1469,7 +1448,7 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
         {[
           { id: 'HANDOVER', label: 'Bàn Giao Mặt Bằng Hiện Trường', icon: <CheckSquare size={16} /> },
           { id: 'CLIENT_ACCEPTANCE', label: 'Nghiệm Thu Với Khách Hàng', icon: <Award size={16} /> },
-          { id: 'LESSONS_LEARNED', label: 'Bài Học Kinh Nghiệm AI (Từ Số Liệu Thật)', icon: <Sparkles size={16} /> }
+          { id: 'LESSONS_LEARNED', label: 'Bài Học Kinh Nghiệm AI (Từ Số Liệu Thật)', icon: <Cpu size={16} /> }
         ].map(t => (
           <button
             key={t.id}
@@ -1487,8 +1466,7 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
         <div className="placard" style={{ maxWidth: 840, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 14 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-headline)' }}>
-                📋 Biên Bản Bàn Giao Mặt Bằng &amp; Hoàn Trả Hiện Trường
+              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-headline)' }}>Biên Bản Bàn Giao Mặt Bằng &amp; Hoàn Trả Hiện Trường
               </h3>
               <div style={{ fontSize: '0.85rem', color: 'var(--spotlight)', marginTop: 4 }}>
                 Sự kiện: <strong>{currentEvent.title}</strong> • Địa điểm: <strong>{currentEvent.location}</strong>
@@ -1507,7 +1485,7 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
               <button
                 type="button"
                 className="btn"
-                style={{ padding: '7px 16px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }}
+                style={{ padding: '7px 16px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, background: '#059669', color: '#fff', fontWeight: 600 }}
                 onClick={() => setShowHandoverModal(true)}
               >
                 <Send size={15} /> Trình Quản Lý &amp; Kế Toán
@@ -1540,7 +1518,7 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
               <button className="btn outline" onClick={() => setHandoverSuccessMsg('Đã lưu kết quả biên bản bàn giao mặt bằng!')}>
                 <CheckCircle size={16} /> Lưu Biên Bản
               </button>
-              <button className="btn" style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }} onClick={() => setShowHandoverModal(true)}>
+              <button className="btn" style={{ background: '#059669', color: '#fff', fontWeight: 600 }} onClick={() => setShowHandoverModal(true)}>
                 <Send size={15} /> Trình Quản Lý &amp; Kế Toán Duyệt Đóng Sự Kiện
               </button>
             </div>
@@ -1553,8 +1531,7 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
         <div className="placard" style={{ maxWidth: 840, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 14 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-headline)' }}>
-                🤝 Biên Bản Nghiệm Thu Dịch Vụ Với Khách Hàng
+              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-headline)' }}>Biên Bản Nghiệm Thu Dịch Vụ Với Khách Hàng
               </h3>
               <div style={{ fontSize: '0.85rem', color: 'var(--spotlight)', marginTop: 4 }}>
                 Sự kiện: <strong>{currentEvent.title}</strong> • Ngày diễn: <strong>{currentEvent.date}</strong>
@@ -1591,7 +1568,7 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
             <button className="btn outline" onClick={() => setHandoverSuccessMsg('Đã lưu ý kiến đánh giá nghiệm thu vào hệ thống!')}>
               <CheckCircle size={16} /> Lưu Đánh Giá
             </button>
-            <button className="btn" style={{ background: 'linear-gradient(135deg, #059669, #047857)', color: '#FFFFFF', fontWeight: 800 }} onClick={() => {
+            <button className="btn" style={{ background: '#059669', color: '#FFFFFF', fontWeight: 600 }} onClick={() => {
               setHandoverSuccessMsg('Đã ký biên bản nghiệm thu dịch vụ với khách hàng và chuyển giao cho Kế toán xuất hóa đơn thanh lý hợp đồng!');
             }}>
               <Award size={16} /> Ký Nghiệm Thu Dịch Vụ
@@ -1604,7 +1581,7 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
       {activeTab === 'LESSONS_LEARNED' && (
         <div className="placard" style={{ maxWidth: 840, margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-            <Sparkles size={24} color="var(--spotlight)" />
+            <Cpu size={24} color="var(--spotlight)" />
             <div>
               <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Bài Học Kinh Nghiệm AI Đúc Kết Từ Số Liệu Thật</h3>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Phân tích chuyên sâu cho sự kiện: <strong>{currentEvent.title}</strong></div>
@@ -1612,19 +1589,19 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ padding: 16, borderRadius: 12, background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.2)' }}>
-              <div style={{ fontWeight: 700, color: 'var(--spotlight)', marginBottom: 6 }}>🎯 Về Điều Phối Thiết Bị &amp; Khảo Sát Địa Điểm:</div>
+              <div style={{ fontWeight: 600, color: 'var(--spotlight)', marginBottom: 6 }}>Về Điều Phối Thiết Bị &amp; Khảo Sát Địa Điểm:</div>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                 Thời gian lắp dựng giàn truss sân khấu cần thêm 2 giờ dự phòng do lối vào xe tải sân vận động hẹp. Lần tổ chức sau cần khảo sát luồng xe trước D-3.
               </div>
             </div>
             <div style={{ padding: 16, borderRadius: 12, background: 'rgba(16,185,129,0.05)', border: '1px solid rgba(16,185,129,0.2)' }}>
-              <div style={{ fontWeight: 700, color: 'var(--limelight)', marginBottom: 6 }}>💵 Về Dự Toán Ngân Sách &amp; Mua Sắm:</div>
+              <div style={{ fontWeight: 600, color: 'var(--limelight)', marginBottom: 6 }}>Về Dự Toán Ngân Sách &amp; Mua Sắm:</div>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                 So sánh giá 3 nhà cung cấp LED P3 giúp tiết kiệm 12% so với ngân sách ước tính ban đầu. Hạng mục F&B kiểm soát tốt, tỷ lệ hao hụt &lt; 3%.
               </div>
             </div>
             <div style={{ padding: 16, borderRadius: 12, background: 'rgba(245,158,11,0.05)', border: '1px solid rgba(245,158,11,0.2)' }}>
-              <div style={{ fontWeight: 700, color: 'var(--warmlight)', marginBottom: 6 }}>🎫 Về Soát Vé &amp; Điểm Danh Nhân Sự Hiện Trường:</div>
+              <div style={{ fontWeight: 600, color: 'var(--warmlight)', marginBottom: 6 }}>Về Soát Vé &amp; Điểm Danh Nhân Sự Hiện Trường:</div>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                 Cổng check-in QR và camera nhận diện đạt tốc độ 1.8 giây/lượt, không xảy ra ùn tắc tại cửa soát vé VIP.
               </div>
@@ -1662,8 +1639,7 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
             </div>
 
             <div className="form-group" style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-headline)', display: 'block', marginBottom: 6 }}>
-                📝 Lời nhắn &amp; thông tin gửi sếp duyệt (*):
+              <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-headline)', display: 'block', marginBottom: 6 }}>Lời nhắn &amp; thông tin gửi sếp duyệt (*):
               </label>
               <textarea
                 className="form-control"
@@ -1677,7 +1653,7 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
 
             {/* Gợi ý lời nhắn nhanh */}
             <div style={{ marginBottom: 16 }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 6 }}>💡 Gợi ý lời nhắn nhanh:</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 6 }}>Gợi ý lời nhắn nhanh:</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {[
                   'Gửi sếp và kế toán duyệt giúp em với ạ.',
@@ -1704,7 +1680,7 @@ export function HandoverAndSummaryView({ currentUser, events = [], selectedEvent
               <button
                 type="button"
                 className="btn"
-                style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }}
+                style={{ background: '#059669', color: '#fff', fontWeight: 600 }}
                 onClick={handleConfirmSubmitHandover}
               >
                 <Send size={15} /> Gửi Quản Lý &amp; Kế Toán
@@ -1743,7 +1719,7 @@ function OrganizerQRScannerComponent() {
 
   return (
     <div className="placard" style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center', padding: 28 }}>
-      <div style={{ width: 72, height: 72, borderRadius: 20, background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(255,0,229,0.15))', border: '1px solid rgba(2, 132, 199, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+      <div style={{ width: 72, height: 72, borderRadius: 20, background: 'var(--raised)', border: '1px solid rgba(2, 132, 199, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
         <Ticket size={36} color="var(--spotlight)" />
       </div>
 
@@ -1764,8 +1740,8 @@ function OrganizerQRScannerComponent() {
 
       {scanResult && (
         <div style={{ marginTop: 24, padding: 20, borderRadius: 14, background: scanResult.success ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)', border: `2px solid ${scanResult.success ? '#10B981' : '#EF4444'}` }}>
-          <div style={{ fontSize: '3rem', marginBottom: 6 }}>{scanResult.success ? '✅' : '❌'}</div>
-          <div style={{ fontWeight: 800, fontSize: '1.1rem', color: scanResult.success ? '#10B981' : '#EF4444' }}>
+          <div style={{ fontSize: '3rem', marginBottom: 6 }}>{scanResult.success ? '' : ''}</div>
+          <div style={{ fontWeight: 600, fontSize: '1.1rem', color: scanResult.success ? '#10B981' : '#EF4444' }}>
             {scanResult.success ? 'HỢP LỆ — CHECK-IN THÀNH CÔNG' : 'VÉ KHÔNG HỢP LỆ HOẶC ĐÃ CHECK-IN'}
           </div>
           <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: 6 }}>

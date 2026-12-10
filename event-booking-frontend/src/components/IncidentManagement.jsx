@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, ShieldAlert, CheckCircle2, Clock, PlusCircle, Sparkles, Filter, AlertOctagon, Wrench, HeartPulse, Shield, User } from 'lucide-react';
+import { AlertTriangle, ShieldAlert, CheckCircle2, Clock, PlusCircle, Cpu, Filter, AlertOctagon, Wrench, HeartPulse, Shield, User } from 'lucide-react';
 
 export default function IncidentManagement({ currentUser }) {
   const [incidents, setIncidents] = useState(() => {
@@ -27,16 +27,16 @@ export default function IncidentManagement({ currentUser }) {
       ...form,
       status: 'OPEN',
       reportedAt: new Date().toLocaleString('vi-VN'),
-      aiRecommendation: form.category === 'TECHNICAL' ? '⚡ AI Khuyên dùng: Kiểm tra nguồn điện dự phòng & chuyển thiết bị thay thế khẩn cấp.' :
-                        form.category === 'MEDICAL' ? '🚑 AI Khuyên dùng: Điều động y tế hiện trường & mở lối thoát hiểm khẩn cấp.' :
-                        '🛡️ AI Khuyên dùng: Điều động lực lượng an ninh phân luồng crowd control.'
+      aiRecommendation: form.category === 'TECHNICAL' ? 'AI Khuyên dùng: Kiểm tra nguồn điện dự phòng & chuyển thiết bị thay thế khẩn cấp.' :
+                        form.category === 'MEDICAL' ? 'AI Khuyên dùng: Điều động y tế hiện trường & mở lối thoát hiểm khẩn cấp.' :
+                        'AI Khuyên dùng: Điều động lực lượng an ninh phân luồng crowd control.'
     };
     const nextIncidents = [newInc, ...incidents];
     setIncidents(nextIncidents);
     try { localStorage.setItem('lumina_event_incidents', JSON.stringify(nextIncidents)); } catch (_) {}
     setShowModal(false);
     setForm({ title: '', category: 'TECHNICAL', priority: 'MEDIUM', location: '', reporter: currentUser?.fullname || 'Event Staff', assignee: 'Đội kỹ thuật hiện trường' });
-    alert('✅ Đã báo cáo sự cố hiện trường! AI đã gợi ý phương án xử lý khẩn cấp.');
+    alert('Đã báo cáo sự cố hiện trường! AI đã gợi ý phương án xử lý khẩn cấp.');
   };
 
   const updateStatus = (id, newStatus) => {
@@ -53,7 +53,7 @@ export default function IncidentManagement({ currentUser }) {
     };
     const c = map[cat] || map['TECHNICAL'];
     return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 8, background: c.bg, color: c.color, fontSize: '0.78rem', fontWeight: 700 }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 8, background: c.bg, color: c.color, fontSize: '0.78rem', fontWeight: 600 }}>
         {c.icon} {c.label}
       </span>
     );
@@ -61,14 +61,14 @@ export default function IncidentManagement({ currentUser }) {
 
   const priorityBadge = (p) => {
     const map = {
-      'CRITICAL': { label: '🔥 KHẨN CẤP', bg: '#EF4444', color: '#fff' },
-      'HIGH': { label: '⚠️ CAO', bg: '#F59E0B', color: '#000' },
-      'MEDIUM': { label: '🟡 TRUNG BÌNH', bg: '#3B82F6', color: '#fff' },
-      'LOW': { label: '🟢 THẤP', bg: '#10B981', color: '#fff' }
+      'CRITICAL': { label: 'KHẨN CẤP', bg: '#EF4444', color: '#fff' },
+      'HIGH': { label: 'CAO', bg: '#F59E0B', color: '#000' },
+      'MEDIUM': { label: 'TRUNG BÌNH', bg: '#3B82F6', color: '#fff' },
+      'LOW': { label: 'THẤP', bg: '#10B981', color: '#fff' }
     };
     const b = map[p] || map['MEDIUM'];
     return (
-      <span style={{ padding: '3px 8px', borderRadius: 6, background: b.bg, color: b.color, fontSize: '0.72rem', fontWeight: 800 }}>
+      <span style={{ padding: '3px 8px', borderRadius: 6, background: b.bg, color: b.color, fontSize: '0.72rem', fontWeight: 600 }}>
         {b.label}
       </span>
     );
@@ -85,7 +85,7 @@ export default function IncidentManagement({ currentUser }) {
             Tạo, phân loại, phân công và xử lý sự cố trực tiếp trong ngày diễn ra sự kiện có sự hỗ trợ của **AI Incident Assistant**.
           </p>
         </div>
-        <button className="btn" onClick={() => setShowModal(true)} style={{ background: 'linear-gradient(135deg, #EF4444, #F59E0B)' }}>
+        <button className="btn" onClick={() => setShowModal(true)} style={{ background: '#D97706' }}>
           <PlusCircle size={16} /> + Báo Cáo Sự Cố Mới
         </button>
       </div>
@@ -93,12 +93,12 @@ export default function IncidentManagement({ currentUser }) {
       {/* Incident Status Columns */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 24 }}>
         {[
-          { title: '🔴 Cần Xử Lý (Open)', key: 'OPEN', color: '#EF4444' },
-          { title: '🟡 Đang Xử Lý (In Progress)', key: 'IN_PROGRESS', color: '#F59E0B' },
-          { title: '🟢 Đã Khắc Phục (Resolved)', key: 'RESOLVED', color: '#10B981' }
+          { title: 'Cần Xử Lý (Open)', key: 'OPEN', color: '#EF4444' },
+          { title: 'Đang Xử Lý (In Progress)', key: 'IN_PROGRESS', color: '#F59E0B' },
+          { title: 'Đã Khắc Phục (Resolved)', key: 'RESOLVED', color: '#10B981' }
         ].map(col => (
           <div key={col.key} className="panel" style={{ padding: 16, borderTop: `4px solid ${col.color}` }}>
-            <div style={{ fontWeight: 800, fontSize: '0.95rem', color: col.color, marginBottom: 14, display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ fontWeight: 600, fontSize: '0.95rem', color: col.color, marginBottom: 14, display: 'flex', justifyContent: 'space-between' }}>
               <span>{col.title}</span>
               <span className="badge" style={{ background: 'rgba(255,255,255,0.05)' }}>
                 {incidents.filter(i => i.status === col.key).length}
@@ -112,29 +112,26 @@ export default function IncidentManagement({ currentUser }) {
                     {categoryBadge(inc.category)}
                     {priorityBadge(inc.priority)}
                   </div>
-                  <h4 style={{ margin: '0 0 6px', fontSize: '0.9rem', color: 'var(--text-headline)', fontWeight: 700 }}>
+                  <h4 style={{ margin: '0 0 6px', fontSize: '0.9rem', color: 'var(--text-headline)', fontWeight: 600 }}>
                     {inc.title}
                   </h4>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 8 }}>
-                    📍 {inc.location} • 👤 {inc.assignee}
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 8 }}>{inc.location} • {inc.assignee}
                   </div>
 
                   {/* AI Recommendation Box */}
                   <div style={{ background: 'rgba(2, 132, 199, 0.06)', border: '1px solid rgba(2, 132, 199, 0.2)', padding: '8px 10px', borderRadius: 8, fontSize: '0.78rem', color: 'var(--spotlight)', marginBottom: 10, display: 'flex', gap: 6 }}>
-                    <Sparkles size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                    <Cpu size={14} style={{ flexShrink: 0, marginTop: 2 }} />
                     <div>{inc.aiRecommendation}</div>
                   </div>
 
                   {/* Status Actions */}
                   <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                     {inc.status === 'OPEN' && (
-                      <button className="btn outline" style={{ padding: '4px 8px', fontSize: '0.72rem' }} onClick={() => updateStatus(inc.id, 'IN_PROGRESS')}>
-                        ⏳ Tiến hành xử lý
+                      <button className="btn outline" style={{ padding: '4px 8px', fontSize: '0.72rem' }} onClick={() => updateStatus(inc.id, 'IN_PROGRESS')}>Tiến hành xử lý
                       </button>
                     )}
                     {inc.status === 'IN_PROGRESS' && (
-                      <button className="btn" style={{ padding: '4px 8px', fontSize: '0.72rem', background: '#10B981' }} onClick={() => updateStatus(inc.id, 'RESOLVED')}>
-                        ✅ Đã khắc phục xong
+                      <button className="btn" style={{ padding: '4px 8px', fontSize: '0.72rem', background: '#10B981' }} onClick={() => updateStatus(inc.id, 'RESOLVED')}>Đã khắc phục xong
                       </button>
                     )}
                   </div>
@@ -172,10 +169,10 @@ export default function IncidentManagement({ currentUser }) {
               <div className="form-group" style={{ marginBottom: 12 }}>
                 <label>Mức Độ Ưu Tiên Khẩn Cấp *</label>
                 <select className="form-control" value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })}>
-                  <option value="CRITICAL">🔥 KHẨN CẤP (Critical)</option>
-                  <option value="HIGH">⚠️ CAO (High)</option>
-                  <option value="MEDIUM">🟡 TRUNG BÌNH (Medium)</option>
-                  <option value="LOW">🟢 THẤP (Low)</option>
+                  <option value="CRITICAL">KHẨN CẤP (Critical)</option>
+                  <option value="HIGH">CAO (High)</option>
+                  <option value="MEDIUM">TRUNG BÌNH (Medium)</option>
+                  <option value="LOW">THẤP (Low)</option>
                 </select>
               </div>
               <div className="form-group" style={{ marginBottom: 12 }}>
@@ -188,7 +185,7 @@ export default function IncidentManagement({ currentUser }) {
               </div>
 
               <div style={{ display: 'flex', gap: 10 }}>
-                <button type="submit" className="btn" style={{ flex: 1, background: '#EF4444' }}>🚨 Báo Cáo Ngay</button>
+                <button type="submit" className="btn" style={{ flex: 1, background: '#EF4444' }}>Báo Cáo Ngay</button>
                 <button type="button" className="btn outline" style={{ flex: 1 }} onClick={() => setShowModal(false)}>Hủy</button>
               </div>
             </form>

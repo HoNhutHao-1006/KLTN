@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { ShieldAlert, Zap, CheckCircle2, Clock, Check, ArrowRight, Sparkles, RefreshCw, X, FileText, Users, DollarSign, Layers } from 'lucide-react';
+import { ShieldAlert, Zap, CheckCircle2, Clock, Check, ArrowRight, Cpu, RefreshCw, X, FileText, Users, DollarSign, Layers } from 'lucide-react';
 
 export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-kosmik-2026', eventTitle = 'Siêu Nhạc Hội KOSMIK 2026' }) {
   const [loading, setLoading] = useState(false);
@@ -78,7 +78,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
 
       if (res?.executeRecoveryPlanStep) {
         setPlan(res.executeRecoveryPlanStep);
-        setExecutionMessage(`✅ Đã phê duyệt và thực thi bước thành công! Bản nháp P2P đã tự động tạo vào CSDL.`);
+        setExecutionMessage(`Đã phê duyệt và thực thi bước thành công! Bản nháp P2P đã tự động tạo vào CSDL.`);
         setTimeout(() => setExecutionMessage(''), 4000);
       }
     } catch (err) {
@@ -113,7 +113,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
 
       if (res?.executeAllRecoverySteps) {
         setPlan(res.executeAllRecoverySteps);
-        setExecutionMessage(`🎉 Toàn bộ 4 bước khôi phục liên module đã được AI tự động thực thi và đồng bộ sang hệ thống!`);
+        setExecutionMessage(`Toàn bộ 4 bước khôi phục liên module đã được AI tự động thực thi và đồng bộ sang hệ thống!`);
         setTimeout(() => setExecutionMessage(''), 5000);
       }
     } catch (err) {
@@ -151,7 +151,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
           border: '1px solid rgba(239, 68, 68, 0.4)',
           width: '95%', maxWidth: '900px', maxHeight: '90vh',
           overflow: 'hidden', display: 'flex', flexDirection: 'column',
-          boxShadow: '0 25px 60px rgba(0,0,0,0.9), 0 0 40px rgba(239,68,68,0.15)'
+          boxShadow: 'var(--shadow-elevated)'
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -159,7 +159,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
         <div style={{
           padding: '18px 24px', borderBottom: '1px solid rgba(255,255,255,0.08)',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          background: 'linear-gradient(90deg, rgba(239,68,68,0.15), rgba(245,158,11,0.08))'
+          background: 'var(--raised)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
@@ -175,7 +175,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
                   Trợ Lý Khôi Phục Sự Cố Kiểu Agent
                 </h3>
                 <span style={{
-                  padding: '2px 8px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 800,
+                  padding: '2px 8px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 600,
                   background: isAllCompleted ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)',
                   color: isAllCompleted ? '#10B981' : '#EF4444',
                   border: `1px solid ${isAllCompleted ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)'}`
@@ -204,10 +204,10 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
         {executionMessage && (
           <div style={{
             background: 'rgba(16, 185, 129, 0.2)', borderBottom: '1px solid rgba(16, 185, 129, 0.4)',
-            padding: '10px 24px', color: '#10B981', fontSize: '0.8rem', fontWeight: 700,
+            padding: '10px 24px', color: '#10B981', fontSize: '0.8rem', fontWeight: 600,
             display: 'flex', alignItems: 'center', gap: '8px'
           }}>
-            <Sparkles size={16} /> {executionMessage}
+            <Cpu size={16} /> {executionMessage}
           </div>
         )}
 
@@ -220,7 +220,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
             borderRadius: '12px', padding: '16px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
           }}>
             <div>
-              <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'uppercase', fontWeight: 700 }}>
+              <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'none', fontWeight: 600 }}>
                 Kế Hoạch Khôi Phục #{(plan?.planId || 'PLAN-AUTO').slice(-10)}
               </div>
               <div style={{ fontSize: '0.82rem', color: '#ddd', marginTop: '4px', maxWidth: '580px' }}>
@@ -229,7 +229,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: '0.7rem', color: '#888' }}>Tiến độ thực thi</div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 900, fontFamily: 'Outfit', color: isAllCompleted ? '#10B981' : '#F59E0B' }}>
+              <div style={{ fontSize: '1.4rem', fontWeight: 600, fontFamily: 'Outfit', color: isAllCompleted ? '#10B981' : '#F59E0B' }}>
                 {completedCount} / {steps.length} Bước
               </div>
             </div>
@@ -248,7 +248,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
                     background: isExecuted ? 'rgba(16, 185, 129, 0.04)' : 'rgba(255,255,255,0.02)',
                     border: `1px solid ${isExecuted ? 'rgba(16, 185, 129, 0.3)' : 'rgba(255,255,255,0.08)'}`,
                     borderRadius: '12px', padding: '16px', position: 'relative',
-                    transition: 'all 0.3s'
+                    transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
@@ -262,7 +262,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
                         border: `2px solid ${isExecuted ? '#10B981' : '#444'}`,
                         color: isExecuted ? '#000' : '#fff',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontWeight: 900, fontFamily: 'Outfit', fontSize: '0.9rem'
+                        fontWeight: 600, fontFamily: 'Outfit', fontSize: '0.9rem'
                       }}>
                         {isExecuted ? <Check size={18} strokeWidth={3} /> : idx + 1}
                       </div>
@@ -280,7 +280,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
                           <span style={{
                             fontSize: '0.65rem', padding: '2px 6px', borderRadius: '4px',
                             background: isExecuted ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)',
-                            color: isExecuted ? '#10B981' : '#F59E0B', fontWeight: 700
+                            color: isExecuted ? '#10B981' : '#F59E0B', fontWeight: 600
                           }}>
                             {isExecuted ? 'ĐÃ THỰC THI' : 'BẢN NHÁP CHỜ DUYỆT'}
                           </span>
@@ -305,7 +305,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
                       {isExecuted ? (
                         <div style={{
                           display: 'flex', alignItems: 'center', gap: '4px',
-                          color: '#10B981', fontSize: '0.75rem', fontWeight: 700, padding: '6px 12px'
+                          color: '#10B981', fontSize: '0.75rem', fontWeight: 600, padding: '6px 12px'
                         }}>
                           <CheckCircle2 size={16} /> Đã áp dụng
                         </div>
@@ -317,9 +317,9 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
                             padding: '8px 16px', borderRadius: '8px',
                             background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(2, 132, 199, 0.1))',
                             border: '1px solid rgba(2, 132, 199, 0.4)', color: 'var(--daylight)',
-                            fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer',
+                            fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer',
                             display: 'flex', alignItems: 'center', gap: '6px',
-                            transition: 'all 0.2s'
+                            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                           }}
                           onMouseEnter={e => { e.currentTarget.style.background = 'rgba(2, 132, 199, 0.3)'; }}
                           onMouseLeave={e => { e.currentTarget.style.background = 'rgba(2, 132, 199, 0.15)'; }}
@@ -350,8 +350,7 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
           padding: '16px 24px', borderTop: '1px solid rgba(255,255,255,0.08)',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0a0a12'
         }}>
-          <div style={{ fontSize: '0.72rem', color: '#888' }}>
-            💡 Mỗi bước được lập trình dưới dạng bản nháp và tự động tạo chứng từ P2P thật vào hệ thống khi phê duyệt.
+          <div style={{ fontSize: '0.72rem', color: '#888' }}>Mỗi bước được lập trình dưới dạng bản nháp và tự động tạo chứng từ P2P thật vào hệ thống khi phê duyệt.
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
             {!isAllCompleted && (
@@ -360,8 +359,8 @@ export default function RecoveryAgentModal({ isOpen, onClose, eventId = 'demo-ko
                 disabled={executingAll}
                 style={{
                   padding: '9px 20px', borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #10B981, #059669)',
-                  border: 'none', color: '#000', fontWeight: 800, fontSize: '0.8rem',
+                  background: '#059669',
+                  border: 'none', color: '#FFFFFF', fontWeight: 600, fontSize: '0.8rem',
                   cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px'
                 }}
               >

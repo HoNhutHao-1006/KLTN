@@ -40,7 +40,7 @@ function useConcertVisualizerTexture() {
     for (let i = 0; i < totalBars; i++) {
       const h = Math.abs(Math.sin(t * 3.5 + i * 0.35)) * 240 + Math.cos(t * 2 + i * 0.6) * 60 + 50;
       const barGrad = ctx.createLinearGradient(0, canvas.height, 0, canvas.height - h);
-      barGrad.addColorStop(0, '#00f0ff');
+      barGrad.addColorStop(0, '#5EA3E0');
       barGrad.addColorStop(0.5, '#f59e0b');
       barGrad.addColorStop(1, '#ec4899');
       ctx.fillStyle = barGrad;
@@ -80,9 +80,9 @@ function useConcertVisualizerTexture() {
     ctx.font = '900 52px "Be Vietnam Pro", sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    ctx.shadowColor = '#00f0ff';
+    ctx.shadowColor = '#5EA3E0';
     ctx.shadowBlur = 24;
-    ctx.fillText('★ LUMINA WORLD TOUR 2026 ★', cx, cy + 120);
+    ctx.fillText('LUMINA WORLD TOUR 2026 ', cx, cy + 120);
 
     ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
     ctx.fillStyle = '#f59e0b';
@@ -134,7 +134,7 @@ function ArchitecturalLightingAndLasers() {
     [-18, 17, 8], [-18, 17, 13], [-14, 15, -10], [-14, 15, 10]
   ];
 
-  const beamColors = ['#00f0ff', '#f59e0b', '#ec4899', '#3b82f6', '#a855f7', '#10b981', '#00f0ff', '#f59e0b'];
+  const beamColors = ['#5EA3E0', '#f59e0b', '#ec4899', '#3b82f6', '#64748B', '#10b981', '#5EA3E0', '#f59e0b'];
 
   return (
     <group position={[0, 0, 0]}>
@@ -226,7 +226,7 @@ function ArchitecturalLightingAndLasers() {
       <ambientLight intensity={0.45} />
       <directionalLight position={[15, 35, 20]} intensity={0.65} color="#f8fafc" />
       <pointLight position={[-15, 14, 0]} intensity={120} color="#f59e0b" distance={38} />
-      <pointLight position={[5, 14, 0]} intensity={90} color="var(--daylight)" distance={38} />
+      <pointLight position={[5, 14, 0]} intensity={90} color="#5EA3E0" distance={38} />
     </group>
   );
 }
@@ -281,7 +281,7 @@ function MegaStage3D() {
       </mesh>
       <mesh position={[3.32, 0.12, 0]}>
         <boxGeometry args={[0.12, 0.08, 27.8]} />
-        <meshBasicMaterial color="var(--daylight)" />
+        <meshBasicMaterial color="#5EA3E0" />
       </mesh>
 
       {/* ═══ ĐƯỜNG BĂNG CATWALK / THRUST STAGE VƯƠN GIỮA KHÁN ĐÀI ═══ */}
@@ -306,11 +306,11 @@ function MegaStage3D() {
       {/* Viền Neon LED Catwalk hai bên mép */}
       <mesh position={[7.5, 1.74, 2.32]}>
         <boxGeometry args={[10.8, 0.06, 0.08]} />
-        <meshBasicMaterial color="var(--daylight)" />
+        <meshBasicMaterial color="#5EA3E0" />
       </mesh>
       <mesh position={[7.5, 1.74, -2.32]}>
         <boxGeometry args={[10.8, 0.06, 0.08]} />
-        <meshBasicMaterial color="var(--daylight)" />
+        <meshBasicMaterial color="#5EA3E0" />
       </mesh>
 
       {/* Sân khấu vệ tinh B-Stage hình tròn ở đầu Catwalk */}
@@ -337,7 +337,7 @@ function MegaStage3D() {
         {/* Glowing DJ Riser Contour */}
         <mesh position={[0, 0.82, 0]}>
           <boxGeometry args={[3.25, 0.04, 6.45]} />
-          <meshBasicMaterial color="#a855f7" />
+          <meshBasicMaterial color="#64748B" />
         </mesh>
 
         {/* DJ Mixer Console & Synthesizer Deck */}
@@ -348,7 +348,7 @@ function MegaStage3D() {
         {/* Illuminated Neon Touch Screens on Deck */}
         <mesh position={[0.22, 1.52, -0.8]} rotation={[-0.3, 0, 0]}>
           <planeGeometry args={[0.8, 0.5]} />
-          <meshBasicMaterial color="var(--daylight)" />
+          <meshBasicMaterial color="#5EA3E0" />
         </mesh>
         <mesh position={[0.22, 1.52, 0.8]} rotation={[0.3, 0, 0]}>
           <planeGeometry args={[0.8, 0.5]} />
@@ -404,7 +404,7 @@ function MegaStage3D() {
         {/* Viền phát quang IMAG */}
         <mesh position={[0, 4.7, 0]}>
           <boxGeometry args={[5.2, 0.1, 0.1]} />
-          <meshBasicMaterial color="var(--daylight)" />
+          <meshBasicMaterial color="#5EA3E0" />
         </mesh>
       </group>
 
@@ -455,7 +455,7 @@ function MegaStage3D() {
         {[-10, -6, -2, 2, 6, 10].map((z, i) => (
           <mesh key={i} position={[0, 2.5, z]}>
             <cylinderGeometry args={[0.1, 0.8, 5, 12]} />
-            <meshBasicMaterial color={i % 2 === 0 ? '#00f0ff' : '#ec4899'} transparent opacity={0.35} />
+            <meshBasicMaterial color={i % 2 === 0 ? '#5EA3E0' : '#ec4899'} transparent opacity={0.35} />
           </mesh>
         ))}
       </group>
@@ -496,11 +496,11 @@ function CenterFacilities3D() {
       <group position={[-5.5, 0.4, 4.5]}>
         <mesh position={[0, 0.4, 0]}>
           <boxGeometry args={[6.5, 0.8, 4.8]} />
-          <meshStandardMaterial color="#3b0764" roughness={0.2} metalness={0.8} emissive="#a855f7" emissiveIntensity={0.35} />
+          <meshStandardMaterial color="#3b0764" roughness={0.2} metalness={0.8} emissive="#64748B" emissiveIntensity={0.35} />
         </mesh>
         <mesh position={[0, 0.82, 0]}>
           <boxGeometry args={[6.6, 0.04, 4.9]} />
-          <meshBasicMaterial color="#c084fc" />
+          <meshBasicMaterial color="#64748B" />
         </mesh>
         <Text position={[0, 0.9, 0]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.6} color="#fae8ff" anchorX="center" anchorY="middle">
           SKY LOUNGE
@@ -560,8 +560,7 @@ function CenterFacilities3D() {
           <boxGeometry args={[32, 0.8, 2.8]} />
           <meshStandardMaterial color="#0f172a" roughness={0.5} emissive="#0284c7" emissiveIntensity={0.2} />
         </mesh>
-        <Text position={[0, 0.5, 0]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.75} color="#38bdf8" anchorX="center" anchorY="middle">
-          🎫 KHU VỰC CHECK-IN KHU A
+        <Text position={[0, 0.5, 0]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.75} color="#38bdf8" anchorX="center" anchorY="middle">KHU VỰC CHECK-IN KHU A
         </Text>
       </group>
 
@@ -696,21 +695,21 @@ function DetailedSeat3D({ seat, zone, isSelected, toggleSeat, hoveredSeatId, set
               backdropFilter: 'blur(10px)',
             }}
           >
-            <div style={{ fontWeight: 800, color: zone.zoneColor, fontSize: '13px' }}>
+            <div style={{ fontWeight: 600, color: zone.zoneColor, fontSize: '13px' }}>
               {seat.blockLabel ? `${seat.blockLabel} — Hàng ${seat.row} Ghế ${seat.number}` : seat.label}
             </div>
             <div style={{ color: '#aaa', fontSize: '11px', marginTop: '2px' }}>
               {zone.name} — {zone.price?.toLocaleString()}đ
             </div>
-            <div style={{ marginTop: '4px', fontSize: '10px', fontWeight: 700 }}>
+            <div style={{ marginTop: '4px', fontSize: '10px', fontWeight: 600 }}>
               {isSelected ? (
                 <span style={{ color: '#00ffff' }}>✓ Đang chọn</span>
               ) : isAvail ? (
-                <span style={{ color: '#10b981' }}>🟢 Nhấn để chọn</span>
+                <span style={{ color: '#10b981' }}>Nhấn để chọn</span>
               ) : isHeld ? (
-                <span style={{ color: '#f59e0b' }}>🟡 Đang giữ</span>
+                <span style={{ color: '#f59e0b' }}>Đang giữ</span>
               ) : (
-                <span style={{ color: '#ef4444' }}>🔴 Đã bán</span>
+                <span style={{ color: '#ef4444' }}>Đã bán</span>
               )}
             </div>
           </div>
@@ -771,7 +770,7 @@ function StadiumSeatingStands({ zones = [], selectedSeats = [], toggleSeat, hove
         const midPoint = Math.ceil(rowSeats.length / 2);
 
         const seatsA = rowSeats.slice(0, midPoint); // Side A (South)
-        const seatsB = rowSeats.slice(midPoint);    // Side B (North)
+        const seatsB = rowSeats.slice(midPoint); // Side B (North)
 
         // Side A Seats Position Calculation
         seatsA.forEach((seat, sIdx) => {
@@ -868,19 +867,19 @@ function CameraPresetsController({ cameraPreset, setCameraPreset, controlsRef })
       controlsRef.current.object.position.set(0, 34, 44);
       controlsRef.current.target.set(-2, 1, 0);
     } else if (preset === 'STAGE') {
-      // 🎬 Góc trực diện sân khấu điện ảnh (Cinematic Front View)
+      // Góc trực diện sân khấu điện ảnh (Cinematic Front View)
       controlsRef.current.object.position.set(-6, 5.5, 0);
       controlsRef.current.target.set(-22, 5.2, 0);
     } else if (preset === 'ARTIST') {
-      // 🎸 Góc nhìn từ nghệ sĩ trên sân khấu nhìn ra biển khán giả (Artist POV)
+      // Góc nhìn từ nghệ sĩ trên sân khấu nhìn ra biển khán giả (Artist POV)
       controlsRef.current.object.position.set(-20.5, 3.2, 0);
       controlsRef.current.target.set([8, 3.8, 0]);
     } else if (preset === 'FANZONE') {
-      // 🎟️ Góc nhìn khán giả sát Catwalk Fanzone
+      // Góc nhìn khán giả sát Catwalk Fanzone
       controlsRef.current.object.position.set(-4, 4.2, 9.5);
       controlsRef.current.target.set(-16, 4, 0);
     } else if (preset === 'VIP') {
-      // 👑 Góc khán đài VIP trên cao
+      // Góc khán đài VIP trên cao
       controlsRef.current.object.position.set(-2, 15, 26);
       controlsRef.current.target.set(-18, 5, 0);
     }
@@ -904,26 +903,26 @@ function CameraPresetsController({ cameraPreset, setCameraPreset, controlsRef })
       }}
     >
       {[
-        { key: 'OVERVIEW', label: '🌐 Toàn Cảnh 360°' },
-        { key: 'STAGE', label: '🎬 Trực Diện Sân Khấu' },
-        { key: 'ARTIST', label: '🎸 Góc Nghệ Sĩ (POV)' },
-        { key: 'FANZONE', label: '🎟️ Fanzone Catwalk' },
-        { key: 'VIP', label: '👑 Khán Đài VIP' },
+        { key: 'OVERVIEW', label: 'Toàn Cảnh 360°' },
+        { key: 'STAGE', label: 'Trực Diện Sân Khấu' },
+        { key: 'ARTIST', label: 'Góc Nghệ Sĩ (POV)' },
+        { key: 'FANZONE', label: 'Fanzone Catwalk' },
+        { key: 'VIP', label: 'Khán Đài VIP' },
       ].map((btn) => (
         <button
           key={btn.key}
           onClick={() => handlePreset(btn.key)}
           style={{
-            background: cameraPreset === btn.key ? 'linear-gradient(135deg, #F59E0B, #DC2626)' : 'transparent',
+            background: cameraPreset === btn.key ? '#D97706' : 'transparent',
             color: cameraPreset === btn.key ? '#fff' : 'var(--text-body)',
             border: cameraPreset === btn.key ? 'none' : '1px solid rgba(255,255,255,0.12)',
             borderRadius: '10px',
             padding: '7px 14px',
             fontSize: '0.8rem',
             fontFamily: 'var(--font-body)',
-            fontWeight: 700,
+            fontWeight: 600,
             cursor: 'pointer',
-            transition: 'all 0.2s',
+            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
             boxShadow: cameraPreset === btn.key ? '0 2px 10px rgba(245, 158, 11, 0.4)' : 'none'
           }}
         >
@@ -947,12 +946,12 @@ export default function SeatMap3D({ zones = [], selectedSeats = [], activeZoneId
       style={{
         width: '100%',
         height: '720px',
-        borderRadius: '28px',
+        borderRadius: '16px',
         overflow: 'hidden',
         position: 'relative',
-        background: 'radial-gradient(circle at 50% 30%, #0c081e 0%, #030308 100%)',
-        border: '1px solid rgba(245, 158, 11, 0.25)',
-        boxShadow: '0 25px 65px rgba(0, 0, 0, 0.8), 0 0 30px var(--spotlight-soft)',
+        background: '#111214',
+        border: '1px solid var(--border-default)',
+        boxShadow: 'var(--shadow-elevated)',
       }}
     >
       {/* Quick Camera Angle Presets */}
@@ -1024,11 +1023,11 @@ export default function SeatMap3D({ zones = [], selectedSeats = [], activeZoneId
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '1.1rem' }}>🖱️</span>
+          <span style={{ display: "none" }} />
           <span><b>Xoay 360°:</b> Nhấn giữ chuột trái</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '1.1rem' }}>🔍</span>
+          <span style={{ display: "none" }} />
           <span><b>Phóng to/Thu nhỏ:</b> Con lăn</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>

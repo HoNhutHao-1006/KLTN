@@ -1,9 +1,5 @@
 import React from 'react';
-import { 
-  Clock, ShieldAlert, Sparkles, Users, Award, Ticket, 
-  MapPin, CheckCircle2, XCircle, Info, PhoneCall, Mail, 
-  Building2, Car, Shirt, AlertTriangle, HelpCircle, ExternalLink
-} from 'lucide-react';
+import { Clock, ShieldAlert, Cpu, Users, Award, Ticket, MapPin, CheckCircle2, XCircle, Info, PhoneCall, Mail, Building2, Car, Shirt, AlertTriangle, HelpCircle, ExternalLink } from 'lucide-react';
 import { parsePostContent } from './ticketPostContent';
 
 // Fallback thông minh theo loại sự kiện khi sự kiện chưa được sales soạn bài đăng riêng
@@ -126,10 +122,10 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
         }}
       >
         <div style={{ padding: '16px 20px', borderRadius: 12, background: panelBg, border: `1.5px solid ${borderColor}`, boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: textMuted, fontWeight: 700, textTransform: 'uppercase' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: textMuted, fontWeight: 600, textTransform: 'none' }}>
             <Clock size={16} color="var(--spotlight, #f59e0b)" /> Khung giờ diễn ra
           </div>
-          <div style={{ fontSize: '1.25rem', fontWeight: 900, color: textColor, marginTop: 6 }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: 600, color: textColor, marginTop: 6 }}>
             {postData.startTime} — {postData.endTime}
           </div>
           <div style={{ fontSize: '0.78rem', color: textMuted, marginTop: 2 }}>
@@ -138,10 +134,10 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
         </div>
 
         <div style={{ padding: '16px 20px', borderRadius: 12, background: panelBg, border: `1.5px solid ${borderColor}`, boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: textMuted, fontWeight: 700, textTransform: 'uppercase' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: textMuted, fontWeight: 600, textTransform: 'none' }}>
             <ShieldAlert size={16} color="#DC2626" /> Giới hạn độ tuổi
           </div>
-          <div style={{ fontSize: '1.15rem', fontWeight: 900, color: textColor, marginTop: 6, lineHeight: 1.3 }}>
+          <div style={{ fontSize: '1.15rem', fontWeight: 600, color: textColor, marginTop: 6, lineHeight: 1.3 }}>
             {postData.ageLimit || 'Mọi lứa tuổi'}
           </div>
           <div style={{ fontSize: '0.78rem', color: textMuted, marginTop: 2 }}>
@@ -150,10 +146,10 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
         </div>
 
         <div style={{ padding: '16px 20px', borderRadius: 12, background: panelBg, border: `1.5px solid ${borderColor}`, boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: textMuted, fontWeight: 700, textTransform: 'uppercase' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: textMuted, fontWeight: 600, textTransform: 'none' }}>
             <Shirt size={16} color="#0284C7" /> Trang phục (Dress Code)
           </div>
-          <div style={{ fontSize: '1.05rem', fontWeight: 900, color: textColor, marginTop: 6 }}>
+          <div style={{ fontSize: '1.05rem', fontWeight: 600, color: textColor, marginTop: 6 }}>
             {postData.dressCode || 'Tự do, thoải mái'}
           </div>
           <div style={{ fontSize: '0.78rem', color: textMuted, marginTop: 2 }}>
@@ -162,10 +158,10 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
         </div>
 
         <div style={{ padding: '16px 20px', borderRadius: 12, background: panelBg, border: `1.5px solid ${borderColor}`, boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: textMuted, fontWeight: 700, textTransform: 'uppercase' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: textMuted, fontWeight: 600, textTransform: 'none' }}>
             <Ticket size={16} color="#059669" /> Giới hạn đặt vé
           </div>
-          <div style={{ fontSize: '1.25rem', fontWeight: 900, color: textColor, marginTop: 6 }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: 600, color: textColor, marginTop: 6 }}>
             Tối đa {postData.maxTicketsPerOrder || 4} vé
           </div>
           <div style={{ fontSize: '0.78rem', color: textMuted, marginTop: 2 }}>
@@ -177,8 +173,8 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
       {/* ═══ 2. TỔNG QUAN & NỘI DUNG GIỚI THIỆU SỰ KIỆN ═══ */}
       <section style={{ marginBottom: 36 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-          <Sparkles size={22} color="var(--spotlight, #f59e0b)" />
-          <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, color: textColor }}>
+          <Cpu size={22} color="var(--spotlight, #f59e0b)" />
+          <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: textColor }}>
             Giới Thiệu & Điểm Nhấn Sự Kiện
           </h3>
         </div>
@@ -196,7 +192,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
             <div 
               style={{ 
                 fontSize: '1.08rem', 
-                fontWeight: 700, 
+                fontWeight: 600, 
                 color: textColor, 
                 lineHeight: 1.6, 
                 marginBottom: 16, 
@@ -225,8 +221,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
           {/* Highlights checklist */}
           {postData.highlights && postData.highlights.length > 0 && (
             <div style={{ marginTop: 22, paddingTop: 18, borderTop: `1px solid ${borderColor}` }}>
-              <div style={{ fontSize: '0.92rem', fontWeight: 800, color: textColor, marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                ✨ Điểm nổi bật không thể bỏ lỡ:
+              <div style={{ fontSize: '0.92rem', fontWeight: 600, color: textColor, marginBottom: 12, textTransform: 'none', letterSpacing: 0.5 }}>Điểm nổi bật không thể bỏ lỡ:
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 }}>
                 {postData.highlights.map((h, idx) => (
@@ -246,7 +241,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
         <section style={{ marginBottom: 36 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
             <Users size={22} color="#0284C7" />
-            <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, color: textColor }}>
+            <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: textColor }}>
               Dàn Nghệ Sĩ & Khách Mời Chính Thức (Official Line-up)
             </h3>
           </div>
@@ -271,9 +266,9 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
                     width: 50, 
                     height: 50, 
                     borderRadius: '50%', 
-                    background: 'linear-gradient(135deg, #0284C7, #00F0FF)', 
+                    background: '#2563EB', 
                     color: '#fff', 
-                    fontWeight: 900, 
+                    fontWeight: 600, 
                     fontSize: '1.25rem', 
                     display: 'flex', 
                     alignItems: 'center', 
@@ -284,10 +279,10 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
                   {artist.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: '1.02rem', color: textColor, lineHeight: 1.3 }}>
+                  <div style={{ fontWeight: 600, fontSize: '1.02rem', color: textColor, lineHeight: 1.3 }}>
                     {artist.name}
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: '#0284C7', fontWeight: 700, marginTop: 4 }}>
+                  <div style={{ fontSize: '0.8rem', color: '#0284C7', fontWeight: 600, marginTop: 4 }}>
                     {artist.role}
                   </div>
                 </div>
@@ -302,7 +297,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
         <section style={{ marginBottom: 36 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
             <Clock size={22} color="#059669" />
-            <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, color: textColor }}>
+            <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: textColor }}>
               Lịch Trình Chương Trình (Official Schedule & Rundown)
             </h3>
           </div>
@@ -333,7 +328,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
                   <span 
                     style={{ 
                       fontFamily: 'monospace', 
-                      fontWeight: 900, 
+                      fontWeight: 600, 
                       fontSize: '1.1rem', 
                       color: 'var(--spotlight, #f59e0b)',
                       minWidth: 70,
@@ -345,7 +340,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
                   >
                     {item.time}
                   </span>
-                  <span style={{ fontSize: '0.96rem', fontWeight: 700, color: textColor, flex: 1 }}>
+                  <span style={{ fontSize: '0.96rem', fontWeight: 600, color: textColor, flex: 1 }}>
                     {item.title}
                   </span>
                 </div>
@@ -361,17 +356,16 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <Ticket size={22} color="var(--spotlight, #f59e0b)" />
-              <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, color: textColor }}>
+              <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: textColor }}>
                 Các Hạng Vé & Quyền Lợi
               </h3>
             </div>
             {isTicketable && onSelectTicketTab && (
               <button 
                 className="btn" 
-                style={{ padding: '8px 18px', fontSize: '0.85rem', fontWeight: 800, background: 'var(--spotlight, #f59e0b)', color: '#000' }}
+                style={{ padding: '8px 18px', fontSize: '0.85rem', fontWeight: 600, background: 'var(--spotlight, #f59e0b)', color: '#000' }}
                 onClick={onSelectTicketTab}
-              >
-                🎟️ Đến Trang Đặt Vé & Chọn Ghế
+              >Đến Trang Đặt Vé & Chọn Ghế
               </button>
             )}
           </div>
@@ -399,11 +393,11 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
                   
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                      <span style={{ fontSize: '1.15rem', fontWeight: 800, color: textColor }}>{t.tierName}</span>
+                      <span style={{ fontSize: '1.15rem', fontWeight: 600, color: textColor }}>{t.tierName}</span>
                       <span 
                         style={{ 
                           fontSize: '0.75rem', 
-                          fontWeight: 800, 
+                          fontWeight: 600, 
                           padding: '3px 8px', 
                           borderRadius: 12, 
                           background: isAvailable ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
@@ -414,19 +408,19 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
                       </span>
                     </div>
 
-                    <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--spotlight, #d97706)', fontFamily: 'Outfit, sans-serif', margin: '10px 0 14px' }}>
+                    <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--spotlight, #d97706)', fontFamily: 'Outfit, sans-serif', margin: '10px 0 14px' }}>
                       {Number(t.price || 0).toLocaleString('vi-VN')} ₫
                     </div>
 
                     {/* Quyền lợi mẫu tương ứng từng hạng */}
                     <div style={{ fontSize: '0.82rem', color: textMuted, lineHeight: 1.6, paddingTop: 12, borderTop: `1px dashed ${borderColor}` }}>
-                      <div style={{ fontWeight: 700, color: textColor, marginBottom: 4 }}>Quyền lợi kèm theo:</div>
+                      <div style={{ fontWeight: 600, color: textColor, marginBottom: 4 }}>Quyền lợi kèm theo:</div>
                       <div>✓ Vé điện tử QR định danh chính chủ</div>
                       <div>✓ Quyền truy cập khán đài tương ứng</div>
                       {t.tierName?.toLowerCase().includes('vip') && (
                         <>
-                          <div style={{ color: '#059669', fontWeight: 700 }}>✓ Lối đi check-in ưu tiên VIP lane</div>
-                          <div style={{ color: '#059669', fontWeight: 700 }}>✓ Bộ quà tặng Fandom Kit độc quyền</div>
+                          <div style={{ color: '#059669', fontWeight: 600 }}>✓ Lối đi check-in ưu tiên VIP lane</div>
+                          <div style={{ color: '#059669', fontWeight: 600 }}>✓ Bộ quà tặng Fandom Kit độc quyền</div>
                         </>
                       )}
                     </div>
@@ -435,7 +429,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
                   {isTicketable && onSelectTicketTab && (
                     <button 
                       className="btn outline" 
-                      style={{ marginTop: 18, width: '100%', justifyContent: 'center', fontWeight: 800, padding: '10px' }}
+                      style={{ marginTop: 18, width: '100%', justifyContent: 'center', fontWeight: 600, padding: '10px' }}
                       onClick={onSelectTicketTab}
                       disabled={!isAvailable}
                     >
@@ -453,7 +447,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
       <section style={{ marginBottom: 36 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
           <ShieldAlert size={22} color="#DC2626" />
-          <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, color: textColor }}>
+          <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: textColor }}>
             Quy Định Vào Cửa & An Toàn Sự Kiện
           </h3>
         </div>
@@ -461,7 +455,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
           {/* Quy định vào cửa */}
           <div style={{ padding: 22, borderRadius: 14, background: panelBg, border: `1.5px solid ${borderColor}` }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '1rem', fontWeight: 800, color: '#059669', marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '1rem', fontWeight: 600, color: '#059669', marginBottom: 10 }}>
               <CheckCircle2 size={18} /> Quy Định Vào Cửa (Entry Policy)
             </div>
             <div style={{ fontSize: '0.88rem', color: textColor, lineHeight: 1.7, whiteSpace: 'pre-line' }}>
@@ -471,7 +465,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
 
           {/* Vật dụng bị cấm */}
           <div style={{ padding: 22, borderRadius: 14, background: panelBg, border: '1.5px solid rgba(220, 38, 38, 0.4)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '1rem', fontWeight: 800, color: '#DC2626', marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '1rem', fontWeight: 600, color: '#DC2626', marginBottom: 10 }}>
               <XCircle size={18} /> Danh Sách Vật Dụng Bị Cấm (Prohibited Items)
             </div>
             <div style={{ fontSize: '0.88rem', color: textColor, lineHeight: 1.7, whiteSpace: 'pre-line' }}>
@@ -485,15 +479,14 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
       <section style={{ marginBottom: 36 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
           <Info size={22} color="#0284C7" />
-          <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, color: textColor }}>
+          <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: textColor }}>
             Chính Sách Hoàn Hủy & Chuyển Nhượng Vé
           </h3>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
           <div style={{ padding: 20, borderRadius: 12, background: panelBg, border: `1.5px solid ${borderColor}` }}>
-            <div style={{ fontWeight: 800, color: textColor, marginBottom: 8 }}>
-              🔄 Chính Sách Hoàn / Hủy Vé
+            <div style={{ fontWeight: 600, color: textColor, marginBottom: 8 }}>Chính Sách Hoàn / Hủy Vé
             </div>
             <div style={{ fontSize: '0.88rem', color: textMuted, lineHeight: 1.7 }}>
               {postData.refundPolicy}
@@ -501,8 +494,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
           </div>
 
           <div style={{ padding: 20, borderRadius: 12, background: panelBg, border: `1.5px solid ${borderColor}` }}>
-            <div style={{ fontWeight: 800, color: textColor, marginBottom: 8 }}>
-              📲 Chuyển Nhượng Vé Điện Tử
+            <div style={{ fontWeight: 600, color: textColor, marginBottom: 8 }}>Chuyển Nhượng Vé Điện Tử
             </div>
             <div style={{ fontSize: '0.88rem', color: textMuted, lineHeight: 1.7 }}>
               {postData.transferPolicy}
@@ -516,7 +508,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
         <section style={{ marginBottom: 36 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
             <Car size={22} color="#059669" />
-            <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, color: textColor }}>
+            <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: textColor }}>
               Chỉ Dẫn Di Chuyển & Điểm Gửi Xe
             </h3>
           </div>
@@ -534,13 +526,13 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
           >
             {postData.parkingInfo && (
               <div>
-                <div style={{ fontWeight: 800, color: textColor, marginBottom: 6 }}>🅿️ Bãi Gửi Xe (Parking):</div>
+                <div style={{ fontWeight: 600, color: textColor, marginBottom: 6 }}>🅿️ Bãi Gửi Xe (Parking):</div>
                 <div style={{ fontSize: '0.88rem', color: textMuted, lineHeight: 1.7 }}>{postData.parkingInfo}</div>
               </div>
             )}
             {postData.transportInfo && (
               <div>
-                <div style={{ fontWeight: 800, color: textColor, marginBottom: 6 }}>🚌 Phương Tiện Di Chuyển (Transit):</div>
+                <div style={{ fontWeight: 600, color: textColor, marginBottom: 6 }}>Phương Tiện Di Chuyển (Transit):</div>
                 <div style={{ fontSize: '0.88rem', color: textMuted, lineHeight: 1.7 }}>{postData.transportInfo}</div>
               </div>
             )}
@@ -554,7 +546,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
           style={{ 
             padding: 24, 
             borderRadius: 14, 
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(245, 158, 11, 0.08))', 
+            background: 'var(--raised)', 
             border: `1.5px solid ${borderColor}`,
             display: 'flex',
             justifyContent: 'space-between',
@@ -564,10 +556,10 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
           }}
         >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: textMuted, fontWeight: 700, textTransform: 'uppercase' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: textMuted, fontWeight: 600, textTransform: 'none' }}>
               <Building2 size={16} color="#0284C7" /> Đơn vị tổ chức & bảo trợ
             </div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: textColor, marginTop: 4 }}>
+            <div style={{ fontSize: '1.2rem', fontWeight: 600, color: textColor, marginTop: 4 }}>
               {postData.organizerName}
             </div>
             {postData.sponsors && (
@@ -589,7 +581,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
                   borderRadius: 10, 
                   background: '#059669', 
                   color: '#fff', 
-                  fontWeight: 800, 
+                  fontWeight: 600, 
                   textDecoration: 'none',
                   fontSize: '0.88rem' 
                 }}
@@ -610,7 +602,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
                   background: panelBg, 
                   color: textColor, 
                   border: `1.5px solid ${borderColor}`,
-                  fontWeight: 800, 
+                  fontWeight: 600, 
                   textDecoration: 'none',
                   fontSize: '0.88rem' 
                 }}

@@ -1,12 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { 
-  Users, CheckCircle, Clock, AlertTriangle, Plus, Trash2, Edit3, 
-  Search, Filter, RefreshCw, Calendar, MapPin, Shield, CheckSquare, 
-  ArrowRight, Phone, Mail, UserCheck, Lock, Unlock, Eye, Sparkles,
-  BarChart3, LayoutGrid, Check, AlertOctagon, Send, FileText, Layers,
-  ChevronDown, ChevronRight, Sliders, UserPlus, Zap, CheckCircle2,
-  X, AlertCircle, CalendarRange
-} from 'lucide-react';
+import { Users, CheckCircle, Clock, AlertTriangle, Plus, Trash2, Edit3, Search, Filter, RefreshCw, Calendar, MapPin, Shield, CheckSquare, ArrowRight, Phone, Mail, UserCheck, Lock, Unlock, Eye, Cpu, BarChart3, LayoutGrid, Check, AlertOctagon, Send, FileText, Layers, ChevronDown, ChevronRight, Sliders, UserPlus, Zap, CheckCircle2, X, AlertCircle, CalendarRange } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import { seasonalWorkflowService } from '../personnel/seasonalWorkflowService';
 import { notify } from '../../utils/luminaNotification';
@@ -741,7 +734,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
     }
 
     saveObjectives(synced);
-    showToast(`🔄 Đã đồng bộ thành công các đầu việc từ Bản kế hoạch chi tiết của sự kiện "${selectedEvent.title}"!`);
+    showToast(`Đã đồng bộ thành công các đầu việc từ Bản kế hoạch chi tiết của sự kiện "${selectedEvent.title}"!`);
   };
 
   // Modal thêm hoạt động mới
@@ -822,7 +815,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
 
       setShowAiApprovalModal(false);
       if (onRefreshEvents) onRefreshEvents();
-      showToast('🎉 [QUẢN LÝ ĐÃ DUYỆT] Kế hoạch đạt 92/100 điểm AI (Hoàn hảo). Đã mở khóa phân công nhân sự và tiến độ!');
+      showToast('[QUẢN LÝ ĐÃ DUYỆT] Kế hoạch đạt 92/100 điểm AI (Hoàn hảo). Đã mở khóa phân công nhân sự và tiến độ!');
     } catch (err) {
       notify.error(err.message, { title: 'LỖI PHÊ DUYỆT KẾ HOẠCH', tag: 'PHÊ DUYỆT QUẢN LÝ' });
     }
@@ -855,7 +848,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
       setShowRevisionForm(false);
       setShowAiApprovalModal(false);
       if (onRefreshEvents) onRefreshEvents();
-      showToast('⚠️ [YÊU CẦU CHỈNH SỬA] Đã gửi yêu cầu chỉnh sửa rủi ro tới Nhân viên tổ chức!');
+      showToast('[YÊU CẦU CHỈNH SỬA] Đã gửi yêu cầu chỉnh sửa rủi ro tới Nhân viên tổ chức!');
     } catch (err) {
       notify.error(err.message, { title: 'LỖI YÊU CẦU CHỈNH SỬA', tag: 'YÊU CẦU ĐIỀU CHỈNH' });
     }
@@ -916,7 +909,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
     saveObjectives(updated);
 
     if (field === 'pic') {
-      showToast(`✅ Đã phân công "${value}" vào đầu việc. Nhân sự có lịch rảnh và sẵn sàng làm việc!`);
+      showToast(`Đã phân công "${value}" vào đầu việc. Nhân sự có lịch rảnh và sẵn sàng làm việc!`);
     }
   };
 
@@ -978,7 +971,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
     saveObjectives(updated);
     const targetObj = objectives.find(o => o.id === objId);
     const targetAct = targetObj?.activities.find(a => a.id === actId);
-    showToast(`✉ Đã gửi lời mời phân công tới "${targetAct?.pic}"! Trạng thái chuyển sang [Chờ phản hồi], hạn trả lời: 24h.`);
+    showToast(`Đã gửi lời mời phân công tới "${targetAct?.pic}"! Trạng thái chuyển sang [Chờ phản hồi], hạn trả lời: 24h.`);
   };
 
   // Gửi phân công toàn bộ đầu việc của một mục tiêu
@@ -1004,7 +997,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
       return obj;
     });
     saveObjectives(updated);
-    showToast(`✉ Đã gửi lời mời phân công cho ${count > 0 ? count : 'toàn bộ'} đầu việc trong mục tiêu!`);
+    showToast(`Đã gửi lời mời phân công cho ${count > 0 ? count : 'toàn bộ'} đầu việc trong mục tiêu!`);
   };
 
   // Gửi tất cả các phân công còn ở trạng thái Nháp trong toàn bộ dự án
@@ -1025,7 +1018,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
       })
     }));
     saveObjectives(updated);
-    showToast(`🚀 Đã gửi lời mời phân công cho toàn bộ ${count} đầu việc còn lại! Hệ thống đã kích hoạt hạn trả lời.`);
+    showToast(`Đã gửi lời mời phân công cho toàn bộ ${count} đầu việc còn lại! Hệ thống đã kích hoạt hạn trả lời.`);
   };
 
   // Cập nhật tình trạng công việc theo 5 trạng thái với 2 Quy tắc chặn
@@ -1039,7 +1032,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
       if (!targetAct.baoCaoHoanThanh || !targetAct.baoCaoHoanThanh.noiDung) {
         setRuleBlockModal({
           rule: 1,
-          title: '🚫 QUY TẮC CHẶN 1: CHƯA CÓ BÁO CÁO HOÀN THÀNH',
+          title: 'QUY TẮC CHẶN 1: CHƯA CÓ BÁO CÁO HOÀN THÀNH',
           message: `Công việc "${targetAct.name}" chưa có báo cáo kết quả từ người thực hiện (${targetAct.pic}).\n\nTheo quy định vận hành, việc không có báo cáo thì KHÔNG thể chuyển sang Hoàn thành. Vui lòng yêu cầu người phụ trách nộp báo cáo kết quả trước khi nghiệm thu!`
         });
         return;
@@ -1051,7 +1044,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
       if (curName && picName && (curName.includes(picName) || picName.includes(curName))) {
         setRuleBlockModal({
           rule: 2,
-          title: '🚫 QUY TẮC CHẶN 2: KHÔNG TỰ DUYỆT VIỆC CỦA MÌNH',
+          title: 'QUY TẮC CHẶN 2: KHÔNG TỰ DUYỆT VIỆC CỦA MÌNH',
           message: `Bạn (${currentUser?.fullname || currentUser?.username}) đang là người phụ trách trực tiếp đầu việc "${targetAct.name}".\n\nTheo quy tắc chặn 2, người xác nhận phải khác người thực hiện. Vì bạn là người phụ trách việc này, vui lòng yêu cầu Quản lý xác nhận!`
         });
         return;
@@ -1087,7 +1080,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
       return obj;
     });
     saveObjectives(updated);
-    showToast(`✅ Đã cập nhật trạng thái công việc sang [${TASK_STATUS_DICT[newStatus]?.label || newStatus}]!`);
+    showToast(`Đã cập nhật trạng thái công việc sang [${TASK_STATUS_DICT[newStatus]?.label || newStatus}]!`);
   };
 
   // Xác nhận báo cáo hoàn thành (từ modal báo cáo)
@@ -1102,7 +1095,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
     if (curName && picName && (curName.includes(picName) || picName.includes(curName))) {
       setRuleBlockModal({
         rule: 2,
-        title: '🚫 QUY TẮC CHẶN 2: KHÔNG TỰ DUYỆT VIỆC CỦA MÌNH',
+        title: 'QUY TẮC CHẶN 2: KHÔNG TỰ DUYỆT VIỆC CỦA MÌNH',
         message: `Bạn đang là người phụ trách đầu việc này (${targetAct.pic}). Theo nguyên tắc "không tự duyệt việc của mình", Quản lý phải là người xác nhận báo cáo này!`
       });
       return;
@@ -1135,7 +1128,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
     });
     saveObjectives(updated);
     setReportModalAct(null);
-    showToast(`🎉 Đã xác nhận nghiệm thu hoàn thành công việc "${targetAct.name}"!`);
+    showToast(`Đã xác nhận nghiệm thu hoàn thành công việc "${targetAct.name}"!`);
   };
 
   // Trả lại báo cáo yêu cầu làm lại
@@ -1173,7 +1166,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
     });
     saveObjectives(updated);
     setReportModalAct(null);
-    showToast(`⚠️ Đã trả lại báo cáo và yêu cầu "${targetAct.pic}" làm lại!`);
+    showToast(`Đã trả lại báo cáo và yêu cầu "${targetAct.pic}" làm lại!`);
   };
 
   // Thay người phân công
@@ -1191,7 +1184,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
     // Kiểm tra trùng lịch của người mới
     const avail = checkStaffAvailability(replacementNewPic, actId, act.startDate, act.deadline);
     if (!avail.isAvailable) {
-      notify.warning(`Nhân sự "${replacementNewPic}" không rảnh trong khoảng thời gian ${act.startDate} - ${act.deadline}!\n\nLý do: ${avail.message}\n\nVui lòng chọn nhân sự đang có lịch rảnh 🟢.`, {
+      notify.warning(`Nhân sự "${replacementNewPic}" không rảnh trong khoảng thời gian ${act.startDate} - ${act.deadline}!\n\nLý do: ${avail.message}\n\nVui lòng chọn nhân sự đang có lịch rảnh .`, {
         title: 'CẢNH BÁO TRÙNG LỊCH NHÂN SỰ',
         tag: 'KIỂM SOÁT LỊCH TRÌNH'
       });
@@ -1220,7 +1213,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
       return obj;
     });
     saveObjectives(updated);
-    showToast(`🔄 Đã hủy phân công người cũ và gửi lời mời phân công tới "${replacementNewPic}"!`);
+    showToast(`Đã hủy phân công người cũ và gửi lời mời phân công tới "${replacementNewPic}"!`);
     setReplacementModalAct(null);
     setReplacementNewPic('');
   };
@@ -1238,7 +1231,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
     );
 
     if (!avail.isAvailable) {
-      notify.warning(`Nhân sự "${newActivityForm.pic}" không rảnh trong khoảng thời gian ${newActivityForm.startDate} - ${newActivityForm.deadline}!\n\nLý do: ${avail.message}\n\nVui lòng chọn nhân sự đang có lịch rảnh 🟢 để tiếp tục.`, {
+      notify.warning(`Nhân sự "${newActivityForm.pic}" không rảnh trong khoảng thời gian ${newActivityForm.startDate} - ${newActivityForm.deadline}!\n\nLý do: ${avail.message}\n\nVui lòng chọn nhân sự đang có lịch rảnh để tiếp tục.`, {
         title: 'CẢNH BÁO TRÙNG LỊCH HOẠT ĐỘNG',
         tag: 'KIỂM SOÁT LỊCH TRÌNH'
       });
@@ -1278,7 +1271,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
       durationDays: 3,
       note: ''
     });
-    showToast(`✅ Đã thêm hoạt động "${newAct.name}" vào bảng phân công!`);
+    showToast(`Đã thêm hoạt động "${newAct.name}" vào bảng phân công!`);
   };
 
   // Helper hiển thị huy hiệu loại nhân viên (Nội bộ vs Thời vụ)
@@ -1290,7 +1283,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
           display: 'inline-flex', alignItems: 'center', gap: 4,
           padding: '2px 8px', borderRadius: 4,
           background: '#FEF3C7', color: '#92400E',
-          fontWeight: 800, fontSize: '0.72rem', border: '1px solid #FDE68A'
+          fontWeight: 600, fontSize: '0.72rem', border: '1px solid #FDE68A'
         }}>
           <Zap size={11} color="#D97706" /> Thời vụ
         </span>
@@ -1301,7 +1294,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
         display: 'inline-flex', alignItems: 'center', gap: 4,
         padding: '2px 8px', borderRadius: 4,
         background: '#E0F2FE', color: '#0369A1',
-        fontWeight: 800, fontSize: '0.72rem', border: '1px solid #BAE6FD'
+        fontWeight: 600, fontSize: '0.72rem', border: '1px solid #BAE6FD'
       }}>
         <Users size={11} color="#0284C7" /> Nội bộ
       </span>
@@ -1326,7 +1319,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <select 
             className="form-control" 
-            style={{ minWidth: 260, fontWeight: 700 }}
+            style={{ minWidth: 260, fontWeight: 600 }}
             value={selectedEvent?.id || selectedEventId}
             onChange={e => handleChangeSelectedEvent(e.target.value)}
           >
@@ -1361,10 +1354,10 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
           <button
             className="btn"
             style={{
-              background: approvalState.managerApproved ? 'rgba(16,185,129,0.15)' : 'linear-gradient(135deg, #F59E0B, #D97706)',
+              background: approvalState.managerApproved ? 'rgba(16,185,129,0.15)' : '#D97706',
               color: approvalState.managerApproved ? '#10B981' : '#000',
               border: approvalState.managerApproved ? '1px solid #10B981' : 'none',
-              fontWeight: 800,
+              fontWeight: 600,
               fontSize: '0.82rem',
               display: 'flex',
               alignItems: 'center',
@@ -1372,7 +1365,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
             }}
             onClick={() => setShowAiApprovalModal(true)}
           >
-            <Sparkles size={16} /> {approvalState.managerApproved ? '✓ Quản Lý Đã Duyệt (AI 92/100)' : '🤖 Quản Lý: Check AI & Duyệt'}
+            <Cpu size={16} /> {approvalState.managerApproved ? '✓ Quản Lý Đã Duyệt (AI 92/100)' : 'Quản Lý: Check AI & Duyệt'}
           </button>
         </div>
       </div>
@@ -1386,7 +1379,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
           border: '1px solid #10B981',
           color: '#10B981',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 600,
           marginBottom: 16
         }}>
           {notification}
@@ -1398,7 +1391,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
         <div className="placard" style={{
           padding: '28px 24px',
           borderRadius: 16,
-          background: 'linear-gradient(135deg, rgba(245,158,11,0.08), rgba(0,0,0,0.4))',
+          background: 'var(--raised)',
           border: '2px dashed rgba(245,158,11,0.4)',
           marginBottom: 24,
           textAlign: 'center'
@@ -1410,8 +1403,8 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
             <Lock size={32} color="#F59E0B" />
           </div>
 
-          <h3 style={{ margin: '0 0 8px', fontSize: '1.25rem', color: '#F59E0B', fontWeight: 800 }}>
-            {approvalState.isRevisionRequested ? '⚠️ QUẢN LÝ YÊU CẦU CHỈNH SỬA KẾ HOẠCH' : '🔒 ĐANG CHỜ QUẢN LÝ KIỂM TRA AI & DUYỆT KẾ HOẠCH'}
+          <h3 style={{ margin: '0 0 8px', fontSize: '1.25rem', color: '#F59E0B', fontWeight: 600 }}>
+            {approvalState.isRevisionRequested ? 'QUẢN LÝ YÊU CẦU CHỈNH SỬA KẾ HOẠCH' : 'ĐANG CHỜ QUẢN LÝ KIỂM TRA AI & DUYỆT KẾ HOẠCH'}
           </h3>
 
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: 640, margin: '0 auto 16px', lineHeight: 1.5 }}>
@@ -1424,10 +1417,10 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
 
           <button
             className="btn"
-            style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, padding: '10px 24px', fontSize: '0.88rem' }}
+            style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600, padding: '10px 24px', fontSize: '0.88rem' }}
             onClick={() => setShowAiApprovalModal(true)}
           >
-            <Sparkles size={16} /> Mở Giao Diện Quản Lý Check AI &amp; Phê Duyệt Kế Hoạch ➔
+            <Cpu size={16} /> Mở Giao Diện Quản Lý Check AI &amp; Phê Duyệt Kế Hoạch ➔
           </button>
         </div>
       )}
@@ -1465,10 +1458,10 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 style={{
                   padding: '6px 14px',
                   fontSize: '0.82rem',
-                  background: viewMode === 'OBJECTIVES_TABLE' ? 'linear-gradient(135deg, #B45309, #78350F)' : 'transparent',
-                  borderColor: '#B45309',
-                  color: '#fff',
-                  fontWeight: 700
+                  background: viewMode === 'OBJECTIVES_TABLE' ? '#D97706' : 'var(--raised)',
+                  borderColor: viewMode === 'OBJECTIVES_TABLE' ? '#B45309' : 'var(--border-default)',
+                  color: viewMode === 'OBJECTIVES_TABLE' ? '#FFFFFF' : 'var(--text-headline)',
+                  fontWeight: 600
                 }}
                 onClick={() => setViewMode('OBJECTIVES_TABLE')}
               >
@@ -1479,10 +1472,10 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 style={{
                   padding: '6px 14px',
                   fontSize: '0.82rem',
-                  background: viewMode === 'GANTT_CHART' ? 'linear-gradient(135deg, #0284C7, #0369A1)' : 'transparent',
-                  borderColor: '#0284C7',
-                  color: '#fff',
-                  fontWeight: 700
+                  background: viewMode === 'GANTT_CHART' ? '#2563EB' : 'var(--raised)',
+                  borderColor: viewMode === 'GANTT_CHART' ? '#1D4ED8' : 'var(--border-default)',
+                  color: viewMode === 'GANTT_CHART' ? '#FFFFFF' : 'var(--text-headline)',
+                  fontWeight: 600
                 }}
                 onClick={() => setViewMode('GANTT_CHART')}
               >
@@ -1498,7 +1491,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
             padding: '16px 20px',
             marginBottom: 20,
             border: '1.5px solid #10B981',
-            boxShadow: '0 4px 16px rgba(16,185,129,0.12)',
+            boxShadow: 'none',
             color: 'var(--text-body)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 10 }}>
@@ -1507,9 +1500,9 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                   <Users size={22} />
                 </div>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     ĐỐI SOÁT NHÂN SỰ: KẾ HOẠCH GỬI QUẢN LÝ DUYỆT ➔ PHÂN CÔNG TIẾN ĐỘ
-                    <span style={{ fontSize: '0.72rem', background: '#10B981', color: '#fff', padding: '2px 8px', borderRadius: 20, fontWeight: 900 }}>
+                    <span style={{ fontSize: '0.72rem', background: '#10B981', color: '#fff', padding: '2px 8px', borderRadius: 20, fontWeight: 600 }}>
                       ✔ 100% Khớp Chuẩn Tuyệt Đối ({totalPlannedStaff} Người)
                     </span>
                   </h4>
@@ -1531,14 +1524,14 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               {personnelTeams.map(t => (
                 <div key={t.id} style={{ background: 'var(--surface-panel)', border: '1px solid var(--border-default)', borderRadius: 8, padding: '10px 12px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                    <span style={{ fontSize: '0.7rem', fontWeight: 900, color: 'var(--daylight)', background: 'var(--daylight-soft)', padding: '1px 6px', borderRadius: 4 }}>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--daylight)', background: 'var(--daylight-soft)', padding: '1px 6px', borderRadius: 4 }}>
                       {t.id}
                     </span>
-                    <span style={{ fontSize: '0.72rem', background: '#166534', color: '#fff', padding: '1px 8px', borderRadius: 12, fontWeight: 900 }}>
+                    <span style={{ fontSize: '0.72rem', background: '#166534', color: '#fff', padding: '1px 8px', borderRadius: 12, fontWeight: 600 }}>
                       {t.count} người
                     </span>
                   </div>
-                  <div style={{ fontWeight: 800, fontSize: '0.82rem', color: 'var(--text-headline)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={t.teamName}>
+                  <div style={{ fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-headline)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={t.teamName}>
                     {t.teamName.split('(')[0]}
                   </div>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: 3 }}>
@@ -1570,13 +1563,13 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                   {staffingReadinessStats.isReady ? <CheckCircle size={26} /> : <AlertCircle size={26} />}
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.98rem', fontWeight: 900, color: staffingReadinessStats.isReady ? '#10B981' : 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <div style={{ fontSize: '0.98rem', fontWeight: 600, color: staffingReadinessStats.isReady ? '#10B981' : 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     CỔNG KIỂM TRA ĐỦ NHÂN SỰ (GATE D-7)
                     <span style={{
-                      fontSize: '0.75rem', padding: '2px 8px', borderRadius: 20, fontWeight: 900,
+                      fontSize: '0.75rem', padding: '2px 8px', borderRadius: 20, fontWeight: 600,
                       background: staffingReadinessStats.isReady ? '#10B981' : '#F59E0B', color: '#fff'
                     }}>
-                      {staffingReadinessStats.isReady ? '✔ ĐÃ XẾP ĐỦ 100%' : `⏳ ĐANG XẾP CA (${staffingReadinessStats.percent}%)`}
+                      {staffingReadinessStats.isReady ? '✔ ĐÃ XẾP ĐỦ 100%' : `ĐANG XẾP CA (${staffingReadinessStats.percent}%)`}
                     </span>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 3 }}>
@@ -1591,7 +1584,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 {staffingReadinessStats.draft > 0 && (
                   <button
                     className="btn"
-                    style={{ background: '#0284C7', color: '#fff', fontWeight: 800, fontSize: '0.82rem', padding: '7px 14px', display: 'flex', alignItems: 'center', gap: 6, border: 'none', borderRadius: 6, cursor: 'pointer' }}
+                    style={{ background: '#0284C7', color: '#fff', fontWeight: 600, fontSize: '0.82rem', padding: '7px 14px', display: 'flex', alignItems: 'center', gap: 6, border: 'none', borderRadius: 6, cursor: 'pointer' }}
                     onClick={handleSendAllRemaining}
                   >
                     <Send size={14} /> Gửi tất cả {staffingReadinessStats.draft} phân công còn lại ➔
@@ -1609,16 +1602,16 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               
               {/* TOP HEADER: TÊN DỰ ÁN | QUẢN LÝ DỰ ÁN (XANH DƯƠNG CHUẨN HÌNH 1) */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderBottom: '1px solid var(--border-default)' }}>
-                <div style={{ background: '#1D4ED8', color: '#fff', padding: '10px 16px', fontWeight: 900, fontSize: '0.92rem', textAlign: 'center', textTransform: 'uppercase' }}>
+                <div style={{ background: '#1D4ED8', color: '#fff', padding: '10px 16px', fontWeight: 600, fontSize: '0.92rem', textAlign: 'center', textTransform: 'none' }}>
                   TÊN DỰ ÁN
                 </div>
-                <div style={{ background: '#1D4ED8', color: '#fff', padding: '10px 16px', fontWeight: 900, fontSize: '0.92rem', textAlign: 'center', textTransform: 'uppercase', borderLeft: '1px solid rgba(255,255,255,0.25)' }}>
+                <div style={{ background: '#1D4ED8', color: '#fff', padding: '10px 16px', fontWeight: 600, fontSize: '0.92rem', textAlign: 'center', textTransform: 'none', borderLeft: '1px solid rgba(255,255,255,0.25)' }}>
                   QUẢN LÝ DỰ ÁN
                 </div>
-                <div style={{ padding: '10px 16px', fontSize: '0.95rem', fontWeight: 700, textAlign: 'center', background: 'var(--surface-panel)', color: 'var(--text-headline)', borderRight: '1px solid var(--border-default)' }}>
+                <div style={{ padding: '10px 16px', fontSize: '0.95rem', fontWeight: 600, textAlign: 'center', background: 'var(--surface-panel)', color: 'var(--text-headline)', borderRight: '1px solid var(--border-default)' }}>
                   {selectedEvent?.title || 'Sự kiện âm nhạc'}
                 </div>
-                <div style={{ padding: '10px 16px', fontSize: '0.95rem', fontWeight: 700, textAlign: 'center', background: 'var(--surface-panel)', color: 'var(--text-headline)' }}>
+                <div style={{ padding: '10px 16px', fontSize: '0.95rem', fontWeight: 600, textAlign: 'center', background: 'var(--surface-panel)', color: 'var(--text-headline)' }}>
                   Nguyễn Hùng (Operation Director)
                 </div>
               </div>
@@ -1631,12 +1624,12 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                       <th style={{ padding: '12px 14px', textAlign: 'left', width: '21%', minWidth: 210 }}>HOẠT ĐỘNG</th>
                       <th style={{ padding: '12px 10px', width: '18%', minWidth: 185 }}>PIC (Trưởng Ca / Phụ Trách)</th>
                       <th style={{ padding: '12px 8px', width: '12%', minWidth: 120 }}>PHÂN CÔNG &amp; HẠN TRẢ LỜI</th>
-                      <th style={{ padding: '12px 8px', width: '11%', minWidth: 110 }}>NHÂN LỰC (KẾ HOẠCH)</th>
+                      <th style={{ padding: '12px 8px', width: '11%', minWidth: 110 }}>Nhân lực (Kế hoạch)</th>
                       <th style={{ padding: '12px 6px', width: '8%', minWidth: 92 }}>ƯU TIÊN</th>
-                      <th style={{ padding: '12px 8px', width: '12%', minWidth: 142 }}>TÌNH TRẠNG CÔNG VIỆC</th>
+                      <th style={{ padding: '12px 8px', width: '12%', minWidth: 142 }}>Tình trạng công việc</th>
                       <th style={{ padding: '12px 6px', width: '6%', minWidth: 84 }}>BẮT ĐẦU</th>
                       <th style={{ padding: '12px 6px', width: '6%', minWidth: 84 }}>DEADLINE</th>
-                      <th style={{ padding: '12px 10px', width: '10%', minWidth: 118 }}>BÁO CÁO HOÀN THÀNH</th>
+                      <th style={{ padding: '12px 10px', width: '10%', minWidth: 118 }}>Báo cáo hoàn thành</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1650,14 +1643,13 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                           <td colSpan={2} style={{ padding: '6px 14px', textAlign: 'right' }}>
                             <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap' }}>
                               <button
-                                style={{ background: '#0284C7', color: '#fff', border: 'none', padding: '5px 10px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                style={{ background: '#0284C7', color: '#fff', border: 'none', padding: '5px 10px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
                                 onClick={() => handleSendObjectiveAssignments(obj.id)}
                                 title="Gửi phân công cho tất cả các việc trong mục tiêu này"
-                              >
-                                ✉ Gửi phân công mục tiêu
+                              >Gửi phân công mục tiêu
                               </button>
                               <button
-                                style={{ background: '#B45309', color: '#fff', border: 'none', padding: '5px 10px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                style={{ background: '#B45309', color: '#fff', border: 'none', padding: '5px 10px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
                                 onClick={() => {
                                   setTargetObjectiveId(obj.id);
                                   setShowAddActivityModal(true);
@@ -1687,12 +1679,12 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                     style={{
                                       width: '100%', padding: '6px 8px', borderRadius: 6,
                                       border: currentAvail.isAvailable ? '1.5px solid var(--input-border)' : '2px solid #EF4444',
-                                      fontSize: '0.84rem', fontWeight: 700
+                                      fontSize: '0.84rem', fontWeight: 600
                                     }}
                                     value={act.pic}
                                     onChange={e => handleUpdateActivityField(obj.id, act.id, 'pic', e.target.value)}
                                   >
-                                    <optgroup label="👥 NHÂN SỰ NỘI BỘ (Lumina Staff)">
+                                    <optgroup label="NHÂN SỰ NỘI BỘ (Lumina Staff)">
                                       {internalStaffList.map(s => {
                                         const avail = checkStaffAvailability(s.name, act.id, act.startDate, act.deadline);
                                         return (
@@ -1700,12 +1692,12 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                             key={s.id || s.name} 
                                             value={s.name}
                                           >
-                                            {avail.isAvailable ? '🟢 [Rảnh]' : '🔴 [TRÙNG LỊCH]'} {s.name} ({s.roleTitle}) {avail.isAvailable ? '' : `• ${avail.shortReason}`}
+                                            {avail.isAvailable ? '[Rảnh]' : '[TRÙNG LỊCH]'} {s.name} ({s.roleTitle}) {avail.isAvailable ? '' : `• ${avail.shortReason}`}
                                           </option>
                                         );
                                       })}
                                     </optgroup>
-                                    <optgroup label="⚡ NHÂN VIÊN THỜI VỤ (Đã Đăng Ký - NS-TV-01)">
+                                    <optgroup label="NHÂN VIÊN THỜI VỤ (Đã Đăng Ký - NS-TV-01)">
                                       {activeSeasonalStaff.map(s => {
                                         const picVal = `${s.fullname} (Thời vụ ${s.id})`;
                                         const avail = checkStaffAvailability(picVal, act.id, act.startDate, act.deadline);
@@ -1714,7 +1706,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                             key={s.id} 
                                             value={picVal}
                                           >
-                                            {avail.isAvailable ? '🟢 [Rảnh]' : '🔴 [TRÙNG LỊCH]'} {s.fullname} - {s.positions?.join('/') || 'Nhân sự'} [{s.id}] {avail.isAvailable ? '' : `• ${avail.shortReason}`}
+                                            {avail.isAvailable ? '[Rảnh]' : '[TRÙNG LỊCH]'} {s.fullname} - {s.positions?.join('/') || 'Nhân sự'} [{s.id}] {avail.isAvailable ? '' : `• ${avail.shortReason}`}
                                           </option>
                                         );
                                       })}
@@ -1727,7 +1719,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                     
                                     {currentAvail.isAvailable ? (
                                       <span style={{
-                                        fontSize: '0.75rem', color: '#14532D', fontWeight: 800,
+                                        fontSize: '0.75rem', color: '#14532D', fontWeight: 600,
                                         display: 'inline-flex', alignItems: 'center', gap: 4,
                                         background: '#DCFCE7', padding: '2px 8px', borderRadius: 4, border: '1px solid #86EFAC'
                                       }}>
@@ -1736,7 +1728,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                     ) : (
                                       <span 
                                         style={{
-                                          fontSize: '0.75rem', color: '#7F1D1D', fontWeight: 800,
+                                          fontSize: '0.75rem', color: '#7F1D1D', fontWeight: 600,
                                           display: 'inline-flex', alignItems: 'center', gap: 4,
                                           background: '#FEE2E2', padding: '2px 8px', borderRadius: 4, border: '1px solid #FCA5A5',
                                           cursor: 'pointer'
@@ -1764,7 +1756,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                     const cfg = ASSIGNMENT_STATUS_DICT[as] || ASSIGNMENT_STATUS_DICT.nhap;
                                     return (
                                       <span className="badge" style={{
-                                        fontSize: '0.78rem', fontWeight: 800, padding: '3px 9px', borderRadius: 6,
+                                        fontSize: '0.78rem', fontWeight: 600, padding: '3px 9px', borderRadius: 6,
                                         background: cfg.bg, color: cfg.color, border: `1.5px solid ${cfg.border}`,
                                         display: 'inline-flex', alignItems: 'center', gap: 4
                                       }}>
@@ -1777,12 +1769,11 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                   })()}
 
                                   {act.assignmentStatus === 'cho_phan_hoi' && (
-                                    <span style={{ fontSize: '0.74rem', color: 'var(--daylight)', fontWeight: 700 }}>
-                                      ⏳ {act.hanTraLoi || '24h trước ca'}
+                                    <span style={{ fontSize: '0.74rem', color: 'var(--daylight)', fontWeight: 600 }}>{act.hanTraLoi || '24h trước ca'}
                                     </span>
                                   )}
                                   {act.assignmentStatus === 'tu_choi' && act.lyDoTuChoi && (
-                                    <span style={{ fontSize: '0.74rem', color: '#F87171', fontWeight: 800 }} title={act.lyDoTuChoi}>
+                                    <span style={{ fontSize: '0.74rem', color: '#F87171', fontWeight: 600 }} title={act.lyDoTuChoi}>
                                       "{act.lyDoTuChoi}"
                                     </span>
                                   )}
@@ -1790,16 +1781,15 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                   <div style={{ display: 'flex', gap: 4, marginTop: 2 }}>
                                     {(!act.assignmentStatus || act.assignmentStatus === 'nhap') && (
                                       <button
-                                        style={{ background: '#0284C7', color: '#fff', border: 'none', padding: '4px 10px', borderRadius: 5, fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }}
+                                        style={{ background: '#0284C7', color: '#fff', border: 'none', padding: '4px 10px', borderRadius: 5, fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}
                                         onClick={() => handleSendAssignment(obj.id, act.id)}
                                         title="Gửi lời mời phân công cho nhân sự này"
-                                      >
-                                        ✉ Gửi
+                                      >Gửi
                                       </button>
                                     )}
                                     {act.assignmentStatus === 'cho_phan_hoi' && (
                                       <button
-                                        style={{ background: 'var(--daylight-soft)', color: 'var(--daylight)', border: '1px solid var(--daylight)', padding: '3px 8px', borderRadius: 5, fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }}
+                                        style={{ background: 'var(--daylight-soft)', color: 'var(--daylight)', border: '1px solid var(--daylight)', padding: '3px 8px', borderRadius: 5, fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}
                                         onClick={() => handleSendAssignment(obj.id, act.id)}
                                         title="Gửi lại lời mời & gia hạn thời gian phản hồi"
                                       >
@@ -1808,14 +1798,13 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                     )}
                                     {(act.assignmentStatus === 'tu_choi' || act.assignmentStatus === 'qua_han' || act.assignmentStatus === 'cho_phan_hoi') && (
                                       <button
-                                        style={{ background: '#EF4444', color: '#fff', border: 'none', padding: '3px 8px', borderRadius: 5, fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }}
+                                        style={{ background: '#EF4444', color: '#fff', border: 'none', padding: '3px 8px', borderRadius: 5, fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}
                                         onClick={() => {
                                           setReplacementModalAct({ objId: obj.id, actId: act.id, act });
                                           setReplacementNewPic('');
                                         }}
                                         title="Thay người khác từ danh sách nhân sự sẵn sàng"
-                                      >
-                                        🔄 Thay người
+                                      >Thay người
                                       </button>
                                     )}
                                   </div>
@@ -1832,24 +1821,23 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                       border: '1px solid #22C55E', 
                                       padding: '3px 10px', 
                                       borderRadius: 12, 
-                                      fontWeight: 900, 
+                                      fontWeight: 600, 
                                       fontSize: '0.82rem' 
-                                    }}>
-                                      👥 {act.headcount} người
+                                    }}>{act.headcount} người
                                     </span>
-                                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
+                                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
                                       {act.teamName || 'Nhân sự chuyên trách'}
                                     </span>
                                   </div>
                                 ) : (
-                                  <span style={{ fontSize: '0.82rem', color: 'var(--text-body)', fontWeight: 700 }}>1 người (PIC)</span>
+                                  <span style={{ fontSize: '0.82rem', color: 'var(--text-body)', fontWeight: 600 }}>1 người (PIC)</span>
                                 )}
                               </td>
 
                               {/* ƯU TIÊN */}
                               <td style={{ padding: '8px 8px', textAlign: 'center' }}>
                                 <select
-                                  style={{ padding: '6px 8px', borderRadius: 6, fontSize: '0.83rem', fontWeight: 800, width: '100%' }}
+                                  style={{ padding: '6px 8px', borderRadius: 6, fontSize: '0.83rem', fontWeight: 600, width: '100%' }}
                                   value={act.priority}
                                   onChange={e => handleUpdateActivityField(obj.id, act.id, 'priority', Number(e.target.value))}
                                 >
@@ -1867,7 +1855,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                     <select
                                       style={{
                                         width: '100%', minWidth: 130, padding: '6px 8px', borderRadius: 6,
-                                        fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer'
+                                        fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer'
                                       }}
                                       value={curTaskStatus}
                                       onChange={e => handleUpdateTaskStatus(obj.id, act.id, e.target.value)}
@@ -1885,7 +1873,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                               {/* BẮT ĐẦU */}
                               <td style={{ padding: '8px 6px', textAlign: 'center', fontSize: '0.84rem' }}>
                                 <input
-                                  style={{ width: '96px', padding: '5px 4px', textAlign: 'center', borderRadius: 6, fontWeight: 800 }}
+                                  style={{ width: '96px', padding: '5px 4px', textAlign: 'center', borderRadius: 6, fontWeight: 600 }}
                                   value={act.startDate}
                                   onChange={e => handleUpdateActivityField(obj.id, act.id, 'startDate', e.target.value)}
                                 />
@@ -1894,7 +1882,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                               {/* DEADLINE */}
                               <td style={{ padding: '8px 6px', textAlign: 'center', fontSize: '0.84rem' }}>
                                 <input
-                                  style={{ width: '96px', padding: '5px 4px', textAlign: 'center', borderRadius: 6, fontWeight: 800 }}
+                                  style={{ width: '96px', padding: '5px 4px', textAlign: 'center', borderRadius: 6, fontWeight: 600 }}
                                   value={act.deadline}
                                   onChange={e => handleUpdateActivityField(obj.id, act.id, 'deadline', e.target.value)}
                                 />
@@ -1909,7 +1897,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                         background: act.taskStatus === 'hoan_thanh' ? '#DCFCE7' : (act.taskStatus === 'can_lam_lai' ? '#FEE2E2' : '#E0F2FE'),
                                         color: act.taskStatus === 'hoan_thanh' ? '#14532D' : (act.taskStatus === 'can_lam_lai' ? '#7F1D1D' : '#0369A1'),
                                         border: `1.5px solid ${act.taskStatus === 'hoan_thanh' ? '#86EFAC' : (act.taskStatus === 'can_lam_lai' ? '#FCA5A5' : '#7DD3FC')}`,
-                                        padding: '4px 10px', borderRadius: 6, fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer',
+                                        padding: '4px 10px', borderRadius: 6, fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer',
                                         display: 'inline-flex', alignItems: 'center', gap: 4
                                       }}
                                       onClick={() => {
@@ -1921,15 +1909,15 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                     >
                                       <FileText size={13} /> Xem báo cáo
                                     </button>
-                                    <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
-                                      {act.taskStatus === 'hoan_thanh' ? '✔ Đã duyệt' : (act.taskStatus === 'can_lam_lai' ? '⚠️ Yêu cầu làm lại' : '⏳ Chờ duyệt')}
+                                    <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                                      {act.taskStatus === 'hoan_thanh' ? '✔ Đã duyệt' : (act.taskStatus === 'can_lam_lai' ? 'Yêu cầu làm lại' : 'Chờ duyệt')}
                                     </span>
                                   </div>
                                 ) : (
                                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
                                     <span className="badge" style={{
                                       fontSize: '0.78rem', color: 'var(--text-headline)', background: 'var(--badge-neutral-bg)',
-                                      padding: '3px 10px', borderRadius: 5, border: '1px solid var(--border-default)', fontWeight: 800
+                                      padding: '3px 10px', borderRadius: 5, border: '1px solid var(--border-default)', fontWeight: 600
                                     }}>
                                       Chưa nộp
                                     </span>
@@ -1958,7 +1946,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               
               {/* TOP HEADER: PHÂN CÔNG CÔNG VIỆC THEO BIỂU ĐỒ GANTT */}
               <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-default)' }}>
-                <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-headline)' }}>
+                <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, textTransform: 'none', letterSpacing: '0.5px', color: 'var(--text-headline)' }}>
                   PHÂN CÔNG CÔNG VIỆC THEO BIỂU ĐỒ GANTT
                 </h3>
                 <p style={{ margin: '3px 0 12px', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -1968,8 +1956,8 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, fontSize: '0.82rem', background: 'var(--surface-panel)', padding: '10px 14px', borderRadius: 6, border: '1px solid var(--border-default)', color: 'var(--text-secondary)' }}>
                   <div>DỰ ÁN: <strong style={{ color: 'var(--text-headline)' }}>{selectedEvent?.title || 'Sự kiện âm nhạc'}</strong></div>
                   <div>CÔNG TY: <strong style={{ color: 'var(--text-headline)' }}>Lumina Event Management</strong></div>
-                  <div>QUẢN LÝ DỰ ÁN: <strong style={{ color: 'var(--text-headline)' }}>Nguyễn Hùng</strong></div>
-                  <div>NGÀY BẮT ĐẦU: <strong style={{ color: 'var(--text-headline)' }}>15/10/2026</strong></div>
+                  <div>Quản lý dự án: <strong style={{ color: 'var(--text-headline)' }}>Nguyễn Hùng</strong></div>
+                  <div>Ngày bắt đầu: <strong style={{ color: 'var(--text-headline)' }}>15/10/2026</strong></div>
                 </div>
               </div>
 
@@ -1980,13 +1968,13 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                     {/* HÀNG GIAI ĐOẠN 1, GIAI ĐOẠN 2, GIAI ĐOẠN 3 */}
                     <tr style={{ borderBottom: '1px solid var(--border-default)' }}>
                       <th colSpan={7} style={{ borderRight: '2px solid var(--border-default)' }}></th>
-                      <th colSpan={15} style={{ textAlign: 'center', padding: '6px', fontWeight: 900 }}>
+                      <th colSpan={15} style={{ textAlign: 'center', padding: '6px', fontWeight: 600 }}>
                         GIAI ĐOẠN 1 (KHỞI ĐỘNG &amp; PHÁP LÝ)
                       </th>
-                      <th colSpan={15} style={{ textAlign: 'center', padding: '6px', fontWeight: 900 }}>
+                      <th colSpan={15} style={{ textAlign: 'center', padding: '6px', fontWeight: 600 }}>
                         GIAI ĐOẠN 2 (DÀN DỰNG &amp; VÉ)
                       </th>
-                      <th colSpan={15} style={{ textAlign: 'center', padding: '6px', fontWeight: 900 }}>
+                      <th colSpan={15} style={{ textAlign: 'center', padding: '6px', fontWeight: 600 }}>
                         GIAI ĐOẠN 3 (TỔNG DUYỆT &amp; D-DAY)
                       </th>
                     </tr>
@@ -1995,7 +1983,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                     <tr style={{ borderBottom: '1px solid var(--border-default)' }}>
                       <th colSpan={7} style={{ borderRight: '2px solid var(--border-default)' }}></th>
                       {['TUẦN 1', 'TUẦN 2', 'TUẦN 3', 'TUẦN 4', 'TUẦN 5', 'TUẦN 6', 'TUẦN 7', 'TUẦN 8', 'TUẦN 9'].map((w, idx) => (
-                        <th key={idx} colSpan={5} style={{ textAlign: 'center', padding: '4px', fontSize: '0.72rem', fontWeight: 800 }}>
+                        <th key={idx} colSpan={5} style={{ textAlign: 'center', padding: '4px', fontSize: '0.72rem', fontWeight: 600 }}>
                           {w}
                         </th>
                       ))}
@@ -2005,7 +1993,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                     <tr style={{ textAlign: 'center' }}>
                       <th style={{ padding: '8px 6px', width: 45 }}>MÃ</th>
                       <th style={{ padding: '8px 12px', textAlign: 'left', minWidth: 180 }}>CÔNG VIỆC</th>
-                      <th style={{ padding: '8px 8px', width: 140 }}>CHỦ SỞ HỮU (PIC)</th>
+                      <th style={{ padding: '8px 8px', width: 140 }}>Chủ sở hữu (Pic)</th>
                       <th style={{ padding: '8px 6px', width: 65 }}>BẮT ĐẦU</th>
                       <th style={{ padding: '8px 6px', width: 65 }}>KẾT THÚC</th>
                       <th style={{ padding: '8px 6px', width: 45 }}>NGÀY</th>
@@ -2027,7 +2015,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                     {objectives.map(obj => (
                       <React.Fragment key={obj.id}>
                         {/* HÀNG TIÊU ĐỀ MÃ CÔNG VIỆC CHÍNH */}
-                        <tr className="task-gantt-group-row" style={{ fontWeight: 900 }}>
+                        <tr className="task-gantt-group-row" style={{ fontWeight: 600 }}>
                           <td style={{ padding: '7px 6px', textAlign: 'center' }}>{obj.code}</td>
                           <td colSpan={6} style={{ padding: '7px 12px', borderRight: '2px solid var(--border-default)' }}>
                             {obj.title}
@@ -2049,18 +2037,18 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                                     {renderPicBadge(act.pic)}
                                     <span style={{ fontWeight: 600 }}>{act.pic.replace(/\s*\(.*\)/, '')}</span>
                                   </div>
-                                  <span style={{ fontSize: '0.68rem', color: currentAvail.isAvailable ? '#10B981' : '#EF4444', fontWeight: 700 }}>
-                                    {currentAvail.isAvailable ? '🟢 Rảnh' : `🔴 Trùng (${currentAvail.conflictRange})`}
+                                  <span style={{ fontSize: '0.68rem', color: currentAvail.isAvailable ? '#10B981' : '#EF4444', fontWeight: 600 }}>
+                                    {currentAvail.isAvailable ? 'Rảnh' : `Trùng (${currentAvail.conflictRange})`}
                                   </span>
                                 </div>
                               </td>
                               <td style={{ padding: '6px', textAlign: 'center', fontSize: '0.72rem' }}>{act.startDate}</td>
                               <td style={{ padding: '6px', textAlign: 'center', fontSize: '0.72rem' }}>{act.deadline}</td>
-                              <td style={{ padding: '6px', textAlign: 'center', fontWeight: 700 }}>{act.durationDays}</td>
+                              <td style={{ padding: '6px', textAlign: 'center', fontWeight: 600 }}>{act.durationDays}</td>
 
                               {/* CỘT TIẾN ĐỘ % */}
                               <td style={{
-                                padding: '6px 8px', textAlign: 'center', fontWeight: 800, borderRight: '2px solid var(--border-default)',
+                                padding: '6px 8px', textAlign: 'center', fontWeight: 600, borderRight: '2px solid var(--border-default)',
                                 background: act.progress === 100 ? 'rgba(16,185,129,0.22)' : act.progress > 0 ? 'rgba(56,189,248,0.18)' : 'transparent',
                                 color: act.progress === 100 ? '#10B981' : 'var(--text-headline)'
                               }}>
@@ -2119,8 +2107,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 <AlertTriangle size={28} color="#EF4444" />
               </div>
               <div>
-                <h3 style={{ margin: 0, color: '#EF4444', fontSize: '1.15rem', fontWeight: 800 }}>
-                  🚫 PHÁT HIỆN TRÙNG LỊCH &amp; TRÙNG SỰ KIỆN!
+                <h3 style={{ margin: 0, color: '#EF4444', fontSize: '1.15rem', fontWeight: 600 }}>PHÁT HIỆN TRÙNG LỊCH &amp; TRÙNG SỰ KIỆN!
                 </h3>
                 <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                   Hệ thống kiểm soát lịch trình Lumina EMS đã phát hiện xung đột thời gian.
@@ -2136,8 +2123,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 Đầu việc đang muốn giao: <strong style={{ color: 'var(--daylight)' }}>{conflictModalData.activityName}</strong> (Thời gian: {conflictModalData.activityDates})
               </div>
               <hr style={{ border: 'none', borderTop: '1px dashed rgba(239,68,68,0.3)', margin: '8px 0' }} />
-              <div style={{ fontSize: '0.82rem', color: '#EF4444', fontWeight: 700 }}>
-                ⚠️ Chi tiết xung đột:
+              <div style={{ fontSize: '0.82rem', color: '#EF4444', fontWeight: 600 }}>Chi tiết xung đột:
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-headline)', marginTop: 4, lineHeight: 1.5 }}>
                 • {conflictModalData.conflict?.message}
@@ -2147,15 +2133,14 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               </div>
             </div>
 
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16, lineHeight: 1.5 }}>
-              💡 <strong>Quy định an toàn &amp; vận hành:</strong> Một nhân sự không được phép phụ trách 2 nhiệm vụ hoặc 2 sự kiện tại cùng một thời điểm. Vui lòng chọn nhân sự đang có lịch rảnh 🟢 để đảm bảo sự kiện diễn ra thành công!
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16, lineHeight: 1.5 }}><strong>Quy định an toàn &amp; vận hành:</strong> Một nhân sự không được phép phụ trách 2 nhiệm vụ hoặc 2 sự kiện tại cùng một thời điểm. Vui lòng chọn nhân sự đang có lịch rảnh để đảm bảo sự kiện diễn ra thành công!
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button
                 type="button"
                 className="btn"
-                style={{ background: '#10B981', color: '#000', fontWeight: 800, padding: '8px 18px', fontSize: '0.82rem' }}
+                style={{ background: '#10B981', color: '#000', fontWeight: 600, padding: '8px 18px', fontSize: '0.82rem' }}
                 onClick={() => setConflictModalData(null)}
               >
                 ✓ Đã Hiểu (Đổi Sang Người Đang Rảnh)
@@ -2169,7 +2154,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                     applyActivityUpdate(conflictModalData.objId, conflictModalData.actId, conflictModalData.field, conflictModalData.value);
                   }
                   setConflictModalData(null);
-                  showToast(`⚠️ [NGOẠI LỆ] Đã phân công "${conflictModalData.staffName}" theo ghi đè ngoại lệ của ban tổ chức.`);
+                  showToast(`[NGOẠI LỆ] Đã phân công "${conflictModalData.staffName}" theo ghi đè ngoại lệ của ban tổ chức.`);
                 }}
               >
                 Ghi Đè Ngoại Lệ
@@ -2191,7 +2176,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                   <CalendarRange size={22} /> Ma Trận Lịch Trình &amp; Khả Dụng Của Nhân Sự (Availability Matrix)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                  Tra cứu tức thì danh sách nhân sự đang có lịch rảnh 🟢 hoặc đang bận 🔴 tại các sự kiện.
+                  Tra cứu tức thì danh sách nhân sự đang có lịch rảnh hoặc đang bận tại các sự kiện.
                 </p>
               </div>
               <button className="btn outline" style={{ padding: '4px 8px' }} onClick={() => setShowMatrixModal(false)}>
@@ -2206,15 +2191,14 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                     <th style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-subtle)' }}>HỌ VÀ TÊN</th>
                     <th style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-subtle)' }}>VAI TRÒ</th>
                     <th style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-subtle)' }}>PHÂN LOẠI</th>
-                    <th style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-subtle)' }}>TRẠNG THÁI</th>
-                    <th style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-subtle)' }}>LỊCH TRÌNH / SỰ KIỆN ĐANG PHỤ TRÁCH</th>
+                    <th style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-subtle)' }}>Trạng thái</th>
+                    <th style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-subtle)' }}>Lịch trình / Sự kiện đang phụ trách</th>
                   </tr>
                 </thead>
                 <tbody>
                   {/* Nhóm Nhân Sự Nội Bộ */}
-                  <tr style={{ background: 'rgba(2, 132, 199, 0.05)', fontWeight: 800, color: 'var(--daylight)' }}>
-                    <td colSpan={5} style={{ padding: '8px 12px', fontSize: '0.8rem' }}>
-                      👥 ĐỘI NGŨ NHÂN SỰ NỘI BỘ (LUMINA CORE TEAM)
+                  <tr style={{ background: 'rgba(2, 132, 199, 0.05)', fontWeight: 600, color: 'var(--daylight)' }}>
+                    <td colSpan={5} style={{ padding: '8px 12px', fontSize: '0.8rem' }}>ĐỘI NGŨ NHÂN SỰ NỘI BỘ (LUMINA CORE TEAM)
                     </td>
                   </tr>
                   {internalStaffList.map(st => {
@@ -2232,21 +2216,18 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
 
                     return (
                       <tr key={st.id || st.name} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: '8px 12px', fontWeight: 700, color: '#fff' }}>{st.name}</td>
+                        <td style={{ padding: '8px 12px', fontWeight: 600, color: '#fff' }}>{st.name}</td>
                         <td style={{ padding: '8px 12px', color: 'var(--text-secondary)' }}>{st.roleTitle}</td>
                         <td style={{ padding: '8px 12px' }}>
-                          <span style={{ background: '#E0F2FE', color: '#0369A1', padding: '2px 8px', borderRadius: 4, fontWeight: 700, fontSize: '0.72rem' }}>
-                            👥 Nội bộ
+                          <span style={{ background: '#E0F2FE', color: '#0369A1', padding: '2px 8px', borderRadius: 4, fontWeight: 600, fontSize: '0.72rem' }}>Nội bộ
                           </span>
                         </td>
                         <td style={{ padding: '8px 12px' }}>
                           {isBusy ? (
-                            <span style={{ color: '#EF4444', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                              🔴 Bận ({busyTasks.length} việc)
+                            <span style={{ color: '#EF4444', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>Bận ({busyTasks.length} việc)
                             </span>
                           ) : (
-                            <span style={{ color: '#10B981', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                              🟢 Đang Rảnh Toàn Bộ
+                            <span style={{ color: '#10B981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>Đang Rảnh Toàn Bộ
                             </span>
                           )}
                         </td>
@@ -2258,9 +2239,8 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                   })}
 
                   {/* Nhóm Nhân Viên Thời Vụ */}
-                  <tr style={{ background: 'rgba(245,158,11,0.05)', fontWeight: 800, color: '#F59E0B' }}>
-                    <td colSpan={5} style={{ padding: '8px 12px', fontSize: '0.8rem' }}>
-                      ⚡ NHÂN VIÊN THỜI VỤ ĐÃ THẨM ĐỊNH (NS-TV-01)
+                  <tr style={{ background: 'rgba(245,158,11,0.05)', fontWeight: 600, color: '#F59E0B' }}>
+                    <td colSpan={5} style={{ padding: '8px 12px', fontSize: '0.8rem' }}>NHÂN VIÊN THỜI VỤ ĐÃ THẨM ĐỊNH (NS-TV-01)
                     </td>
                   </tr>
                   {activeSeasonalStaff.map(st => {
@@ -2283,21 +2263,18 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
 
                     return (
                       <tr key={st.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: '8px 12px', fontWeight: 700, color: '#fff' }}>{st.fullname} [{st.id}]</td>
+                        <td style={{ padding: '8px 12px', fontWeight: 600, color: '#fff' }}>{st.fullname} [{st.id}]</td>
                         <td style={{ padding: '8px 12px', color: 'var(--text-secondary)' }}>{st.positions?.join('/') || 'Nhân sự vận hành'}</td>
                         <td style={{ padding: '8px 12px' }}>
-                          <span style={{ background: '#FEF3C7', color: '#92400E', padding: '2px 8px', borderRadius: 4, fontWeight: 700, fontSize: '0.72rem' }}>
-                            ⚡ Thời vụ
+                          <span style={{ background: '#FEF3C7', color: '#92400E', padding: '2px 8px', borderRadius: 4, fontWeight: 600, fontSize: '0.72rem' }}>Thời vụ
                           </span>
                         </td>
                         <td style={{ padding: '8px 12px' }}>
                           {isBusy ? (
-                            <span style={{ color: '#EF4444', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                              🔴 Bận ({busyTasks.length} ca/việc)
+                            <span style={{ color: '#EF4444', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>Bận ({busyTasks.length} ca/việc)
                             </span>
                           ) : (
-                            <span style={{ color: '#10B981', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                              🟢 Đang Rảnh Toàn Bộ
+                            <span style={{ color: '#10B981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>Đang Rảnh Toàn Bộ
                             </span>
                           )}
                         </td>
@@ -2329,7 +2306,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
               <div>
                 <h3 style={{ margin: 0, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.2rem' }}>
-                  <Sparkles size={22} /> AI Thẩm Định &amp; Đánh Giá Rủi Ro Kế Hoạch (Quản Lý Phê Duyệt)
+                  <Cpu size={22} /> AI Thẩm Định &amp; Đánh Giá Rủi Ro Kế Hoạch (Quản Lý Phê Duyệt)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                   Sự kiện: <strong style={{ color: 'var(--text-headline)' }}>{selectedEvent?.title}</strong> ({selectedEvent?.date} tại {selectedEvent?.location})
@@ -2339,7 +2316,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
 
             {/* BẢNG TÓM TẮT HỒ SƠ KẾ HOẠCH GỐC TỪ BẢNG KẾ HOẠCH */}
             <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: 14, marginBottom: 16 }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--daylight)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--daylight)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <FileText size={15} /> THÔNG TIN HỒ SƠ KẾ HOẠCH ĐÃ TRÌNH DUYỆT:
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: '0.8rem' }}>
@@ -2364,13 +2341,13 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               marginBottom: 16
             }}>
               <div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700 }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'none', fontWeight: 600 }}>
                   Điểm Thẩm Định Khả Thi (AI Feasibility Score)
                 </div>
-                <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#10B981', lineHeight: 1.1, marginTop: 4 }}>
+                <div style={{ fontSize: '2.2rem', fontWeight: 600, color: '#10B981', lineHeight: 1.1, marginTop: 4 }}>
                   92 <span style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>/ 100</span>
                 </div>
-                <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 700, marginTop: 4 }}>
+                <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 600, marginTop: 4 }}>
                   ✓ ĐẠT CHUẨN XUẤT SẮC • RỦI RO TRONG TẦM KIỂM SOÁT
                 </div>
               </div>
@@ -2384,12 +2361,12 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
 
             {/* BẢNG PHÂN TÍCH RỦI RO CHI TIẾT */}
             <div style={{ marginBottom: 16 }}>
-              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-headline)', marginBottom: 8 }}>
+              <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 8 }}>
                 Phân Tích 5 Chỉ Số Rủi Ro Trọng Yếu &amp; Phương Án B:
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: '0.8rem' }}>
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
                     <span>⛅ Thời tiết mưa ngoài trời</span>
                     <span style={{ color: '#10B981' }}>95/100 (An toàn)</span>
                   </div>
@@ -2399,8 +2376,8 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 </div>
 
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
-                    <span>⚡ Nguồn điện &amp; Kỹ thuật AV</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
+                    <span>Nguồn điện &amp; Kỹ thuật AV</span>
                     <span style={{ color: '#10B981' }}>94/100 (Đạt chuẩn)</span>
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 2 }}>
@@ -2409,8 +2386,8 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 </div>
 
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
-                    <span>👮 An ninh &amp; Soát vé cổng</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
+                    <span>An ninh &amp; Soát vé cổng</span>
                     <span style={{ color: '#F59E0B' }}>88/100 (Cần chú ý)</span>
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 2 }}>
@@ -2419,8 +2396,8 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 </div>
 
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
-                    <span>💰 Ngân sách &amp; Dự phòng</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
+                    <span>Ngân sách &amp; Dự phòng</span>
                     <span style={{ color: '#10B981' }}>92/100 (Khả thi)</span>
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 2 }}>
@@ -2439,8 +2416,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 padding: '12px 14px',
                 marginBottom: 16
               }}>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#EF4444', display: 'block', marginBottom: 6 }}>
-                  📝 Nhập các điểm rủi ro yêu cầu Nhân viên tổ chức chỉnh sửa lại:
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#EF4444', display: 'block', marginBottom: 6 }}>Nhập các điểm rủi ro yêu cầu Nhân viên tổ chức chỉnh sửa lại:
                 </label>
                 <textarea
                   className="form-control"
@@ -2453,7 +2429,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                   <button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => setShowRevisionForm(false)}>
                     Hủy
                   </button>
-                  <button className="btn" style={{ background: '#EF4444', color: '#fff', fontWeight: 800, padding: '4px 14px', fontSize: '0.78rem' }} onClick={handleManagerRequestRevision}>
+                  <button className="btn" style={{ background: '#EF4444', color: '#fff', fontWeight: 600, padding: '4px 14px', fontSize: '0.78rem' }} onClick={handleManagerRequestRevision}>
                     Xác Nhận Gửi Yêu Cầu Chỉnh Sửa
                   </button>
                 </div>
@@ -2466,15 +2442,14 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 <button
                   type="button"
                   className="btn outline"
-                  style={{ borderColor: '#EF4444', color: '#EF4444', fontWeight: 700 }}
+                  style={{ borderColor: '#EF4444', color: '#EF4444', fontWeight: 600 }}
                   onClick={() => setShowRevisionForm(true)}
-                >
-                  ⚠️ Có Rủi Ro ➔ Yêu Cầu Sửa
+                >Có Rủi Ro ➔ Yêu Cầu Sửa
                 </button>
                 <button
                   type="button"
                   className="btn"
-                  style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}
+                  style={{ background: '#059669', color: '#fff', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}
                   onClick={handleManagerApprove}
                 >
                   <CheckCircle size={16} /> ✓ Hoàn Hảo: Quản Lý Phê Duyệt Kế Hoạch
@@ -2527,23 +2502,23 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                     value={newActivityForm.pic}
                     onChange={e => setNewActivityForm({ ...newActivityForm, pic: e.target.value })}
                   >
-                    <optgroup label="👥 NHÂN SỰ NỘI BỘ (Lumina Staff)">
+                    <optgroup label="NHÂN SỰ NỘI BỘ (Lumina Staff)">
                       {internalStaffList.map(s => {
                         const avail = checkStaffAvailability(s.name, 'NEW_ACT', newActivityForm.startDate, newActivityForm.deadline);
                         return (
                           <option key={s.id || s.name} value={s.name}>
-                            {avail.isAvailable ? '🟢 [Rảnh]' : '🔴 [TRÙNG LỊCH]'} {s.name} ({s.roleTitle})
+                            {avail.isAvailable ? '[Rảnh]' : '[TRÙNG LỊCH]'} {s.name} ({s.roleTitle})
                           </option>
                         );
                       })}
                     </optgroup>
-                    <optgroup label="⚡ NHÂN VIÊN THỜI VỤ (Đã Đăng Ký - NS-TV-01)">
+                    <optgroup label="NHÂN VIÊN THỜI VỤ (Đã Đăng Ký - NS-TV-01)">
                       {activeSeasonalStaff.map(s => {
                         const picVal = `${s.fullname} (Thời vụ ${s.id})`;
                         const avail = checkStaffAvailability(picVal, 'NEW_ACT', newActivityForm.startDate, newActivityForm.deadline);
                         return (
                           <option key={s.id} value={picVal}>
-                            {avail.isAvailable ? '🟢 [Rảnh]' : '🔴 [TRÙNG LỊCH]'} {s.fullname} - {s.positions?.join('/') || 'Nhân sự'} [{s.id}]
+                            {avail.isAvailable ? '[Rảnh]' : '[TRÙNG LỊCH]'} {s.fullname} - {s.positions?.join('/') || 'Nhân sự'} [{s.id}]
                           </option>
                         );
                       })}
@@ -2610,7 +2585,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 10 }}>
                 <button type="button" className="btn outline" onClick={() => setShowAddActivityModal(false)}>Hủy</button>
-                <button type="submit" className="btn" style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800 }}>
+                <button type="submit" className="btn" style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}>
                   Thêm Vào Bảng Phân Công
                 </button>
               </div>
@@ -2628,7 +2603,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 620, padding: 24, background: 'var(--surface-card)', color: 'var(--text-body)', border: '1px solid var(--border-default)', borderRadius: 12, boxShadow: 'var(--shadow-elevated)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, borderBottom: '1px solid var(--border-default)', paddingBottom: 10 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <FileText size={20} color="var(--daylight)" /> Báo Cáo Hoàn Thành Công Việc
                 </h3>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2 }}>
@@ -2643,7 +2618,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '65vh', overflowY: 'auto', paddingRight: 4 }}>
               {/* Nội dung kết quả */}
               <div style={{ background: 'var(--surface-panel)', padding: 12, borderRadius: 8, border: '1px solid var(--border-default)' }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text-secondary)', marginBottom: 4 }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>
                   1. KẾT QUẢ ĐẠT ĐƯỢC (ĐỐI CHIẾU MÔ TẢ CÔNG VIỆC):
                 </div>
                 <div style={{ fontSize: '0.88rem', color: 'var(--text-headline)', whiteSpace: 'pre-line', lineHeight: 1.5 }}>
@@ -2654,7 +2629,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               {/* Ghi chú & Sự cố */}
               {reportModalAct.act.baoCaoHoanThanh?.ghiChuSuCo && (
                 <div style={{ background: '#FFF1F2', padding: 10, borderRadius: 8, border: '1px solid #FECDD3' }}>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#BE123C', marginBottom: 2 }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#BE123C', marginBottom: 2 }}>
                     2. GHI CHÚ / SỰ CỐ GẶP PHẢI:
                   </div>
                   <div style={{ fontSize: '0.84rem', color: '#881337' }}>
@@ -2666,7 +2641,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               {/* Số lượng vé soát (nếu có) */}
               {reportModalAct.act.baoCaoHoanThanh?.soLuongSoatVe != null && (
                 <div style={{ background: '#F0FDF4', padding: 10, borderRadius: 8, border: '1px solid #BBF7D0' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#166534' }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#166534' }}>
                     3. Số lượng vé đã soát kiểm soát: 
                   </span>
                   <strong style={{ color: '#15803D', fontSize: '0.95rem', marginLeft: 6 }}>
@@ -2678,7 +2653,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               {/* Tệp đính kèm */}
               {reportModalAct.act.baoCaoHoanThanh?.tepDinhKem?.length > 0 && (
                 <div style={{ background: '#F8FAFC', padding: 10, borderRadius: 8, border: '1px solid #E2E8F0', fontSize: '0.82rem' }}>
-                  <span style={{ fontWeight: 700, color: '#475569' }}>Tệp đính kèm / Biên bản: </span>
+                  <span style={{ fontWeight: 600, color: '#475569' }}>Tệp đính kèm / Biên bản: </span>
                   <span style={{ color: '#0284C7', textDecoration: 'underline' }}>
                     {reportModalAct.act.baoCaoHoanThanh.tepDinhKem.join(', ')}
                   </span>
@@ -2688,14 +2663,14 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               {/* Đã xác nhận trước đó */}
               {reportModalAct.act.xacNhanBaoCao && (
                 <div style={{ background: '#ECFDF5', padding: 12, borderRadius: 8, border: '1px solid #A7F3D0' }}>
-                  <div style={{ fontWeight: 800, color: '#065F46', fontSize: '0.85rem', marginBottom: 4 }}>
+                  <div style={{ fontWeight: 600, color: '#065F46', fontSize: '0.85rem', marginBottom: 4 }}>
                     ✔ THÔNG TIN NGHIỆM THU:
                   </div>
                   <div style={{ fontSize: '0.82rem', color: '#047857' }}>
                     Người xác nhận: <strong>{reportModalAct.act.xacNhanBaoCao.nguoiXacNhan}</strong> ({reportModalAct.act.xacNhanBaoCao.gioXacNhan})
                   </div>
                   <div style={{ fontSize: '0.82rem', color: '#047857', marginTop: 2 }}>
-                    Đánh giá: <strong>{reportModalAct.act.xacNhanBaoCao.danhGia} ⭐</strong> • <em>"{reportModalAct.act.xacNhanBaoCao.nhanXet}"</em>
+                    Đánh giá: <strong>{reportModalAct.act.xacNhanBaoCao.danhGia} </strong> • <em>"{reportModalAct.act.xacNhanBaoCao.nhanXet}"</em>
                   </div>
                 </div>
               )}
@@ -2703,8 +2678,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               {/* Đã bị trả lại trước đó */}
               {reportModalAct.act.taskStatus === 'can_lam_lai' && reportModalAct.act.lyDoTraLai && (
                 <div style={{ background: '#FEF2F2', padding: 12, borderRadius: 8, border: '1px solid #FECACA' }}>
-                  <div style={{ fontWeight: 800, color: '#991B1B', fontSize: '0.85rem', marginBottom: 2 }}>
-                    ⚠️ ĐÃ TRẢ LẠI YÊU CẦU LÀM LẠI:
+                  <div style={{ fontWeight: 600, color: '#991B1B', fontSize: '0.85rem', marginBottom: 2 }}>ĐÃ TRẢ LẠI YÊU CẦU LÀM LẠI:
                   </div>
                   <div style={{ fontSize: '0.82rem', color: '#B91C1C' }}>
                     Lý do: "{reportModalAct.act.lyDoTraLai}" ({reportModalAct.act.gioTraLai || 'Gần đây'})
@@ -2716,27 +2690,27 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
 
               {/* KHUNG THẨM ĐỊNH & NGHIỆM THU CỦA NGƯỜI GIAO VIỆC (TUÂN THỦ QUY TẮC 2) */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0F172A' }}>
+                <div style={{ fontSize: '0.86rem', fontWeight: 600, color: '#0F172A' }}>
                   ĐÁNH GIÁ &amp; XÁC NHẬN NGHIỆM THU:
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 10 }}>
                   <div>
-                    <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>Đánh giá (Sao):</label>
+                    <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#475569' }}>Đánh giá (Sao):</label>
                     <select
-                      style={{ width: '100%', padding: '6px', borderRadius: 6, border: '1px solid #CBD5E1', fontSize: '0.82rem', fontWeight: 700, marginTop: 4 }}
+                      style={{ width: '100%', padding: '6px', borderRadius: 6, border: '1px solid #CBD5E1', fontSize: '0.82rem', fontWeight: 600, marginTop: 4 }}
                       value={reportRating}
                       onChange={e => setReportRating(Number(e.target.value))}
                     >
-                      <option value={5}>⭐⭐⭐⭐⭐ (Xuất sắc)</option>
-                      <option value={4}>⭐⭐⭐⭐ (Tốt)</option>
-                      <option value={3}>⭐⭐⭐ (Đạt yêu cầu)</option>
-                      <option value={2}>⭐⭐ (Cần cải thiện)</option>
-                      <option value={1}>⭐ (Không đạt)</option>
+                      <option value={5}>(Xuất sắc)</option>
+                      <option value={4}>(Tốt)</option>
+                      <option value={3}>(Đạt yêu cầu)</option>
+                      <option value={2}>(Cần cải thiện)</option>
+                      <option value={1}>(Không đạt)</option>
                     </select>
                   </div>
                   <div>
-                    <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>Nhận xét nghiệm thu:</label>
+                    <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#475569' }}>Nhận xét nghiệm thu:</label>
                     <input
                       style={{ width: '100%', padding: '6px 10px', borderRadius: 6, border: '1px solid #CBD5E1', fontSize: '0.82rem', marginTop: 4 }}
                       placeholder="Ghi nhận kết quả hoặc lưu ý..."
@@ -2747,7 +2721,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#DC2626' }}>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#DC2626' }}>
                     Lý do trả lại (Chỉ nhập nếu yêu cầu làm lại):
                   </label>
                   <input
@@ -2773,16 +2747,15 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               <button
                 type="button"
                 className="btn"
-                style={{ background: '#FEE2E2', color: '#991B1B', border: '1px solid #FECACA', fontWeight: 800, fontSize: '0.82rem', padding: '7px 14px' }}
+                style={{ background: '#FEE2E2', color: '#991B1B', border: '1px solid #FECACA', fontWeight: 600, fontSize: '0.82rem', padding: '7px 14px' }}
                 onClick={() => handleReturnReport(reportModalAct.objId, reportModalAct.actId)}
-              >
-                ⚠️ Yêu Cầu Làm Lại
+              >Yêu Cầu Làm Lại
               </button>
 
               <button
                 type="button"
                 className="btn"
-                style={{ background: '#10B981', color: '#000', fontWeight: 900, fontSize: '0.82rem', padding: '7px 18px', border: 'none' }}
+                style={{ background: '#10B981', color: '#000', fontWeight: 600, fontSize: '0.82rem', padding: '7px 18px', border: 'none' }}
                 onClick={() => handleConfirmReport(reportModalAct.objId, reportModalAct.actId)}
               >
                 ✔ Xác Nhận Hoàn Thành
@@ -2800,8 +2773,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 540, padding: 24, background: 'var(--surface-card)', color: 'var(--text-body)', border: '1px solid var(--border-default)', borderRadius: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, borderBottom: '1px solid var(--border-default)', paddingBottom: 10 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: '#EF4444', display: 'flex', alignItems: 'center', gap: 8 }}>
-                  🔄 Thay Người Phụ Trách Công Việc
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: '#EF4444', display: 'flex', alignItems: 'center', gap: 8 }}>Thay Người Phụ Trách Công Việc
                 </h3>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                   Đầu việc: <strong>{replacementModalAct.act.name}</strong> ({replacementModalAct.act.startDate} - {replacementModalAct.act.deadline})
@@ -2826,8 +2798,8 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               </div>
 
               <div>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-headline)' }}>
-                  Chọn nhân sự thay thế (Ưu tiên người đang rảnh 🟢):
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+                  Chọn nhân sự thay thế (Ưu tiên người đang rảnh ):
                 </label>
                 <select
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1.5px solid #CBD5E1', fontSize: '0.84rem', marginTop: 6 }}
@@ -2835,23 +2807,23 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                   onChange={e => setReplacementNewPic(e.target.value)}
                 >
                   <option value="">-- Chọn nhân sự thay thế --</option>
-                  <optgroup label="👥 NHÂN SỰ NỘI BỘ (Lumina Staff)">
+                  <optgroup label="NHÂN SỰ NỘI BỘ (Lumina Staff)">
                     {internalStaffList.map(s => {
                       const avail = checkStaffAvailability(s.name, replacementModalAct.actId, replacementModalAct.act.startDate, replacementModalAct.act.deadline);
                       return (
                         <option key={s.id || s.name} value={s.name}>
-                          {avail.isAvailable ? '🟢 [Rảnh]' : '🔴 [TRÙNG LỊCH]'} {s.name} ({s.roleTitle})
+                          {avail.isAvailable ? '[Rảnh]' : '[TRÙNG LỊCH]'} {s.name} ({s.roleTitle})
                         </option>
                       );
                     })}
                   </optgroup>
-                  <optgroup label="⚡ NHÂN VIÊN THỜI VỤ (Đã Đăng Ký - NS-TV-01)">
+                  <optgroup label="NHÂN VIÊN THỜI VỤ (Đã Đăng Ký - NS-TV-01)">
                     {activeSeasonalStaff.map(s => {
                       const picVal = `${s.fullname} (Thời vụ ${s.id})`;
                       const avail = checkStaffAvailability(picVal, replacementModalAct.actId, replacementModalAct.act.startDate, replacementModalAct.act.deadline);
                       return (
                         <option key={s.id} value={picVal}>
-                          {avail.isAvailable ? '🟢 [Rảnh]' : '🔴 [TRÙNG LỊCH]'} {s.fullname} - {s.positions?.join('/') || 'Nhân sự'} [{s.id}]
+                          {avail.isAvailable ? '[Rảnh]' : '[TRÙNG LỊCH]'} {s.fullname} - {s.positions?.join('/') || 'Nhân sự'} [{s.id}]
                         </option>
                       );
                     })}
@@ -2867,7 +2839,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               <button
                 type="button"
                 className="btn"
-                style={{ background: '#0284C7', color: '#fff', fontWeight: 800, padding: '8px 18px' }}
+                style={{ background: '#0284C7', color: '#fff', fontWeight: 600, padding: '8px 18px' }}
                 onClick={handleReplaceStaffConfirm}
               >
                 Xác Nhận Thay Người &amp; Gửi Lời Mời
@@ -2888,7 +2860,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
                 <AlertOctagon size={26} color="#EF4444" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: '#EF4444' }}>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: '#EF4444' }}>
                   {ruleBlockModal.title}
                 </h3>
               </div>
@@ -2902,7 +2874,7 @@ export default function TaskAssignmentBoard({ currentUser, events = [], staffLis
               <button
                 type="button"
                 className="btn"
-                style={{ background: '#DC2626', color: '#fff', fontWeight: 800, padding: '7px 20px', border: 'none' }}
+                style={{ background: '#DC2626', color: '#fff', fontWeight: 600, padding: '7px 20px', border: 'none' }}
                 onClick={() => setRuleBlockModal(null)}
               >
                 Đã hiểu

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { Sliders, Award, TrendingUp, CheckCircle2, RefreshCw, X, Sparkles, AlertCircle } from 'lucide-react';
+import { Sliders, Award, TrendingUp, CheckCircle2, RefreshCw, X, Cpu, AlertCircle } from 'lucide-react';
 
 export default function WeightCalibrationModal({ isOpen, onClose }) {
   const [loading, setLoading] = useState(false);
@@ -129,7 +129,7 @@ export default function WeightCalibrationModal({ isOpen, onClose }) {
           border: '1px solid rgba(167, 139, 250, 0.4)',
           width: '95%', maxWidth: '850px', maxHeight: '90vh',
           overflow: 'hidden', display: 'flex', flexDirection: 'column',
-          boxShadow: '0 25px 60px rgba(0,0,0,0.9), 0 0 40px rgba(167,139,250,0.15)'
+          boxShadow: 'var(--shadow-elevated)'
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -137,7 +137,7 @@ export default function WeightCalibrationModal({ isOpen, onClose }) {
         <div style={{
           padding: '18px 24px', borderBottom: '1px solid rgba(255,255,255,0.08)',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          background: 'linear-gradient(90deg, rgba(167,139,250,0.15), rgba(2, 132, 199, 0.08))'
+          background: 'var(--raised)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
@@ -174,26 +174,26 @@ export default function WeightCalibrationModal({ isOpen, onClose }) {
           {/* Top Accuracy Comparison Card */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px', marginBottom: '22px' }}>
             <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '16px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', fontWeight: 700 }}>Trọng Số Cố Định Cũ</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 900, fontFamily: 'Outfit', color: '#888', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.7rem', color: '#888', textTransform: 'none', fontWeight: 600 }}>Trọng Số Cố Định Cũ</div>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, fontFamily: 'Outfit', color: '#888', marginTop: '4px' }}>
                 {prev.accuracyRate}%
               </div>
               <div style={{ fontSize: '0.68rem', color: '#888', marginTop: '2px' }}>Độ chính xác cảm tính ban đầu</div>
             </div>
 
             <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '12px', padding: '16px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.7rem', color: '#10B981', textTransform: 'uppercase', fontWeight: 700 }}>Trọng Số Sau Hiệu Chuẩn</div>
-              <div style={{ fontSize: '2rem', fontWeight: 900, fontFamily: 'Outfit', color: '#10B981', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.7rem', color: '#10B981', textTransform: 'none', fontWeight: 600 }}>Trọng Số Sau Hiệu Chuẩn</div>
+              <div style={{ fontSize: '2rem', fontWeight: 600, fontFamily: 'Outfit', color: '#10B981', marginTop: '2px' }}>
                 {cal.accuracyRate}%
               </div>
-              <div style={{ fontSize: '0.68rem', color: '#10B981', marginTop: '2px', fontWeight: 700 }}>
+              <div style={{ fontSize: '0.68rem', color: '#10B981', marginTop: '2px', fontWeight: 600 }}>
                 +{calibrationData?.accuracyImprovement ?? 8.4}% Độ chính xác
               </div>
             </div>
 
             <div style={{ background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.2)', borderRadius: '12px', padding: '16px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.7rem', color: 'var(--daylight)', textTransform: 'uppercase', fontWeight: 700 }}>Mẫu Huấn Luyện</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 900, fontFamily: 'Outfit', color: 'var(--daylight)', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--daylight)', textTransform: 'none', fontWeight: 600 }}>Mẫu Huấn Luyện</div>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, fontFamily: 'Outfit', color: 'var(--daylight)', marginTop: '4px' }}>
                 18 Sự Kiện
               </div>
               <div style={{ fontSize: '0.68rem', color: 'var(--daylight)', marginTop: '2px' }}>140 vòng lặp gradient</div>
@@ -202,7 +202,7 @@ export default function WeightCalibrationModal({ isOpen, onClose }) {
 
           {/* Weight Factor Comparison Bars */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '22px' }}>
-            <h4 style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <h4 style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#fff', textTransform: 'none', letterSpacing: '0.5px' }}>
               So Sánh Trọng Số Trước & Sau Khi Huấn Luyện Machine Learning
             </h4>
 
@@ -215,15 +215,15 @@ export default function WeightCalibrationModal({ isOpen, onClose }) {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff' }}>{f.name}</span>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#fff' }}>{f.name}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <span style={{ fontSize: '0.75rem', color: '#777' }}>{(f.prevVal * 100).toFixed(0)}%</span>
                     <span style={{ fontSize: '0.75rem', color: '#555' }}>➔</span>
-                    <span style={{ fontSize: '0.95rem', fontWeight: 900, fontFamily: 'Outfit', color: f.color }}>
+                    <span style={{ fontSize: '0.95rem', fontWeight: 600, fontFamily: 'Outfit', color: f.color }}>
                       {(f.newVal * 100).toFixed(0)}%
                     </span>
                     <span style={{
-                      fontSize: '0.68rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px',
+                      fontSize: '0.68rem', fontWeight: 600, padding: '2px 6px', borderRadius: '4px',
                       background: f.up ? 'rgba(239,68,68,0.2)' : 'rgba(16,185,129,0.2)',
                       color: f.up ? '#EF4444' : '#10B981'
                     }}>
@@ -249,13 +249,13 @@ export default function WeightCalibrationModal({ isOpen, onClose }) {
 
           {/* Scientific Defense Box */}
           <div style={{
-            background: 'linear-gradient(135deg, rgba(167,139,250,0.08), rgba(2, 132, 199, 0.03))',
+            background: 'var(--raised)',
             border: '1px solid rgba(167,139,250,0.3)', borderRadius: '12px', padding: '16px',
             display: 'flex', alignItems: 'flex-start', gap: '12px'
           }}>
-            <Sparkles size={22} color="#A78BFA" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <Cpu size={22} color="#A78BFA" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#A78BFA', marginBottom: '6px' }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#A78BFA', marginBottom: '6px' }}>
                 LUẬN ĐIỂM BẢO VỆ KHOA HỌC TRƯỚC HỘI ĐỒNG:
               </div>
               <div style={{ fontSize: '0.75rem', color: '#ccc', lineHeight: '1.6' }}>
@@ -272,7 +272,7 @@ export default function WeightCalibrationModal({ isOpen, onClose }) {
           display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0a0a12'
         }}>
           <div style={{ fontSize: '0.72rem', color: '#666' }}>
-            Trạng thái: <strong style={{ color: '#10B981' }}>OPTIMIZED & CONVERGED</strong>
+            Trạng thái: <strong style={{ color: '#10B981' }}>Optimized & converged</strong>
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
             <button

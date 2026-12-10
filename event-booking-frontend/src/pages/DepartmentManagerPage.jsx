@@ -4,12 +4,7 @@ import AdminRFQApprovals from '../features/dashboard/AdminRFQApprovals';
 import EventFeasibilityModal from '../features/dashboard/EventFeasibilityModal';
 import EventPlanDossierModal from '../features/dashboard/EventPlanDossierModal';
 import EventDetail from '../features/ticketing/EventDetail';
-import { 
-  CheckCircle, CheckCircle2, ClipboardList, ShieldCheck, DollarSign, 
-  BarChart3, TrendingUp, AlertTriangle, Shield, MapPin, 
-  Server, Monitor, RefreshCw, Eye, Check, X, ArrowUpRight, 
-  Sparkles, Building2, FileText, Lock, ShieldAlert
-} from 'lucide-react';
+import { CheckCircle, CheckCircle2, ClipboardList, ShieldCheck, DollarSign, BarChart3, TrendingUp, AlertTriangle, Shield, MapPin, Server, Monitor, RefreshCw, Eye, Check, X, ArrowUpRight, Cpu, Building2, FileText, Lock, ShieldAlert } from 'lucide-react';
 
 export default function DepartmentManagerPage({ view, currentUser }) {
   const [selectedEventId, setSelectedEventId] = useState(null);
@@ -116,50 +111,50 @@ export default function DepartmentManagerPage({ view, currentUser }) {
   const handleApproveEvent = async (e) => {
     try {
       await fetchGraphQL(`mutation { approveEvent(eventId: "${e.id}") { id } }`);
-      alert(`✅ Quản lý đã phê duyệt kế hoạch sự kiện: "${e.title}".`);
+      alert(`Quản lý đã phê duyệt kế hoạch sự kiện: "${e.title}".`);
       loadEvents();
     } catch (err) {
-      alert('❌ Lỗi phê duyệt: ' + err.message);
+      alert('Lỗi phê duyệt: ' + err.message);
     }
   };
 
   const handleRequestRevisionEvent = async (e) => {
     const reason = prompt(`Nhập lý do yêu cầu chỉnh sửa cho kế hoạch "${e.title}" (bắt buộc):`);
     if (!reason || !reason.trim()) {
-      alert('⚠️ Bắt buộc phải ghi rõ lý do khi yêu cầu chỉnh sửa kế hoạch!');
+      alert('Bắt buộc phải ghi rõ lý do khi yêu cầu chỉnh sửa kế hoạch!');
       return;
     }
     try {
       await fetchGraphQL(`mutation { requestEventRevision(eventId: "${e.id}", reason: "${reason.trim().replace(/"/g, '\\"')}") { id } }`);
-      alert(`⚠️ Đã gửi yêu cầu chỉnh sửa kế hoạch về Nhân viên tổ chức kèm lý do: "${reason.trim()}"`);
+      alert(`Đã gửi yêu cầu chỉnh sửa kế hoạch về Nhân viên tổ chức kèm lý do: "${reason.trim()}"`);
       loadEvents();
     } catch (err) {
-      alert('❌ Lỗi gửi yêu cầu chỉnh sửa: ' + err.message);
+      alert('Lỗi gửi yêu cầu chỉnh sửa: ' + err.message);
     }
   };
 
   const handleRejectEvent = async (e) => {
     const reason = prompt(`Nhập lý do từ chối kế hoạch "${e.title}" (bắt buộc):`);
     if (!reason || !reason.trim()) {
-      alert('⚠️ Bắt buộc phải ghi rõ lý do khi từ chối kế hoạch!');
+      alert('Bắt buộc phải ghi rõ lý do khi từ chối kế hoạch!');
       return;
     }
     try {
       await fetchGraphQL(`mutation { rejectEvent(eventId: "${e.id}", reason: "${reason.trim().replace(/"/g, '\\"')}") { id } }`);
-      alert(`❌ Đã từ chối kế hoạch sự kiện kèm lý do: "${reason.trim()}"`);
+      alert(`Đã từ chối kế hoạch sự kiện kèm lý do: "${reason.trim()}"`);
       loadEvents();
     } catch (err) {
-      alert('❌ Lỗi từ chối kế hoạch: ' + err.message);
+      alert('Lỗi từ chối kế hoạch: ' + err.message);
     }
   };
 
   const handleApproveProposal = async (p) => {
     try {
       await fetchGraphQL(`mutation { approveEventProposal(proposalId: "${p.id}", reviewNote: "Đã được phê duyệt bởi Quản Lý Phòng Ban") { id } }`);
-      alert(`✅ Đã duyệt yêu cầu B2B: "${p.title}"!`);
+      alert(`Đã duyệt yêu cầu B2B: "${p.title}"!`);
       loadProposals();
     } catch (err) {
-      alert('❌ Lỗi duyệt: ' + err.message);
+      alert('Lỗi duyệt: ' + err.message);
     }
   };
 
@@ -171,13 +166,13 @@ export default function DepartmentManagerPage({ view, currentUser }) {
       alert('Đã từ chối yêu cầu.');
       loadProposals();
     } catch (err) {
-      alert('❌ Lỗi từ chối: ' + err.message);
+      alert('Lỗi từ chối: ' + err.message);
     }
   };
 
   const handleApproveQuotation = (q) => {
     if (q.totalAmount >= 100000000) {
-      alert(`⚠️ Báo giá có giá trị ${formatMoney(q.totalAmount)} (≥ 100M VNĐ) vượt thẩm quyền duyệt của Quản Lý. Hệ thống sẽ tự động LEO THANG lên Ban Giám Đốc (Executive)!`);
+      alert(`Báo giá có giá trị ${formatMoney(q.totalAmount)} (≥ 100M VNĐ) vượt thẩm quyền duyệt của Quản Lý. Hệ thống sẽ tự động LEO THANG lên Ban Giám Đốc (Executive)!`);
       const updated = quotations.map(item => item.id === q.id ? { ...item, status: 'Escalated' } : item);
       setQuotations(updated);
       try { localStorage.setItem('lumina_sales_quotations', JSON.stringify(updated)); } catch (_) {}
@@ -186,14 +181,14 @@ export default function DepartmentManagerPage({ view, currentUser }) {
     const updated = quotations.map(item => item.id === q.id ? { ...item, status: 'Approved' } : item);
     setQuotations(updated);
     try { localStorage.setItem('lumina_sales_quotations', JSON.stringify(updated)); } catch (_) {}
-    alert(`✅ Quản Lý đã duyệt báo giá & biên lợi nhuận cho khách hàng ${q.clientName}!`);
+    alert(`Quản Lý đã duyệt báo giá & biên lợi nhuận cho khách hàng ${q.clientName}!`);
   };
 
   const handleEscalateToExecutive = (q) => {
     const updated = quotations.map(item => item.id === q.id ? { ...item, status: 'Escalated' } : item);
     setQuotations(updated);
     try { localStorage.setItem('lumina_sales_quotations', JSON.stringify(updated)); } catch (_) {}
-    alert(`🚀 ĐÃ LEO THANG LÊN TỔNG GIÁM ĐỐC (EXECUTIVE)!\n\nHợp đồng: ${q.clientName} (${formatMoney(q.totalAmount)}) đã được chuyển vào hàng đợi phê duyệt của Executive.`);
+    alert(`ĐÃ LEO THANG LÊN TỔNG GIÁM ĐỐC (EXECUTIVE)!\n\nHợp đồng: ${q.clientName} (${formatMoney(q.totalAmount)}) đã được chuyển vào hàng đợi phê duyệt của Executive.`);
   };
 
   if (selectedEventId) {
@@ -236,7 +231,7 @@ export default function DepartmentManagerPage({ view, currentUser }) {
               {events.map(e => (
                 <tr key={e.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                   <td style={{ padding: '14px 16px' }}>
-                    <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{e.title}</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{e.title}</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Loại hình: {e.eventType}</div>
                   </td>
                   <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>{e.date || '—'}</td>
@@ -248,14 +243,13 @@ export default function DepartmentManagerPage({ view, currentUser }) {
                       e.status === 'Rejected' ? 'error' : 
                       e.status === 'RevisionRequested' ? 'warning' : 'warning'
                     }`}>
-                      {e.status === 'Approved' ? '✅ Đã Duyệt' : 
-                       e.status === 'Locked' ? '🔒 Đã Chốt' : 
-                       e.status === 'Rejected' ? '❌ Đã Từ Chối' : 
-                       e.status === 'RevisionRequested' ? '⚠️ Cần Chỉnh Sửa' : '⏳ Chờ Quản Lý Duyệt'}
+                      {e.status === 'Approved' ? 'Đã Duyệt' : 
+                       e.status === 'Locked' ? 'Đã Chốt' : 
+                       e.status === 'Rejected' ? 'Đã Từ Chối' : 
+                       e.status === 'RevisionRequested' ? 'Cần Chỉnh Sửa' : 'Chờ Quản Lý Duyệt'}
                     </span>
                     {e.reviewNote && (
-                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                        💬 {e.reviewNote}
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 4 }}>{e.reviewNote}
                       </div>
                     )}
                   </td>
@@ -265,8 +259,7 @@ export default function DepartmentManagerPage({ view, currentUser }) {
                         className="btn outline" 
                         style={{ padding: '6px 10px', fontSize: '0.8rem', color: 'var(--daylight)', bordercolor: 'var(--daylight)' }}
                         onClick={() => setSelectedFeasibilityEvent(e)}
-                      >
-                        🎯 Khả Thi (AI)
+                      >Khả Thi (AI)
                       </button>
                       <button 
                         className="btn outline" 
@@ -279,31 +272,28 @@ export default function DepartmentManagerPage({ view, currentUser }) {
                         <>
                           <button 
                             className="btn" 
-                            style={{ padding: '6px 12px', fontSize: '0.8rem', background: 'var(--limelight)', color: '#000', fontWeight: 800 }}
+                            style={{ padding: '6px 12px', fontSize: '0.8rem', background: 'var(--limelight)', color: '#000', fontWeight: 600 }}
                             onClick={() => handleApproveEvent(e)}
-                          >
-                            ✅ Duyệt
+                          >Duyệt
                           </button>
                           <button 
                             className="btn outline" 
                             style={{ padding: '6px 10px', fontSize: '0.8rem', borderColor: '#F59E0B', color: '#F59E0B' }}
                             onClick={() => handleRequestRevisionEvent(e)}
                             title="Yêu cầu nhân viên tổ chức chỉnh sửa kèm lý do"
-                          >
-                            📝 Sửa
+                          >Sửa
                           </button>
                           <button 
                             className="btn outline" 
                             style={{ padding: '6px 10px', fontSize: '0.8rem', borderColor: '#EF4444', color: '#EF4444' }}
                             onClick={() => handleRejectEvent(e)}
                             title="Từ chối kế hoạch kèm lý do"
-                          >
-                            ❌ Từ Chối
+                          >Từ Chối
                           </button>
                         </>
                       )}
                       {(e.status === 'Approved' || e.status === 'Locked') && (
-                        <span style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 700, padding: '6px 8px' }}>
+                        <span style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 600, padding: '6px 8px' }}>
                           ✓ Đã xong
                         </span>
                       )}
@@ -369,7 +359,7 @@ export default function DepartmentManagerPage({ view, currentUser }) {
               {quotations.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    <div style={{ fontSize: '1.8rem', marginBottom: 8 }}>💼</div>
+                    <span style={{ display: "none" }} />
                     <strong style={{ display: 'block', fontSize: '0.92rem', color: 'var(--text-primary)', marginBottom: 2 }}>
                       Chưa có báo giá B2B nào cần duyệt margin
                     </strong>
@@ -381,14 +371,14 @@ export default function DepartmentManagerPage({ view, currentUser }) {
               ) : (
                 quotations.map(q => (
                 <tr key={q.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                  <td style={{ padding: '14px 16px', fontWeight: 700 }}>{q.clientName}</td>
+                  <td style={{ padding: '14px 16px', fontWeight: 600 }}>{q.clientName}</td>
                   <td style={{ padding: '14px 16px', color: 'var(--spotlight)' }}>{q.eventTitle}</td>
-                  <td style={{ padding: '14px 16px', fontWeight: 800 }} className="mono-amount">{formatMoney(q.totalAmount)}</td>
-                  <td style={{ padding: '14px 16px', fontWeight: 700, color: q.margin >= 25 ? '#10B981' : '#EF4444' }}>{q.margin}%</td>
+                  <td style={{ padding: '14px 16px', fontWeight: 600 }} className="mono-amount">{formatMoney(q.totalAmount)}</td>
+                  <td style={{ padding: '14px 16px', fontWeight: 600, color: q.margin >= 25 ? '#10B981' : '#EF4444' }}>{q.margin}%</td>
                   <td style={{ padding: '14px 16px' }}>{q.discount}%</td>
                   <td style={{ padding: '14px 16px' }}>
                     <span className={`badge ${q.status === 'Approved' ? 'success' : q.status === 'Escalated' ? 'warning' : 'blue'}`}>
-                      {q.status === 'Approved' ? '✅ Đã Duyệt' : q.status === 'Escalated' ? '🚀 Đã Leo Thang Executive' : '⏳ Chờ Quản Lý Duyệt'}
+                      {q.status === 'Approved' ? 'Đã Duyệt' : q.status === 'Escalated' ? 'Đã Leo Thang Executive' : 'Chờ Quản Lý Duyệt'}
                     </span>
                   </td>
                   <td style={{ padding: '14px 16px', textAlign: 'right' }}>
@@ -397,10 +387,9 @@ export default function DepartmentManagerPage({ view, currentUser }) {
                         <>
                           <button 
                             className="btn" 
-                            style={{ padding: '6px 12px', fontSize: '0.78rem', background: '#10B981', color: '#000', fontWeight: 800 }}
+                            style={{ padding: '6px 12px', fontSize: '0.78rem', background: '#10B981', color: '#000', fontWeight: 600 }}
                             onClick={() => handleApproveQuotation(q)}
-                          >
-                            ✅ Duyệt Báo Giá
+                          >Duyệt Báo Giá
                           </button>
                           <button 
                             className="btn outline" 
@@ -455,7 +444,7 @@ export default function DepartmentManagerPage({ view, currentUser }) {
               {proposals.length === 0 ? (
                 <tr>
                   <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    <div style={{ fontSize: '1.8rem', marginBottom: 8 }}>📋</div>
+                    <span style={{ display: "none" }} />
                     <strong style={{ display: 'block', fontSize: '0.92rem', color: 'var(--text-primary)', marginBottom: 2 }}>
                       Chưa có yêu cầu sự kiện B2B nào cần duyệt
                     </strong>
@@ -468,22 +457,20 @@ export default function DepartmentManagerPage({ view, currentUser }) {
                 proposals.map(p => (
                   <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td style={{ padding: '14px 16px', fontWeight: 600 }}>{p.memberName || 'Khách B2B'}</td>
-                    <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--spotlight)' }}>{p.title}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 600, color: 'var(--spotlight)' }}>{p.title}</td>
                     <td style={{ padding: '14px 16px' }}>{p.expectedDate || '—'}</td>
-                    <td style={{ padding: '14px 16px', fontWeight: 800 }} className="mono-amount">{formatMoney(p.budget)}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 600 }} className="mono-amount">{formatMoney(p.budget)}</td>
                     <td style={{ padding: '14px 16px' }}>
                       <span className={`badge ${p.status === 'Approved' ? 'success' : p.status === 'Rejected' ? 'error' : 'warning'}`}>
-                        {p.status === 'Approved' ? '✅ Đã Duyệt' : p.status === 'Rejected' ? '❌ Từ Chối' : '⏳ Chờ Quản Lý'}
+                        {p.status === 'Approved' ? 'Đã Duyệt' : p.status === 'Rejected' ? 'Từ Chối' : 'Chờ Quản Lý'}
                       </span>
                     </td>
                     <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                       {p.status === 'Pending' ? (
                         <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                          <button className="btn" style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#10B981', color: '#000', fontWeight: 800 }} onClick={() => handleApproveProposal(p)}>
-                            ✅ Duyệt
+                          <button className="btn" style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#10B981', color: '#000', fontWeight: 600 }} onClick={() => handleApproveProposal(p)}>Duyệt
                           </button>
-                          <button className="btn outline" style={{ padding: '5px 12px', fontSize: '0.78rem', color: '#EF4444', borderColor: '#EF4444' }} onClick={() => handleRejectProposal(p)}>
-                            ❌ Từ Chối
+                          <button className="btn outline" style={{ padding: '5px 12px', fontSize: '0.78rem', color: '#EF4444', borderColor: '#EF4444' }} onClick={() => handleRejectProposal(p)}>Từ Chối
                           </button>
                         </div>
                       ) : (
@@ -516,8 +503,7 @@ export default function DepartmentManagerPage({ view, currentUser }) {
             {view === 'devices' && <Monitor color="var(--spotlight)" size={28} />}
             Tra Cứu {view === 'locations' ? 'Địa Điểm' : view === 'services' ? 'Dịch Vụ' : 'Thiết Bị'} (Chế Độ Xem Quản Lý)
           </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '4px 0 0' }}>
-            🔒 Dữ liệu do Quản Trị Nghiệp Vụ (Business Admin) thiết lập. Quản Lý phòng ban tra cứu thông số phục vụ công tác phê duyệt (Read-only, không sửa dữ liệu).
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '4px 0 0' }}>Dữ liệu do Quản Trị Nghiệp Vụ (Business Admin) thiết lập. Quản Lý phòng ban tra cứu thông số phục vụ công tác phê duyệt (Read-only, không sửa dữ liệu).
           </p>
         </div>
 
@@ -534,9 +520,9 @@ export default function DepartmentManagerPage({ view, currentUser }) {
               <tbody>
                 {locations.map(l => (
                   <tr key={l.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: 12, fontWeight: 700 }}>{l.name}</td>
+                    <td style={{ padding: 12, fontWeight: 600 }}>{l.name}</td>
                     <td style={{ padding: 12 }}>{l.address}</td>
-                    <td style={{ padding: 12, fontWeight: 700, color: 'var(--spotlight)' }}>{l.capacity} khách</td>
+                    <td style={{ padding: 12, fontWeight: 600, color: 'var(--spotlight)' }}>{l.capacity} khách</td>
                   </tr>
                 ))}
               </tbody>
@@ -555,9 +541,9 @@ export default function DepartmentManagerPage({ view, currentUser }) {
               <tbody>
                 {services.map(s => (
                   <tr key={s.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: 12, fontWeight: 700 }}>{s.name}</td>
+                    <td style={{ padding: 12, fontWeight: 600 }}>{s.name}</td>
                     <td style={{ padding: 12 }}>{s.description}</td>
-                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 800 }} className="mono-amount">{formatMoney(s.price)}</td>
+                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 600 }} className="mono-amount">{formatMoney(s.price)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -576,9 +562,9 @@ export default function DepartmentManagerPage({ view, currentUser }) {
               <tbody>
                 {devices.map(d => (
                   <tr key={d.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: 12, fontWeight: 700 }}>{d.name}</td>
-                    <td style={{ padding: 12, fontWeight: 700, color: '#10B981' }}>{d.quantity} chiếc</td>
-                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 800 }} className="mono-amount">{formatMoney(d.price)}</td>
+                    <td style={{ padding: 12, fontWeight: 600 }}>{d.name}</td>
+                    <td style={{ padding: 12, fontWeight: 600, color: '#10B981' }}>{d.quantity} chiếc</td>
+                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 600 }} className="mono-amount">{formatMoney(d.price)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -611,7 +597,7 @@ export default function DepartmentManagerPage({ view, currentUser }) {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: 'var(--spotlight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Sự Kiện Chờ Quản Lý Duyệt</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>
             {events.filter(e => e.status !== 'Approved').length}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Cần thẩm định kế hoạch</div>
@@ -620,7 +606,7 @@ export default function DepartmentManagerPage({ view, currentUser }) {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: '#10B981' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Báo Giá B2B Chờ Duyệt Margin</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#10B981', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#10B981', margin: '4px 0' }}>
             {quotations.filter(q => q.status === 'Pending').length}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Hạn mức &lt; 100M VNĐ</div>
@@ -629,25 +615,25 @@ export default function DepartmentManagerPage({ view, currentUser }) {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: '#F59E0B' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Hợp Đồng Cần Leo Thang</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#F59E0B', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#F59E0B', margin: '4px 0' }}>
             {quotations.filter(q => q.status === 'Escalated').length}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Chuyển tiếp lên Executive</div>
         </div>
 
         <div className="placard">
-          <div className="placard-phase-bar" style={{ background: '#9333EA' }} />
+          <div className="placard-phase-bar" style={{ background: '#D97706' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Hiệu Suất Nhân Sự TB</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>8.8/10</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>8.8/10</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Đạt chỉ tiêu KPI tháng</div>
         </div>
       </div>
 
       <div className="placard">
-        <h3 style={{ margin: '0 0 14px', fontSize: '1.1rem' }}>⚡ Hành Động Nhanh Cần Xử Lý</h3>
+        <h3 style={{ margin: '0 0 14px', fontSize: '1.1rem' }}>Hành Động Nhanh Cần Xử Lý</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
           <div style={{ background: 'var(--ground)', padding: 14, borderRadius: 8, borderLeft: '4px solid var(--spotlight)' }}>
-            <div style={{ fontWeight: 700 }}>Phê Duyệt Kế Hoạch Sự Kiện</div>
+            <div style={{ fontWeight: 600 }}>Phê Duyệt Kế Hoạch Sự Kiện</div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 10px' }}>
               Kiểm tra tính khả thi và sơ đồ tổ chức do Event Staff chuẩn bị.
             </div>
@@ -657,7 +643,7 @@ export default function DepartmentManagerPage({ view, currentUser }) {
           </div>
 
           <div style={{ background: 'var(--ground)', padding: 14, borderRadius: 8, borderLeft: '4px solid #10B981' }}>
-            <div style={{ fontWeight: 700 }}>Kiểm Soát Báo Giá B2B</div>
+            <div style={{ fontWeight: 600 }}>Kiểm Soát Báo Giá B2B</div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 10px' }}>
               Duyệt tỷ lệ chiết khấu và biên lợi nhuận của Sales.
             </div>
@@ -667,7 +653,7 @@ export default function DepartmentManagerPage({ view, currentUser }) {
           </div>
 
           <div style={{ background: 'var(--ground)', padding: 14, borderRadius: 8, borderLeft: '4px solid #F59E0B' }}>
-            <div style={{ fontWeight: 700 }}>Duyệt Đơn Hàng Mua Sắm NCC</div>
+            <div style={{ fontWeight: 600 }}>Duyệt Đơn Hàng Mua Sắm NCC</div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 10px' }}>
               Thẩm định đơn hàng từ bảng so sánh báo giá RFQ vượt ngân sách.
             </div>
@@ -677,7 +663,7 @@ export default function DepartmentManagerPage({ view, currentUser }) {
           </div>
 
           <div style={{ background: 'var(--ground)', padding: 14, borderRadius: 8, borderLeft: '4px solid #EF4444' }}>
-            <div style={{ fontWeight: 700, color: '#EF4444', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ fontWeight: 600, color: '#EF4444', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Lock size={16} /> Quyết Toán &amp; Đóng Sự Kiện (QL-11)
             </div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 10px' }}>
@@ -818,12 +804,12 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
       });
 
       if (res?.closeEvent) {
-        alert(`🔒 THÀNH CÔNG!\n\nQuản lý đã chính thức ĐÓNG SỰ KIỆN: "${closingEvent.title}".\n• Trạng thái: CLOSED\n• Chế độ: Chỉ xem (Read-only) vĩnh viễn.\n• Từ thời điểm này không ai có quyền sửa số liệu của sự kiện này nữa.`);
+        alert(`THÀNH CÔNG!\n\nQuản lý đã chính thức ĐÓNG SỰ KIỆN: "${closingEvent.title}".\n• Trạng thái: CLOSED\n• Chế độ: Chỉ xem (Read-only) vĩnh viễn.\n• Từ thời điểm này không ai có quyền sửa số liệu của sự kiện này nữa.`);
         setClosingEvent(null);
         onRefresh();
       }
     } catch (err) {
-      alert('❌ Lỗi khi đóng sự kiện: ' + err.message);
+      alert('Lỗi khi đóng sự kiện: ' + err.message);
     }
   };
 
@@ -855,15 +841,13 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
           className={`btn ${filterType === 'ACTION_NEEDED' ? '' : 'outline'}`} 
           style={{ padding: '7px 16px', fontSize: '0.85rem' }} 
           onClick={() => setFilterType('ACTION_NEEDED')}
-        >
-          ⏳ Chờ Đóng Sự Kiện ({actionEvents.length})
+        >Chờ Đóng Sự Kiện ({actionEvents.length})
         </button>
         <button 
           className={`btn ${filterType === 'CLOSED' ? '' : 'outline'}`} 
           style={{ padding: '7px 16px', fontSize: '0.85rem' }} 
           onClick={() => setFilterType('CLOSED')}
-        >
-          🔒 Đã Đóng Vĩnh Viễn ({closedEvents.length})
+        >Đã Đóng Vĩnh Viễn ({closedEvents.length})
         </button>
         <button 
           className={`btn ${filterType === 'ALL' ? '' : 'outline'}`} 
@@ -901,26 +885,25 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
                 return (
                   <tr key={e.id} style={{ borderBottom: '1px solid var(--border-subtle)', background: isClosed ? 'rgba(0,0,0,0.02)' : 'transparent' }}>
                     <td style={{ padding: '14px 18px' }}>
-                      <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{e.title}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{e.title}</div>
                       <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>Mã ID: {e.id}</div>
                     </td>
 
                     <td style={{ padding: '14px 18px' }}>
-                      <div>📅 {e.date || '—'}</div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', marginTop: 2 }}>📍 {e.location || '—'}</div>
+                      <div>{e.date || '—'}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', marginTop: 2 }}>{e.location || '—'}</div>
                     </td>
 
                     <td style={{ padding: '14px 18px' }}>
                       {isClosed ? (
-                        <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 800, padding: '5px 12px', borderRadius: 6, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 600, padding: '5px 12px', borderRadius: 6, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                           <Lock size={13} /> ĐÃ ĐÓNG (READ-ONLY)
                         </span>
                       ) : e.lifecycleStatus === 'SETTLEMENT' || e.status === 'SETTLEMENT' ? (
-                        <span className="badge" style={{ background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 800, padding: '5px 12px', borderRadius: 6 }}>
-                          💰 Đang Quyết Toán P&amp;L
+                        <span className="badge" style={{ background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 600, padding: '5px 12px', borderRadius: 6 }}>Đang Quyết Toán P&amp;L
                         </span>
                       ) : (
-                        <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700, padding: '5px 12px', borderRadius: 6 }}>
+                        <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600, padding: '5px 12px', borderRadius: 6 }}>
                           {e.status}
                         </span>
                       )}
@@ -944,7 +927,7 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
 
                     <td style={{ padding: '14px 18px', textAlign: 'right' }}>
                       {isClosed ? (
-                        <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <ShieldCheck size={16} /> Dữ liệu đã khóa an toàn
                         </div>
                       ) : (
@@ -954,11 +937,11 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
                           style={{
                             padding: '8px 16px',
                             fontSize: '0.82rem',
-                            fontWeight: 800,
-                            background: 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)',
+                            fontWeight: 600,
+                            background: '#DC2626',
                             color: '#FFFFFF',
                             borderRadius: 8,
-                            boxShadow: '0 4px 14px rgba(239, 68, 68, 0.25)',
+                            boxShadow: 'none',
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 6
@@ -982,8 +965,7 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
         <div className="placard" style={{ padding: 24, borderTop: '4px solid var(--spotlight)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 14 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 10 }}>
-                📊 Báo Cáo Quyết Toán Tài Chính P&amp;L: {currentEvent.title}
+              <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 10 }}>Báo Cáo Quyết Toán Tài Chính P&amp;L: {currentEvent.title}
               </h3>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 4 }}>
                 Địa điểm: {currentEvent.location} • Ngày: {currentEvent.date} • Trạng thái: <strong>{currentEvent.status}</strong>
@@ -991,14 +973,13 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
             </div>
 
             {currentEvent.isClosedReadOnly || currentEvent.status === 'CLOSED' ? (
-              <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 800, padding: '6px 14px', borderRadius: 8 }}>
-                🔒 ĐÃ ĐÓNG SỰ KIỆN (READ-ONLY)
+              <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 600, padding: '6px 14px', borderRadius: 8 }}>ĐÃ ĐÓNG SỰ KIỆN (READ-ONLY)
               </span>
             ) : (
               <button
                 type="button"
                 className="btn"
-                style={{ padding: '8px 18px', background: '#EF4444', color: '#fff', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                style={{ padding: '8px 18px', background: '#EF4444', color: '#fff', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                 onClick={() => setClosingEvent(currentEvent)}
               >
                 <Lock size={16} /> Đóng Sự Kiện Này (QL-11)
@@ -1013,7 +994,7 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 20 }}>
                 <div style={{ background: 'var(--raised)', padding: 14, borderRadius: 10 }}>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Doanh Thu Bán Vé Thực Tế</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>
                     {fmtMoney(settlementData.grossTicketRevenue)}
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Ghi nhận từ Sổ cái vé</div>
@@ -1021,7 +1002,7 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
 
                 <div style={{ background: 'var(--raised)', padding: 14, borderRadius: 10 }}>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Hoa Hồng Lumina ({settlementData.commissionRate || 10}%)</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--daylight)', margin: '4px 0' }}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--daylight)', margin: '4px 0' }}>
                     {fmtMoney(settlementData.platformCommission || settlementData.luminaRevenue)}
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Mô hình {settlementData.salesModel || 'B'}</div>
@@ -1029,7 +1010,7 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
 
                 <div style={{ background: 'var(--raised)', padding: 14, borderRadius: 10 }}>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Chi Phí Nhân Sự Quét Mặt AI</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#F59E0B', margin: '4px 0' }}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#F59E0B', margin: '4px 0' }}>
                     {fmtMoney(settlementData.totalStaffCosts)}
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Tính theo giờ công thực tế</div>
@@ -1037,15 +1018,15 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
 
                 <div style={{ background: 'var(--raised)', padding: 14, borderRadius: 10 }}>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Chi Phí Nhà Cung Cấp Thiết Bị</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#EF4444', margin: '4px 0' }}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#EF4444', margin: '4px 0' }}>
                     {fmtMoney(settlementData.totalVendorPayments)}
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Theo hóa đơn nghiệm thu</div>
                 </div>
 
                 <div style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid #10B981', padding: 14, borderRadius: 10 }}>
-                  <div style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 700 }}>LỢI NHUẬN RÒNG SỰ KIỆN</div>
-                  <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#10B981', margin: '4px 0' }}>
+                  <div style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 600 }}>Lợi nhuận ròng sự kiện</div>
+                  <div style={{ fontSize: '1.35rem', fontWeight: 600, color: '#10B981', margin: '4px 0' }}>
                     {fmtMoney(settlementData.netProfit)}
                   </div>
                   <div style={{ fontSize: '0.74rem', color: '#10B981' }}>Biên lợi nhuận: {settlementData.grossMargin || 100}%</div>
@@ -1053,21 +1034,20 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
               </div>
 
               {settlementData.notes && (
-                <div style={{ padding: '10px 14px', background: 'var(--raised)', borderRadius: 8, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                  📝 <strong>Ghi chú kế toán:</strong> {settlementData.notes}
+                <div style={{ padding: '10px 14px', background: 'var(--raised)', borderRadius: 8, fontSize: '0.84rem', color: 'var(--text-secondary)' }}><strong>Ghi chú kế toán:</strong> {settlementData.notes}
                 </div>
               )}
 
               {/* BƯỚC 15: QUẢN LÝ PHÊ DUYỆT BÁO CÁO QUYẾT TOÁN P&L */}
               <div style={{ marginTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: 14, background: 'rgba(255,255,255,0.02)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
                 <div>
-                  <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.9rem' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.9rem' }}>
                     Trạng Thái Phê Duyệt Quyết Toán (Bước 15):
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: settlementData.status === 'APPROVED' ? '#10B981' : '#F59E0B', fontWeight: 700, marginTop: 2 }}>
+                  <div style={{ fontSize: '0.8rem', color: settlementData.status === 'APPROVED' ? '#10B981' : '#F59E0B', fontWeight: 600, marginTop: 2 }}>
                     {settlementData.status === 'APPROVED' 
                       ? `✓ Quản lý đã phê duyệt quyết toán (Ngày ${new Date(settlementData.approvedAt || Date.now()).toLocaleDateString('vi-VN')})` 
-                      : '⏳ Đang chờ Quản lý phê duyệt báo cáo tài chính P&L'}
+                      : 'Đang chờ Quản lý phê duyệt báo cáo tài chính P&L'}
                   </div>
                 </div>
 
@@ -1075,7 +1055,7 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
                   <button
                     type="button"
                     className="btn"
-                    style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#FFFFFF', fontWeight: 800, fontSize: '0.82rem', padding: '8px 18px', display: 'flex', alignItems: 'center', gap: 6 }}
+                    style={{ background: '#059669', color: '#FFFFFF', fontWeight: 600, fontSize: '0.82rem', padding: '8px 18px', display: 'flex', alignItems: 'center', gap: 6 }}
                     onClick={async () => {
                       const reason = window.prompt('Nhập ý kiến phê duyệt quyết toán tài chính P&L (bắt buộc):', 'Quản lý thẩm định và đồng ý thông qua báo cáo quyết toán P&L');
                       if (reason === null) return;
@@ -1084,11 +1064,11 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
                         await fetchGraphQL(`mutation M($eventId: ID!, $reason: String) {
                           managerApproveSettlement(eventId: $eventId, reason: $reason) { id status }
                         }`, { eventId: currentEvent.id, reason: reason.trim() });
-                        alert('✅ Đã phê duyệt báo cáo quyết toán tài chính P&L thành công (Bước 15)! Bây giờ có thể tiến hành đóng sự kiện.');
+                        alert('Đã phê duyệt báo cáo quyết toán tài chính P&L thành công (Bước 15)! Bây giờ có thể tiến hành đóng sự kiện.');
                         loadSettlement(currentEvent.id);
                         onRefresh();
                       } catch (err) {
-                        alert('❌ Lỗi phê duyệt quyết toán: ' + err.message);
+                        alert('Lỗi phê duyệt quyết toán: ' + err.message);
                       }
                     }}
                   >
@@ -1115,7 +1095,7 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
           <div className="placard" style={{ width: '90%', maxWidth: 540, padding: 24, borderRadius: 16, border: '2px solid #EF4444' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#EF4444', marginBottom: 14 }}>
               <ShieldAlert size={28} />
-              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 900 }}>
+              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600 }}>
                 Xác Nhận Đóng Sự Kiện (QL-11)
               </h3>
             </div>
@@ -1128,7 +1108,7 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
 
             {/* S3: Bảng đối soát 4 điều kiện nghiệp vụ độc lập bắt buộc để Đóng sự kiện */}
             <div style={{ marginBottom: 18, background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text-headline)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <ShieldCheck size={16} color={closureReadiness?.canClose ? '#10B981' : '#F59E0B'} />
                 Kiểm Tra 4 Điều Kiện Nghiệp Vụ Bắt Buộc (S3 - Bước 23):
               </div>
@@ -1157,7 +1137,7 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 700, color: c.passed ? '#10B981' : '#FCA5A5' }}>
+                        <div style={{ fontWeight: 600, color: c.passed ? '#10B981' : '#FCA5A5' }}>
                           {c.passed ? '✓' : '✗'} {c.title}
                         </div>
                         <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 2 }}>
@@ -1173,14 +1153,13 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
               )}
 
               {closureReadiness && !closureReadiness.canClose && (
-                <div style={{ marginTop: 10, padding: '8px 12px', background: 'rgba(239, 68, 68, 0.15)', borderRadius: 6, border: '1px solid #ef4444', fontSize: '0.78rem', color: '#fca5a5' }}>
-                  ⚠️ <strong>Cổng chặn:</strong> Sự kiện chưa thỏa mãn đủ 4 điều kiện tài chính và công nợ độc lập. Nút đóng sự kiện bị khóa theo đúng quy chế an toàn!
+                <div style={{ marginTop: 10, padding: '8px 12px', background: 'rgba(239, 68, 68, 0.15)', borderRadius: 6, border: '1px solid #ef4444', fontSize: '0.78rem', color: '#fca5a5' }}><strong>Cổng chặn:</strong> Sự kiện chưa thỏa mãn đủ 4 điều kiện tài chính và công nợ độc lập. Nút đóng sự kiện bị khóa theo đúng quy chế an toàn!
                 </div>
               )}
             </div>
 
             <div style={{ marginBottom: 18 }}>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-headline)', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 6 }}>
                 Lý do đóng sự kiện (Bắt buộc theo quy tắc AuditLog):
               </label>
               <textarea
@@ -1206,7 +1185,7 @@ export function EventClosureManagementView({ events = [], onRefresh, currentUser
                 style={{ 
                   background: closureReadiness && !closureReadiness.canClose ? '#6b7280' : '#EF4444', 
                   color: '#fff', 
-                  fontWeight: 800, 
+                  fontWeight: 600, 
                   display: 'inline-flex', 
                   alignItems: 'center', 
                   gap: 6,

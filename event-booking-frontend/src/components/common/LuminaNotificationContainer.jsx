@@ -118,7 +118,7 @@ export default function LuminaNotificationContainer() {
               background: 'var(--card-bg, #0F172A)',
               border: '1px solid var(--border-color, rgba(255, 255, 255, 0.15))',
               borderRadius: 16,
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 30px rgba(2, 132, 199, 0.15)',
+              boxShadow: 'var(--shadow-elevated)',
               overflow: 'hidden',
               animation: 'luminaScaleUp 0.2s ease-out'
             }}
@@ -146,7 +146,7 @@ export default function LuminaNotificationContainer() {
                     background: activeModal.type === 'error' ? 'rgba(239, 68, 68, 0.15)' : 
                                 activeModal.type === 'warning' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(2, 132, 199, 0.15)',
                     color: activeModal.type === 'error' ? '#EF4444' : 
-                           activeModal.type === 'warning' ? '#F59E0B' : '#00F0FF',
+                           activeModal.type === 'warning' ? '#F59E0B' : '#5EA3E0',
                     border: `1px solid ${
                       activeModal.type === 'error' ? 'rgba(239, 68, 68, 0.3)' : 
                       activeModal.type === 'warning' ? 'rgba(245, 158, 11, 0.3)' : 'rgba(2, 132, 199, 0.3)'
@@ -157,7 +157,7 @@ export default function LuminaNotificationContainer() {
                    activeModal.type === 'warning' ? <AlertTriangle size={22} /> : <FileText size={22} />}
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary, #fff)' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-primary, #fff)' }}>
                     {activeModal.title}
                   </h3>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary, #94A3B8)', marginTop: 2 }}>
@@ -194,7 +194,7 @@ export default function LuminaNotificationContainer() {
                 <div>
                   {activeModal.presets && activeModal.presets.length > 0 && (
                     <div style={{ marginBottom: 12 }}>
-                      <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary, #94A3B8)', marginBottom: 6 }}>
+                      <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary, #94A3B8)', marginBottom: 6 }}>
                         GỢI Ý NHANH (BẤM ĐỂ CHỌN):
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -209,9 +209,9 @@ export default function LuminaNotificationContainer() {
                               borderRadius: 6,
                               border: '1px solid rgba(255, 255, 255, 0.12)',
                               background: inputValue === preset ? 'rgba(2, 132, 199, 0.15)' : 'rgba(255, 255, 255, 0.04)',
-                              color: inputValue === preset ? '#00F0FF' : 'var(--text-secondary, #CBD5E1)',
+                              color: inputValue === preset ? '#5EA3E0' : 'var(--text-secondary, #CBD5E1)',
                               cursor: 'pointer',
-                              transition: 'all 0.15s ease'
+                              transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                             }}
                           >
                             + {preset}
@@ -221,7 +221,7 @@ export default function LuminaNotificationContainer() {
                     </div>
                   )}
 
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary, #94A3B8)', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary, #94A3B8)', marginBottom: 6 }}>
                     Nội dung chi tiết (Bắt buộc):
                   </label>
                   <textarea
@@ -292,15 +292,15 @@ export default function LuminaNotificationContainer() {
                   padding: '9px 20px',
                   borderRadius: 8,
                   fontSize: '0.85rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   border: 'none',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  background: activeModal.type === 'error' ? 'linear-gradient(135deg, #EF4444, #DC2626)' :
-                              activeModal.type === 'warning' ? 'linear-gradient(135deg, #F59E0B, #D97706)' :
-                              'linear-gradient(135deg, #0284C7, #0369A1)',
+                  background: activeModal.type === 'error' ? '#DC2626' :
+                              activeModal.type === 'warning' ? '#D97706' :
+                              '#2563EB',
                   color: activeModal.type === 'info' || activeModal.type === undefined ? '#000' : '#fff',
                   boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)'
                 }}
@@ -380,7 +380,7 @@ function ToastCard({ toast, onClose }) {
       tagBg: 'rgba(16, 185, 129, 0.15)',
       tagColor: '#10B981',
       iconColor: '#10B981',
-      progressBg: 'linear-gradient(90deg, #10B981, #34D399)',
+      progressBg: '#059669',
       icon: <CheckCircle2 size={20} />
     },
     warning: {
@@ -389,7 +389,7 @@ function ToastCard({ toast, onClose }) {
       tagBg: 'rgba(245, 158, 11, 0.15)',
       tagColor: '#F59E0B',
       iconColor: '#F59E0B',
-      progressBg: 'linear-gradient(90deg, #F59E0B, #FBBF24)',
+      progressBg: '#D97706',
       icon: <AlertTriangle size={20} />
     },
     error: {
@@ -398,7 +398,7 @@ function ToastCard({ toast, onClose }) {
       tagBg: 'rgba(239, 68, 68, 0.15)',
       tagColor: '#EF4444',
       iconColor: '#EF4444',
-      progressBg: 'linear-gradient(90deg, #EF4444, #F87171)',
+      progressBg: '#DC2626',
       icon: <AlertCircle size={20} />
     },
     info: {
@@ -407,7 +407,7 @@ function ToastCard({ toast, onClose }) {
       tagBg: 'rgba(2, 132, 199, 0.15)',
       tagcolor: 'var(--daylight)',
       iconcolor: 'var(--daylight)',
-      progressBg: 'linear-gradient(90deg, #00F0FF, #3B82F6)',
+      progressBg: '#2563EB',
       icon: <Info size={20} />
     }
   }[toast.type] || {
@@ -416,7 +416,7 @@ function ToastCard({ toast, onClose }) {
     tagBg: 'rgba(255, 255, 255, 0.1)',
     tagColor: '#fff',
     iconcolor: 'var(--daylight)',
-    progressBg: '#00F0FF',
+    progressBg: '#5EA3E0',
     icon: <Info size={20} />
   };
 
@@ -452,7 +452,7 @@ function ToastCard({ toast, onClose }) {
               padding: '2px 8px',
               borderRadius: 4,
               fontSize: '0.68rem',
-              fontWeight: 800,
+              fontWeight: 600,
               letterSpacing: '0.5px',
               background: styleConfig.tagBg,
               color: styleConfig.tagColor,
@@ -487,7 +487,7 @@ function ToastCard({ toast, onClose }) {
       {/* Tiêu đề & Nội dung */}
       <div style={{ paddingLeft: 28 }}>
         {toast.title && (
-          <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary, #fff)', marginBottom: 3 }}>
+          <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-primary, #fff)', marginBottom: 3 }}>
             {toast.title}
           </div>
         )}

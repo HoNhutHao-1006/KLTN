@@ -1,12 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { seasonalWorkflowService } from '../features/personnel/seasonalWorkflowService';
 import { fetchGraphQL } from '../api/axiosClient';
-import { 
-  Calendar, Clock, QrCode, Phone, CheckCircle, XCircle, 
-  AlertTriangle, DollarSign, UserCheck, ShieldCheck, Camera, 
-  MapPin, User, LogOut, RefreshCw, ChevronRight, Sparkles,
-  CheckSquare, ListTodo, ShieldAlert, Key, AlertOctagon, Send, FileText, Check, ScanFace
-} from 'lucide-react';
+import { Calendar, Clock, QrCode, Phone, CheckCircle, XCircle, AlertTriangle, DollarSign, UserCheck, ShieldCheck, Camera, MapPin, User, LogOut, RefreshCw, ChevronRight, Cpu, CheckSquare, ListTodo, ShieldAlert, Key, AlertOctagon, Send, FileText, Check, ScanFace } from 'lucide-react';
 
 export default function SeasonalStaffPage({ currentUser, onLogout }) {
   const [activeTab, setActiveTab] = useState('TV-03'); // 'TV-01' | 'TV-02' | 'TV-03' | 'TV-04' | 'TV-05' | 'TV-06' | 'TV-07'
@@ -105,7 +100,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
       localStorage.setItem('lumina_seasonal_accounts', JSON.stringify(updated));
       setAccount({ ...account, isPasswordChanged: true, temporaryPassword: '' });
       setPasswordChangedSuccess(true);
-      showToast('✅ [TV-01] Đổi mật khẩu lần đầu thành công! Tài khoản của bạn đã được kích hoạt an toàn.');
+      showToast('[TV-01] Đổi mật khẩu lần đầu thành công! Tài khoản của bạn đã được kích hoạt an toàn.');
     }
   };
 
@@ -114,7 +109,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
     try {
       seasonalWorkflowService.respondShiftInvite(shiftId, account.id, 'ACCEPT');
       refreshData();
-      showToast('🎉 [TV-02] Bạn đã CHẤP NHẬN ca trực thành công! Hãy vào TV-04 để ký hợp đồng trước khi diễn ra ca.');
+      showToast('[TV-02] Bạn đã CHẤP NHẬN ca trực thành công! Hãy vào TV-04 để ký hợp đồng trước khi diễn ra ca.');
     } catch (err) {
       alert(err.message);
     }
@@ -142,7 +137,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
       refreshData();
       setSigningShiftId(null);
       setESignatureName('');
-      showToast('✍️ [TV-04] Đã ký xác nhận hợp đồng thời vụ điện tử thành công! Bạn đã đủ điều kiện điểm danh tại TV-05.');
+      showToast('[TV-04] Đã ký xác nhận hợp đồng thời vụ điện tử thành công! Bạn đã đủ điều kiện điểm danh tại TV-05.');
     } catch (err) {
       alert(err.message);
     }
@@ -152,7 +147,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
   const startFaceCheckinFlow = (shift) => {
     const myAssignment = shift.assignedStaff?.find(st => st.staffId === account?.id || st.staffName === account?.fullname);
     if (!myAssignment?.contractSigned) {
-      return alert('🚫 QUY TẮC CHẶN NS-TV-05: Bạn chưa ký xác nhận hợp đồng ca (TV-04)! Vui lòng ký hợp đồng trước khi thực hiện Check-in.');
+      return alert('QUY TẮC CHẶN NS-TV-05: Bạn chưa ký xác nhận hợp đồng ca (TV-04)! Vui lòng ký hợp đồng trước khi thực hiện Check-in.');
     }
 
     setIsFaceCameraOpen(true);
@@ -224,10 +219,10 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
             setIsFaceCameraOpen(false);
             setLivenessStage('IDLE');
             showToast(res.type === 'CHECK_IN' 
-              ? '✅ [TV-05] ĐIỂM DANH VÀO CA THÀNH CÔNG! Đã ghi CSDL và đính kèm GPS hiện trường.' 
-              : '✅ [TV-05] ĐIỂM DANH RA CA THÀNH CÔNG! Giờ công thực tế đã được cập nhật vào Bảng công TV-07.');
+              ? '[TV-05] ĐIỂM DANH VÀO CA THÀNH CÔNG! Đã ghi CSDL và đính kèm GPS hiện trường.' 
+              : '[TV-05] ĐIỂM DANH RA CA THÀNH CÔNG! Giờ công thực tế đã được cập nhật vào Bảng công TV-07.');
           } catch (err) {
-            alert('🚫 Lỗi chấm công: ' + (err.message || 'Không thể lưu CSDL'));
+            alert('Lỗi chấm công: ' + (err.message || 'Không thể lưu CSDL'));
             setIsFaceCameraOpen(false);
           }
         }, 1200);
@@ -262,7 +257,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
       setEmergencyForm({ shiftId: '', type: 'LATE', lateMinutes: 15, reason: '' });
       
       if (rep.isHighPriority) {
-        showToast('🔥 [TV-06] BÁO ĐỘNG ĐỎ ĐÃ ĐƯỢC KÍCH HOẠT! Vì bạn trực vị trí trọng yếu (AN NINH / SOÁT VÉ), hệ thống đã gửi cảnh báo khẩn tới Ban Quản lý và HR để điều động nhân sự dự phòng.');
+        showToast('[TV-06] BÁO ĐỘNG ĐỎ ĐÃ ĐƯỢC KÍCH HOẠT! Vì bạn trực vị trí trọng yếu (AN NINH / SOÁT VÉ), hệ thống đã gửi cảnh báo khẩn tới Ban Quản lý và HR để điều động nhân sự dự phòng.');
       } else {
         showToast('✓ [TV-06] Đã gửi thông báo nghỉ / đến muộn tới Ban Nhân sự để hỗ trợ bạn.');
       }
@@ -297,20 +292,20 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
             width: 42,
             height: 42,
             borderRadius: 12,
-            background: 'linear-gradient(135deg, #0284C7, #0369A1)',
+            background: '#2563EB',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontWeight: 900,
-            color: '#000',
+            fontWeight: 600,
+            color: '#FFFFFF',
             fontSize: '1.1rem'
           }}>
             {(account?.fullname || currentUser?.fullname || 'TV')[0].toUpperCase()}
           </div>
           <div>
-            <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ fontSize: '0.98rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
               {account?.fullname || currentUser?.fullname}
-              <span style={{ fontSize: '0.7rem', padding: '2px 8px', background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', borderRadius: 6, fontWeight: 700 }}>
+              <span style={{ fontSize: '0.7rem', padding: '2px 8px', background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', borderRadius: 6, fontWeight: 600 }}>
                 Nhân Sự Thời Vụ
               </span>
             </div>
@@ -351,7 +346,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
           border: '1px solid #10B981',
           color: '#10B981',
           fontSize: '0.84rem',
-          fontWeight: 700
+          fontWeight: 600
         }}>
           {notification}
         </div>
@@ -377,7 +372,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
           </div>
           <button 
             className="btn" 
-            style={{ padding: '4px 12px', fontSize: '0.75rem', background: '#F59E0B', color: '#000', fontWeight: 800 }}
+            style={{ padding: '4px 12px', fontSize: '0.75rem', background: '#F59E0B', color: '#000', fontWeight: 600 }}
             onClick={() => setActiveTab('TV-01')}
           >
             Đổi Ngay
@@ -415,9 +410,9 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                 gap: 6,
                 padding: '8px 12px',
                 borderRadius: 20,
-                border: isActive ? '1px solid #00F0FF' : '1px solid rgba(255,255,255,0.08)',
+                border: isActive ? '1px solid #5EA3E0' : '1px solid rgba(255,255,255,0.08)',
                 background: isActive ? 'rgba(2, 132, 199, 0.15)' : 'rgba(255,255,255,0.03)',
-                color: isActive ? '#00F0FF' : '#9CA3AF',
+                color: isActive ? '#5EA3E0' : '#9CA3AF',
                 fontWeight: isActive ? 800 : 500,
                 fontSize: '0.78rem',
                 cursor: 'pointer'
@@ -437,7 +432,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
         <div style={{ padding: '18px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>TV-03: Lịch Ca Của Tôi ({shifts.length})</h3>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>TV-03: Lịch Ca Của Tôi ({shifts.length})</h3>
               <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: '#9CA3AF' }}>
                 Người phụ trách trực tiếp: Nhân viên tổ chức hiện trường
               </p>
@@ -450,7 +445,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
           {shifts.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px 20px', background: 'rgba(255,255,255,0.02)', borderRadius: 12 }}>
               <Calendar size={40} color="#4B5563" style={{ margin: '0 auto 10px' }} />
-              <div style={{ fontWeight: 700, color: '#9CA3AF' }}>Bạn chưa có ca làm việc nào</div>
+              <div style={{ fontWeight: 600, color: '#9CA3AF' }}>Bạn chưa có ca làm việc nào</div>
               <p style={{ fontSize: '0.8rem', color: '#6B7280', margin: '4px 0 0' }}>Vui lòng kiểm tra tab TV-02 để xem có lời mời ca mới từ HR không.</p>
             </div>
           ) : (
@@ -468,26 +463,25 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                     padding: '16px'
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
-                      <span className="badge info" style={{ fontSize: '0.72rem', fontWeight: 800 }}>
+                      <span className="badge info" style={{ fontSize: '0.72rem', fontWeight: 600 }}>
                         VỊ TRÍ: {myAssignment?.position || 'Soát vé'}
                       </span>
                       <span className={`badge ${isAccepted ? 'success' : 'warning'}`} style={{ fontSize: '0.72rem' }}>
-                        {isAccepted ? '✓ Đã Nhận Ca' : '⏳ Chờ Phản Hồi'}
+                        {isAccepted ? '✓ Đã Nhận Ca' : 'Chờ Phản Hồi'}
                       </span>
                     </div>
 
-                    <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#fff', marginBottom: 4 }}>
+                    <div style={{ fontWeight: 600, fontSize: '1.05rem', color: '#fff', marginBottom: 4 }}>
                       {s.eventName}
                     </div>
-                    <div style={{ fontSize: '0.82rem', color: 'var(--spotlight)', marginBottom: 10 }}>
-                      🏢 {s.location}
+                    <div style={{ fontSize: '0.82rem', color: 'var(--spotlight)', marginBottom: 10 }}>{s.location}
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: '0.8rem', color: '#CBD5E1', marginBottom: 12 }}>
-                      <div>📅 Ngày: <strong>{s.date}</strong></div>
-                      <div>🚪 Cổng trực: <strong style={{ color: 'var(--daylight)' }}>{s.gate}</strong></div>
-                      <div>⏰ Giờ vào/ra: <strong>{s.startTime} - {s.endTime}</strong></div>
-                      <div>💵 Thù lao: <strong>{(s.hourlyRate || 60000).toLocaleString('vi-VN')} ₫/giờ</strong></div>
+                      <div>Ngày: <strong>{s.date}</strong></div>
+                      <div>Cổng trực: <strong style={{ color: 'var(--daylight)' }}>{s.gate}</strong></div>
+                      <div>Giờ vào/ra: <strong>{s.startTime} - {s.endTime}</strong></div>
+                      <div>Thù lao: <strong>{(s.hourlyRate || 60000).toLocaleString('vi-VN')} ₫/giờ</strong></div>
                     </div>
 
                     {/* NGƯỜI PHỤ TRÁCH: NHÂN VIÊN TỔ CHỨC */}
@@ -503,9 +497,9 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                     }}>
                       <div>
                         <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>Người phụ trách hiện trường (NV Tổ Chức):</div>
-                        <div style={{ fontWeight: 700, color: '#fff' }}>{s.organizerName}</div>
+                        <div style={{ fontWeight: 600, color: '#fff' }}>{s.organizerName}</div>
                       </div>
-                      <a href={`tel:${s.organizerPhone}`} style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none', fontWeight: 700, fontSize: '0.78rem' }}>
+                      <a href={`tel:${s.organizerPhone}`} style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none', fontWeight: 600, fontSize: '0.78rem' }}>
                         <Phone size={14} /> Gọi: {s.organizerPhone}
                       </a>
                     </div>
@@ -515,21 +509,19 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                       {!isContractSigned ? (
                         <button
                           className="btn"
-                          style={{ flex: 1, justifyContent: 'center', background: '#F59E0B', color: '#000', fontWeight: 800, fontSize: '0.78rem' }}
+                          style={{ flex: 1, justifyContent: 'center', background: '#F59E0B', color: '#000', fontWeight: 600, fontSize: '0.78rem' }}
                           onClick={() => {
                             setSigningShiftId(s.id);
                             setActiveTab('TV-04');
                           }}
-                        >
-                          ✍️ Ký Hợp Đồng Ca (TV-04)
+                        >Ký Hợp Đồng Ca (TV-04)
                         </button>
                       ) : (
                         <button
                           className="btn"
-                          style={{ flex: 1, justifyContent: 'center', background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, fontSize: '0.78rem' }}
+                          style={{ flex: 1, justifyContent: 'center', background: '#2563EB', color: '#FFFFFF', fontWeight: 600, fontSize: '0.78rem' }}
                           onClick={() => startFaceCheckinFlow(s)}
-                        >
-                          📸 Điểm Danh Face ID / QR
+                        >Điểm Danh Face ID / QR
                         </button>
                       )}
                     </div>
@@ -546,7 +538,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
       ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'TV-02' && (
         <div style={{ padding: '18px' }}>
-          <h3 style={{ margin: '0 0 14px', fontSize: '1.05rem', fontWeight: 800 }}>TV-02: Lời Mời Ca Làm Việc</h3>
+          <h3 style={{ margin: '0 0 14px', fontSize: '1.05rem', fontWeight: 600 }}>TV-02: Lời Mời Ca Làm Việc</h3>
           <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: '#9CA3AF' }}>
             Nhận trực tiếp từ Ban Nhân Sự (NS-TV-04). Hãy bấm Nhận để giữ chỗ hoặc Từ chối để HR tìm người thay thế.
           </p>
@@ -566,21 +558,20 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                     <span className="badge info">{myAssignment?.position}</span>
                     <span className={`badge ${inviteStatus === 'ACCEPTED' ? 'success' : inviteStatus === 'REJECTED' ? 'danger' : 'warning'}`}>
-                      {inviteStatus === 'ACCEPTED' ? '✓ Đã Nhận' : inviteStatus === 'REJECTED' ? '✗ Đã Từ Chối' : '⏳ Đang Chờ Bạn Phản Hồi'}
+                      {inviteStatus === 'ACCEPTED' ? '✓ Đã Nhận' : inviteStatus === 'REJECTED' ? '✗ Đã Từ Chối' : 'Đang Chờ Bạn Phản Hồi'}
                     </span>
                   </div>
 
-                  <div style={{ fontWeight: 800, fontSize: '1rem', color: '#fff', marginBottom: 4 }}>{s.eventName}</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--spotlight)', marginBottom: 8 }}>📍 {s.location} • {s.gate}</div>
-                  <div style={{ fontSize: '0.8rem', color: '#CBD5E1', marginBottom: 12 }}>
-                    ⏰ {s.date} ({s.startTime} - {s.endTime}) • 💵 Thù lao: {(s.hourlyRate || 60000).toLocaleString('vi-VN')} ₫/giờ
+                  <div style={{ fontWeight: 600, fontSize: '1rem', color: '#fff', marginBottom: 4 }}>{s.eventName}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--spotlight)', marginBottom: 8 }}>{s.location} • {s.gate}</div>
+                  <div style={{ fontSize: '0.8rem', color: '#CBD5E1', marginBottom: 12 }}>{s.date} ({s.startTime} - {s.endTime}) • Thù lao: {(s.hourlyRate || 60000).toLocaleString('vi-VN')} ₫/giờ
                   </div>
 
                   {inviteStatus === 'INVITED' && (
                     <div style={{ display: 'flex', gap: 10 }}>
                       <button
                         className="btn"
-                        style={{ flex: 1, justifyContent: 'center', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, fontSize: '0.82rem' }}
+                        style={{ flex: 1, justifyContent: 'center', background: '#059669', color: '#fff', fontWeight: 600, fontSize: '0.82rem' }}
                         onClick={() => handleAcceptShift(s.id)}
                       >
                         ✓ Nhận Ca Trực
@@ -596,7 +587,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                   )}
 
                   {inviteStatus === 'ACCEPTED' && (
-                    <div style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 700 }}>
+                    <div style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 600 }}>
                       ✓ Bạn đã đồng ý nhận ca trực này. Vui lòng chuyển sang TV-04 để ký hợp đồng.
                     </div>
                   )}
@@ -618,9 +609,8 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
       ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'TV-04' && (
         <div style={{ padding: '18px' }}>
-          <h3 style={{ margin: '0 0 8px', fontSize: '1.05rem', fontWeight: 800 }}>TV-04: Xác Nhận Hợp Đồng Thời Vụ Theo Ca</h3>
-          <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: '#FDE68A' }}>
-            ⚠️ Quy tắc bắt buộc NS-TV-05: Bạn phải hoàn tất ký xác nhận hợp đồng trước thì hệ thống mới mở quyền Check-in (TV-05).
+          <h3 style={{ margin: '0 0 8px', fontSize: '1.05rem', fontWeight: 600 }}>TV-04: Xác Nhận Hợp Đồng Thời Vụ Theo Ca</h3>
+          <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: '#FDE68A' }}>Quy tắc bắt buộc NS-TV-05: Bạn phải hoàn tất ký xác nhận hợp đồng trước thì hệ thống mới mở quyền Check-in (TV-05).
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -636,9 +626,9 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                   padding: '16px'
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                    <span style={{ fontWeight: 800, color: '#fff', fontSize: '0.95rem' }}>{s.eventName}</span>
+                    <span style={{ fontWeight: 600, color: '#fff', fontSize: '0.95rem' }}>{s.eventName}</span>
                     <span className={`badge ${isSigned ? 'success' : 'warning'}`}>
-                      {isSigned ? '✓ ĐÃ KÝ E-SIGN' : '⏳ CHƯA KÝ'}
+                      {isSigned ? '✓ ĐÃ KÝ E-SIGN' : 'CHƯA KÝ'}
                     </span>
                   </div>
 
@@ -661,7 +651,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
 
                   {!isSigned ? (
                     <div>
-                      <label style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+                      <label style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 600, display: 'block', marginBottom: 6 }}>
                         Nhập Họ và Tên của bạn để xác nhận ký điện tử:
                       </label>
                       <div style={{ display: 'flex', gap: 8 }}>
@@ -676,15 +666,14 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                         />
                         <button
                           className="btn"
-                          style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, fontSize: '0.82rem', whiteSpace: 'nowrap' }}
+                          style={{ background: '#059669', color: '#fff', fontWeight: 600, fontSize: '0.82rem', whiteSpace: 'nowrap' }}
                           onClick={() => handleSignContract(s.id)}
-                        >
-                          ✍️ Ký Xác Nhận
+                        >Ký Xác Nhận
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
                       <CheckCircle size={16} /> Đã ký điện tử thành công vào lúc {myAssignment?.contractSignedAt || 'hôm nay'}. Đủ điều kiện Check-in!
                     </div>
                   )}
@@ -700,7 +689,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
       ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'TV-05' && (
         <div style={{ padding: '18px' }}>
-          <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 800 }}>Điểm Danh Bằng Face ID &amp; QR Cá Nhân</h3>
+          <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 600 }}>Điểm Danh Bằng Face ID &amp; QR Cá Nhân</h3>
           <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: '#9CA3AF' }}>
             Chống điểm danh hộ với kiểm tra người thật (nháy mắt / quay đầu) • Lưu vector đặc trưng, không lưu ảnh gốc (NĐ 13/2023) • Kèm định vị GPS hiện trường.
           </p>
@@ -718,9 +707,8 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                   borderRadius: 14,
                   padding: '16px'
                 }}>
-                  <div style={{ fontWeight: 800, fontSize: '1rem', color: '#fff', marginBottom: 4 }}>{s.eventName}</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--spotlight)', marginBottom: 8 }}>
-                    🚪 Cổng trực: {s.gate} • ⏰ {s.startTime} - {s.endTime}
+                  <div style={{ fontWeight: 600, fontSize: '1rem', color: '#fff', marginBottom: 4 }}>{s.eventName}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--spotlight)', marginBottom: 8 }}>Cổng trực: {s.gate} • {s.startTime} - {s.endTime}
                   </div>
 
                   {/* Trạng thái chấm công */}
@@ -746,21 +734,19 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                         {attRecord?.checkOutTime || 'Chưa điểm danh ra'}
                       </strong>
                     </div>
-                    <div style={{ gridColumn: 'span 2', color: 'var(--text-secondary)', fontSize: '0.74rem' }}>
-                      📍 GPS: {attRecord?.gpsLocation || gpsCoordinates}
+                    <div style={{ gridColumn: 'span 2', color: 'var(--text-secondary)', fontSize: '0.74rem' }}>GPS: {attRecord?.gpsLocation || gpsCoordinates}
                     </div>
                   </div>
 
                   {/* Nút hành động */}
                   {!isContractSigned ? (
-                    <div style={{ padding: '8px 12px', background: 'rgba(239,68,68,0.12)', border: '1px solid #EF4444', borderRadius: 8, color: '#EF4444', fontSize: '0.78rem', fontWeight: 700 }}>
-                      🚫 ĐANG BỊ KHÓA: Bạn phải ký hợp đồng ca (TV-04) thì mới được phép Check-in!
+                    <div style={{ padding: '8px 12px', background: 'rgba(239,68,68,0.12)', border: '1px solid #EF4444', borderRadius: 8, color: '#EF4444', fontSize: '0.78rem', fontWeight: 600 }}>ĐANG BỊ KHÓA: Bạn phải ký hợp đồng ca (TV-04) thì mới được phép Check-in!
                     </div>
                   ) : (
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button
                         className="btn"
-                        style={{ flex: 1, justifyContent: 'center', background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, fontSize: '0.8rem' }}
+                        style={{ flex: 1, justifyContent: 'center', background: '#2563EB', color: '#FFFFFF', fontWeight: 600, fontSize: '0.8rem' }}
                         onClick={() => startFaceCheckinFlow(s)}
                       >
                         <Camera size={16} /> {attRecord?.checkInTime && !attRecord?.checkOutTime ? 'Điểm Danh Ra (Face ID)' : 'Điểm Danh Vào (Face ID)'}
@@ -773,7 +759,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <QrCode size={20} color="var(--spotlight)" />
                       <div>
-                        <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>Mã QR Cá Nhân Dự Phòng</div>
+                        <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fff' }}>Mã QR Cá Nhân Dự Phòng</div>
                         <div style={{ fontSize: '0.7rem', color: '#9CA3AF' }}>Đưa Trưởng ca quét nếu camera bị chói sáng</div>
                       </div>
                     </div>
@@ -793,7 +779,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
       ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'TV-06' && (
         <div style={{ padding: '18px' }}>
-          <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 800 }}>TV-06: Báo Nghỉ Đột Xuất Hoặc Đến Muộn</h3>
+          <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 600 }}>TV-06: Báo Nghỉ Đột Xuất Hoặc Đến Muộn</h3>
           <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: '#9CA3AF' }}>
             Báo Ban Nhân Sự tìm người thay thế. Nếu là vị trí <strong>AN NINH</strong> hoặc <strong>SOÁT VÉ</strong>, hệ thống sẽ tự động kích hoạt <strong>BÁO ĐỘNG ĐỎ tới Ban Quản Lý</strong>!
           </p>
@@ -835,12 +821,11 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                     background: emergencyForm.type === 'LATE' ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.04)',
                     color: emergencyForm.type === 'LATE' ? '#F59E0B' : '#9CA3AF',
                     border: emergencyForm.type === 'LATE' ? '1px solid #F59E0B' : '1px solid rgba(255,255,255,0.08)',
-                    fontWeight: 800,
+                    fontWeight: 600,
                     fontSize: '0.8rem'
                   }}
                   onClick={() => setEmergencyForm({ ...emergencyForm, type: 'LATE' })}
-                >
-                  ⏳ Đến Muộn
+                >Đến Muộn
                 </button>
                 <button
                   type="button"
@@ -850,12 +835,11 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                     background: emergencyForm.type === 'ABSENCE' ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.04)',
                     color: emergencyForm.type === 'ABSENCE' ? '#EF4444' : '#9CA3AF',
                     border: emergencyForm.type === 'ABSENCE' ? '1px solid #EF4444' : '1px solid rgba(255,255,255,0.08)',
-                    fontWeight: 800,
+                    fontWeight: 600,
                     fontSize: '0.8rem'
                   }}
                   onClick={() => setEmergencyForm({ ...emergencyForm, type: 'ABSENCE' })}
-                >
-                  🚨 Nghỉ Đột Xuất
+                >Nghỉ Đột Xuất
                 </button>
               </div>
             </div>
@@ -892,9 +876,9 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
               type="submit"
               className="btn"
               style={{
-                background: emergencyForm.type === 'ABSENCE' ? 'linear-gradient(135deg, #EF4444, #B91C1C)' : 'linear-gradient(135deg, #F59E0B, #D97706)',
+                background: emergencyForm.type === 'ABSENCE' ? '#DC2626' : '#D97706',
                 color: '#fff',
-                fontWeight: 800,
+                fontWeight: 600,
                 justifyContent: 'center',
                 padding: '10px'
               }}
@@ -910,7 +894,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
       ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'TV-07' && (
         <div style={{ padding: '18px' }}>
-          <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 800 }}>TV-07: Bảng Công &amp; Trạng Thái Nhận Tiền</h3>
+          <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 600 }}>TV-07: Bảng Công &amp; Trạng Thái Nhận Tiền</h3>
           <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: '#9CA3AF' }}>
             Nhận từ NS-TV-06, NS-TV-07 • Chế độ chỉ xem, không chỉnh sửa • Minh bạch tiến trình từ hiện trường tới kế toán.
           </p>
@@ -930,11 +914,11 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
                     <div>
-                      <div style={{ fontWeight: 800, fontSize: '1rem', color: '#fff' }}>{att.eventName}</div>
+                      <div style={{ fontWeight: 600, fontSize: '1rem', color: '#fff' }}>{att.eventName}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Mã chấm công: {att.id}</div>
                     </div>
                     <span className={`badge ${isPaid ? 'success' : isPRSubmitted ? 'info' : isConfirmed ? 'warning' : 'danger'}`}>
-                      {isPaid ? '💰 ĐÃ NHẬN TIỀN CÔNG' : isPRSubmitted ? '⏳ CHỜ QUẢN LÝ DUYỆT CHI' : isConfirmed ? '✓ ĐÃ XÁC NHẬN CÔNG' : '⏳ CHỜ NV TỔ CHỨC XÁC NHẬN'}
+                      {isPaid ? 'ĐÃ NHẬN TIỀN CÔNG' : isPRSubmitted ? 'CHỜ QUẢN LÝ DUYỆT CHI' : isConfirmed ? '✓ ĐÃ XÁC NHẬN CÔNG' : 'CHỜ NV TỔ CHỨC XÁC NHẬN'}
                     </span>
                   </div>
 
@@ -953,7 +937,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                     <div>Giờ ra: <strong>{att.checkOutTime || 'Chưa ra'}</strong></div>
                     <div>Tổng giờ công: <strong>{att.hoursWorked || 5.0} giờ</strong></div>
                     <div>Đơn giá: <strong>{(att.hourlyRate || 60000).toLocaleString('vi-VN')} ₫/h</strong></div>
-                    <div style={{ gridColumn: 'span 2', paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.06)', color: 'var(--spotlight)', fontSize: '0.9rem', fontWeight: 800 }}>
+                    <div style={{ gridColumn: 'span 2', paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.06)', color: 'var(--spotlight)', fontSize: '0.9rem', fontWeight: 600 }}>
                       Tổng thù lao: {(att.totalPay || (att.hoursWorked * att.hourlyRate) || 300000).toLocaleString('vi-VN')} ₫
                     </div>
                   </div>
@@ -976,7 +960,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
       ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'TV-01' && (
         <div style={{ padding: '18px' }}>
-          <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 800 }}>TV-01: Xem Hồ Sơ &amp; Đổi Mật Khẩu Lần Đầu</h3>
+          <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 600 }}>TV-01: Xem Hồ Sơ &amp; Đổi Mật Khẩu Lần Đầu</h3>
           <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: '#9CA3AF' }}>
             Hồ sơ do Ban Nhân Sự cấp (NS-TV-01) • Tuân thủ bảo vệ dữ liệu cá nhân Nghị định 13/2023.
           </p>
@@ -997,7 +981,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
               <div>Vị trí làm được: <strong style={{ color: 'var(--daylight)' }}>{account?.positions?.join(', ')}</strong></div>
               <div>Số CCCD (NĐ 13): <strong style={{ color: '#9CA3AF', fontFamily: 'monospace' }}>{account?.cccdMasked}</strong></div>
               <div>Trạng thái Face ID: <strong style={{ color: account?.faceEnrolled ? '#10B981' : '#F59E0B' }}>{account?.faceEnrolled ? '✓ Đã Duyệt Vector' : 'Chờ Đăng Ký'}</strong></div>
-              <div>Trạng thái tài khoản: <strong style={{ color: account?.status === 'ACTIVE' ? '#10B981' : '#EF4444' }}>{account?.status === 'ACTIVE' ? '✓ Đang Hoạt Động' : '🔒 Đã Bị Khóa'}</strong></div>
+              <div>Trạng thái tài khoản: <strong style={{ color: account?.status === 'ACTIVE' ? '#10B981' : '#EF4444' }}>{account?.status === 'ACTIVE' ? '✓ Đang Hoạt Động' : 'Đã Bị Khóa'}</strong></div>
             </div>
           </div>
 
@@ -1060,7 +1044,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
             <button
               type="submit"
               className="btn"
-              style={{ background: 'linear-gradient(135deg, #F59E0B, #D97706)', color: '#000', fontWeight: 800, justifyContent: 'center' }}
+              style={{ background: '#D97706', color: '#000', fontWeight: 600, justifyContent: 'center' }}
             >
               Cập Nhật Mật Khẩu Mới
             </button>
@@ -1092,8 +1076,8 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              border: livenessStage === 'VERIFIED' ? '3px solid #10B981' : '3px solid #00F0FF',
-              boxShadow: '0 0 20px rgba(2, 132, 199, 0.3)',
+              border: livenessStage === 'VERIFIED' ? '3px solid #10B981' : '3px solid #5EA3E0',
+              boxShadow: 'none',
               marginBottom: 14
             }}>
               {/* Vòng tròn nhận diện khuôn mặt */}
@@ -1124,8 +1108,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
                 borderRadius: 6,
                 fontSize: '0.7rem',
                 color: '#10B981'
-              }}>
-                📍 GPS Hiện Trường: {gpsCoordinates}
+              }}>GPS Hiện Trường: {gpsCoordinates}
               </div>
             </div>
 
@@ -1134,17 +1117,16 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
               padding: '12px 14px',
               borderRadius: 10,
               background: livenessStage === 'VERIFIED' ? 'rgba(16,185,129,0.15)' : 'rgba(2, 132, 199, 0.1)',
-              border: livenessStage === 'VERIFIED' ? '1px solid #10B981' : '1px solid #00F0FF',
+              border: livenessStage === 'VERIFIED' ? '1px solid #10B981' : '1px solid #5EA3E0',
               fontSize: '0.84rem',
-              fontWeight: 700,
-              color: livenessStage === 'VERIFIED' ? '#10B981' : '#00F0FF',
+              fontWeight: 600,
+              color: livenessStage === 'VERIFIED' ? '#10B981' : '#5EA3E0',
               marginBottom: 14
             }}>
               {livenessPrompt}
             </div>
 
-            <div style={{ fontSize: '0.74rem', color: '#9CA3AF', marginBottom: 14 }}>
-              🛡️ Dữ liệu khuôn mặt chỉ được trích xuất thành <strong>vector đặc trưng (embedding 128-d)</strong> để so khớp toán học, không lưu trữ file ảnh gốc.
+            <div style={{ fontSize: '0.74rem', color: '#9CA3AF', marginBottom: 14 }}>Dữ liệu khuôn mặt chỉ được trích xuất thành <strong>vector đặc trưng (embedding 128-d)</strong> để so khớp toán học, không lưu trữ file ảnh gốc.
             </div>
 
             <button
@@ -1172,7 +1154,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
             </p>
 
             <div style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff', display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#fff', display: 'block', marginBottom: 6 }}>
                 Chọn lý do từ chối để HR bố trí người khác:
               </label>
               <select
@@ -1190,7 +1172,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button className="btn outline" onClick={() => setRejectModalShift(null)}>Quay Lại</button>
-              <button className="btn" style={{ background: '#EF4444', color: '#fff', fontWeight: 800 }} onClick={handleConfirmRejectShift}>
+              <button className="btn" style={{ background: '#EF4444', color: '#fff', fontWeight: 600 }} onClick={handleConfirmRejectShift}>
                 Xác Nhận Từ Chối
               </button>
             </div>
@@ -1217,7 +1199,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
           style={{
             background: 'transparent',
             border: 'none',
-            color: activeTab === 'TV-03' ? '#00F0FF' : '#9CA3AF',
+            color: activeTab === 'TV-03' ? '#5EA3E0' : '#9CA3AF',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -1236,7 +1218,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
           style={{
             background: 'transparent',
             border: 'none',
-            color: activeTab === 'TV-04' ? '#00F0FF' : '#9CA3AF',
+            color: activeTab === 'TV-04' ? '#5EA3E0' : '#9CA3AF',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -1255,7 +1237,7 @@ export default function SeasonalStaffPage({ currentUser, onLogout }) {
           style={{
             background: 'transparent',
             border: 'none',
-            color: activeTab === 'TV-05' ? '#00F0FF' : '#9CA3AF',
+            color: activeTab === 'TV-05' ? '#5EA3E0' : '#9CA3AF',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',

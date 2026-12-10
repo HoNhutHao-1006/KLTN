@@ -115,7 +115,7 @@ export default function ShiftApprovalHub({ currentUser }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <CheckCircle size={26} color="var(--spotlight)" />
-            <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 600 }}>
               Xác Nhận & Phê Duyệt Ca Làm Việc (Shift Confirmation & Approval Hub)
             </h2>
           </div>
@@ -137,7 +137,7 @@ export default function ShiftApprovalHub({ currentUser }) {
           fontSize: '0.85rem', display: 'flex', justifyContent: 'space-between'
         }}>
           <span>{message.text}</span>
-          <button onClick={() => setMessage(null)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 700 }}>✕</button>
+          <button onClick={() => setMessage(null)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 600 }}>✕</button>
         </div>
       )}
 
@@ -147,7 +147,7 @@ export default function ShiftApprovalHub({ currentUser }) {
           onClick={() => setActiveTab('chain')}
           style={{
             padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            fontWeight: 700, fontSize: '0.84rem',
+            fontWeight: 600, fontSize: '0.84rem',
             background: activeTab === 'chain' ? 'var(--lacquer-red-soft)' : 'transparent',
             color: activeTab === 'chain' ? 'var(--spotlight)' : 'var(--text-secondary)'
           }}
@@ -158,12 +158,11 @@ export default function ShiftApprovalHub({ currentUser }) {
           onClick={() => setActiveTab('universal-box')}
           style={{
             padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            fontWeight: 700, fontSize: '0.84rem', display: 'flex', alignItems: 'center', gap: 6,
+            fontWeight: 600, fontSize: '0.84rem', display: 'flex', alignItems: 'center', gap: 6,
             background: activeTab === 'universal-box' ? 'var(--lacquer-red-soft)' : 'transparent',
             color: activeTab === 'universal-box' ? 'var(--spotlight)' : 'var(--text-secondary)'
           }}
-        >
-          📥 2. Hộp Duyệt Chung Gom Yêu Cầu
+        >2. Hộp Duyệt Chung Gom Yêu Cầu
           <span style={{ background: '#EF4444', color: '#fff', fontSize: '0.65rem', padding: '1px 6px', borderRadius: 10 }}>
             {approvalItems.filter(i => i.status.startsWith('PENDING')).length}
           </span>
@@ -172,7 +171,7 @@ export default function ShiftApprovalHub({ currentUser }) {
           onClick={() => setActiveTab('disputes')}
           style={{
             padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            fontWeight: 700, fontSize: '0.84rem',
+            fontWeight: 600, fontSize: '0.84rem',
             background: activeTab === 'disputes' ? 'var(--lacquer-red-soft)' : 'transparent',
             color: activeTab === 'disputes' ? 'var(--spotlight)' : 'var(--text-secondary)'
           }}
@@ -184,7 +183,7 @@ export default function ShiftApprovalHub({ currentUser }) {
       {/* ── TAB 1: SƠ ĐỒ CHUỖI 6 BƯỚC ── */}
       {activeTab === 'chain' && (
         <div className="placard" style={{ padding: 24 }}>
-          <h3 style={{ margin: '0 0 16px', fontSize: '1.1rem', fontWeight: 800 }}>
+          <h3 style={{ margin: '0 0 16px', fontSize: '1.1rem', fontWeight: 600 }}>
             ⛓️ Quy Trình Chuỗi Xác Nhận & Phê Duyệt Ca Làm Việc
           </h3>
 
@@ -202,19 +201,18 @@ export default function ShiftApprovalHub({ currentUser }) {
                 display: 'flex', flexDirection: 'column', gap: 6
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ width: 24, height: 24, borderRadius: 12, background: 'var(--spotlight)', color: '#fff', fontSize: '0.75rem', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ width: 24, height: 24, borderRadius: 12, background: 'var(--spotlight)', color: '#fff', fontSize: '0.75rem', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {st.step}
                   </span>
-                  <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748B' }}>{st.actor}</span>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#64748B' }}>{st.actor}</span>
                 </div>
-                <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#1E293B', marginTop: 4 }}>{st.title}</div>
+                <div style={{ fontSize: '0.86rem', fontWeight: 600, color: '#1E293B', marginTop: 4 }}>{st.title}</div>
                 <div style={{ fontSize: '0.74rem', color: '#64748B', lineHeight: 1.4 }}>{st.desc}</div>
               </div>
             ))}
           </div>
 
-          <div style={{ marginTop: 24, padding: 14, borderRadius: 10, background: '#FFFBEB', border: '1px solid #FDE68A', fontSize: '0.8rem', color: '#92400E' }}>
-            🔒 <strong>Quy tắc bảo mật & toàn vẹn dữ liệu:</strong>
+          <div style={{ marginTop: 24, padding: 14, borderRadius: 10, background: '#FFFBEB', border: '1px solid #FDE68A', fontSize: '0.8rem', color: '#92400E' }}><strong>Quy tắc bảo mật & toàn vẹn dữ liệu:</strong>
             <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
               <li>Quản lý không được tự duyệt phiếu công hoặc nghỉ phép của chính mình.</li>
               <li>Bảng công đã được Tài chính khóa chốt không thể sửa trực tiếp. Bất kỳ chỉnh sửa nào đều phải tạo bản ghi điều chỉnh (Adjustment Record) có lý do và người duyệt.</li>
@@ -256,7 +254,7 @@ export default function ShiftApprovalHub({ currentUser }) {
 
             <input
               type="text"
-              placeholder="🔍 Tìm theo người gửi, sự kiện..."
+              placeholder="Tìm theo người gửi, sự kiện..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border-color)', fontSize: '0.8rem', width: 220 }}
@@ -279,7 +277,7 @@ export default function ShiftApprovalHub({ currentUser }) {
               {filteredItems.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', padding: '36px 12px', color: 'var(--text-muted)' }}>
-                    <div style={{ fontSize: '1.8rem', marginBottom: 8 }}>✅</div>
+                    <span style={{ display: "none" }} />
                     <strong style={{ display: 'block', fontSize: '0.92rem', color: 'var(--text-primary)', marginBottom: 2 }}>
                       Không có yêu cầu phê duyệt nào
                     </strong>
@@ -293,14 +291,14 @@ export default function ShiftApprovalHub({ currentUser }) {
                 <tr key={item.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                   <td style={{ padding: '10px 12px' }}>
                     <span style={{
-                      padding: '2px 6px', borderRadius: 4, fontSize: '0.72rem', fontWeight: 800,
+                      padding: '2px 6px', borderRadius: 4, fontSize: '0.72rem', fontWeight: 600,
                       background: item.urgency === 'CRITICAL' ? '#FEE2E2' : item.urgency === 'HIGH' ? '#FEF3C7' : '#F1F5F9',
                       color: item.urgency === 'CRITICAL' ? '#DC2626' : item.urgency === 'HIGH' ? '#B45309' : '#475569'
                     }}>
-                      {item.urgency === 'CRITICAL' ? '🚨 KHẨN' : item.urgency === 'HIGH' ? '⚡ GẤP' : 'TIÊU CHUẨN'}
+                      {item.urgency === 'CRITICAL' ? 'KHẨN' : item.urgency === 'HIGH' ? 'GẤP' : 'TIÊU CHUẨN'}
                     </span>
                   </td>
-                  <td style={{ padding: '10px 12px', fontWeight: 700 }}>{item.typeLabel}</td>
+                  <td style={{ padding: '10px 12px', fontWeight: 600 }}>{item.typeLabel}</td>
                   <td style={{ padding: '10px 12px' }}>
                     <div style={{ fontWeight: 600 }}>{item.title}</div>
                     <div style={{ fontSize: '0.76rem', color: '#64748B', marginTop: 2 }}>{item.details}</div>
@@ -314,7 +312,7 @@ export default function ShiftApprovalHub({ currentUser }) {
                   </td>
                   <td style={{ padding: '10px 12px' }}>
                     <span style={{
-                      padding: '2px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 700,
+                      padding: '2px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 600,
                       background: item.status === 'APPROVED' || item.status === 'VERIFIED' ? '#DEF7EC' : item.status === 'REJECTED' ? '#FEE2E2' : '#FEF3C7',
                       color: item.status === 'APPROVED' || item.status === 'VERIFIED' ? '#03543F' : item.status === 'REJECTED' ? '#B91C1C' : '#B45309'
                     }}>
@@ -353,7 +351,7 @@ export default function ShiftApprovalHub({ currentUser }) {
       {activeTab === 'disputes' && (
         <div className="placard">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>
               ⚖️ Xử Lý Khiếu Nại Giờ Công & Tạo Biên Bản Điều Chỉnh
             </h3>
             <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
@@ -370,7 +368,7 @@ export default function ShiftApprovalHub({ currentUser }) {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <strong>{d.staffName}</strong> • <span style={{ color: 'var(--spotlight)' }}>{d.shiftName}</span>
-                    <span style={{ padding: '1px 6px', borderRadius: 4, fontSize: '0.7rem', fontWeight: 700, background: d.status === 'ADJUSTED' ? '#DEF7EC' : '#FEF3C7', color: d.status === 'ADJUSTED' ? '#03543F' : '#B45309' }}>
+                    <span style={{ padding: '1px 6px', borderRadius: 4, fontSize: '0.7rem', fontWeight: 600, background: d.status === 'ADJUSTED' ? '#DEF7EC' : '#FEF3C7', color: d.status === 'ADJUSTED' ? '#03543F' : '#B45309' }}>
                       {d.status === 'ADJUSTED' ? 'ĐÃ ĐIỀU CHỈNH' : 'CHỜ TRƯỞNG CA'}
                     </span>
                   </div>
@@ -405,7 +403,7 @@ export default function ShiftApprovalHub({ currentUser }) {
           zIndex: 1000, padding: 16
         }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 460 }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '1.2rem', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '1.2rem', fontWeight: 600 }}>
               Biên Bản Điều Chỉnh Giờ Công Thực Tế
             </h3>
             <p style={{ fontSize: '0.8rem', color: '#64748B', margin: '0 0 14px' }}>
@@ -413,7 +411,7 @@ export default function ShiftApprovalHub({ currentUser }) {
             </p>
             <form onSubmit={handleSaveAdjustment} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Số giờ công sau điều chỉnh *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Số giờ công sau điều chỉnh *</label>
                 <input
                   type="number"
                   step="0.5"
@@ -424,7 +422,7 @@ export default function ShiftApprovalHub({ currentUser }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Lý do điều chỉnh (Bắt buộc) *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Lý do điều chỉnh (Bắt buộc) *</label>
                 <textarea
                   rows={2}
                   required
@@ -438,7 +436,7 @@ export default function ShiftApprovalHub({ currentUser }) {
                 <button type="button" onClick={() => setAdjustModal(null)} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #CBD5E1', background: '#F8FAFC' }}>
                   Hủy
                 </button>
-                <button type="submit" style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--spotlight)', color: '#fff', fontWeight: 700 }}>
+                <button type="submit" style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--spotlight)', color: '#fff', fontWeight: 600 }}>
                   Lưu Điều Chỉnh
                 </button>
               </div>

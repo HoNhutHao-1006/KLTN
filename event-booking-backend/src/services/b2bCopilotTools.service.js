@@ -1,21 +1,22 @@
 /**
  * b2bCopilotTools.service.js
- * Bộ 12 công cụ chỉ đọc (Read-only Tools) cho trợ lý đối tác Lumina B2B Copilot.
+ * Bộ 13 công cụ chỉ đọc (Read-only Tools) cho Trợ Lý Đối Tác Lumina (B2B Copilot).
  *
  * NGUYÊN TẮC CỐ ĐỊNH:
- * 1. Mã tính toàn bộ con số; AI chỉ chọn công cụ và diễn giải kết quả.
+ * 1. Mã tính toàn bộ con số; AI chỉ chọn công cụ khớp mô tả và diễn giải kết quả.
  * 2. 100% công cụ CHỈ ĐỌC (không tạo/sửa/xóa bản ghi CSDL).
- * 3. Quyền truy cập kiểm tra nghiêm ngặt ở máy chủ từ phiên đăng nhập (context.user),
- *    TUYỆT ĐỐI không tin partnerId/role do Gemini truyền vào.
- * 4. Đối tác chỉ truy cập được sự kiện của chính mình; tuyệt đối không trả về
- *    giá nhập nhà cung cấp, biên lợi nhuận nội bộ, phân công nhân sự nội bộ,
- *    hoặc dữ liệu của đối tác khác.
+ * 3. Quyền truy cập kiểm tra nghiêm ngặt ở máy chủ từ phiên đăng nhập (context.user).
+ * 4. Đối tác chỉ truy cập sự kiện/yêu cầu thuộc tài khoản của mình; không lộ giá nhập NCC,
+ *    biên lợi nhuận nội bộ, phân công nội bộ hoặc dữ liệu của đối tác khác.
  */
 
 const mongoose = require('mongoose');
 const { SchemaType } = require('@google/generative-ai');
 
 const Event = require('../models/Event');
+const EventProposal = require('../models/EventProposal');
+const EventRequest = require('../models/EventRequest');
+const Location = require('../models/Location');
 const TicketTier = require('../models/TicketTier');
 const Order = require('../models/Order');
 const Contract = require('../models/Contract');
@@ -36,6 +37,7 @@ const { normalizeRole } = require('../middleware/authGuard');
 
 // ───────────────────────── BẢNG NHÃN TIẾNG VIỆT THUẦN ─────────────────────────
 const TOOL_LABELS_VI = {
+  getEventInfo: 'Thông tin địa điểm & thời gian sự kiện',
   getSalesProgress: 'Tiến độ bán vé',
   getSalesBySection: 'Doanh số theo khu vực / hạng vé',
   forecastSales: 'Dự báo bán vé (trung bình trượt)',
@@ -98,7 +100,7 @@ function roundPct(n, digits = 1) {
   return Math.round((Number(n) || 0) * f) / f;
 }
 
-// ───────────────────────── BƯỚC 2: KIỂM TRA QUYỀN TẠI MÁY CHỦ ─────────────────────────
+// ───────────────────────── BƯỚC 1 & BƯỚC 2: KIỂM TRA QUYỀN & SỞ HỮU SỰ KIỆN TẠI MÁY CHỦ ─────────────────────────
 function resolveSessionActor(sessionUser) {
   if (!sessionUser || (!sessionUser._id && !sessionUser.id)) {
     return null;
@@ -119,8 +121,190 @@ function resolveSessionActor(sessionUser) {
 }
 
 /**
- * Kiểm tra quyền truy cập sự kiện từ phiên đăng nhập máy chủ.
- * Đối tác B2B chỉ được phép truy cập sự kiện của chính mình (customerId hoặc hợp đồng đứng tên mình).
+ * Chuẩn hóa bản ghi EventProposal hoặc EventRequest chưa sinh Event sang cấu trúc chỉ-đọc tương thích Event
+ */
+function adaptProposalToEventView(proposal) {
+  return {
+    _id: proposal._id,
+    isProposalOnly: true,
+    sourceRecordType: 'PROPOSAL',
+    title: proposal.title,
+    date: proposal.expectedDate,
+    endDate: proposal.endDate || null,
+    location: proposal.expectedLocation || '',
+    venueName: proposal.expectedLocation || '',
+    doorsOpenTime: null,
+    startTime: null,
+    endTime: null,
+    status: proposal.status || 'SUBMITTED',
+    lifecycleStatus: proposal.status || 'SUBMITTED',
+    customerId: proposal.memberId,
+    budgetTotal: Number(proposal.budget) || 0,
+    contractValue: Number(proposal.budget) || 0,
+    totalTicketCapacity: Number(proposal.guestCount) || 0,
+    guestCount: Number(proposal.guestCount) || 0,
+    ticketsSold: 0
+  };
+}
+
+function adaptRequestToEventView(reqDoc) {
+  const titleFromField = (reqDoc.parsedFields || []).find(f => f.field === 'title')?.value;
+  return {
+    _id: reqDoc._id,
+    isRequestOnly: true,
+    sourceRecordType: 'REQUEST',
+    title: titleFromField || reqDoc.venueHint || `Yêu cầu sự kiện ngày ${reqDoc.date}`,
+    date: reqDoc.date,
+    endDate: null,
+    location: reqDoc.venueHint || reqDoc.area || '',
+    venueName: reqDoc.venueHint || reqDoc.area || '',
+    doorsOpenTime: null,
+    startTime: null,
+    endTime: null,
+    status: reqDoc.status || 'REQUESTED',
+    lifecycleStatus: reqDoc.status || 'REQUESTED',
+    customerId: reqDoc.clientId,
+    budgetTotal: Number(reqDoc.budget) || 0,
+    contractValue: Number(reqDoc.budget) || 0,
+    totalTicketCapacity: Number(reqDoc.expectedAudience) || 0,
+    guestCount: Number(reqDoc.expectedAudience) || 0,
+    ticketsSold: 0,
+    ticketTiersHint: reqDoc.ticketTiersHint || []
+  };
+}
+
+/**
+ * Truy vấn danh sách TẤT CẢ sự kiện/hồ sơ yêu cầu thuộc quyền sở hữu thật của đối tác đang đăng nhập trên CSDL
+ * (Bao gồm: Event có customerId/organizerId, Hợp đồng đứng tên đối tác, EventSalesModel, EventProposal và EventRequest)
+ */
+async function listPartnerOwnedEvents(sessionUser) {
+  const actor = resolveSessionActor(sessionUser);
+  if (!actor || !mongoose.isValidObjectId(actor.id)) return [];
+
+  if (actor.isInternal) {
+    const allEvs = await Event.find({}).sort({ updatedAt: -1, createdAt: -1 }).limit(50).lean();
+    return allEvs.map(ev => ({
+      id: String(ev._id),
+      title: ev.title,
+      date: ev.date || '',
+      location: ev.location || ev.venueName || '',
+      status: ev.lifecycleStatus || ev.status || 'SUBMITTED',
+      ticketsSold: Number(ev.ticketsSold) || 0,
+      totalCapacity: Number(ev.totalTicketCapacity || ev.venueCapacity || ev.expectedScale) || 0,
+      sourceType: 'EVENT'
+    }));
+  }
+
+  if (!actor.isPartner) return [];
+
+  const [contracts, salesModels, proposals, requests] = await Promise.all([
+    Contract.find({ memberId: actor.id }).select('eventId').lean(),
+    EventSalesModel.find({ sellerUserId: actor.id }).select('eventId').lean(),
+    EventProposal.find({ memberId: actor.id }).sort({ createdAt: -1 }).lean(),
+    EventRequest.find({ clientId: actor.id }).sort({ createdAt: -1 }).lean()
+  ]);
+
+  const linkedEventIds = [
+    ...contracts.map(c => c.eventId),
+    ...salesModels.map(s => s.eventId)
+  ].filter(Boolean);
+
+  const proposalIds = proposals.map(p => p._id);
+  const requestIds = requests.map(r => r._id);
+
+  const orClauses = [
+    { customerId: actor.id },
+    { organizerId: actor.id }
+  ];
+  if (linkedEventIds.length > 0) orClauses.push({ _id: { $in: linkedEventIds } });
+  if (proposalIds.length > 0) orClauses.push({ proposalId: { $in: proposalIds } });
+  if (requestIds.length > 0) orClauses.push({ requestId: { $in: requestIds } });
+
+  const events = await Event.find({ $or: orClauses }).sort({ updatedAt: -1, createdAt: -1 }).lean();
+
+  const items = [];
+  const coveredProposalIds = new Set();
+  const coveredRequestIds = new Set();
+  const seenTitles = new Set();
+
+  for (const ev of events) {
+    if (ev.proposalId) coveredProposalIds.add(String(ev.proposalId));
+    if (ev.requestId) coveredRequestIds.add(String(ev.requestId));
+    if (ev.title) seenTitles.add(ev.title.trim().toLowerCase());
+    items.push({
+      id: String(ev._id),
+      title: ev.title,
+      date: ev.date || '',
+      location: ev.location || ev.venueName || '',
+      status: ev.lifecycleStatus || ev.status || 'SUBMITTED',
+      ticketsSold: Number(ev.ticketsSold) || 0,
+      totalCapacity: Number(ev.totalTicketCapacity || ev.venueCapacity || ev.expectedScale) || 0,
+      sourceType: 'EVENT'
+    });
+  }
+
+  // Bổ sung các hồ sơ yêu cầu EventProposal của đối tác chưa chuyển thành bản ghi Event (ví dụ: "Anh Trai Say Hi" mới gửi RFP)
+  for (const prop of proposals) {
+    const pid = String(prop._id);
+    const normTitle = (prop.title || '').trim().toLowerCase();
+    if (coveredProposalIds.has(pid) || (normTitle && seenTitles.has(normTitle))) continue;
+    if (normTitle) seenTitles.add(normTitle);
+    items.push({
+      id: pid,
+      title: prop.title,
+      date: prop.expectedDate || '',
+      location: prop.expectedLocation || '',
+      status: prop.status || 'SUBMITTED',
+      ticketsSold: 0,
+      totalCapacity: Number(prop.guestCount) || 0,
+      sourceType: 'PROPOSAL'
+    });
+  }
+
+  for (const reqDoc of requests) {
+    const rid = String(reqDoc._id);
+    if (coveredRequestIds.has(rid)) continue;
+    const adapted = adaptRequestToEventView(reqDoc);
+    const normTitle = (adapted.title || '').trim().toLowerCase();
+    if (normTitle && seenTitles.has(normTitle)) continue;
+    items.push({
+      id: rid,
+      title: adapted.title,
+      date: adapted.date || '',
+      location: adapted.location || '',
+      status: adapted.status,
+      ticketsSold: 0,
+      totalCapacity: adapted.totalTicketCapacity,
+      sourceType: 'REQUEST'
+    });
+  }
+
+  return items;
+}
+
+/**
+ * Kiểm tra xem 1 bản ghi Event có thuộc quyền sở hữu của đối tác actor.id hay không
+ */
+async function isEventOwnedByPartner(eventDoc, actorId) {
+  if (!eventDoc || !actorId || !mongoose.isValidObjectId(actorId)) return false;
+  if (eventDoc.customerId && String(eventDoc.customerId) === String(actorId)) return true;
+  if (eventDoc.organizerId && String(eventDoc.organizerId) === String(actorId)) return true;
+
+  const [hasContract, hasSalesModel, linkedProposal, linkedRequest] = await Promise.all([
+    Contract.exists({ eventId: eventDoc._id, memberId: actorId }),
+    EventSalesModel.exists({ eventId: eventDoc._id, sellerUserId: actorId }),
+    eventDoc.proposalId ? EventProposal.exists({ _id: eventDoc.proposalId, memberId: actorId }) : false,
+    eventDoc.requestId ? EventRequest.exists({ _id: eventDoc.requestId, clientId: actorId }) : false
+  ]);
+
+  return Boolean(hasContract || hasSalesModel || linkedProposal || linkedRequest);
+}
+
+/**
+ * BƯỚC 1 & BƯỚC 2: Xác thực nghiêm ngặt eventId với tài khoản đối tác đang đăng nhập:
+ * - Nếu đối tác THẬT SỰ không có sự kiện nào -> báo "Tài khoản chưa có sự kiện nào" (PARTNER_HAS_NO_EVENTS).
+ * - Nếu đối tác CÓ sự kiện nhưng chưa chọn eventId -> yêu cầu chọn sự kiện (EVENT_NOT_SELECTED), KHÔNG báo "chưa có".
+ * - Nếu truyền eventId của đối tác khác -> từ chối quyền truy cập (FORBIDDEN_OTHER_PARTNER_EVENT).
  */
 async function verifyEventAccess(eventId, sessionUser) {
   const actor = resolveSessionActor(sessionUser);
@@ -143,74 +327,79 @@ async function verifyEventAccess(eventId, sessionUser) {
         ok: false,
         accessDenied: true,
         code: 'FORBIDDEN_ROLE',
-        message: 'Từ chối truy cập: Tài khoản hiện tại không có quyền sử dụng trợ lý đối tác B2B.'
+        message: 'Từ chối truy cập: Tài khoản hiện tại không có quyền sử dụng trợ lý đối tác.'
       }
     };
   }
 
-  // Nếu không truyền eventId và là đối tác -> tự động chọn sự kiện gần nhất thuộc quyền sở hữu của đối tác đó
-  let targetEvent = null;
-  if (!eventId || String(eventId).trim() === '') {
-    if (actor.isPartner && mongoose.isValidObjectId(actor.id)) {
-      const myContracts = await Contract.find({ memberId: actor.id }).select('eventId').lean();
-      const contractEventIds = myContracts.map(c => c.eventId).filter(Boolean);
-      targetEvent = await Event.findOne({
-        $or: [
-          { customerId: actor.id },
-          ...(contractEventIds.length > 0 ? [{ _id: { $in: contractEventIds } }] : [])
-        ]
-      }).sort({ updatedAt: -1, createdAt: -1 }).lean();
-    }
-    if (!targetEvent) {
-      return {
-        allowed: false,
-        error: {
-          ok: true,
-          enough: false,
-          code: 'NO_EVENT_FOUND',
-          message: 'Chưa đủ dữ liệu: Tài khoản của bạn hiện chưa có sự kiện nào để tra cứu.'
-        }
-      };
-    }
-  } else {
-    if (!mongoose.isValidObjectId(String(eventId).trim())) {
+  const rawId = eventId != null ? String(eventId).trim() : '';
+
+  // Trường hợp chưa truyền eventId: phân biệt rạch ròi "chưa có sự kiện nào" vs "chưa chọn sự kiện"
+  if (!rawId) {
+    const ownedEvents = await listPartnerOwnedEvents(sessionUser);
+    if (ownedEvents.length === 0) {
       return {
         allowed: false,
         error: {
           ok: false,
-          accessDenied: true,
-          code: 'INVALID_EVENT_ID',
-          message: 'Từ chối truy cập: Mã sự kiện không hợp lệ hoặc bạn không có quyền truy cập.'
+          noEventsOwned: true,
+          code: 'PARTNER_HAS_NO_EVENTS',
+          message: 'Tài khoản của anh/chị hiện chưa có sự kiện nào trên hệ thống.'
         }
       };
     }
-    targetEvent = await Event.findById(String(eventId).trim()).lean();
-    if (!targetEvent) {
-      return {
-        allowed: false,
-        error: {
-          ok: false,
-          accessDenied: true,
-          code: 'EVENT_NOT_FOUND',
-          message: 'Không tìm thấy sự kiện hoặc bạn không có quyền truy cập sự kiện này.'
-        }
-      };
-    }
+    return {
+      allowed: false,
+      error: {
+        ok: false,
+        requireEventSelection: true,
+        code: 'EVENT_NOT_SELECTED',
+        availableEvents: ownedEvents.slice(0, 6),
+        message: 'Anh/chị vui lòng chọn một sự kiện ở ô chọn sự kiện phía trên trước khi đặt câu hỏi tra cứu.'
+      }
+    };
   }
 
-  // RÀNG BUỘC CỨNG BƯỚC 2: Đối tác chỉ được xem sự kiện của chính mình
-  if (actor.isPartner) {
-    const directOwner = targetEvent.customerId && String(targetEvent.customerId) === actor.id;
-    let contractOwner = false;
-    if (!directOwner && mongoose.isValidObjectId(actor.id)) {
-      const linkedContract = await Contract.exists({
-        eventId: targetEvent._id,
-        memberId: actor.id
-      });
-      contractOwner = Boolean(linkedContract);
-    }
+  if (!mongoose.isValidObjectId(rawId)) {
+    return {
+      allowed: false,
+      error: {
+        ok: false,
+        accessDenied: true,
+        code: 'INVALID_EVENT_ID',
+        message: 'Mã sự kiện được chọn không hợp lệ. Vui lòng chọn lại sự kiện trên danh sách.'
+      }
+    };
+  }
 
-    if (!directOwner && !contractOwner) {
+  // 1. Tìm trong bảng Event (hoặc Event liên kết từ proposalId / requestId)
+  let targetEvent = await Event.findById(rawId).lean();
+  if (!targetEvent) {
+    targetEvent = await Event.findOne({ $or: [{ proposalId: rawId }, { requestId: rawId }] }).lean();
+  }
+
+  if (targetEvent) {
+    if (actor.isPartner) {
+      const owned = await isEventOwnedByPartner(targetEvent, actor.id);
+      if (!owned) {
+        return {
+          allowed: false,
+          error: {
+            ok: false,
+            accessDenied: true,
+            code: 'FORBIDDEN_OTHER_PARTNER_EVENT',
+            message: 'Từ chối truy cập: Bạn không có quyền xem thông tin sự kiện của đối tác khác.'
+          }
+        };
+      }
+    }
+    return { allowed: true, actor, event: targetEvent };
+  }
+
+  // 2. Nếu chưa sinh bản ghi Event, kiểm tra trong EventProposal (ví dụ sự kiện đối tác mới tạo qua RFP)
+  const proposal = await EventProposal.findById(rawId).lean();
+  if (proposal) {
+    if (actor.isPartner && String(proposal.memberId) !== actor.id) {
       return {
         allowed: false,
         error: {
@@ -221,9 +410,43 @@ async function verifyEventAccess(eventId, sessionUser) {
         }
       };
     }
+    // Kiểm tra xem có bản ghi Event cùng tiêu đề thuộc đối tác này đã được tạo hay chưa
+    if (proposal.title) {
+      const escaped = proposal.title.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const matchedEv = await Event.findOne({ title: new RegExp(`^${escaped}$`, 'i') }).lean();
+      if (matchedEv && (!actor.isPartner || await isEventOwnedByPartner(matchedEv, actor.id))) {
+        return { allowed: true, actor, event: matchedEv };
+      }
+    }
+    return { allowed: true, actor, event: adaptProposalToEventView(proposal) };
   }
 
-  return { allowed: true, actor, event: targetEvent };
+  // 3. Kiểm tra trong EventRequest
+  const reqDoc = await EventRequest.findById(rawId).lean();
+  if (reqDoc) {
+    if (actor.isPartner && String(reqDoc.clientId) !== actor.id) {
+      return {
+        allowed: false,
+        error: {
+          ok: false,
+          accessDenied: true,
+          code: 'FORBIDDEN_OTHER_PARTNER_EVENT',
+          message: 'Từ chối truy cập: Bạn không có quyền xem thông tin sự kiện của đối tác khác.'
+        }
+      };
+    }
+    return { allowed: true, actor, event: adaptRequestToEventView(reqDoc) };
+  }
+
+  return {
+    allowed: false,
+    error: {
+      ok: false,
+      accessDenied: true,
+      code: 'EVENT_NOT_FOUND',
+      message: 'Không tìm thấy sự kiện hoặc bạn không có quyền truy cập sự kiện này.'
+    }
+  };
 }
 
 /**
@@ -267,14 +490,20 @@ async function loadEventCoreMetricsReadOnly(event) {
     TicketTier.find({ eventId }).lean(),
     Order.find({ eventId, status: { $in: ['Paid', 'CheckedIn'] } }).lean(),
     Order.find({ eventId, status: 'Cancelled', refundAmount: { $gt: 0 } }).lean(),
-    Contract.findOne({ eventId, status: { $ne: 'Cancelled' } }).sort({ createdAt: -1 }).lean(),
+    Contract.findOne({ $or: [{ eventId }, { proposalId: eventId }], status: { $ne: 'Cancelled' } }).sort({ createdAt: -1 }).lean(),
     Plan.findOne({ eventId }).sort({ version: -1 }).lean(),
     EventBudget.find({ eventId }).lean(),
     EventSalesModel.findOne({ eventId }).lean(),
     SalesModelConfig.findOne({ key: 'GLOBAL' }).lean()
   ]);
 
-  const tierCapacity = tiers.reduce((s, t) => s + (Number(t.totalQuantity) || 0), 0);
+  const effectiveTiers = tiers.length > 0
+    ? tiers
+    : (Array.isArray(event.ticketTiersHint)
+        ? event.ticketTiersHint.map(t => ({ tierName: t.name, price: t.price, totalQuantity: t.quantity }))
+        : []);
+
+  const tierCapacity = effectiveTiers.reduce((s, t) => s + (Number(t.totalQuantity) || 0), 0);
   const totalCapacity = tierCapacity > 0
     ? tierCapacity
     : (Number(event.totalTicketCapacity) || Number(event.venueCapacity) || Number(event.expectedScale) || 0);
@@ -283,10 +512,10 @@ async function loadEventCoreMetricsReadOnly(event) {
   const ticketsSold = ordersSoldQty > 0 ? ordersSoldQty : (Number(event.ticketsSold) || 0);
 
   const ordersGross = paidOrders.reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
-  const tierWeightedExpectedGross = tiers.reduce((s, t) => s + (Number(t.price) || 0) * (Number(t.totalQuantity) || 0), 0);
+  const tierWeightedExpectedGross = effectiveTiers.reduce((s, t) => s + (Number(t.price) || 0) * (Number(t.totalQuantity) || 0), 0);
   const avgTierPrice = tierCapacity > 0
     ? tierWeightedExpectedGross / tierCapacity
-    : (tiers.length > 0 ? tiers.reduce((s, t) => s + (Number(t.price) || 0), 0) / tiers.length : 0);
+    : (effectiveTiers.length > 0 ? effectiveTiers.reduce((s, t) => s + (Number(t.price) || 0), 0) / effectiveTiers.length : 0);
 
   const grossRevenue = ordersGross > 0
     ? ordersGross
@@ -298,7 +527,6 @@ async function loadEventCoreMetricsReadOnly(event) {
 
   const refundAmount = refundedOrders.reduce((s, o) => s + (Number(o.refundAmount) || 0), 0);
 
-  // Tổng chi phí mục tiêu phía đối tác (TUYỆT ĐỐI chỉ dùng giá hợp đồng/dự toán khách hàng, không lấy giá nhập NCC)
   const budgetEstimatedSum = budgets.reduce((s, b) => s + (Number(b.estimatedAmount) || 0), 0);
   const totalTargetCost = roundMoney(
     (contract && Number(contract.totalAmount) > 0 ? Number(contract.totalAmount) : 0) ||
@@ -309,7 +537,6 @@ async function loadEventCoreMetricsReadOnly(event) {
     0
   );
 
-  // Xác định mô hình bán vé A / B / C và tỷ lệ hoa hồng
   const rawModel = (salesModelRec && salesModelRec.model) ||
     (event.salesModelSelected === 'MODEL_B' ? 'B' : event.salesModelSelected === 'MODEL_A' ? 'A' : event.ticketModel) ||
     (latestPlan && latestPlan.salesModel) ||
@@ -326,7 +553,7 @@ async function loadEventCoreMetricsReadOnly(event) {
   }
 
   return {
-    tiers,
+    tiers: effectiveTiers,
     paidOrders,
     refundedOrders,
     contract,
@@ -348,8 +575,86 @@ async function loadEventCoreMetricsReadOnly(event) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// BƯỚC 1: 12 CÔNG CỤ CHỈ ĐỌC (MỖI CÔNG CỤ TRẢ KẾT QUẢ JSON CHUẨN HÓA)
+// BỘ 13 CÔNG CỤ CHỈ ĐỌC (BAO GỒM getEventInfo CHO ĐỊA ĐIỂM, GIỜ MỞ CỔNG & CHỈ ĐƯỜNG)
 // ═════════════════════════════════════════════════════════════════════════════
+
+/**
+ * BƯỚC 3: Công cụ getEventInfo(eventId)
+ * Trả địa điểm, địa chỉ, ngày diễn, giờ mở cổng, giờ diễn từ dữ liệu sự kiện thật
+ * kèm liên kết chỉ đường Google Maps (https://www.google.com/maps/dir/?api=1&destination=<địa chỉ mã hóa URL>).
+ */
+async function getEventInfo({ eventId } = {}, sessionUser) {
+  const access = await verifyEventAccess(eventId, sessionUser);
+  if (!access.allowed) return access.error;
+
+  const { event } = access;
+  const calculatedAt = nowIso();
+
+  const [locationDoc, latestPlan] = await Promise.all([
+    event.venueId && mongoose.isValidObjectId(String(event.venueId))
+      ? Location.findById(event.venueId).lean()
+      : null,
+    !event.isProposalOnly && !event.isRequestOnly
+      ? Plan.findOne({ eventId: event._id }).sort({ version: -1 }).select('venueDetails').lean()
+      : null
+  ]);
+
+  const venueName = (
+    event.venueName ||
+    locationDoc?.name ||
+    latestPlan?.venueDetails?.venueName ||
+    event.location ||
+    ''
+  ).trim();
+
+  const address = (
+    locationDoc?.address ||
+    latestPlan?.venueDetails?.address ||
+    event.location ||
+    venueName ||
+    ''
+  ).trim();
+
+  if (!venueName && !address) {
+    return {
+      ok: true,
+      enough: false,
+      toolName: 'getEventInfo',
+      toolLabel: TOOL_LABELS_VI.getEventInfo,
+      eventId: String(event._id),
+      eventTitle: event.title,
+      calculatedAt,
+      calculatedAtVN: formatVNDateTime(calculatedAt),
+      message: 'Chưa đủ dữ liệu địa điểm hoặc địa chỉ cụ thể cho sự kiện này.'
+    };
+  }
+
+  const destinationParts = [venueName, address].filter(Boolean);
+  const uniqueDestination = destinationParts.length === 2 && destinationParts[1].toLowerCase().includes(destinationParts[0].toLowerCase())
+    ? destinationParts[1]
+    : [...new Set(destinationParts)].join(', ');
+
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(uniqueDestination)}`;
+
+  return {
+    ok: true,
+    enough: true,
+    toolName: 'getEventInfo',
+    toolLabel: TOOL_LABELS_VI.getEventInfo,
+    eventId: String(event._id),
+    eventTitle: event.title,
+    date: event.date || 'Chưa cập nhật',
+    endDate: event.endDate || null,
+    venueName: venueName || address,
+    address: address || venueName,
+    doorsOpenTime: event.doorsOpenTime || 'Chưa cập nhật',
+    startTime: event.startTime || 'Chưa cập nhật',
+    endTime: event.endTime || 'Chưa cập nhật',
+    directionsUrl,
+    calculatedAt,
+    calculatedAtVN: formatVNDateTime(calculatedAt)
+  };
+}
 
 /** 1. Tiến độ bán vé tổng thể */
 async function getSalesProgress({ eventId } = {}, sessionUser) {
@@ -370,7 +675,7 @@ async function getSalesProgress({ eventId } = {}, sessionUser) {
       eventTitle: event.title,
       calculatedAt,
       calculatedAtVN: formatVNDateTime(calculatedAt),
-      message: 'Chưa đủ dữ liệu bán vé cho sự kiện này.'
+      message: 'Chưa đủ dữ liệu bán vé cho sự kiện này (sự kiện chưa cấu hình hạng vé hoặc chưa mở bán).'
     };
   }
 
@@ -496,7 +801,7 @@ async function getSalesBySection({ eventId } = {}, sessionUser) {
 
 /**
  * 3. Dự báo bán vé bằng trung bình trượt (Moving Average)
- * Quy tắc cứng Bước 1: Thiếu dữ liệu ngày bán thực tế -> trả { enough: false, minDays: N } (tuyệt đối không bịa chuỗi ngày)
+ * Thiếu dữ liệu ngày bán thực tế -> trả { enough: false, minDays: N }
  */
 async function forecastSales({ eventId, minDays = 3, windowDays = 3 } = {}, sessionUser) {
   const access = await verifyEventAccess(eventId, sessionUser);
@@ -508,7 +813,6 @@ async function forecastSales({ eventId, minDays = 3, windowDays = 3 } = {}, sess
   const m = await loadEventCoreMetricsReadOnly(event);
   const calculatedAt = nowIso();
 
-  // Gom đơn thực tế đã thanh toán theo từng ngày (múi giờ Việt Nam)
   const dailyMap = new Map();
   for (const o of m.paidOrders) {
     if (!o.createdAt) continue;
@@ -594,7 +898,7 @@ async function forecastSales({ eventId, minDays = 3, windowDays = 3 } = {}, sess
   };
 }
 
-/** 4. Tính điểm hòa vốn (Break-even) tái sử dụng công thức chuẩn từ planService & business.engine */
+/** 4. Tính điểm hòa vốn (Break-even) */
 async function getBreakEven({ eventId } = {}, sessionUser) {
   const access = await verifyEventAccess(eventId, sessionUser);
   if (!access.allowed) return access.error;
@@ -619,7 +923,6 @@ async function getBreakEven({ eventId } = {}, sessionUser) {
     };
   }
 
-  // Nếu mô hình B (Lumina bán hộ hưởng hoa hồng commissionRate%), doanh thu ròng trên mỗi vé về phía đối tác = avgTicketPrice * (1 - commissionRate/100)
   const effectiveNetPerTicket = m.model === 'B'
     ? Math.max(1, m.avgTicketPrice * (1 - m.commissionRate / 100))
     : m.avgTicketPrice;
@@ -666,7 +969,7 @@ async function getBreakEven({ eventId } = {}, sessionUser) {
   };
 }
 
-/** 5. Tạm tính đối soát theo mô hình A / B / C (100% chỉ đọc, tái sử dụng công thức salesModel & settlementClosureEngine) */
+/** 5. Tạm tính đối soát theo mô hình A / B / C (100% chỉ đọc) */
 async function getSettlementPreview({ eventId } = {}, sessionUser) {
   const access = await verifyEventAccess(eventId, sessionUser);
   if (!access.allowed) return access.error;
@@ -689,7 +992,6 @@ async function getSettlementPreview({ eventId } = {}, sessionUser) {
   const refundAmount = ledgerSummary ? ledgerSummary.refunds : m.refundAmount;
   const netTicketRevenue = Math.max(0, grossTicketRevenue - refundAmount);
 
-  // Khoản thanh toán hợp đồng dịch vụ tổ chức (nếu có)
   const schedule = m.contract?.paymentSchedule || [];
   const paidScheduleSum = schedule.filter(s => s.status === 'PAID').reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
   const contractTotal = Number(m.contract?.totalAmount || event.contractValue || 0);
@@ -751,10 +1053,7 @@ async function getSettlementPreview({ eventId } = {}, sessionUser) {
   };
 }
 
-/**
- * 6. Mô phỏng kịch bản (What-if) bằng công thức toán học tất định trong mã:
- * Tham số: { discountPct, extraAttendees, salesRateChangePct }
- */
+/** 6. Mô phỏng kịch bản (What-if) bằng công thức toán học tất định trong mã */
 async function simulateScenario(
   { eventId, discountPct = 0, extraAttendees = 0, salesRateChangePct = 0 } = {},
   sessionUser
@@ -787,10 +1086,6 @@ async function simulateScenario(
     };
   }
 
-  // Công thức tất định trong mã:
-  // 1) Giá vé bình quân mới = round(Giá vé bình quân hiện tại × (1 - discountPct / 100))
-  // 2) Sản lượng vé kịch bản = clamp(round(Sản lượng cơ sở × (1 + salesRateChangePct / 100)) + extraAttendees, 0, totalCapacity)
-  // 3) Doanh thu gộp kịch bản = Sản lượng vé kịch bản × Giá vé bình quân mới
   const simulatedUnitPrice = roundMoney(baseUnitPrice * (1 - dPct / 100));
   const rawSimulatedTickets = Math.round(baseTickets * (1 + ratePct / 100)) + extra;
   const simulatedTickets = m.totalCapacity > 0
@@ -802,7 +1097,6 @@ async function simulateScenario(
   const revenueDelta = simulatedGrossRevenue - baseGrossRevenue;
   const revenueDeltaPct = baseGrossRevenue > 0 ? roundPct((revenueDelta / baseGrossRevenue) * 100, 2) : 0;
 
-  // Quy đổi theo mô hình A/B và điểm hòa vốn mới
   const effectiveNetUnit = m.model === 'B'
     ? simulatedUnitPrice * (1 - m.commissionRate / 100)
     : simulatedUnitPrice;
@@ -854,7 +1148,7 @@ async function simulateScenario(
   };
 }
 
-/** 7. So sánh các phương án kế hoạch của sự kiện (ẩn 100% giá nhập NCC, biên lợi nhuận & phân công nội bộ) */
+/** 7. So sánh các phương án kế hoạch của sự kiện */
 async function comparePlans({ eventId } = {}, sessionUser) {
   const access = await verifyEventAccess(eventId, sessionUser);
   if (!access.allowed) return access.error;
@@ -877,7 +1171,6 @@ async function comparePlans({ eventId } = {}, sessionUser) {
     };
   }
 
-  // Lọc nghiêm ngặt theo quy tắc getClientPlanView của planService.js (chỉ giá trọn gói báo khách, ẩn subTasks/supplier/cost gốc)
   const sanitizedPlans = plans.map((p) => {
     const totalClientBudget = Number(p.totalBudget) ||
       (p.items || []).reduce((s, it) => s + (Number(it.cost) || 0) + (Number(it.contingency) || 0), 0);
@@ -919,7 +1212,7 @@ async function comparePlans({ eventId } = {}, sessionUser) {
   };
 }
 
-/** 8. So sánh hiệu quả giữa các sự kiện của chính đối tác (chặn tuyệt đối nếu truyền partnerId của đối tác khác) */
+/** 8. So sánh hiệu quả giữa các sự kiện của chính đối tác */
 async function compareWithPastEvents({ partnerId } = {}, sessionUser) {
   const actor = resolveSessionActor(sessionUser);
   if (!actor) {
@@ -931,7 +1224,6 @@ async function compareWithPastEvents({ partnerId } = {}, sessionUser) {
     };
   }
 
-  // RÀNG BUỘC QUYỀN BƯỚC 2: Đối tác không bao giờ được truyền partnerId của người khác
   if (actor.isPartner && partnerId && String(partnerId).trim() !== '' && String(partnerId).trim() !== actor.id) {
     return {
       ok: false,
@@ -941,46 +1233,40 @@ async function compareWithPastEvents({ partnerId } = {}, sessionUser) {
     };
   }
 
-  const effectivePartnerId = actor.isPartner ? actor.id : (partnerId || actor.id);
   const calculatedAt = nowIso();
+  const ownedList = await listPartnerOwnedEvents(sessionUser);
 
-  if (!mongoose.isValidObjectId(String(effectivePartnerId))) {
+  if (ownedList.length === 0) {
     return {
-      ok: true,
-      enough: false,
+      ok: false,
+      noEventsOwned: true,
+      code: 'PARTNER_HAS_NO_EVENTS',
       toolName: 'compareWithPastEvents',
       toolLabel: TOOL_LABELS_VI.compareWithPastEvents,
       calculatedAt,
       calculatedAtVN: formatVNDateTime(calculatedAt),
-      message: 'Chưa đủ dữ liệu lịch sử sự kiện của đối tác.'
+      message: 'Tài khoản của anh/chị hiện chưa có sự kiện nào trên hệ thống.'
     };
   }
 
-  const partnerContracts = await Contract.find({ memberId: effectivePartnerId }).select('eventId totalAmount').lean();
-  const contractEventIds = partnerContracts.map(c => c.eventId).filter(Boolean);
-
-  const events = await Event.find({
-    $or: [
-      { customerId: effectivePartnerId },
-      ...(contractEventIds.length > 0 ? [{ _id: { $in: contractEventIds } }] : [])
-    ]
-  }).sort({ date: -1 }).lean();
-
-  if (events.length < 2) {
+  if (ownedList.length < 2) {
     return {
       ok: true,
       enough: false,
       toolName: 'compareWithPastEvents',
       toolLabel: TOOL_LABELS_VI.compareWithPastEvents,
-      eventCount: events.length,
+      eventCount: ownedList.length,
       calculatedAt,
       calculatedAtVN: formatVNDateTime(calculatedAt),
-      message: `Chưa đủ dữ liệu: Hiện đối tác có ${events.length} sự kiện trên hệ thống (cần tối thiểu 2 sự kiện để so sánh lịch sử).`
+      message: `Chưa đủ dữ liệu: Hiện đối tác có ${ownedList.length} sự kiện trên hệ thống (cần tối thiểu 2 sự kiện để so sánh lịch sử).`
     };
   }
 
   const summaries = [];
-  for (const ev of events.slice(0, 8)) {
+  for (const item of ownedList.slice(0, 8)) {
+    const access = await verifyEventAccess(item.id, sessionUser);
+    if (!access.allowed) continue;
+    const ev = access.event;
     const m = await loadEventCoreMetricsReadOnly(ev);
     const fillRatePct = m.totalCapacity > 0 ? roundPct((m.ticketsSold / m.totalCapacity) * 100, 1) : 0;
     const normSt = EVENT_STATUS[ev.lifecycleStatus] || EVENT_STATUS[ev.status] || ev.lifecycleStatus || ev.status;
@@ -997,8 +1283,12 @@ async function compareWithPastEvents({ partnerId } = {}, sessionUser) {
     });
   }
 
-  const avgFillRatePct = roundPct(summaries.reduce((s, x) => s + x.fillRatePct, 0) / summaries.length, 1);
-  const avgGrossRevenue = roundMoney(summaries.reduce((s, x) => s + x.grossRevenue, 0) / summaries.length);
+  const avgFillRatePct = summaries.length > 0
+    ? roundPct(summaries.reduce((s, x) => s + x.fillRatePct, 0) / summaries.length, 1)
+    : 0;
+  const avgGrossRevenue = summaries.length > 0
+    ? roundMoney(summaries.reduce((s, x) => s + x.grossRevenue, 0) / summaries.length)
+    : 0;
 
   return {
     ok: true,
@@ -1014,7 +1304,7 @@ async function compareWithPastEvents({ partnerId } = {}, sessionUser) {
   };
 }
 
-/** 9. Trạng thái quy trình hiện tại, việc cần làm tiếp & bên chịu trách nhiệm (tái sử dụng eventLifecycleEngine) */
+/** 9. Trạng thái quy trình hiện tại, việc cần làm tiếp & bên chịu trách nhiệm */
 async function getWorkflowStatus({ eventId } = {}, sessionUser) {
   const access = await verifyEventAccess(eventId, sessionUser);
   if (!access.allowed) return access.error;
@@ -1030,7 +1320,6 @@ async function getWorkflowStatus({ eventId } = {}, sessionUser) {
     .filter(c => c !== EVENT_STATUS.CANCELLED)
     .map(c => ({ code: c, label: EVENT_STATUS_LABELS[c] || c }));
 
-  // Xác định việc cần làm tiếp theo và bên chịu trách nhiệm theo đúng Swimlane 4 làn của eventLifecycleEngine
   const WORKFLOW_GUIDANCE = {
     SUBMITTED: {
       nextAction: 'Tiếp nhận và thẩm định yêu cầu tổ chức sự kiện của đối tác',
@@ -1168,12 +1457,15 @@ async function getPaymentSchedule({ eventId } = {}, sessionUser) {
   if (!access.allowed) return access.error;
 
   const { event } = access;
-  const contract = await Contract.findOne({ eventId: event._id, status: { $ne: 'Cancelled' } })
+  const contract = await Contract.findOne({
+    $or: [{ eventId: event._id }, { proposalId: event._id }],
+    status: { $ne: 'Cancelled' }
+  })
     .sort({ createdAt: -1 })
     .lean();
   const calculatedAt = nowIso();
 
-  if (!contract && !Number(event.depositAmount) && !Number(event.contractValue)) {
+  if (!contract && !Number(event.depositAmount) && (!Number(event.contractValue) || event.isProposalOnly || event.isRequestOnly)) {
     return {
       ok: true,
       enough: false,
@@ -1183,7 +1475,7 @@ async function getPaymentSchedule({ eventId } = {}, sessionUser) {
       eventTitle: event.title,
       calculatedAt,
       calculatedAtVN: formatVNDateTime(calculatedAt),
-      message: 'Chưa đủ dữ liệu: Sự kiện hiện chưa có hợp đồng hoặc lịch thanh toán được ghi nhận.'
+      message: 'Chưa đủ dữ liệu: Sự kiện hiện chưa ký hợp đồng hoặc chưa có lịch thanh toán được ghi nhận.'
     };
   }
 
@@ -1265,10 +1557,7 @@ async function getPaymentSchedule({ eventId } = {}, sessionUser) {
   };
 }
 
-/**
- * 11. Điểm rủi ro sự kiện có phân rã từng yếu tố (tái sử dụng công thức business.engine & feasibilityEngine,
- *     lọc sạch tên nhà cung cấp nội bộ và tồn kho thiết bị nội bộ)
- */
+/** 11. Điểm rủi ro sự kiện có phân rã từng yếu tố */
 async function getRiskScore({ eventId } = {}, sessionUser) {
   const access = await verifyEventAccess(eventId, sessionUser);
   if (!access.allowed) return access.error;
@@ -1285,7 +1574,6 @@ async function getRiskScore({ eventId } = {}, sessionUser) {
   const breakdown = [];
   let totalRiskScore = 0;
 
-  // Yếu tố 1: Tiến độ tiêu thụ vé so với quỹ thời gian còn lại (tối đa 35 điểm)
   if (m.totalCapacity > 0) {
     const soldPct = (m.ticketsSold / m.totalCapacity) * 100;
     let pts = 0;
@@ -1310,7 +1598,6 @@ async function getRiskScore({ eventId } = {}, sessionUser) {
     });
   }
 
-  // Yếu tố 2: Thủ tục hợp đồng, đặt cọc & pháp lý mở bán (tối đa 30 điểm)
   {
     let pts = 0;
     const issues = [];
@@ -1332,7 +1619,6 @@ async function getRiskScore({ eventId } = {}, sessionUser) {
     });
   }
 
-  // Yếu tố 3: Độ lệch ngân sách dự án của đối tác (tối đa 25 điểm)
   if (m.budgets.length > 0) {
     const totalEst = m.budgets.reduce((s, b) => s + (Number(b.estimatedAmount) || 0), 0);
     const totalAct = m.budgets.reduce((s, b) => s + (Number(b.actualAmount) || 0), 0);
@@ -1350,7 +1636,6 @@ async function getRiskScore({ eventId } = {}, sessionUser) {
     });
   }
 
-  // Yếu tố 4: Điều kiện địa điểm ngoài trời & trùng kỳ nghỉ lễ (tái sử dụng feasibilityEngine, tối đa 10 điểm)
   {
     const outdoor = isOutdoorEvent(event);
     const holiday = evDate ? checkVietnamHoliday(evDate) : null;
@@ -1358,7 +1643,7 @@ async function getRiskScore({ eventId } = {}, sessionUser) {
     const notes = [];
     if (outdoor) {
       pts += 6;
-      notes.push('Sự kiện tổ chức ngoài trời cần phương án che chắn thời tiết dự phòng');
+      notes.push('Sự kiện tổ chức ngoài trời cần phương án che chắn dự phòng');
     }
     if (holiday) {
       pts += 4;
@@ -1395,7 +1680,7 @@ async function getRiskScore({ eventId } = {}, sessionUser) {
   };
 }
 
-/** 12. Độ lệch chi phí dự toán so với thực tế (chỉ hiển thị hạng mục ngân sách đối tác, không lộ giá nhập NCC) */
+/** 12. Độ lệch chi phí dự toán so với thực tế */
 async function getCostVariance({ eventId } = {}, sessionUser) {
   const access = await verifyEventAccess(eventId, sessionUser);
   if (!access.allowed) return access.error;
@@ -1461,6 +1746,7 @@ async function getCostVariance({ eventId } = {}, sessionUser) {
 
 // ───────────────────────── ĐĂNG KÝ BỘ CÔNG CỤ & KHAI BÁO GEMINI FUNCTION CALLING ─────────────────────────
 const TOOL_HANDLERS = {
+  getEventInfo,
   getSalesProgress,
   getSalesBySection,
   forecastSales,
@@ -1477,18 +1763,28 @@ const TOOL_HANDLERS = {
 
 const GEMINI_FUNCTION_DECLARATIONS = [
   {
-    name: 'getSalesProgress',
-    description: 'Lấy tiến độ bán vé hiện tại của sự kiện: số vé đã bán, tổng sức chứa, tỷ lệ lấp đầy %, doanh thu gộp, tiền hoàn vé và giá vé bình quân.',
+    name: 'getEventInfo',
+    description: 'Lấy địa điểm, địa chỉ chi tiết, ngày diễn, giờ mở cổng, giờ bắt đầu, giờ kết thúc từ dữ liệu thật của sự kiện kèm liên kết chỉ đường Google Maps. CHỈ gọi khi hỏi về địa điểm, địa chỉ, giờ mở cổng, giờ diễn, đường đi hoặc tuyến đường đến sự kiện.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
-        eventId: { type: SchemaType.STRING, description: 'Mã sự kiện cần tra cứu (bỏ trống để lấy sự kiện hiện tại của đối tác).' }
+        eventId: { type: SchemaType.STRING, description: 'Mã sự kiện đang chọn.' }
+      }
+    }
+  },
+  {
+    name: 'getSalesProgress',
+    description: 'Lấy tiến độ bán vé hiện tại của sự kiện: số vé đã bán, tổng sức chứa, tỷ lệ lấp đầy %, doanh thu gộp, tiền hoàn vé và giá vé bình quân. CHỈ gọi khi câu hỏi hỏi về tiến độ bán vé hoặc doanh thu vé.',
+    parameters: {
+      type: SchemaType.OBJECT,
+      properties: {
+        eventId: { type: SchemaType.STRING, description: 'Mã sự kiện cần tra cứu.' }
       }
     }
   },
   {
     name: 'getSalesBySection',
-    description: 'Lấy số lượng vé đã bán, vé còn trống, tỷ lệ lấp đầy và doanh thu chi tiết theo từng khu vực hoặc hạng vé của sự kiện.',
+    description: 'Lấy số lượng vé đã bán, vé còn trống, tỷ lệ lấp đầy và doanh thu theo từng khu vực ghế hoặc hạng vé. CHỈ gọi khi hỏi doanh số theo khu vực/hạng vé.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
@@ -1498,7 +1794,7 @@ const GEMINI_FUNCTION_DECLARATIONS = [
   },
   {
     name: 'forecastSales',
-    description: 'Dự báo sản lượng vé và doanh thu đến ngày diễn bằng phương pháp trung bình trượt (Moving Average) từ lịch sử bán vé theo ngày. Nếu chưa đủ ngày dữ liệu sẽ trả về enough=false.',
+    description: 'Dự báo sản lượng vé và doanh thu đến ngày diễn bằng trung bình trượt từ lịch sử bán vé theo ngày. CHỈ gọi khi hỏi dự báo tốc độ/sản lượng bán vé tương lai.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
@@ -1509,7 +1805,7 @@ const GEMINI_FUNCTION_DECLARATIONS = [
   },
   {
     name: 'getBreakEven',
-    description: 'Tính điểm hòa vốn của sự kiện: số vé cần bán để hòa vốn, doanh thu hòa vốn, số vé còn thiếu để đạt hòa vốn và tiến độ hòa vốn hiện tại.',
+    description: 'Tính điểm hòa vốn của sự kiện: số vé cần bán để hòa vốn, doanh thu hòa vốn và số vé còn thiếu. CHỈ gọi khi hỏi về điểm hòa vốn hoặc khả năng hòa vốn.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
@@ -1519,7 +1815,7 @@ const GEMINI_FUNCTION_DECLARATIONS = [
   },
   {
     name: 'getSettlementPreview',
-    description: 'Xem tạm tính đối soát doanh thu vé và dòng tiền theo đúng mô hình bán vé A (Khách tự bán), B (Lumina bán hộ) hoặc C của sự kiện.',
+    description: 'Xem tạm tính đối soát doanh thu vé và dòng tiền theo mô hình A (Khách tự bán), B (Lumina bán hộ) hoặc C. CHỈ gọi khi hỏi về đối soát, hoa hồng, tiền thực nhận.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
@@ -1529,40 +1825,40 @@ const GEMINI_FUNCTION_DECLARATIONS = [
   },
   {
     name: 'simulateScenario',
-    description: 'Mô phỏng kịch bản thay đổi giá vé hoặc sản lượng khách bằng công thức toán học chính xác (ví dụ: giảm giá 10%, tăng thêm 200 khách, tốc độ bán tăng 15%).',
+    description: 'Mô phỏng kịch bản thay đổi giá vé (discountPct), thêm/bớt khách (extraAttendees) hoặc thay đổi tốc độ bán (salesRateChangePct). CHỈ gọi khi hỏi giả định thay đổi giá vé hoặc sản lượng.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
         eventId: { type: SchemaType.STRING, description: 'Mã sự kiện cần mô phỏng.' },
-        discountPct: { type: SchemaType.NUMBER, description: 'Phần trăm giảm giá vé (ví dụ: 10 nghĩa là giảm giá 10%; âm nghĩa là tăng giá).' },
-        extraAttendees: { type: SchemaType.NUMBER, description: 'Số lượng vé/khách tăng hoặc giảm thêm tuyệt đối.' },
-        salesRateChangePct: { type: SchemaType.NUMBER, description: 'Phần trăm thay đổi sản lượng vé bán được (ví dụ: 15 nghĩa là tăng 15% lượng vé).' }
+        discountPct: { type: SchemaType.NUMBER, description: 'Phần trăm giảm giá vé (ví dụ: 10 là giảm 10%).' },
+        extraAttendees: { type: SchemaType.NUMBER, description: 'Số lượng vé/khách tăng hoặc giảm thêm.' },
+        salesRateChangePct: { type: SchemaType.NUMBER, description: 'Phần trăm thay đổi sản lượng vé bán được.' }
       }
     }
   },
   {
     name: 'comparePlans',
-    description: 'So sánh các phiên bản hoặc phương án kế hoạch tổ chức của sự kiện về tổng chi phí báo giá, doanh thu kỳ vọng và điểm hòa vốn.',
+    description: 'So sánh các phiên bản hoặc phương án kế hoạch tổ chức của sự kiện về giá báo khách, doanh thu kỳ vọng và điểm hòa vốn. CHỈ gọi khi hỏi so sánh phương án/phiên bản kế hoạch.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
-        eventId: { type: SchemaType.STRING, description: 'Mã sự kiện cần so sánh các phương án kế hoạch.' }
+        eventId: { type: SchemaType.STRING, description: 'Mã sự kiện cần so sánh phương án.' }
       }
     }
   },
   {
     name: 'compareWithPastEvents',
-    description: 'So sánh sự kiện hiện tại với các sự kiện trước đây của chính đối tác về tỷ lệ lấp đầy và doanh thu vé.',
+    description: 'So sánh sự kiện với các sự kiện trước đây của chính đối tác về tỷ lệ lấp đầy và doanh thu vé. CHỈ gọi khi hỏi so sánh lịch sử các sự kiện trước.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
-        partnerId: { type: SchemaType.STRING, description: 'Mã đối tác (hệ thống luôn đối chiếu với tài khoản phiên đăng nhập).' }
+        partnerId: { type: SchemaType.STRING, description: 'Mã đối tác (máy chủ luôn đối chiếu với phiên đăng nhập).' }
       }
     }
   },
   {
     name: 'getWorkflowStatus',
-    description: 'Tra cứu trạng thái hiện tại của sự kiện trong quy trình 16 bước, công việc cần làm tiếp theo và bên chịu trách nhiệm thực hiện.',
+    description: 'Tra cứu trạng thái hiện tại của sự kiện trong quy trình 16 bước, việc cần làm tiếp theo và bên chịu trách nhiệm. CHỈ gọi khi hỏi về trạng thái quy trình, tiến độ thủ tục hoặc bước tiếp theo.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
@@ -1572,7 +1868,7 @@ const GEMINI_FUNCTION_DECLARATIONS = [
   },
   {
     name: 'getPaymentSchedule',
-    description: 'Tra cứu lịch thanh toán hợp đồng của sự kiện: tổng giá trị hợp đồng, số tiền đã thanh toán, còn lại và chi tiết từng đợt thanh toán.',
+    description: 'Tra cứu lịch thanh toán hợp đồng của sự kiện: tổng hợp đồng, đã thanh toán, còn lại và từng đợt thanh toán. CHỈ gọi khi hỏi lịch thanh toán, đặt cọc hoặc công nợ hợp đồng.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
@@ -1582,7 +1878,7 @@ const GEMINI_FUNCTION_DECLARATIONS = [
   },
   {
     name: 'getRiskScore',
-    description: 'Tính điểm rủi ro tổng hợp (thang 0–100) của sự kiện kèm bảng phân rã chi tiết từng yếu tố cấu thành rủi ro.',
+    description: 'Tính điểm rủi ro tổng hợp (0–100) của sự kiện kèm phân rã từng yếu tố rủi ro. CHỈ gọi khi hỏi về điểm rủi ro hoặc cảnh báo rủi ro sự kiện.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
@@ -1592,7 +1888,7 @@ const GEMINI_FUNCTION_DECLARATIONS = [
   },
   {
     name: 'getCostVariance',
-    description: 'Kiểm tra độ lệch giữa ngân sách dự toán và chi phí thực tế theo từng hạng mục của sự kiện.',
+    description: 'Kiểm tra độ lệch giữa ngân sách dự toán và chi phí thực tế theo từng hạng mục. CHỈ gọi khi hỏi về độ lệch chi phí hoặc vượt dự toán.',
     parameters: {
       type: SchemaType.OBJECT,
       properties: {
@@ -1603,9 +1899,10 @@ const GEMINI_FUNCTION_DECLARATIONS = [
 ];
 
 /**
- * Thực thi 1 công cụ theo tên với ngữ cảnh người dùng lấy từ phiên đăng nhập máy chủ.
+ * Thực thi 1 công cụ theo tên với ngữ cảnh người dùng từ phiên đăng nhập máy chủ
+ * và truyền chuẩn eventId đang được chọn xuống công cụ.
  */
-async function executeCopilotTool(toolName, rawArgs = {}, sessionUser, defaultEventId = null) {
+async function executeCopilotTool(toolName, rawArgs = {}, sessionUser, selectedEventId = null) {
   const fn = TOOL_HANDLERS[toolName];
   if (!fn) {
     return {
@@ -1617,8 +1914,12 @@ async function executeCopilotTool(toolName, rawArgs = {}, sessionUser, defaultEv
   }
 
   const safeArgs = { ...(rawArgs && typeof rawArgs === 'object' ? rawArgs : {}) };
-  if (!safeArgs.eventId && defaultEventId && toolName !== 'compareWithPastEvents') {
-    safeArgs.eventId = defaultEventId;
+  if (toolName !== 'compareWithPastEvents') {
+    const argId = safeArgs.eventId != null ? String(safeArgs.eventId).trim() : '';
+    // Ưu tiên eventId đang chọn từ giao diện nếu Gemini bỏ trống hoặc truyền chuỗi không phải ObjectId
+    if ((!argId || !mongoose.isValidObjectId(argId)) && selectedEventId) {
+      safeArgs.eventId = String(selectedEventId).trim();
+    }
   }
 
   return await fn(safeArgs, sessionUser);
@@ -1630,6 +1931,8 @@ module.exports = {
   GEMINI_FUNCTION_DECLARATIONS,
   executeCopilotTool,
   verifyEventAccess,
+  listPartnerOwnedEvents,
+  getEventInfo,
   getSalesProgress,
   getSalesBySection,
   forecastSales,

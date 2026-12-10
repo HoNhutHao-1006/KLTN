@@ -8,7 +8,7 @@ const TABS = [
   { key: 'appendix', label: 'Phụ lục hợp đồng', icon: ClipboardList, color: '#FF00E5' },
   { key: 'acceptance', label: 'BB Nghiệm thu', icon: CheckSquare, color: '#10B981' },
   { key: 'liquidation', label: 'BB Thanh lý', icon: FileCheck, color: '#F59E0B' },
-  { key: 'payment', label: 'Đề nghị thanh toán', icon: CreditCard, color: '#8B5CF6' },
+  { key: 'payment', label: 'Đề nghị thanh toán', icon: CreditCard, color: '#64748B' },
 ];
 
 export default function ContractDetailModal({ contract, onClose }) {
@@ -69,7 +69,7 @@ export default function ContractDetailModal({ contract, onClose }) {
               const active = activeTab === tab.key;
               return (
                 <div key={tab.key} onClick={() => setActiveTab(tab.key)}
-                  style={{ display:'flex',alignItems:'center',gap:10,padding:'12px 20px',cursor:'pointer',transition:'all 0.2s',
+                  style={{ display:'flex',alignItems:'center',gap:10,padding:'12px 20px',cursor:'pointer',transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                     background: active ? `${tab.color}15` : 'transparent',
                     borderLeft: active ? `3px solid ${tab.color}` : '3px solid transparent',
                     color: active ? tab.color : 'var(--text-secondary)' }}>
@@ -80,7 +80,7 @@ export default function ContractDetailModal({ contract, onClose }) {
             })}
           </div>
           <div style={{ padding:'15px 20px',borderTop:'1px solid var(--border-subtle)',display:'flex',gap:8 }}>
-            <button onClick={handlePrint} style={{ flex:1,display:'flex',alignItems:'center',justifyContent:'center',gap:6,padding:'8px',borderRadius:8,border:'1px solid rgba(2, 132, 199, 0.35)',background:'rgba(2, 132, 199, 0.12)',color: 'var(--daylight)',cursor:'pointer',fontSize:'0.8rem',fontWeight:700 }}>
+            <button onClick={handlePrint} style={{ flex:1,display:'flex',alignItems:'center',justifyContent:'center',gap:6,padding:'8px',borderRadius:8,border:'1px solid rgba(2, 132, 199, 0.35)',background:'rgba(2, 132, 199, 0.12)',color: 'var(--daylight)',cursor:'pointer',fontSize:'0.8rem',fontWeight: 600 }}>
               <Printer size={14}/> In
             </button>
           </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * ✦ BẢO VẬT DI SẢN: TRỐNG ĐỒNG NGỌC LŨ / ĐÔNG SƠN NGUYÊN BẢN CỔ TRUYỀN
+ * BẢO VẬT DI SẢN: TRỐNG ĐỒNG NGỌC LŨ / ĐÔNG SƠN NGUYÊN BẢN CỔ TRUYỀN
  * Tái hiện hiện vật nguyên bản bảo vật quốc gia:
  * - 14 tia sao Mặt Trời rực rỡ ở tâm
  * - Hoa văn khắc nổi (bas-relief) chim Lạc bay, người giã gạo, hươu sao, thuyền rồng
@@ -39,7 +39,7 @@ export default function DongSonHeritage({
           width: '92%',
           height: '92%',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(245, 215, 127, 0.24) 0%, rgba(212, 175, 55, 0.14) 45%, rgba(138, 102, 26, 0.05) 70%, transparent 85%)',
+          background: 'var(--raised)',
           filter: 'blur(20px)',
           transform: 'scale(1.08)',
           zIndex: 1
@@ -76,20 +76,20 @@ export default function DongSonHeritage({
             border: '1px solid rgba(245, 158, 11, 0.35)',
             padding: '6px 18px',
             borderRadius: 100,
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(245, 158, 11, 0.2)',
+            boxShadow: 'var(--shadow-elevated)',
             zIndex: 4,
             pointerEvents: 'auto',
-            transition: 'all 0.3s ease'
+            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
           }}
         >
-          <span style={{ fontSize: '11px', color: 'var(--spotlight)' }}>✦</span>
+          <span style={{ display: "none" }} />
           <span style={{ 
             fontSize: '10.5px', 
-            fontWeight: 800, 
+            fontWeight: 600, 
             color: 'var(--text-headline)', 
-            letterSpacing: '0.06em', 
+            letterSpacing: '0.01em', 
             fontFamily: 'var(--font-heading)',
-            textTransform: 'uppercase'
+            textTransform: 'none'
           }}>
             Bảo Vật Trống Đồng Đông Sơn
           </span>
@@ -99,7 +99,7 @@ export default function DongSonHeritage({
             background: 'var(--spotlight-soft)',
             padding: '1px 6px',
             borderRadius: 4,
-            fontWeight: 700 
+            fontWeight: 600 
           }}>
             Ngọc Lũ
           </span>

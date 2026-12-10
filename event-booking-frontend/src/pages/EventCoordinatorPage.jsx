@@ -220,7 +220,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
         setComparisonData(res.getRFQComparisonTable);
       }
     } catch (err) {
-      alert('❌ Lỗi tải bảng so sánh: ' + err.message);
+      alert('Lỗi tải bảng so sánh: ' + err.message);
     }
   };
 
@@ -250,11 +250,11 @@ export default function EventCoordinatorPage({ view, currentUser }) {
         referenceBudget: parseFloat(newRfq.referenceBudget) || 0,
         autoApprovalThreshold: parseFloat(newRfq.autoApprovalThreshold) || 50000000
       });
-      alert('✅ Đã tạo RFQ thành công! Hãy chọn các nhà cung cấp để gửi lời mời báo giá.');
+      alert('Đã tạo RFQ thành công! Hãy chọn các nhà cung cấp để gửi lời mời báo giá.');
       setShowCreateRfqModal(false);
       loadInitialData();
     } catch (err) {
-      alert('❌ Lỗi tạo RFQ: ' + err.message);
+      alert('Lỗi tạo RFQ: ' + err.message);
     }
   };
 
@@ -273,12 +273,12 @@ export default function EventCoordinatorPage({ view, currentUser }) {
           }
         }
       `, { rfqId: selectedRfqId, supplierIds: selectedSupplierIds });
-      alert(`✅ Đã gửi RFQ thành công tới ${selectedSupplierIds.length} nhà cung cấp! Mỗi NCC đã nhận bản ghi riêng với trạng thái SENT.`);
+      alert(`Đã gửi RFQ thành công tới ${selectedSupplierIds.length} nhà cung cấp! Mỗi NCC đã nhận bản ghi riêng với trạng thái SENT.`);
       setShowInviteModal(false);
       setSelectedSupplierIds([]);
       loadInitialData();
     } catch (err) {
-      alert('❌ Lỗi gửi RFQ: ' + err.message);
+      alert('Lỗi gửi RFQ: ' + err.message);
     }
   };
 
@@ -293,10 +293,10 @@ export default function EventCoordinatorPage({ view, currentUser }) {
           }
         }
       `);
-      alert(`⏱️ ${res?.checkAndExpireRFQs?.message || 'Đã kiểm tra thời hạn RFQ thành công!'}`);
+      alert(`${res?.checkAndExpireRFQs?.message || 'Đã kiểm tra thời hạn RFQ thành công!'}`);
       loadInitialData();
     } catch (err) {
-      alert('❌ Lỗi kiểm tra: ' + err.message);
+      alert('Lỗi kiểm tra: ' + err.message);
     }
   };
 
@@ -323,15 +323,15 @@ export default function EventCoordinatorPage({ view, currentUser }) {
 
       const updated = res?.proposeSupplier;
       if (updated?.status === 'AWARDED') {
-        alert('🎉 CHÚC MỪNG! Báo giá nằm trong ngân sách và dưới ngưỡng 50 triệu VNĐ ➔ Hệ thống đã TỰ ĐỘNG CHỐT LỰA CHỌN và sinh hợp đồng nháp thành công!');
+        alert('CHÚC MỪNG! Báo giá nằm trong ngân sách và dưới ngưỡng 50 triệu VNĐ ➔ Hệ thống đã TỰ ĐỘNG CHỐT LỰA CHỌN và sinh hợp đồng nháp thành công!');
       } else if (updated?.status === 'PENDING_ADMIN_APPROVAL') {
-        alert('⚠️ Báo giá VƯỢT NGÂN SÁCH hoặc VƯỢT HẠN MỨC 50.000.000đ ➔ Hệ thống đã chuyển trạng thái sang "Chờ Business Admin Phê Duyệt" và gửi thông báo tới Ban Quản Trị!');
+        alert('Báo giá VƯỢT NGÂN SÁCH hoặc VƯỢT HẠN MỨC 50.000.000đ ➔ Hệ thống đã chuyển trạng thái sang "Chờ Business Admin Phê Duyệt" và gửi thông báo tới Ban Quản Trị!');
       }
       setShowProposeModal(false);
       loadInitialData();
       loadComparisonTable(selectedRfqId);
     } catch (err) {
-      alert('❌ Lỗi đề xuất: ' + err.message);
+      alert('Lỗi đề xuất: ' + err.message);
     }
   };
 
@@ -356,7 +356,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
           }
         }
       `, newSupplier);
-      alert(`✅ Đã tạo tài khoản Nhà cung cấp "${res?.createSupplierAccount?.companyName}" thành công! Mật khẩu tạm đã được cấp và gửi thông báo qua email.`);
+      alert(`Đã tạo tài khoản Nhà cung cấp "${res?.createSupplierAccount?.companyName}" thành công! Mật khẩu tạm đã được cấp và gửi thông báo qua email.`);
       setShowCreateSupplierModal(false);
       setNewSupplier({
         username: '', password: '', fullname: '', email: '', phone: '',
@@ -364,7 +364,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
       });
       loadInitialData();
     } catch (err) {
-      alert('❌ Lỗi tạo tài khoản NCC: ' + err.message);
+      alert('Lỗi tạo tài khoản NCC: ' + err.message);
     }
   };
 
@@ -388,21 +388,21 @@ export default function EventCoordinatorPage({ view, currentUser }) {
         timelinessRating: parseFloat(ratingData.timelinessRating),
         reviewNote: ratingData.reviewNote
       });
-      alert('⭐ Đã lưu đánh giá nhà cung cấp thành công! Điểm số đã được tích lũy vào hồ sơ SupplierProfile để phục vụ gợi ý thầu sau này.');
+      alert('Đã lưu đánh giá nhà cung cấp thành công! Điểm số đã được tích lũy vào hồ sơ SupplierProfile để phục vụ gợi ý thầu sau này.');
       setShowRateModal(false);
       loadInitialData();
     } catch (err) {
-      alert('❌ Lỗi đánh giá: ' + err.message);
+      alert('Lỗi đánh giá: ' + err.message);
     }
   };
 
   const getStatusBadge = (status) => {
     switch (status) {
-      case 'OPEN': return <span className="badge warning">🟢 Đang Mở (Nhận Báo Giá)</span>;
+      case 'OPEN': return <span className="badge warning">Đang Mở (Nhận Báo Giá)</span>;
       case 'EVALUATING': return <span className="badge info">⚖️ Đang Đánh Giá</span>;
-      case 'PENDING_ADMIN_APPROVAL': return <span className="badge warning" style={{ background: 'rgba(234, 179, 8, 0.2)', color: '#FACC15', borderColor: '#FACC15' }}>⏳ Chờ Admin Duyệt Ngoại Lệ</span>;
-      case 'AWARDED': return <span className="badge success">✅ Đã Chốt Nhà Cung Cấp</span>;
-      case 'CANCELLED': return <span className="badge error">❌ Đã Hủy</span>;
+      case 'PENDING_ADMIN_APPROVAL': return <span className="badge warning" style={{ background: 'rgba(234, 179, 8, 0.2)', color: '#FACC15', borderColor: '#FACC15' }}>Chờ Admin Duyệt Ngoại Lệ</span>;
+      case 'AWARDED': return <span className="badge success">Đã Chốt Nhà Cung Cấp</span>;
+      case 'CANCELLED': return <span className="badge error">Đã Hủy</span>;
       default: return <span className="badge">{status}</span>;
     }
   };
@@ -413,7 +413,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg, var(--spotlight), #9333EA)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)' }}>
+            <div style={{ width: 44, height: 44, borderRadius: 12, background: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: 'none' }}>
               <ClipboardList size={24} />
             </div>
             <div>
@@ -443,14 +443,14 @@ export default function EventCoordinatorPage({ view, currentUser }) {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: 'var(--spotlight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Tổng Số RFQ Đã Lập</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>{rfqs.length}</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>{rfqs.length}</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Cho các hạng mục sự kiện</div>
         </div>
 
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: 'var(--limelight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>RFQ Đã Chốt Thầu (AWARDED)</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--limelight)', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--limelight)', margin: '4px 0' }}>
             {rfqs.filter(r => r.status === 'AWARDED').length}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Đã ký & chuyển sang hợp đồng</div>
@@ -459,16 +459,16 @@ export default function EventCoordinatorPage({ view, currentUser }) {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: '#FACC15' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Chờ Admin Duyệt Ngoại Lệ</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#FACC15', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#FACC15', margin: '4px 0' }}>
             {rfqs.filter(r => r.status === 'PENDING_ADMIN_APPROVAL').length}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Vượt ngân sách / hạn mức 50M</div>
         </div>
 
         <div className="placard">
-          <div className="placard-phase-bar" style={{ background: '#9333EA' }} />
+          <div className="placard-phase-bar" style={{ background: '#D97706' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Nhà Cung Cấp Đối Tác</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>{allSuppliers.length}</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>{allSuppliers.length}</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Đã xác thực & chấm điểm uy tín</div>
         </div>
       </div>
@@ -479,8 +479,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
           className={`btn ${activeTab === 'rfq-list' ? '' : 'outline'}`}
           style={{ borderRadius: '10px 10px 0 0', borderBottom: 'none' }}
           onClick={() => setActiveTab('rfq-list')}
-        >
-          📋 Danh Sách RFQ & Tiến Độ (Bước 1-5)
+        >Danh Sách RFQ & Tiến Độ (Bước 1-5)
         </button>
         <button
           className={`btn ${activeTab === 'comparison' ? '' : 'outline'}`}
@@ -489,22 +488,19 @@ export default function EventCoordinatorPage({ view, currentUser }) {
             setActiveTab('comparison');
             if (selectedRfqId) loadComparisonTable(selectedRfqId);
           }}
-        >
-          📊 Bảng So Sánh Báo Giá Ma Trận (Bước 6-8)
+        >Bảng So Sánh Báo Giá Ma Trận (Bước 6-8)
         </button>
         <button
           className={`btn ${activeTab === 'suppliers' ? '' : 'outline'}`}
           style={{ borderRadius: '10px 10px 0 0', borderBottom: 'none' }}
           onClick={() => setActiveTab('suppliers')}
-        >
-          🏢 Danh Bạ & Hồ Sơ Nhà Cung Cấp
+        >Danh Bạ & Hồ Sơ Nhà Cung Cấp
         </button>
         <button
           className={`btn ${activeTab === 'review' ? '' : 'outline'}`}
           style={{ borderRadius: '10px 10px 0 0', borderBottom: 'none' }}
           onClick={() => setActiveTab('review')}
-        >
-          ⭐ Đánh Giá NCC Sau Sự Kiện (Bước 12)
+        >Đánh Giá NCC Sau Sự Kiện (Bước 12)
         </button>
       </div>
 
@@ -530,11 +526,10 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ fontWeight: 800, fontSize: '1.1rem', color: 'var(--text-headline)' }}>{rfq.title}</span>
+                        <span style={{ fontWeight: 600, fontSize: '1.1rem', color: 'var(--text-headline)' }}>{rfq.title}</span>
                         <span className="tag tag-info">{rfq.serviceCategory}</span>
                       </div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--spotlight)', marginTop: 4, fontWeight: 600 }}>
-                        🎪 Sự kiện: {rfq.eventId?.title || 'Sự kiện nội bộ'} ({rfq.eventId?.date ? new Date(rfq.eventId.date).toLocaleDateString('vi-VN') : '—'})
+                      <div style={{ fontSize: '0.85rem', color: 'var(--spotlight)', marginTop: 4, fontWeight: 600 }}>Sự kiện: {rfq.eventId?.title || 'Sự kiện nội bộ'} ({rfq.eventId?.date ? new Date(rfq.eventId.date).toLocaleDateString('vi-VN') : '—'})
                       </div>
                       <p style={{ margin: '8px 0', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                         {rfq.description || 'Chưa có mô tả chi tiết'}
@@ -544,7 +539,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
                       <div>{getStatusBadge(rfq.status)}</div>
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6 }}>
-                        Hạn chót: <span style={{ fontWeight: 700, color: isExpired ? 'var(--redlight)' : 'var(--text-primary)' }}>{new Date(rfq.deadline).toLocaleDateString('vi-VN')}</span>
+                        Hạn chót: <span style={{ fontWeight: 600, color: isExpired ? 'var(--redlight)' : 'var(--text-primary)' }}>{new Date(rfq.deadline).toLocaleDateString('vi-VN')}</span>
                       </div>
                     </div>
                   </div>
@@ -553,21 +548,21 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border-subtle)', background: 'var(--ground)', padding: 12, borderRadius: 8 }}>
                     <div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Ngân sách tham khảo</div>
-                      <div style={{ fontWeight: 700, fontSize: '0.95rem' }} className="mono-amount">{formatMoney(rfq.referenceBudget)}</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.95rem' }} className="mono-amount">{formatMoney(rfq.referenceBudget)}</div>
                     </div>
                     <div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Ngưỡng tự động duyệt</div>
-                      <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--limelight)' }} className="mono-amount">{formatMoney(rfq.autoApprovalThreshold)}</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--limelight)' }} className="mono-amount">{formatMoney(rfq.autoApprovalThreshold)}</div>
                     </div>
                     <div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Báo giá nhận được</div>
-                      <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                      <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>
                         <span style={{ color: 'var(--spotlight)' }}>{submittedQuotes.length}</span> / {(rfq.quotations || []).length} NCC đã mời
                       </div>
                     </div>
                     <div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Nhà cung cấp đã chọn</div>
-                      <div style={{ fontWeight: 700, fontSize: '0.9rem', color: rfq.selectedSupplierId ? 'var(--limelight)' : 'var(--text-muted)' }}>
+                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: rfq.selectedSupplierId ? 'var(--limelight)' : 'var(--text-muted)' }}>
                         {rfq.selectedSupplierId?.fullname || 'Chưa chốt'}
                       </div>
                     </div>
@@ -645,7 +640,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
           {/* RFQ Selector Bar */}
           <div className="placard" style={{ marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1 }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-headline)', whiteSpace: 'nowrap' }}>Chọn RFQ So Sánh:</label>
+              <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-headline)', whiteSpace: 'nowrap' }}>Chọn RFQ So Sánh:</label>
               <select
                 className="form-control"
                 style={{ maxWidth: 450 }}
@@ -663,8 +658,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
               </select>
             </div>
 
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-              💡 Bước 6: Xếp các báo giá đã nộp (SUBMITTED) cạnh nhau để so sánh ngay khi có phản hồi, không cần chờ 100%.
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Bước 6: Xếp các báo giá đã nộp (SUBMITTED) cạnh nhau để so sánh ngay khi có phản hồi, không cần chờ 100%.
             </div>
           </div>
 
@@ -693,11 +687,11 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                         {comparisonData.rows.map((row, idx) => (
                           <th key={idx} style={{ padding: '14px 16px', minWidth: 240, borderLeft: '1px solid var(--border-subtle)' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                              <span style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--spotlight)' }}>{row.companyName || row.supplierName}</span>
+                              <span style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--spotlight)' }}>{row.companyName || row.supplierName}</span>
                               {row.status === 'SELECTED' && <span className="badge success">ĐÃ CHỌN</span>}
                             </div>
                             <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
-                              <span style={{ fontSize: '0.75rem', color: '#FACC15' }}>⭐ {row.avgRating?.toFixed(1) || '0.0'}</span>
+                              <span style={{ fontSize: '0.75rem', color: '#FACC15' }}>{row.avgRating?.toFixed(1) || '0.0'}</span>
                               <span style={{ fontSize: '0.75rem', color: 'var(--limelight)' }}>• Uy tín: {row.reliabilityScore}%</span>
                             </div>
                           </th>
@@ -707,7 +701,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                     <tbody>
                       {/* Row: Tổng Số Tiền & Highlight Min/Max */}
                       <tr style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--panel)' }}>
-                        <td style={{ padding: '14px 16px', fontWeight: 700 }}>
+                        <td style={{ padding: '14px 16px', fontWeight: 600 }}>
                           Tổng Báo Giá (VND)
                           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Tô màu rẻ nhất (Xanh) & Đắt nhất (Đỏ)</div>
                         </td>
@@ -719,12 +713,12 @@ export default function EventCoordinatorPage({ view, currentUser }) {
 
                           return (
                             <td key={idx} style={{ padding: '14px 16px', borderLeft: '1px solid var(--border-subtle)', background: bg }}>
-                              <div style={{ fontSize: '1.25rem', fontWeight: 800, color }} className="mono-amount">
+                              <div style={{ fontSize: '1.25rem', fontWeight: 600, color }} className="mono-amount">
                                 {formatMoney(row.totalAmount)}
                               </div>
                               <div style={{ fontSize: '0.75rem', marginTop: 4, color }}>
-                                {isLowest && '🟢 Rẻ nhất thị trường'}
-                                {isHighest && '🔴 Đắt nhất thị trường'}
+                                {isLowest && 'Rẻ nhất thị trường'}
+                                {isHighest && 'Đắt nhất thị trường'}
                                 {!isLowest && !isHighest && 'Mức giá trung bình'}
                               </div>
                             </td>
@@ -740,7 +734,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                           const isOver = diff > 0;
                           return (
                             <td key={idx} style={{ padding: '14px 16px', borderLeft: '1px solid var(--border-subtle)' }}>
-                              <span style={{ fontWeight: 700, color: isOver ? '#EF4444' : '#10B981' }}>
+                              <span style={{ fontWeight: 600, color: isOver ? '#EF4444' : '#10B981' }}>
                                 {isOver ? `+${formatMoney(diff)} (Vượt ngân sách)` : `${formatMoney(diff)} (Tiết kiệm)`}
                               </span>
                             </td>
@@ -753,7 +747,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                         <td style={{ padding: '14px 16px', fontWeight: 600 }}>Điều Kiện Thanh Toán (% Cọc)</td>
                         {comparisonData.rows.map((row, idx) => (
                           <td key={idx} style={{ padding: '14px 16px', borderLeft: '1px solid var(--border-subtle)' }}>
-                            <div style={{ fontWeight: 700, color: 'var(--spotlight)' }}>Cọc {row.depositPercent || 0}%</div>
+                            <div style={{ fontWeight: 600, color: 'var(--spotlight)' }}>Cọc {row.depositPercent || 0}%</div>
                             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                               {row.paymentTerms || 'Theo thỏa thuận'}
                             </div>
@@ -766,7 +760,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                         <td style={{ padding: '14px 16px', fontWeight: 600 }}>Thời Gian Thực Hiện</td>
                         {comparisonData.rows.map((row, idx) => (
                           <td key={idx} style={{ padding: '14px 16px', borderLeft: '1px solid var(--border-subtle)' }}>
-                            <div style={{ fontWeight: 700 }}>{row.deliveryDays ? `${row.deliveryDays} ngày chuẩn bị` : 'Có sẵn ngay'}</div>
+                            <div style={{ fontWeight: 600 }}>{row.deliveryDays ? `${row.deliveryDays} ngày chuẩn bị` : 'Có sẵn ngay'}</div>
                             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                               {row.deliveryNote || '—'}
                             </div>
@@ -808,7 +802,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
 
                       {/* Row: Thao Tác Chốt Thầu (Bước 7 & 8) */}
                       <tr style={{ background: 'var(--ground)' }}>
-                        <td style={{ padding: '16px', fontWeight: 700 }}>
+                        <td style={{ padding: '16px', fontWeight: 600 }}>
                           Hành Động Coordinator
                         </td>
                         {comparisonData.rows.map((row, idx) => {
@@ -818,8 +812,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                           return (
                             <td key={idx} style={{ padding: '16px', borderLeft: '1px solid var(--border-subtle)' }}>
                               {isThisSelected ? (
-                                <button className="btn outline" disabled style={{ width: '100%', borderColor: 'var(--limelight)', color: 'var(--limelight)' }}>
-                                  ✅ Đã Chọn Nhà Cung Cấp Này
+                                <button className="btn outline" disabled style={{ width: '100%', borderColor: 'var(--limelight)', color: 'var(--limelight)' }}>Đã Chọn Nhà Cung Cấp Này
                                 </button>
                               ) : isRfqAwarded ? (
                                 <button className="btn outline" disabled style={{ width: '100%', opacity: 0.5 }}>
@@ -833,8 +826,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                                     setProposeData({ quotationId: row.quotationId, justification: `Đề xuất chọn ${row.companyName} với mức giá ${formatMoney(row.totalAmount)}.` });
                                     setShowProposeModal(true);
                                   }}
-                                >
-                                  🎯 Đề Xuất Chọn Nhà Cung Cấp Này
+                                >Đề Xuất Chọn Nhà Cung Cấp Này
                                 </button>
                               )}
                             </td>
@@ -880,7 +872,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
               <div key={sup.id} className="cue-card" style={{ padding: 18 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <div>
-                    <div style={{ fontWeight: 800, fontSize: '1.1rem', color: 'var(--text-headline)' }}>
+                    <div style={{ fontWeight: 600, fontSize: '1.1rem', color: 'var(--text-headline)' }}>
                       {sup.companyName}
                     </div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -888,7 +880,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#FACC15', fontWeight: 800, fontSize: '1.1rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#FACC15', fontWeight: 600, fontSize: '1.1rem' }}>
                       <Star size={18} fill="#FACC15" /> {sup.avgRating ? sup.avgRating.toFixed(1) : '5.0'}
                     </div>
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{sup.totalRatings || 0} lượt đánh giá</div>
@@ -904,15 +896,15 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, background: 'var(--ground)', padding: 10, borderRadius: 8, marginTop: 8 }}>
                   <div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Độ Uy Tín</div>
-                    <div style={{ fontWeight: 800, color: 'var(--limelight)', fontSize: '0.95rem' }}>{sup.reliabilityScore}%</div>
+                    <div style={{ fontWeight: 600, color: 'var(--limelight)', fontSize: '0.95rem' }}>{sup.reliabilityScore}%</div>
                   </div>
                   <div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>RFQ Đã Nhận</div>
-                    <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{sup.totalRFQsReceived || 0}</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>{sup.totalRFQsReceived || 0}</div>
                   </div>
                   <div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Đã Báo Giá</div>
-                    <div style={{ fontWeight: 700, color: 'var(--spotlight)', fontSize: '0.95rem' }}>{sup.totalRFQsResponded || 0}</div>
+                    <div style={{ fontWeight: 600, color: 'var(--spotlight)', fontSize: '0.95rem' }}>{sup.totalRFQsResponded || 0}</div>
                   </div>
                 </div>
 
@@ -932,7 +924,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
       {activeTab === 'review' && (
         <div className="placard">
           <div style={{ marginBottom: 20 }}>
-            <h3 style={{ margin: 0, fontSize: '1.2rem' }}>⭐ Đánh Giá & Xếp Hạng Nhà Cung Cấp Sau Sự Kiện</h3>
+            <h3 style={{ margin: 0, fontSize: '1.2rem' }}>Đánh Giá & Xếp Hạng Nhà Cung Cấp Sau Sự Kiện</h3>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
               Sau khi sự kiện diễn ra, Event Coordinator hoặc Admin đánh giá chất lượng và đúng hẹn. Điểm này sẽ tự động tích lũy vào SupplierProfile để làm dữ liệu gợi ý nhà cung cấp cho các RFQ sau này.
             </div>
@@ -946,14 +938,13 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                 <div key={rfq.id} className="cue-card" style={{ padding: 18 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
-                      <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--text-headline)' }}>
+                      <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-headline)' }}>
                         {rfq.title}
                       </div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--spotlight)', marginTop: 2 }}>
-                        🎪 {rfq.eventId?.title} • Nhà cung cấp đã trúng thầu: <strong>{rfq.selectedSupplierId?.fullname}</strong>
+                      <div style={{ fontSize: '0.85rem', color: 'var(--spotlight)', marginTop: 2 }}>{rfq.eventId?.title} • Nhà cung cấp đã trúng thầu: <strong>{rfq.selectedSupplierId?.fullname}</strong>
                       </div>
                     </div>
-                    <span className="badge success">ĐÃ THỰC HIỆN XONG</span>
+                    <span className="badge success">Đã thực hiện xong</span>
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
@@ -975,8 +966,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                         });
                         setShowRateModal(true);
                       }}
-                    >
-                      ⭐ Chấm Điểm & Đánh Giá NCC Này
+                    >Chấm Điểm & Đánh Giá NCC Này
                     </button>
                   </div>
                 </div>
@@ -998,8 +988,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
       {showCreateRfqModal && (
         <div className="modal-overlay" onClick={() => setShowCreateRfqModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 640 }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>
-              📋 Bước 1: Tạo Yêu Cầu Báo Giá (RFQ) Mới Cho Sự Kiện
+            <h3 style={{ margin: '0 0 16px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>Bước 1: Tạo Yêu Cầu Báo Giá (RFQ) Mới Cho Sự Kiện
             </h3>
 
             <form onSubmit={handleCreateRfq} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -1131,8 +1120,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
       {showInviteModal && (
         <div className="modal-overlay" onClick={() => setShowInviteModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>
-              ✉️ Bước 2: Chọn Nhà Cung Cấp & Gửi RFQ Đồng Loạt
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>Bước 2: Chọn Nhà Cung Cấp & Gửi RFQ Đồng Loạt
             </h3>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
               Mỗi nhà cung cấp được chọn sẽ nhận một bản ghi RFQ riêng với trạng thái ban đầu là <strong>SENT</strong>.
@@ -1162,9 +1150,9 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                       }}
                     />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{sup.companyName}</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>{sup.companyName}</div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                        Lĩnh vực: {(sup.serviceCategories || []).join(', ')} • ⭐ {sup.avgRating?.toFixed(1) || '5.0'} (Uy tín: {sup.reliabilityScore}%)
+                        Lĩnh vực: {(sup.serviceCategories || []).join(', ')} • {sup.avgRating?.toFixed(1) || '5.0'} (Uy tín: {sup.reliabilityScore}%)
                       </div>
                     </div>
                   </label>
@@ -1191,8 +1179,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
       {showProposeModal && (
         <div className="modal-overlay" onClick={() => setShowProposeModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 500 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>
-              🎯 Bước 7: Đề Xuất Chọn Nhà Cung Cấp
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>Bước 7: Đề Xuất Chọn Nhà Cung Cấp
             </h3>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
               Hệ thống sẽ <strong>tự động kiểm tra code</strong> 2 điều kiện:
@@ -1225,8 +1212,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
       {showCreateSupplierModal && (
         <div className="modal-overlay" onClick={() => setShowCreateSupplierModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>
-              🏢 Cấp Tài Khoản Nhà Cung Cấp Mới
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>Cấp Tài Khoản Nhà Cung Cấp Mới
             </h3>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
               Theo quy định: Nhà cung cấp <strong>không cho tự đăng ký công khai</strong>. Tạo xong hệ thống gửi email kèm mật khẩu tạm hoặc link kích hoạt.
@@ -1291,8 +1277,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
       {showRateModal && (
         <div className="modal-overlay" onClick={() => setShowRateModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 500 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#FACC15' }}>
-              ⭐ Bước 12: Đánh Giá Nhà Cung Cấp Sau Sự Kiện
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.25rem', color: '#FACC15' }}>Bước 12: Đánh Giá Nhà Cung Cấp Sau Sự Kiện
             </h3>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 14 }}>
               Hạng mục: <strong>{ratingData.rfqTitle}</strong><br />
@@ -1317,8 +1302,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                         color: ratingData.qualityRating >= star ? '#FACC15' : 'var(--text-muted)'
                       }}
                       onClick={() => setRatingData({ ...ratingData, qualityRating: star })}
-                    >
-                      ★ {star}
+                    >{star}
                     </button>
                   ))}
                 </div>
@@ -1341,8 +1325,7 @@ export default function EventCoordinatorPage({ view, currentUser }) {
                         color: ratingData.timelinessRating >= star ? '#10B981' : 'var(--text-muted)'
                       }}
                       onClick={() => setRatingData({ ...ratingData, timelinessRating: star })}
-                    >
-                      ★ {star}
+                    >{star}
                     </button>
                   ))}
                 </div>

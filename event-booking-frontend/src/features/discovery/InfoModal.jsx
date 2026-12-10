@@ -3,31 +3,31 @@ import { X, ChevronRight, Phone, Mail, MapPin, Clock } from 'lucide-react';
 
 const INFO_PAGES = {
   'guide': {
-    title: '📖 Hướng Dẫn Mua Vé',
+    title: 'Hướng Dẫn Mua Vé',
     content: () => (
       <>
         <p style={{ color: '#aaa', lineHeight: 1.8, marginBottom: 30 }}>Chào mừng bạn đến với Lumina! Dưới đây là hướng dẫn chi tiết các bước mua vé sự kiện trên nền tảng của chúng tôi.</p>
         
         {[
-          { step: 1, title: 'Đăng ký / Đăng nhập tài khoản', desc: 'Tạo tài khoản mới hoặc đăng nhập với tài khoản có sẵn. Bạn cần tài khoản MEMBER để có thể đặt vé.', icon: '👤' },
-          { step: 2, title: 'Tìm kiếm sự kiện yêu thích', desc: 'Sử dụng thanh tìm kiếm hoặc bộ lọc danh mục để tìm sự kiện phù hợp. Bạn có thể lọc theo tên, địa điểm hoặc ngày.', icon: '🔍' },
-          { step: 3, title: 'Xem chi tiết sự kiện & Chọn ghế', desc: 'Nhấn vào sự kiện để xem thông tin chi tiết. Với sự kiện âm nhạc, bạn sẽ thấy sơ đồ sân khấu và chọn khu vực/ghế ngồi mong muốn.', icon: '🪑' },
-          { step: 4, title: 'Giữ ghế & Thanh toán', desc: 'Sau khi chọn ghế, hệ thống sẽ giữ ghế cho bạn trong 10 phút. Quét mã QR VietQR để thanh toán qua ngân hàng Vietcombank.', icon: '💳' },
-          { step: 5, title: 'Nhận vé điện tử QR', desc: 'Sau khi thanh toán thành công, vé QR điện tử sẽ được lưu vào mục "Tủ Vé" của bạn. Xuất trình QR code tại cổng check-in sự kiện.', icon: '🎟️' },
+          { step: 1, title: 'Đăng ký / Đăng nhập tài khoản', desc: 'Tạo tài khoản mới hoặc đăng nhập với tài khoản có sẵn. Bạn cần tài khoản MEMBER để có thể đặt vé.', icon: '' },
+          { step: 2, title: 'Tìm kiếm sự kiện yêu thích', desc: 'Sử dụng thanh tìm kiếm hoặc bộ lọc danh mục để tìm sự kiện phù hợp. Bạn có thể lọc theo tên, địa điểm hoặc ngày.', icon: '' },
+          { step: 3, title: 'Xem chi tiết sự kiện & Chọn ghế', desc: 'Nhấn vào sự kiện để xem thông tin chi tiết. Với sự kiện âm nhạc, bạn sẽ thấy sơ đồ sân khấu và chọn khu vực/ghế ngồi mong muốn.', icon: '' },
+          { step: 4, title: 'Giữ ghế & Thanh toán', desc: 'Sau khi chọn ghế, hệ thống sẽ giữ ghế cho bạn trong 10 phút. Quét mã QR VietQR để thanh toán qua ngân hàng Vietcombank.', icon: '' },
+          { step: 5, title: 'Nhận vé điện tử QR', desc: 'Sau khi thanh toán thành công, vé QR điện tử sẽ được lưu vào mục "Tủ Vé" của bạn. Xuất trình QR code tại cổng check-in sự kiện.', icon: '' },
         ].map(s => (
-          <div key={s.step} style={{ display: 'flex', gap: 20, marginBottom: 24, padding: 20, background: 'rgba(255,255,255,0.02)', borderRadius: 16, border: '1px solid rgba(255,255,255,0.06)' }}>
-            <div style={{ width: 56, height: 56, borderRadius: 14, background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(2, 132, 199, 0.05))', border: '1px solid rgba(2, 132, 199, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', flexShrink: 0 }}>{s.icon}</div>
+          <div key={s.step} style={{ display: 'flex', gap: 16, marginBottom: 16, padding: 16, background: 'var(--canvas)', borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
+            <div style={{ width: 36, height: 36, borderRadius: 8, background: 'var(--raised)', border: '1px solid var(--border-default)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-mono)', fontSize: '0.9rem', fontWeight: 500, color: 'var(--text-headline)', flexShrink: 0 }}>0{s.step}</div>
             <div>
-              <div style={{ fontFamily: 'Outfit', fontWeight: 700, fontSize: '1.05rem', marginBottom: 6 }}>
-                <span style={{ color: 'var(--primary-color)', marginRight: 8 }}>Bước {s.step}</span>{s.title}
+              <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '0.98rem', color: 'var(--text-headline)', marginBottom: 4 }}>
+                {s.title}
               </div>
-              <p style={{ color: '#888', lineHeight: 1.7, fontSize: '0.92rem', margin: 0 }}>{s.desc}</p>
+              <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, fontSize: '0.88rem', margin: 0 }}>{s.desc}</p>
             </div>
           </div>
         ))}
 
         <div style={{ background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.15)', borderRadius: 12, padding: 20, marginTop: 10 }}>
-          <h4 style={{ color: 'var(--primary-color)', marginBottom: 10 }}>💡 Lưu ý quan trọng</h4>
+          <h4 style={{ color: 'var(--primary-color)', marginBottom: 10 }}>Lưu ý quan trọng</h4>
           <ul style={{ color: '#888', lineHeight: 2, paddingLeft: 20, margin: 0, fontSize: '0.9rem' }}>
             <li>Mỗi tài khoản chỉ được giữ tối đa 1 ghế tại một thời điểm</li>
             <li>Phiên giữ ghế có hiệu lực trong 10 phút — vui lòng thanh toán trước khi hết thời gian</li>
@@ -40,7 +40,7 @@ const INFO_PAGES = {
   },
 
   'refund': {
-    title: '🔄 Chính Sách Hoàn Vé',
+    title: 'Chính Sách Hoàn Vé',
     content: () => (
       <>
         <p style={{ color: '#aaa', lineHeight: 1.8, marginBottom: 30 }}>Lumina cam kết bảo vệ quyền lợi người mua vé. Dưới đây là chính sách hoàn vé chi tiết.</p>
@@ -53,14 +53,14 @@ const INFO_PAGES = {
             { time: 'Trong ngày', pct: '0%', color: '#666', desc: 'Không hoàn tiền' },
           ].map((r, i) => (
             <div key={i} style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 12, padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: '2rem', fontFamily: 'Outfit', fontWeight: 900, color: r.color, marginBottom: 4 }}>{r.pct}</div>
-              <div style={{ fontWeight: 700, marginBottom: 4 }}>{r.time}</div>
+              <div style={{ fontSize: '2rem', fontFamily: 'Outfit', fontWeight: 600, color: r.color, marginBottom: 4 }}>{r.pct}</div>
+              <div style={{ fontWeight: 600, marginBottom: 4 }}>{r.time}</div>
               <div style={{ color: '#666', fontSize: '0.85rem' }}>{r.desc}</div>
             </div>
           ))}
         </div>
 
-        <h3 style={{ marginBottom: 16 }}>📋 Quy trình hoàn vé</h3>
+        <h3 style={{ marginBottom: 16 }}>Quy trình hoàn vé</h3>
         <ol style={{ color: '#aaa', lineHeight: 2.2, paddingLeft: 20, fontSize: '0.92rem' }}>
           <li>Đăng nhập vào tài khoản Lumina → Vào mục <strong style={{ color: '#fff' }}>"Tủ Vé"</strong></li>
           <li>Chọn vé cần hoàn → Nhấn <strong style={{ color: '#fff' }}>"Yêu cầu hoàn vé"</strong></li>
@@ -70,7 +70,7 @@ const INFO_PAGES = {
         </ol>
 
         <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 12, padding: 20, marginTop: 20 }}>
-          <h4 style={{ color: '#EF4444', marginBottom: 10 }}>⚠️ Trường hợp KHÔNG được hoàn vé</h4>
+          <h4 style={{ color: '#EF4444', marginBottom: 10 }}>Trường hợp KHÔNG được hoàn vé</h4>
           <ul style={{ color: '#888', lineHeight: 2, paddingLeft: 20, margin: 0, fontSize: '0.9rem' }}>
             <li>Vé đã được check-in (quét QR) tại sự kiện</li>
             <li>Yêu cầu hoàn vé sau khi sự kiện đã diễn ra</li>
@@ -83,7 +83,7 @@ const INFO_PAGES = {
   },
 
   'contact': {
-    title: '📞 Liên Hệ Ban Tổ Chức',
+    title: 'Liên Hệ Ban Tổ Chức',
     content: () => (
       <>
         <p style={{ color: '#aaa', lineHeight: 1.8, marginBottom: 30 }}>Chúng tôi luôn sẵn sàng hỗ trợ bạn. Liên hệ qua các kênh dưới đây để được giải đáp nhanh nhất.</p>
@@ -91,20 +91,20 @@ const INFO_PAGES = {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 30 }}>
           {[
             { icon: <Phone size={24} />, title: 'Hotline', value: '1900 8888 99', sub: 'Miễn phí cuộc gọi', color: '#10B981' },
-            { icon: <Mail size={24} />, title: 'Email', value: 'support@tickethub.vn', sub: 'Phản hồi trong 24h', color: 'var(--daylight)' },
-            { icon: <MapPin size={24} />, title: 'Văn phòng', value: '123 Nguyễn Huệ, Q.1, TP.HCM', sub: 'T2-T6: 8:00 - 17:30', color: '#8B5CF6' },
+            { icon: <Mail size={24} />, title: 'Email', value: 'Lumina102.event@gmail.com', sub: 'Phản hồi trong 24h', color: 'var(--daylight)' },
+            { icon: <MapPin size={24} />, title: 'Văn phòng', value: '123 Nguyễn Huệ, Q.1, TP.HCM', sub: 'T2-T6: 8:00 - 17:30', color: '#64748B' },
             { icon: <Clock size={24} />, title: 'Giờ hỗ trợ', value: '08:00 - 22:00', sub: 'Tất cả các ngày trong tuần', color: '#F59E0B' },
           ].map((c, i) => (
             <div key={i} style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 16, padding: 24 }}>
               <div style={{ color: c.color, marginBottom: 12 }}>{c.icon}</div>
-              <div style={{ fontFamily: 'Outfit', fontWeight: 700, fontSize: '0.9rem', color: '#888', marginBottom: 4 }}>{c.title}</div>
-              <div style={{ fontFamily: 'Outfit', fontWeight: 800, fontSize: '1.1rem', marginBottom: 4 }}>{c.value}</div>
+              <div style={{ fontFamily: 'Outfit', fontWeight: 600, fontSize: '0.9rem', color: '#888', marginBottom: 4 }}>{c.title}</div>
+              <div style={{ fontFamily: 'Outfit', fontWeight: 600, fontSize: '1.1rem', marginBottom: 4 }}>{c.value}</div>
               <div style={{ color: '#555', fontSize: '0.82rem' }}>{c.sub}</div>
             </div>
           ))}
         </div>
 
-        <h3 style={{ marginBottom: 16 }}>📨 Gửi Yêu Cầu Hỗ Trợ</h3>
+        <h3 style={{ marginBottom: 16 }}>Gửi Yêu Cầu Hỗ Trợ</h3>
         <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 16, padding: 24 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
             <input className="form-control" placeholder="Họ và tên" />
@@ -112,16 +112,16 @@ const INFO_PAGES = {
           </div>
           <input className="form-control" placeholder="Tiêu đề" style={{ marginBottom: 12 }} />
           <textarea className="form-control" placeholder="Mô tả chi tiết vấn đề bạn gặp phải..." rows={4} style={{ resize: 'vertical', marginBottom: 16 }} />
-          <button className="btn" style={{ padding: '12px 30px' }}>📨 Gửi yêu cầu</button>
+          <button className="btn" style={{ padding: '12px 30px' }}>Gửi yêu cầu</button>
         </div>
 
         <div style={{ display: 'flex', gap: 12, marginTop: 24, justifyContent: 'center' }}>
           {[
             { label: 'Facebook', href: 'https://facebook.com', bg: '#4267B2' },
             { label: 'Zalo', href: 'https://zalo.me', bg: '#0068FF' },
-            { label: 'Instagram', href: 'https://instagram.com', bg: 'linear-gradient(45deg,#f09433,#dc2743,#bc1888)' },
+            { label: 'Instagram', href: 'https://instagram.com', bg: 'var(--raised)' },
           ].map(s => (
-            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" style={{ background: s.bg, color: '#fff', padding: '10px 24px', borderRadius: 10, textDecoration: 'none', fontWeight: 700, fontSize: '0.9rem' }}>{s.label}</a>
+            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" style={{ background: s.bg, color: '#fff', padding: '10px 24px', borderRadius: 10, textDecoration: 'none', fontWeight: 600, fontSize: '0.9rem' }}>{s.label}</a>
           ))}
         </div>
       </>
@@ -129,7 +129,7 @@ const INFO_PAGES = {
   },
 
   'faq': {
-    title: '❓ Câu Hỏi Thường Gặp (FAQ)',
+    title: 'Câu Hỏi Thường Gặp (FAQ)',
     content: () => {
       const faqs = [
         { q: 'Làm sao để mua vé trên Lumina?', a: 'Đăng ký tài khoản MEMBER → Tìm sự kiện → Chọn ghế → Thanh toán qua VietQR. Vé QR sẽ được lưu trong Tủ Vé của bạn.' },
@@ -153,7 +153,7 @@ const INFO_PAGES = {
   },
 
   'terms': {
-    title: '📜 Điều Khoản Sử Dụng',
+    title: 'Điều Khoản Sử Dụng',
     content: () => (
       <>
         <p style={{ color: '#aaa', lineHeight: 1.8, marginBottom: 24 }}>Cập nhật lần cuối: <strong style={{ color: '#fff' }}>01/01/2026</strong></p>
@@ -192,7 +192,7 @@ const INFO_PAGES = {
           ]},
         ].map((section, i) => (
           <div key={i} style={{ marginBottom: 28 }}>
-            <h3 style={{ fontFamily: 'Outfit', fontWeight: 700, fontSize: '1.1rem', marginBottom: 12, color: 'var(--primary-color)' }}>{section.title}</h3>
+            <h3 style={{ fontFamily: 'Outfit', fontWeight: 600, fontSize: '1.1rem', marginBottom: 12, color: 'var(--primary-color)' }}>{section.title}</h3>
             <ul style={{ color: '#999', lineHeight: 2, paddingLeft: 20, margin: 0, fontSize: '0.92rem' }}>
               {section.items.map((item, j) => <li key={j}>{item}</li>)}
             </ul>
@@ -203,11 +203,11 @@ const INFO_PAGES = {
   },
 
   'company': {
-    title: '🏢 Giới Thiệu Công Ty Lumina EMS',
+    title: 'Giới Thiệu Công Ty Lumina EMS',
     content: () => (
       <>
-        <div style={{ padding: '20px', borderRadius: 16, background: 'linear-gradient(135deg, rgba(212,175,55,0.15), rgba(220,38,38,0.1))', border: '1px solid rgba(212,175,55,0.3)', marginBottom: 24 }}>
-          <h3 style={{ margin: '0 0 8px', color: '#FFE3B3', fontFamily: 'Outfit', fontSize: '1.25rem' }}>LUMINA EMS CORPORATION</h3>
+        <div style={{ padding: '20px', borderRadius: 16, background: 'var(--raised)', border: '1px solid rgba(212,175,55,0.3)', marginBottom: 24 }}>
+          <h3 style={{ margin: '0 0 8px', color: '#FFE3B3', fontFamily: 'Outfit', fontSize: '1.25rem' }}>Lumina EMS corporation</h3>
           <p style={{ margin: 0, color: '#DDD', lineHeight: 1.7, fontSize: '0.95rem' }}>
             Công Ty Cổ Phần Công Nghệ & Quản Lý Sự Kiện Lumina Việt Nam — Đơn vị tiên phong số hóa toàn diện quy trình tổ chức sự kiện B2B và bán vé B2C thông minh.
           </p>
@@ -215,18 +215,18 @@ const INFO_PAGES = {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 24 }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 18 }}>
-            <div style={{ fontSize: '1.6rem', marginBottom: 6 }}>📍</div>
-            <div style={{ fontWeight: 800, color: '#EF4444', marginBottom: 4 }}>Trụ Sở Chính TP.HCM</div>
+            <span style={{ display: "none" }} />
+            <div style={{ fontWeight: 600, color: '#EF4444', marginBottom: 4 }}>Trụ Sở Chính TP.HCM</div>
             <div style={{ color: '#AAA', fontSize: '0.88rem', lineHeight: 1.6 }}>Tòa nhà Bitexco / 123 Nguyễn Huệ, P. Bến Nghé, Quận 1, TP. Hồ Chí Minh</div>
           </div>
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 18 }}>
-            <div style={{ fontSize: '1.6rem', marginBottom: 6 }}>📞</div>
-            <div style={{ fontWeight: 800, color: '#10B981', marginBottom: 4 }}>Hotline & Email</div>
-            <div style={{ color: '#AAA', fontSize: '0.88rem', lineHeight: 1.6 }}>1900 8888 99 — contact@lumina.vn</div>
+            <span style={{ display: "none" }} />
+            <div style={{ fontWeight: 600, color: '#10B981', marginBottom: 4 }}>Hotline & Email</div>
+            <div style={{ color: '#AAA', fontSize: '0.88rem', lineHeight: 1.6 }}>1900 6868 — Lumina102.event@gmail.com</div>
           </div>
         </div>
 
-        <h4 style={{ color: 'var(--primary-color)', marginBottom: 12 }}>✦ Tầm nhìn & Sứ mệnh</h4>
+        <h4 style={{ color: 'var(--primary-color)', marginBottom: 12 }}>Tầm nhìn & Sứ mệnh</h4>
         <p style={{ color: '#AAA', lineHeight: 1.8, fontSize: '0.92rem' }}>
           Lumina tự hào kết hợp tinh hoa bảo vật văn hóa Trống Đồng Đông Sơn ngàn năm văn hiến cùng công nghệ AI nhận diện khuôn mặt, thanh toán VietQR tự động và chuỗi cung ứng P2P khép kín, mang lại trải nghiệm đỉnh cao cho hàng triệu khán giả và ban tổ chức sự kiện tại Việt Nam.
         </p>
@@ -240,7 +240,7 @@ function FaqItem({ q, a }) {
   return (
     <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 12, overflow: 'hidden' }}>
       <div onClick={() => setOpen(!open)} style={{ padding: '16px 20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-        <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{q}</span>
+        <span style={{ fontWeight: 600, fontSize: '0.95rem' }}>{q}</span>
         <ChevronRight size={18} style={{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0, color: 'var(--primary-color)' }} />
       </div>
       {open && (
@@ -265,8 +265,8 @@ export default function InfoModal({ pageKey, onClose }) {
       <div style={{ position: 'relative', width: '90%', maxWidth: 780, maxHeight: '85vh', background: 'var(--bg-main)', borderRadius: 24, border: '1px solid var(--border-color)', overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 25px 80px rgba(0,0,0,0.6)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 30px', borderBottom: '1px solid var(--border-color)', flexShrink: 0 }}>
-          <h2 style={{ fontFamily: 'Outfit', fontWeight: 900, fontSize: '1.4rem', margin: 0 }}>{page.title}</h2>
-          <button onClick={onClose} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)', borderRadius: 10, width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#888', transition: 'all 0.2s' }}
+          <h2 style={{ fontFamily: 'Outfit', fontWeight: 600, fontSize: '1.4rem', margin: 0 }}>{page.title}</h2>
+          <button onClick={onClose} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)', borderRadius: 10, width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#888', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease' }}
             onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,0,0,0.15)'}
             onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
             <X size={18} />

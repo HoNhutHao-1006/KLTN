@@ -1,9 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  Building2, Volume2, Sparkles, Check, CheckCircle2, DollarSign, 
-  Users, MapPin, Star, ShieldCheck, ArrowRight, Zap, X, Filter,
-  Clock, Award, Layers, HelpCircle
-} from 'lucide-react';
+import { Building2, Volume2, Cpu, Check, CheckCircle2, DollarSign, Users, MapPin, Star, ShieldCheck, ArrowRight, Zap, X, Filter, Clock, Award, Layers, HelpCircle } from 'lucide-react';
 import { LUMINA_BANK_CONFIG } from '../partner/partnerPricingEngine';
 
 // Danh mục NCC Địa Điểm thực tế & Báo giá chào thầu
@@ -464,7 +460,7 @@ export default function SupplierQuoteCompareModal({
           ...premiumCalculated,
           name: 'Phương Án 3: Cao Cấp (VIP Experience)',
           tag: 'TRẢI NGHIỆM ĐỈNH CAO',
-          color: '#7C3AED',
+          color: '#64748B',
           summary: `Không gian VIP mở rộng tại ${chosenVenue.name}, full hiệu ứng laser công suất lớn và visual 3D.`
         }
       }
@@ -496,10 +492,10 @@ export default function SupplierQuoteCompareModal({
         {/* Header Modal */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 14, marginBottom: 16 }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--daylight)', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--daylight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
               <Building2 size={16} /> Công Cụ Khảo Sát &amp; So Sánh Báo Giá NCC (Bước 3 Nghiệp Vụ)
             </div>
-            <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+            <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-headline)' }}>
               So Sánh Báo Giá Nhà Cung Cấp: Địa Điểm &amp; Thiết Bị Sự Kiện
             </h2>
             <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -517,10 +513,10 @@ export default function SupplierQuoteCompareModal({
 
         {/* Thanh tóm tắt yêu cầu khách hàng */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, background: 'var(--raised)', padding: 12, borderRadius: 10, border: '1px solid var(--border-subtle)', marginBottom: 16, fontSize: '0.82rem' }}>
-          <div>📌 Sự kiện: <strong style={{ color: 'var(--text-headline)' }}>{eventTitle}</strong></div>
-          <div>👥 Quy mô: <strong style={{ color: 'var(--daylight)' }}>{guestCount.toLocaleString('vi-VN')} người</strong></div>
-          <div>💰 Ngân sách mong đợi: <strong style={{ color: '#10B981' }}>{formatMoney(partnerBudget)}</strong></div>
-          <div>📅 Ngày diễn: <strong style={{ color: 'var(--spotlight)' }}>{eventDate}</strong></div>
+          <div>Sự kiện: <strong style={{ color: 'var(--text-headline)' }}>{eventTitle}</strong></div>
+          <div>Quy mô: <strong style={{ color: 'var(--daylight)' }}>{guestCount.toLocaleString('vi-VN')} người</strong></div>
+          <div>Ngân sách mong đợi: <strong style={{ color: '#10B981' }}>{formatMoney(partnerBudget)}</strong></div>
+          <div>Ngày diễn: <strong style={{ color: 'var(--spotlight)' }}>{eventDate}</strong></div>
         </div>
 
         {/* Tabs chuyển đổi so sánh */}
@@ -531,14 +527,13 @@ export default function SupplierQuoteCompareModal({
             style={{
               padding: '8px 16px',
               fontSize: '0.85rem',
-              fontWeight: 800,
+              fontWeight: 600,
               background: activeTab === 'VENUES' ? 'var(--daylight)' : 'transparent',
               color: activeTab === 'VENUES' ? '#FFFFFF' : 'var(--text-secondary)',
               border: activeTab === 'VENUES' ? 'none' : '1px solid var(--border-subtle)'
             }}
             onClick={() => setActiveTab('VENUES')}
-          >
-            🏛️ 1. So Sánh Báo Giá Địa Điểm ({SUPPLIER_VENUES.length} NCC)
+          >1. So Sánh Báo Giá Địa Điểm ({SUPPLIER_VENUES.length} NCC)
           </button>
           <button
             type="button"
@@ -546,14 +541,13 @@ export default function SupplierQuoteCompareModal({
             style={{
               padding: '8px 16px',
               fontSize: '0.85rem',
-              fontWeight: 800,
+              fontWeight: 600,
               background: activeTab === 'EQUIPMENTS' ? 'var(--daylight)' : 'transparent',
               color: activeTab === 'EQUIPMENTS' ? '#FFFFFF' : 'var(--text-secondary)',
               border: activeTab === 'EQUIPMENTS' ? 'none' : '1px solid var(--border-subtle)'
             }}
             onClick={() => setActiveTab('EQUIPMENTS')}
-          >
-            🔊 2. So Sánh Báo Giá Thiết Bị &amp; AV ({SUPPLIER_EQUIPMENTS.length} Gói)
+          >2. So Sánh Báo Giá Thiết Bị &amp; AV ({SUPPLIER_EQUIPMENTS.length} Gói)
           </button>
           <button
             type="button"
@@ -561,14 +555,13 @@ export default function SupplierQuoteCompareModal({
             style={{
               padding: '8px 16px',
               fontSize: '0.85rem',
-              fontWeight: 800,
+              fontWeight: 600,
               background: activeTab === 'MATRIX' ? 'var(--daylight)' : 'transparent',
               color: activeTab === 'MATRIX' ? '#FFFFFF' : 'var(--text-secondary)',
               border: activeTab === 'MATRIX' ? 'none' : '1px solid var(--border-subtle)'
             }}
             onClick={() => setActiveTab('MATRIX')}
-          >
-            ⚡ 3. Ma Trận Đối Trọng Chi Phí &amp; Áp Dụng
+          >3. Ma Trận Đối Trọng Chi Phí &amp; Áp Dụng
           </button>
         </div>
 
@@ -599,21 +592,20 @@ export default function SupplierQuoteCompareModal({
                           {v.category}
                         </span>
                         {isSelected ? (
-                          <span className="badge success" style={{ fontSize: '0.74rem', fontWeight: 800 }}>
+                          <span className="badge success" style={{ fontSize: '0.74rem', fontWeight: 600 }}>
                             <Check size={12} /> ĐÃ CHỌN
                           </span>
                         ) : (
-                          <span style={{ fontSize: '0.75rem', color: '#F59E0B', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 3 }}>
+                          <span style={{ fontSize: '0.75rem', color: '#F59E0B', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 3 }}>
                             <Star size={13} fill="#F59E0B" /> {v.rating} ({v.reviewsCount})
                           </span>
                         )}
                       </div>
 
-                      <h4 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                      <h4 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                         {v.name}
                       </h4>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 10 }}>
-                        🏢 NCC / Đơn vị quản lý: <strong>{v.supplier}</strong>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 10 }}>NCC / Đơn vị quản lý: <strong>{v.supplier}</strong>
                       </div>
 
                       {/* Thông số sức chứa & giá chào */}
@@ -621,7 +613,7 @@ export default function SupplierQuoteCompareModal({
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: '0.8rem' }}>
                           <span style={{ color: 'var(--text-secondary)' }}>Sức chứa tối đa:</span>
                           <strong style={{ color: isCapacitySufficient ? '#10B981' : '#EF4444' }}>
-                            {v.capacity.toLocaleString('vi-VN')} người {isCapacitySufficient ? '✓ Đạt' : '⚠️ Thiếu tải'}
+                            {v.capacity.toLocaleString('vi-VN')} người {isCapacitySufficient ? '✓ Đạt' : 'Thiếu tải'}
                           </strong>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: '0.8rem' }}>
@@ -629,7 +621,7 @@ export default function SupplierQuoteCompareModal({
                           <strong style={{ color: 'var(--text-headline)' }}>{formatMoney(v.costPrice)}/ngày</strong>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', borderTop: '1px dashed var(--border-subtle)', paddingTop: 4, marginTop: 4 }}>
-                          <span style={{ color: 'var(--spotlight)', fontWeight: 700 }}>Giá chào khách (+18%):</span>
+                          <span style={{ color: 'var(--spotlight)', fontWeight: 600 }}>Giá chào khách (+18%):</span>
                           <strong style={{ color: 'var(--spotlight)', fontSize: '0.95rem' }}>{formatMoney(v.sellingPrice)}</strong>
                         </div>
                       </div>
@@ -654,7 +646,7 @@ export default function SupplierQuoteCompareModal({
                       style={{
                         width: '100%',
                         fontSize: '0.82rem',
-                        fontWeight: 800,
+                        fontWeight: 600,
                         padding: '8px',
                         background: isSelected ? 'var(--daylight)' : 'var(--raised)',
                         color: isSelected ? '#FFFFFF' : 'var(--text-headline)',
@@ -662,7 +654,7 @@ export default function SupplierQuoteCompareModal({
                       }}
                       onClick={() => setSelectedVenueId(v.id)}
                     >
-                      {isSelected ? '✓ Đã Chọn Địa Điểm Này' : '👉 Chọn Địa Điểm Này'}
+                      {isSelected ? '✓ Đã Chọn Địa Điểm Này' : 'Chọn Địa Điểm Này'}
                     </button>
                   </div>
                 );
@@ -681,7 +673,7 @@ export default function SupplierQuoteCompareModal({
                 <div key={grpKey} style={{ background: 'var(--raised)', padding: 16, borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                     <Volume2 size={16} color="var(--spotlight)" />
-                    <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                    <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                       Hạng Mục: {groupTitle} ({grpItems.length} Nhà Cung Cấp Chào Thầu)
                     </h3>
                   </div>
@@ -704,21 +696,20 @@ export default function SupplierQuoteCompareModal({
                         >
                           <div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
-                              <span style={{ fontSize: '0.72rem', color: '#F59E0B', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 3 }}>
+                              <span style={{ fontSize: '0.72rem', color: '#F59E0B', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 3 }}>
                                 <Star size={12} fill="#F59E0B" /> {item.rating}
                               </span>
                               {isSelected && (
-                                <span className="badge success" style={{ fontSize: '0.72rem', fontWeight: 800 }}>
+                                <span className="badge success" style={{ fontSize: '0.72rem', fontWeight: 600 }}>
                                   <Check size={11} /> ĐÃ CHỌN
                                 </span>
                               )}
                             </div>
 
-                            <h5 style={{ margin: '0 0 4px', fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                            <h5 style={{ margin: '0 0 4px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                               {item.name}
                             </h5>
-                            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: 8 }}>
-                              🏢 NCC: <strong>{item.supplier}</strong>
+                            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: 8 }}>NCC: <strong>{item.supplier}</strong>
                             </div>
 
                             <div style={{ background: 'var(--raised)', padding: 8, borderRadius: 6, marginBottom: 8, fontSize: '0.78rem' }}>
@@ -726,7 +717,7 @@ export default function SupplierQuoteCompareModal({
                                 <span style={{ color: 'var(--text-secondary)' }}>Giá vốn NCC:</span>
                                 <strong style={{ color: 'var(--text-headline)' }}>{formatMoney(item.costPrice)}</strong>
                               </div>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--spotlight)', fontWeight: 700 }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--spotlight)', fontWeight: 600 }}>
                                 <span>Giá chào khách (+18%):</span>
                                 <strong>{formatMoney(item.sellingPrice)}</strong>
                               </div>
@@ -746,7 +737,7 @@ export default function SupplierQuoteCompareModal({
                             style={{
                               width: '100%',
                               fontSize: '0.78rem',
-                              fontWeight: 800,
+                              fontWeight: 600,
                               padding: '6px',
                               background: isSelected ? 'var(--daylight)' : 'var(--raised)',
                               color: isSelected ? '#FFFFFF' : 'var(--text-headline)',
@@ -754,7 +745,7 @@ export default function SupplierQuoteCompareModal({
                             }}
                             onClick={() => setSelectedEquipments({ ...selectedEquipments, [grpKey]: item.id })}
                           >
-                            {isSelected ? '✓ Đã Chọn Gói Này' : '👉 Chọn Gói Này'}
+                            {isSelected ? '✓ Đã Chọn Gói Này' : 'Chọn Gói Này'}
                           </button>
                         </div>
                       );
@@ -770,7 +761,7 @@ export default function SupplierQuoteCompareModal({
         {activeTab === 'MATRIX' && (
           <div>
             <div style={{ background: 'var(--raised)', padding: 18, borderRadius: 12, border: '1px solid var(--border-subtle)', marginBottom: 16 }}>
-              <h3 style={{ margin: '0 0 12px', fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ margin: '0 0 12px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Zap size={18} color="var(--spotlight)" /> Bảng Tổng Hợp Báo Giá NCC Đã Được Lựa Chọn
               </h3>
 
@@ -786,56 +777,56 @@ export default function SupplierQuoteCompareModal({
                   </thead>
                   <tbody>
                     <tr>
-                      <td style={{ padding: 10, fontWeight: 700 }}>🏛️ Mặt Bằng / Địa Điểm</td>
+                      <td style={{ padding: 10, fontWeight: 600 }}>Mặt Bằng / Địa Điểm</td>
                       <td style={{ padding: 10 }}>
                         <strong>{chosenVenue.name}</strong>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>NCC: {chosenVenue.supplier}</div>
                       </td>
                       <td style={{ padding: 10, textAlign: 'right' }}>{formatMoney(chosenVenue.costPrice)}</td>
-                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 800, color: 'var(--spotlight)' }}>{formatMoney(chosenVenue.sellingPrice)}</td>
+                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 600, color: 'var(--spotlight)' }}>{formatMoney(chosenVenue.sellingPrice)}</td>
                     </tr>
                     <tr>
-                      <td style={{ padding: 10, fontWeight: 700 }}>🔊 Âm Thanh Line Array</td>
+                      <td style={{ padding: 10, fontWeight: 600 }}>Âm Thanh Line Array</td>
                       <td style={{ padding: 10 }}>
                         <strong>{chosenSound.name}</strong>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>NCC: {chosenSound.supplier}</div>
                       </td>
                       <td style={{ padding: 10, textAlign: 'right' }}>{formatMoney(chosenSound.costPrice)}</td>
-                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 800, color: 'var(--spotlight)' }}>{formatMoney(chosenSound.sellingPrice)}</td>
+                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 600, color: 'var(--spotlight)' }}>{formatMoney(chosenSound.sellingPrice)}</td>
                     </tr>
                     <tr>
-                      <td style={{ padding: 10, fontWeight: 700 }}>📺 Màn Hình LED &amp; Visual</td>
+                      <td style={{ padding: 10, fontWeight: 600 }}>Màn Hình LED &amp; Visual</td>
                       <td style={{ padding: 10 }}>
                         <strong>{chosenLED.name}</strong>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>NCC: {chosenLED.supplier}</div>
                       </td>
                       <td style={{ padding: 10, textAlign: 'right' }}>{formatMoney(chosenLED.costPrice)}</td>
-                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 800, color: 'var(--spotlight)' }}>{formatMoney(chosenLED.sellingPrice)}</td>
+                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 600, color: 'var(--spotlight)' }}>{formatMoney(chosenLED.sellingPrice)}</td>
                     </tr>
                     <tr>
-                      <td style={{ padding: 10, fontWeight: 700 }}>💡 Ánh Sáng Biểu Diễn</td>
+                      <td style={{ padding: 10, fontWeight: 600 }}>Ánh Sáng Biểu Diễn</td>
                       <td style={{ padding: 10 }}>
                         <strong>{chosenLight.name}</strong>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>NCC: {chosenLight.supplier}</div>
                       </td>
                       <td style={{ padding: 10, textAlign: 'right' }}>{formatMoney(chosenLight.costPrice)}</td>
-                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 800, color: 'var(--spotlight)' }}>{formatMoney(chosenLight.sellingPrice)}</td>
+                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 600, color: 'var(--spotlight)' }}>{formatMoney(chosenLight.sellingPrice)}</td>
                     </tr>
                     <tr>
-                      <td style={{ padding: 10, fontWeight: 700 }}>🎪 Sân Khấu &amp; Khung Truss</td>
+                      <td style={{ padding: 10, fontWeight: 600 }}>Sân Khấu &amp; Khung Truss</td>
                       <td style={{ padding: 10 }}>
                         <strong>{chosenStage.name}</strong>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>NCC: {chosenStage.supplier}</div>
                       </td>
                       <td style={{ padding: 10, textAlign: 'right' }}>{formatMoney(chosenStage.costPrice)}</td>
-                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 800, color: 'var(--spotlight)' }}>{formatMoney(chosenStage.sellingPrice)}</td>
+                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 600, color: 'var(--spotlight)' }}>{formatMoney(chosenStage.sellingPrice)}</td>
                     </tr>
                     <tr style={{ background: 'var(--ground)', borderTop: '2px solid var(--border-default)' }}>
-                      <td colSpan={2} style={{ padding: 10, fontWeight: 900, color: 'var(--text-headline)', fontSize: '0.9rem' }}>
+                      <td colSpan={2} style={{ padding: 10, fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.9rem' }}>
                         TỔNG CỘNG ĐỊA ĐIỂM &amp; THIẾT BỊ NCC ĐÃ CHỌN (GÓI TIÊU CHUẨN):
                       </td>
-                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 800 }}>{formatMoney(totalCostPrice)}</td>
-                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: '#10B981', fontSize: '1.05rem' }}>
+                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 600 }}>{formatMoney(totalCostPrice)}</td>
+                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 600, color: '#10B981', fontSize: '1.05rem' }}>
                         {formatMoney(totalSellingPrice)}
                       </td>
                     </tr>
@@ -847,17 +838,17 @@ export default function SupplierQuoteCompareModal({
               <div style={{ padding: 12, background: 'var(--ground)', borderRadius: 8, border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Ngân sách mong đợi đối tác B2B:</div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-headline)' }}>{formatMoney(partnerBudget)}</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>{formatMoney(partnerBudget)}</div>
                 </div>
                 <div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Mức độ khả thi tài chính:</div>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 800, color: totalSellingPrice <= partnerBudget ? '#10B981' : '#F59E0B' }}>
-                    {totalSellingPrice <= partnerBudget ? '✓ Rất Khả Thi (Nằm trong ngân sách)' : `⚠️ Cần Tối Ưu (+${formatMoney(totalSellingPrice - partnerBudget)})`}
+                  <div style={{ fontSize: '0.95rem', fontWeight: 600, color: totalSellingPrice <= partnerBudget ? '#10B981' : '#F59E0B' }}>
+                    {totalSellingPrice <= partnerBudget ? '✓ Rất Khả Thi (Nằm trong ngân sách)' : `Cần Tối Ưu (+${formatMoney(totalSellingPrice - partnerBudget)})`}
                   </div>
                 </div>
                 <div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Biên lợi nhuận gộp Lumina:</div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--daylight)' }}>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--daylight)' }}>
                     {formatMoney(totalSellingPrice - totalCostPrice)} (18%)
                   </div>
                 </div>
@@ -879,19 +870,19 @@ export default function SupplierQuoteCompareModal({
             <button
               className="btn"
               style={{
-                background: 'linear-gradient(135deg, #0284C7, #0369A1)',
+                background: '#2563EB',
                 color: '#FFFFFF',
-                fontWeight: 900,
+                fontWeight: 600,
                 fontSize: '0.88rem',
                 padding: '10px 22px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                boxShadow: '0 4px 16px rgba(2, 132, 199, 0.35)'
+                boxShadow: 'none'
               }}
               onClick={handleApplyToPlanAndQuotes}
             >
-              <Sparkles size={16} /> 🚀 Áp Dụng Báo Giá NCC Này Vào Kế Hoạch Sơ Bộ &amp; 3 Báo Giá
+              <Cpu size={16} />Áp Dụng Báo Giá NCC Này Vào Kế Hoạch Sơ Bộ &amp; 3 Báo Giá
             </button>
           </div>
         </div>

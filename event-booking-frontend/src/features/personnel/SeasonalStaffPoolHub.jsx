@@ -334,7 +334,7 @@ export default function SeasonalStaffPoolHub({ currentUser }) {
       setMessage({
         type: 'success',
         text: action === 'APPROVE' 
-          ? '🎉 Đã duyệt khuôn mặt nhân sự! Hồ sơ đủ điều kiện hợp lệ để xếp ca (NS-TV-04).' 
+          ? 'Đã duyệt khuôn mặt nhân sự! Hồ sơ đủ điều kiện hợp lệ để xếp ca (NS-TV-04).' 
           : 'Đã yêu cầu nhân sự chụp lại khuôn mặt.'
       });
       loadData();
@@ -449,7 +449,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Banner Tiêu Đề */}
       <div style={{
-        background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
+        background: '#111827',
         borderRadius: 16,
         padding: '24px 28px',
         color: '#fff',
@@ -458,13 +458,13 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
         alignItems: 'center',
         flexWrap: 'wrap',
         gap: 16,
-        boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.4)'
+        boxShadow: 'none'
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
             <span style={{
               background: '#3B82F6', color: '#EFF6FF',
-              padding: '4px 10px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 700
+              padding: '4px 10px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 600
             }}>
               KHO NHÂN SỰ THỜI VỤ & QUẢN TRỊ LAO ĐỘNG
             </span>
@@ -472,7 +472,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               Tuân thủ Bộ Luật Lao Động 2019 & Luật Thuế TNCN
             </span>
           </div>
-          <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 800 }}>
+          <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 600 }}>
             Quản Lý Hồ Sơ Hợp Đồng & Quy Tắc Thuế / BHXH
           </h2>
           <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
@@ -484,17 +484,17 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
           <button
             onClick={() => setShowRuleModal(true)}
             style={{
-              background: '#6366F1',
+              background: '#0284C7',
               color: '#fff',
               border: 'none',
               padding: '10px 16px',
               borderRadius: 10,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)'
+              boxShadow: 'none'
             }}
           >
             <Sliders size={18} /> Cấu Hình Quy Tắc Thuế & BHXH
@@ -507,12 +507,12 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               border: 'none',
               padding: '10px 18px',
               borderRadius: 10,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)'
+              boxShadow: 'none'
             }}
           >
             <Plus size={18} /> Thêm Hồ Sơ Nhân Sự
@@ -545,9 +545,9 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
             padding: '8px 18px',
             borderRadius: 8,
             border: 'none',
-            background: activeTab === 'pool' ? '#4F46E5' : 'transparent',
+            background: activeTab === 'pool' ? '#0284C7' : 'transparent',
             color: activeTab === 'pool' ? '#fff' : '#64748B',
-            fontWeight: 700,
+            fontWeight: 600,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -562,9 +562,9 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
             padding: '8px 18px',
             borderRadius: 8,
             border: 'none',
-            background: activeTab === 'insurance-tasks' ? '#4F46E5' : 'transparent',
+            background: activeTab === 'insurance-tasks' ? '#0284C7' : 'transparent',
             color: activeTab === 'insurance-tasks' ? '#fff' : '#64748B',
-            fontWeight: 700,
+            fontWeight: 600,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -614,19 +614,19 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                       style={{
                         padding: 12,
                         borderRadius: 12,
-                        border: `2px solid ${isSelected ? '#4F46E5' : '#F1F5F9'}`,
+                        border: `2px solid ${isSelected ? '#0284C7' : '#F1F5F9'}`,
                         background: isSelected ? 'rgba(79, 70, 229, 0.04)' : isTerminated ? '#FEF2F2' : '#fff',
                         cursor: 'pointer',
-                        transition: 'all 0.2s ease'
+                        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                        <span style={{ fontWeight: 800, color: isSelected ? '#4F46E5' : '#1E293B', fontSize: '0.9rem' }}>
+                        <span style={{ fontWeight: 600, color: isSelected ? '#0284C7' : '#1E293B', fontSize: '0.9rem' }}>
                           {profile.fullName}
                         </span>
                         <span style={{
                           fontSize: '0.68rem',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           padding: '2px 6px',
                           borderRadius: 6,
                           background: isTerminated ? '#FEE2E2' : '#DEF7EC',
@@ -640,13 +640,11 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                         <div>CCCD: {profile.idNumber} • Tuổi: {profile.age || '-'}</div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
                           {profile.underageWarning && (
-                            <span style={{ fontSize: '0.65rem', background: '#FEF3C7', color: '#B45309', padding: '1px 5px', borderRadius: 4, fontWeight: 700 }}>
-                              ⚠️ 15-17 tuổi
+                            <span style={{ fontSize: '0.65rem', background: '#FEF3C7', color: '#B45309', padding: '1px 5px', borderRadius: 4, fontWeight: 600 }}>15-17 tuổi
                             </span>
                           )}
                           {profile.contractLimitWarning && (
-                            <span style={{ fontSize: '0.65rem', background: '#FEE2E2', color: '#B91C1C', padding: '1px 5px', borderRadius: 4, fontWeight: 700 }}>
-                              🚨 ≥2 HĐ liên tiếp
+                            <span style={{ fontSize: '0.65rem', background: '#FEE2E2', color: '#B91C1C', padding: '1px 5px', borderRadius: 4, fontWeight: 600 }}>≥2 HĐ liên tiếp
                             </span>
                           )}
                         </div>
@@ -670,25 +668,25 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <h3 style={{ margin: 0, fontSize: '1.3rem', fontWeight: 800, color: '#1E293B' }}>
+                      <h3 style={{ margin: 0, fontSize: '1.3rem', fontWeight: 600, color: '#1E293B' }}>
                         {selectedProfile.fullName}
                       </h3>
                       {selectedProfile.underageWarning && (
-                        <span style={{ padding: '3px 8px', borderRadius: 8, background: '#FEF3C7', color: '#B45309', fontSize: '0.75rem', fontWeight: 700 }}>
+                        <span style={{ padding: '3px 8px', borderRadius: 8, background: '#FEF3C7', color: '#B45309', fontSize: '0.75rem', fontWeight: 600 }}>
                           Lao động 15 - 17 tuổi (Có cảnh báo)
                         </span>
                       )}
                       {selectedProfile.contractLimitWarning && (
-                        <span style={{ padding: '3px 8px', borderRadius: 8, background: '#FEE2E2', color: '#B91C1C', fontSize: '0.75rem', fontWeight: 700 }}>
+                        <span style={{ padding: '3px 8px', borderRadius: 8, background: '#FEE2E2', color: '#B91C1C', fontSize: '0.75rem', fontWeight: 600 }}>
                           Nguy cơ quá hạn: Đã ký ≥2 HĐ có thời hạn
                         </span>
                       )}
                     </div>
                     <div style={{ marginTop: 8, display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: '0.85rem', color: '#475569' }}>
-                      <span>💳 <strong>CCCD:</strong> {selectedProfile.idNumber} ({selectedProfile.idIssuePlace})</span>
-                      <span>🎂 <strong>Ngày sinh:</strong> {selectedProfile.dateOfBirth} ({selectedProfile.age} tuổi)</span>
-                      <span>📞 <strong>SĐT:</strong> {selectedProfile.phone}</span>
-                      <span>🏦 <strong>Ngân hàng:</strong> {selectedProfile.bankAccount} - {selectedProfile.bankName}</span>
+                      <span><strong>CCCD:</strong> {selectedProfile.idNumber} ({selectedProfile.idIssuePlace})</span>
+                      <span><strong>Ngày sinh:</strong> {selectedProfile.dateOfBirth} ({selectedProfile.age} tuổi)</span>
+                      <span><strong>SĐT:</strong> {selectedProfile.phone}</span>
+                      <span><strong>Ngân hàng:</strong> {selectedProfile.bankAccount} - {selectedProfile.bankName}</span>
                     </div>
 
                     {/* Trạng thái Sinh trắc học & Duyệt Face ID (Quy tắc NS-TV-01b & NĐ 13/2023) */}
@@ -709,11 +707,11 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                         <span style={{ fontSize: '0.84rem' }}>
                           <strong>Trạng thái Face ID (NĐ 13/2023):</strong>{' '}
                           {selectedProfile.faceApprovalStatus === 'APPROVED' ? (
-                            <span style={{ color: '#0E9F6E', fontWeight: 800 }}>✓ ĐÃ DUYỆT (Đủ điều kiện xếp ca NS-TV-04)</span>
+                            <span style={{ color: '#0E9F6E', fontWeight: 600 }}>✓ ĐÃ DUYỆT (Đủ điều kiện xếp ca NS-TV-04)</span>
                           ) : selectedProfile.faceApprovalStatus === 'PENDING_APPROVAL' ? (
-                            <span style={{ color: '#D97706', fontWeight: 800 }}>⏳ Đang chờ Nhân sự duyệt khuôn mặt (NS-TV-01b)</span>
+                            <span style={{ color: '#D97706', fontWeight: 600 }}>Đang chờ Nhân sự duyệt khuôn mặt (NS-TV-01b)</span>
                           ) : selectedProfile.faceApprovalStatus === 'REJECTED' ? (
-                            <span style={{ color: '#E02424', fontWeight: 800 }}>✕ Đã từ chối (Yêu cầu nhân sự chụp lại)</span>
+                            <span style={{ color: '#E02424', fontWeight: 600 }}>✕ Đã từ chối (Yêu cầu nhân sự chụp lại)</span>
                           ) : (
                             <span style={{ color: '#64748B' }}>Chưa đăng ký khuôn mặt</span>
                           )}
@@ -724,13 +722,13 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                         <div style={{ display: 'flex', gap: 6 }}>
                           <button
                             onClick={() => handleApproveFace(selectedProfile.userId, 'APPROVE')}
-                            style={{ background: '#10B981', color: '#fff', border: 'none', padding: '5px 12px', borderRadius: 6, fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}
+                            style={{ background: '#10B981', color: '#fff', border: 'none', padding: '5px 12px', borderRadius: 6, fontSize: '0.76rem', fontWeight: 600, cursor: 'pointer' }}
                           >
                             ✓ Duyệt Khuôn Mặt
                           </button>
                           <button
                             onClick={() => handleApproveFace(selectedProfile.userId, 'REJECT')}
-                            style={{ background: '#EF4444', color: '#fff', border: 'none', padding: '5px 12px', borderRadius: 6, fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}
+                            style={{ background: '#EF4444', color: '#fff', border: 'none', padding: '5px 12px', borderRadius: 6, fontSize: '0.76rem', fontWeight: 600, cursor: 'pointer' }}
                           >
                             ✕ Yêu Cầu Chụp Lại
                           </button>
@@ -745,7 +743,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                         onClick={() => handleToggleStatus(selectedProfile.id, 'ACTIVE')}
                         style={{
                           background: '#10B981', color: '#fff', border: 'none', padding: '6px 12px',
-                          borderRadius: 8, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700,
+                          borderRadius: 8, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600,
                           display: 'flex', alignItems: 'center', gap: 6
                         }}
                       >
@@ -756,7 +754,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                         onClick={() => handleToggleStatus(selectedProfile.id, 'TERMINATED')}
                         style={{
                           background: '#EF4444', color: '#fff', border: 'none', padding: '6px 12px',
-                          borderRadius: 8, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700,
+                          borderRadius: 8, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600,
                           display: 'flex', alignItems: 'center', gap: 6
                         }}
                       >
@@ -767,7 +765,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                       onClick={() => handleExportVouchers(selectedProfile)}
                       style={{
                         background: 'var(--ground)', color: '#fff', border: 'none', padding: '6px 14px',
-                        borderRadius: 8, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700,
+                        borderRadius: 8, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600,
                         display: 'flex', alignItems: 'center', gap: 6
                       }}
                     >
@@ -786,30 +784,29 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                   gap: 12
                 }}>
                   <div style={{ background: '#F8FAFC', padding: '10px 14px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
-                    <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>TỔNG NGÀY LÀM TÍCH LŨY</div>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#4F46E5', marginTop: 2 }}>
+                    <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>Tổng ngày làm tích lũy</div>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#0284C7', marginTop: 2 }}>
                       {selectedProfile.cumulativeWorkDays || 0} ngày
                     </div>
                   </div>
 
                   <div style={{ background: '#F8FAFC', padding: '10px 14px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
-                    <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>HỢP ĐỒNG LIÊN TIẾP</div>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 800, color: selectedProfile.contractLimitWarning ? '#DC2626' : '#059669', marginTop: 2 }}>
+                    <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>Hợp đồng liên tiếp</div>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 600, color: selectedProfile.contractLimitWarning ? '#DC2626' : '#059669', marginTop: 2 }}>
                       {selectedProfile.activeContractsCount || 0} / 2 lần tối đa
                     </div>
                   </div>
 
                   <div style={{ background: '#F8FAFC', padding: '10px 14px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
-                    <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>CAM KẾT THUẾ MẪU 08</div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 800, color: selectedProfile.taxCommitmentForm08?.hasValidCommitment ? '#059669' : '#D97706', marginTop: 4 }}>
+                    <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>Cam kết thuế mẫu 08</div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: selectedProfile.taxCommitmentForm08?.hasValidCommitment ? '#059669' : '#D97706', marginTop: 4 }}>
                       {selectedProfile.taxCommitmentForm08?.hasValidCommitment ? '✓ Đã nộp hợp lệ' : '✗ Chưa nộp'}
                     </div>
                   </div>
 
                   <div style={{ background: '#F8FAFC', padding: '10px 14px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
-                    <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>ĐIỂM ĐÁNH GIÁ TRUNG BÌNH</div>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#D97706', marginTop: 2 }}>
-                      ⭐ 4.8 / 5.0
+                    <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>Điểm đánh giá trung bình</div>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#D97706', marginTop: 2 }}>4.8 / 5.0
                     </div>
                   </div>
                 </div>
@@ -824,8 +821,8 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#1E293B', display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <FileText size={18} color="#4F46E5" /> HỢP ĐỒNG LAO ĐỘNG THẬT THEO BLLĐ 2019
+                    <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: '#1E293B', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <FileText size={18} color="#0284C7" /> HỢP ĐỒNG LAO ĐỘNG THẬT THEO BLLĐ 2019
                     </h4>
                     <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#64748B' }}>
                       Phân loại tự động: Dưới 1 tháng (hưởng phụ cấp 21.5% thay BHXH), 1-3 tháng, từ 3 tháng trở lên (bắt buộc BHXH).
@@ -834,8 +831,8 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                   <button
                     onClick={() => setShowContractModal(true)}
                     style={{
-                      background: '#4F46E5', color: '#fff', border: 'none', padding: '6px 14px',
-                      borderRadius: 8, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700,
+                      background: '#0284C7', color: '#fff', border: 'none', padding: '6px 14px',
+                      borderRadius: 8, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600,
                       display: 'flex', alignItems: 'center', gap: 6
                     }}
                   >
@@ -859,7 +856,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                     <tbody>
                       {(selectedProfile.contracts || []).map(c => (
                         <tr key={c.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                          <td style={{ padding: '10px', fontWeight: 700, color: '#1E293B' }}>{c.contractNumber}</td>
+                          <td style={{ padding: '10px', fontWeight: 600, color: '#1E293B' }}>{c.contractNumber}</td>
                           <td style={{ padding: '10px' }}>
                             {c.contractType === 'DEFINITE_TERM' ? 'Xác định thời hạn' : c.contractType === 'INDEFINITE_TERM' ? 'Không xác định thời hạn' : 'Hợp đồng dịch vụ'}
                           </td>
@@ -867,17 +864,16 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                           <td style={{ padding: '10px' }}>{c.startDate} ➔ {c.endDate}</td>
                           <td style={{ padding: '10px' }}>
                             <span style={{
-                              padding: '2px 8px', borderRadius: 8, fontSize: '0.75rem', fontWeight: 700,
+                              padding: '2px 8px', borderRadius: 8, fontSize: '0.75rem', fontWeight: 600,
                               background: c.durationCategory === 'UNDER_1_MONTH' ? '#FEF3C7' : c.durationCategory === 'FROM_1_TO_3_MONTHS' ? '#DBEAFE' : '#DEF7EC',
                               color: c.durationCategory === 'UNDER_1_MONTH' ? '#B45309' : c.durationCategory === 'FROM_1_TO_3_MONTHS' ? '#1D4ED8' : '#03543F'
                             }}>
                               {c.durationCategory === 'UNDER_1_MONTH' ? '< 1 tháng (+21.5% BH)' : c.durationCategory === 'FROM_1_TO_3_MONTHS' ? '1 - 3 tháng' : '≥ 3 tháng'}
                             </span>
                           </td>
-                          <td style={{ padding: '10px', fontWeight: 700 }}>{c.salaryRate?.toLocaleString('vi-VN')} đ/h</td>
+                          <td style={{ padding: '10px', fontWeight: 600 }}>{c.salaryRate?.toLocaleString('vi-VN')} đ/h</td>
                           <td style={{ padding: '10px', textAlign: 'right' }}>
-                            <a href={c.fileUrl} target="_blank" rel="noreferrer" style={{ color: '#4F46E5', fontWeight: 600, textDecoration: 'none' }}>
-                              📄 Xem File
+                            <a href={c.fileUrl} target="_blank" rel="noreferrer" style={{ color: '#0284C7', fontWeight: 600, textDecoration: 'none' }}>Xem File
                             </a>
                           </td>
                         </tr>
@@ -903,7 +899,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#1E293B', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: '#1E293B', display: 'flex', alignItems: 'center', gap: 8 }}>
                       <DollarSign size={18} color="#10B981" /> CAM KẾT MẪU 08/CK-TNCN & GỢI Ý KHẤU TRỪ THUẾ
                     </h4>
                     <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#64748B' }}>
@@ -921,7 +917,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                     }}
                     style={{
                       background: '#10B981', color: '#fff', border: 'none', padding: '6px 14px',
-                      borderRadius: 8, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700,
+                      borderRadius: 8, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600,
                       display: 'flex', alignItems: 'center', gap: 6
                     }}
                   >
@@ -931,19 +927,18 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 12 }}>
                   <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 12, border: '1px solid #E2E8F0' }}>
-                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569', marginBottom: 6 }}>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569', marginBottom: 6 }}>
                       TÌNH TRẠNG CAM KẾT MẪU 08 CỦA NHÂN SỰ
                     </div>
                     {selectedProfile.taxCommitmentForm08?.hasValidCommitment ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.82rem' }}>
-                        <div style={{ color: '#059669', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <div style={{ color: '#059669', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
                           <CheckCircle size={16} /> ĐÃ CÓ CAM KẾT THU NHẬP THẤP HỢP LỆ
                         </div>
                         <div>Mã số thuế: <strong>{selectedProfile.taxCommitmentForm08.taxCode || selectedProfile.taxCode}</strong></div>
                         <div>Thời hạn hiệu lực: đến hết <strong>{selectedProfile.taxCommitmentForm08.validUntil}</strong></div>
                         <div>Kiểm duyệt bởi: {selectedProfile.taxCommitmentForm08.verifiedBy}</div>
-                        <a href={selectedProfile.taxCommitmentForm08.fileUrl} target="_blank" rel="noreferrer" style={{ color: '#4F46E5', fontWeight: 600, marginTop: 4 }}>
-                          📄 Xem bản scan cam kết có chữ ký
+                        <a href={selectedProfile.taxCommitmentForm08.fileUrl} target="_blank" rel="noreferrer" style={{ color: '#0284C7', fontWeight: 600, marginTop: 4 }}>Xem bản scan cam kết có chữ ký
                         </a>
                       </div>
                     ) : (
@@ -960,7 +955,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
 
                   {/* Hộp thử nghiệm gợi ý chi trả của Kế toán */}
                   <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 12, border: '1px solid #E2E8F0' }}>
-                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569', marginBottom: 6 }}>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569', marginBottom: 6 }}>
                       CÔNG CỤ GỢI Ý KHẤU TRỪ THUẾ THEO LẦN CHI (KẾ TOÁN XÁC NHẬN)
                     </div>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -977,7 +972,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                       />
                       <button
                         onClick={() => setPaymentForm({ ...paymentForm, suggestion: checkTaxSuggestion(paymentForm.amount) })}
-                        style={{ padding: '6px 12px', borderRadius: 8, border: 'none', background: '#4F46E5', color: '#fff', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}
+                        style={{ padding: '6px 12px', borderRadius: 8, border: 'none', background: '#0284C7', color: '#fff', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}
                       >
                         Kiểm Tra Quy Tắc
                       </button>
@@ -989,11 +984,11 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                         background: paymentForm.suggestion.shouldDeduct ? '#FEF2F2' : '#DEF7EC',
                         border: `1px solid ${paymentForm.suggestion.shouldDeduct ? '#F87171' : '#34D399'}`
                       }}>
-                        <div style={{ fontWeight: 800, color: paymentForm.suggestion.shouldDeduct ? '#991B1B' : '#065F46' }}>
-                          {paymentForm.suggestion.shouldDeduct ? '⚠️ GỢI Ý: KHẤU TRỪ 10% THUẾ TNCN' : '✓ GỢI Ý: KHÔNG KHẤU TRỪ THUẾ'}
+                        <div style={{ fontWeight: 600, color: paymentForm.suggestion.shouldDeduct ? '#991B1B' : '#065F46' }}>
+                          {paymentForm.suggestion.shouldDeduct ? 'GỢI Ý: KHẤU TRỪ 10% THUẾ TNCN' : '✓ GỢI Ý: KHÔNG KHẤU TRỪ THUẾ'}
                         </div>
                         <div style={{ marginTop: 4, color: '#334155' }}>{paymentForm.suggestion.reason}</div>
-                        <div style={{ marginTop: 4, fontWeight: 700, display: 'flex', gap: 12 }}>
+                        <div style={{ marginTop: 4, fontWeight: 600, display: 'flex', gap: 12 }}>
                           <span>Thuế: {paymentForm.suggestion.taxAmount.toLocaleString('vi-VN')} đ</span>
                           <span style={{ color: '#059669' }}>Thực nhận (NET): {paymentForm.suggestion.netPay.toLocaleString('vi-VN')} đ</span>
                         </div>
@@ -1010,7 +1005,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                 border: '1px solid var(--border-color, #E2E8F0)',
                 padding: 20
               }}>
-                <h4 style={{ margin: '0 0 12px', fontSize: '1.05rem', fontWeight: 800, color: '#1E293B', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h4 style={{ margin: '0 0 12px', fontSize: '1.05rem', fontWeight: 600, color: '#1E293B', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Award size={18} color="#D97706" /> LỊCH SỬ CHẤM ĐIỂM NĂNG LỰC CỦA TRƯỞNG CA
                 </h4>
                 <div style={{ overflowX: 'auto' }}>
@@ -1032,11 +1027,11 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                         .map(a => (
                           <tr key={a.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                             <td style={{ padding: '10px' }}>{new Date(a.checkInTime).toLocaleString('vi-VN')}</td>
-                            <td style={{ padding: '10px', fontWeight: 700 }}>{a.actualWorkHours}h</td>
-                            <td style={{ padding: '10px' }}>⭐ {a.rating.punctuality}/5</td>
-                            <td style={{ padding: '10px' }}>⭐ {a.rating.attitude}/5</td>
-                            <td style={{ padding: '10px' }}>⭐ {a.rating.performance}/5</td>
-                            <td style={{ padding: '10px', fontWeight: 800, color: '#D97706' }}>⭐ {a.rating.totalScore}/5</td>
+                            <td style={{ padding: '10px', fontWeight: 600 }}>{a.actualWorkHours}h</td>
+                            <td style={{ padding: '10px' }}>{a.rating.punctuality}/5</td>
+                            <td style={{ padding: '10px' }}>{a.rating.attitude}/5</td>
+                            <td style={{ padding: '10px' }}>{a.rating.performance}/5</td>
+                            <td style={{ padding: '10px', fontWeight: 600, color: '#D97706' }}>{a.rating.totalScore}/5</td>
                             <td style={{ padding: '10px' }}>
                               <strong>{a.rating.evaluatedBy}:</strong> {a.rating.note || 'Không có ghi chú'}
                             </td>
@@ -1072,8 +1067,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#1E293B' }}>
-                📋 Danh Sách Việc Bảo Hiểm Cần Đăng Ký Tăng / Giảm Với Cơ Quan BHXH
+              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#1E293B' }}>Danh Sách Việc Bảo Hiểm Cần Đăng Ký Tăng / Giảm Với Cơ Quan BHXH
               </h3>
               <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: '#64748B' }}>
                 Tự động lọc những nhân sự có Hợp đồng lao động $\ge$ 1 tháng (bắt buộc báo tăng) hoặc chuyển trạng thái "Đã nghỉ" (bắt buộc báo giảm).
@@ -1102,15 +1096,15 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
 
                   return (
                     <tr key={p.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '12px', fontWeight: 700, color: '#1E293B' }}>{p.fullName}</td>
+                      <td style={{ padding: '12px', fontWeight: 600, color: '#1E293B' }}>{p.fullName}</td>
                       <td style={{ padding: '12px' }}>{p.idNumber}</td>
                       <td style={{ padding: '12px' }}>
                         {isTerminated ? (
-                          <span style={{ padding: '3px 8px', borderRadius: 8, background: '#FEE2E2', color: '#DC2626', fontWeight: 700, fontSize: '0.75rem' }}>
+                          <span style={{ padding: '3px 8px', borderRadius: 8, background: '#FEE2E2', color: '#DC2626', fontWeight: 600, fontSize: '0.75rem' }}>
                             BÁO GIẢM BHXH (Nghỉ việc)
                           </span>
                         ) : (
-                          <span style={{ padding: '3px 8px', borderRadius: 8, background: '#DEF7EC', color: '#03543F', fontWeight: 700, fontSize: '0.75rem' }}>
+                          <span style={{ padding: '3px 8px', borderRadius: 8, background: '#DEF7EC', color: '#03543F', fontWeight: 600, fontSize: '0.75rem' }}>
                             BÁO TĂNG BHXH (HĐ ≥ 1 tháng)
                           </span>
                         )}
@@ -1128,8 +1122,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                             background: '#F1F5F9', border: '1px solid #CBD5E1', padding: '4px 10px',
                             borderRadius: 6, fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600
                           }}
-                        >
-                          📄 Xuất Hồ Sơ BHXH
+                        >Xuất Hồ Sơ BHXH
                         </button>
                       </td>
                     </tr>
@@ -1152,8 +1145,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
             background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 540,
             maxHeight: '90vh', overflowY: 'auto'
           }}>
-            <h3 style={{ margin: '0 0 6px', fontSize: '1.25rem', fontWeight: 800, color: '#1E293B' }}>
-              ⚙️ Cấu Hình Bộ Quy Tắc Thuế & Bảo Hiểm (Bộ Phận Tài Chính)
+            <h3 style={{ margin: '0 0 6px', fontSize: '1.25rem', fontWeight: 600, color: '#1E293B' }}>Cấu Hình Bộ Quy Tắc Thuế & Bảo Hiểm (Bộ Phận Tài Chính)
             </h3>
             <p style={{ margin: '0 0 16px', fontSize: '0.8rem', color: '#64748B' }}>
               Tuyệt đối KHÔNG viết cứng số liệu. Mọi thay đổi sẽ được lưu vào nhật ký kiểm toán phục vụ thanh tra thuế.
@@ -1161,7 +1153,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
 
             <form onSubmit={handleSaveTaxRule} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>
                   Ngưỡng khấu trừ thuế TNCN theo lần chi (VNĐ) *
                 </label>
                 <input
@@ -1176,7 +1168,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>
                   Tỷ lệ khấu trừ thuế TNCN (%) *
                 </label>
                 <input
@@ -1193,7 +1185,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>
                   Khoản trả thêm thay cho bảo hiểm với HĐ dưới 1 tháng (% lương) *
                 </label>
                 <input
@@ -1210,7 +1202,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Lý do điều chỉnh quy tắc *</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Lý do điều chỉnh quy tắc *</label>
                 <textarea
                   rows={2}
                   required
@@ -1243,7 +1235,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#6366F1', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#0284C7', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
                 >
                   Lưu & Áp Dụng Quy Tắc Mới
                 </button>
@@ -1264,7 +1256,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
             background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 540,
             maxHeight: '90vh', overflowY: 'auto'
           }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '1.25rem', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '1.25rem', fontWeight: 600 }}>
               Thêm Mới Hồ Sơ Nhân Sự Thời Vụ
             </h3>
             <p style={{ margin: '0 0 14px', fontSize: '0.8rem', color: '#64748B' }}>
@@ -1274,7 +1266,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
             <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Họ và tên *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Họ và tên *</label>
                   <input
                     type="text"
                     required
@@ -1284,7 +1276,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Số điện thoại *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Số điện thoại *</label>
                   <input
                     type="text"
                     required
@@ -1297,7 +1289,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Số CCCD (12 số) *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Số CCCD (12 số) *</label>
                   <input
                     type="text"
                     required
@@ -1308,7 +1300,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Ngày sinh *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Ngày sinh *</label>
                   <input
                     type="date"
                     required
@@ -1321,7 +1313,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Mã số thuế cá nhân</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Mã số thuế cá nhân</label>
                   <input
                     type="text"
                     value={profileForm.taxCode}
@@ -1331,7 +1323,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Số tài khoản ngân hàng *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Số tài khoản ngân hàng *</label>
                   <input
                     type="text"
                     required
@@ -1343,7 +1335,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Địa chỉ thường trú *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Địa chỉ thường trú *</label>
                 <input
                   type="text"
                   required
@@ -1375,7 +1367,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#10B981', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#10B981', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
                 >
                   Lưu Hồ Sơ
                 </button>
@@ -1396,12 +1388,12 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
             background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 500,
             maxHeight: '90vh', overflowY: 'auto'
           }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '1.2rem', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '1.2rem', fontWeight: 600 }}>
               Ký Hợp Đồng Lao Động Mới
             </h3>
             <form onSubmit={handleAddContract} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Loại Hợp Đồng Lao Động *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Loại Hợp Đồng Lao Động *</label>
                 <select
                   value={contractForm.contractType}
                   onChange={e => setContractForm({ ...contractForm, contractType: e.target.value })}
@@ -1414,7 +1406,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Tên Sự Kiện Gắn Liền *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Tên Sự Kiện Gắn Liền *</label>
                 <input
                   type="text"
                   required
@@ -1426,7 +1418,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Ngày bắt đầu *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Ngày bắt đầu *</label>
                   <input
                     type="date"
                     required
@@ -1436,7 +1428,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Ngày kết thúc *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Ngày kết thúc *</label>
                   <input
                     type="date"
                     required
@@ -1449,7 +1441,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Mức lương / Đơn giá (đ/h) *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Mức lương / Đơn giá (đ/h) *</label>
                   <input
                     type="number"
                     required
@@ -1459,7 +1451,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Đường dẫn file hợp đồng *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Đường dẫn file hợp đồng *</label>
                   <input
                     type="text"
                     required
@@ -1480,7 +1472,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#4F46E5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#0284C7', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
                 >
                   Lưu Hợp Đồng
                 </button>
@@ -1498,12 +1490,12 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
           zIndex: 1000, padding: 16
         }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 440 }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '1.2rem', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '1.2rem', fontWeight: 600 }}>
               Cập Nhật Cam Kết Mẫu 08/CK-TNCN
             </h3>
             <form onSubmit={handleSaveCommitment} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Mã số thuế cá nhân *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Mã số thuế cá nhân *</label>
                 <input
                   type="text"
                   required
@@ -1515,7 +1507,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Ngày hết hạn cam kết *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Ngày hết hạn cam kết *</label>
                 <input
                   type="date"
                   required
@@ -1526,7 +1518,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Đường dẫn file scan cam kết *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Đường dẫn file scan cam kết *</label>
                 <input
                   type="text"
                   required
@@ -1546,7 +1538,7 @@ ${profile.attendanceHistory?.filter(a => a.rating?.totalScore).map(a => `• Ng�
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#10B981', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#10B981', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
                 >
                   Xác Nhận Hợp Lệ
                 </button>

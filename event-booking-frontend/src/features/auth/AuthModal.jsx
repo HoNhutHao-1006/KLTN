@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import { 
-  Mail, User, Lock, CheckCircle, ArrowRight, Loader, Sparkles, 
-  X, Eye, EyeOff, Building, Award, ShieldCheck, Ticket, ChevronDown, ChevronUp
+  Mail, User, Lock, CheckCircle, ArrowRight, Loader, AlertCircle,
+  X, Eye, EyeOff, Building, Award, ShieldCheck, Ticket, ChevronDown, ChevronUp, KeyRound
 } from 'lucide-react';
 
 export default function AuthModal({ mode = 'login', onClose, onLogin }) {
@@ -92,14 +92,14 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
       if (res?.registerCustomer) {
         // Bước 5: Hiển thị thông báo đăng ký tài khoản thành công và chuyển hướng đến trang đăng nhập
         const registeredUser = u.trim();
-        setRegisterSuccess('Đăng ký tài khoản thành công! Đang chuyển hướng đến trang đăng nhập...');
+        setRegisterSuccess('Đăng ký tài khoản thành công. Đang chuyển sang đăng nhập...');
         
         setTimeout(() => {
-          setIsLogin(true); // Chuyển hướng đến trang/tab đăng nhập
-          setU(registeredUser); // Điền sẵn tài khoản vừa đăng ký
+          setIsLogin(true);
+          setU(registeredUser);
           setP('');
           setConfirmPassword('');
-          setRegisterSuccess('Đăng ký tài khoản thành công! Vui lòng nhập mật khẩu để đăng nhập.');
+          setRegisterSuccess('Đăng ký tài khoản thành công. Vui lòng nhập mật khẩu để tiếp tục.');
         }, 1200);
       }
     } catch (err) {
@@ -121,12 +121,12 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
   };
 
   // Các thông báo nghiệp vụ hợp lệ theo đặc tả Use Case Đăng nhập (Alternative flow 4.1)
-  const LOGIN_BUSINESS_ERRORS = ['Email không tồn tại', 'Tên đăng nhập không tồn tại', 'Mật khẩu không đúng', 'Tài khoản đã', 'Vui lòng nhập'];
+  const LOGIN_BUSINESS_ERRORS = ['Email không tồn tại', 'Tên đăng nhập', 'Số điện thoại', 'Không tìm thấy', 'Mật khẩu không đúng', 'Tài khoản đã', 'Vui lòng nhập'];
 
   const submitLogin = async () => {
     setErrorMessage('');
     if (!u.trim() || !p) {
-      setErrorMessage('Vui lòng nhập đầy đủ email/tên đăng nhập và mật khẩu!');
+      setErrorMessage('Vui lòng nhập đầy đủ email/tên đăng nhập và mật khẩu.');
       return;
     }
     setLoggingIn(true);
@@ -194,72 +194,70 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
 
           {/* Top Brand Identity */}
           <div style={{ position: 'relative', zIndex: 2 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
               <div style={{
-                width: 32,
-                height: 32,
-                borderRadius: 8,
-                background: 'linear-gradient(135deg, #F59E0B, #DC2626)',
+                width: 28,
+                height: 28,
+                borderRadius: 6,
+                background: 'rgba(255, 255, 255, 0.06)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 2px 10px rgba(245, 158, 11, 0.4)'
+                justifyContent: 'center'
               }}>
-                <Sparkles size={16} color="#FFFFFF" />
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <polygon points="12,3 14.2,9.8 21,12 14.2,14.2 12,21 9.8,14.2 3,12 9.8,9.8" fill="#E08A1E"/>
+                </svg>
               </div>
-              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 900, fontSize: '1.25rem', letterSpacing: '-0.01em', color: '#FFFFFF' }}>
-                Lu<span style={{ color: '#F59E0B' }}>mina</span>
-              </span>
-              <span className="heritage-seal" style={{ fontSize: '0.6rem', padding: '1px 6px' }}>
-                VIP PASS
+              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '1.08rem', color: '#EDEDEE' }}>
+                Lumina EMS
               </span>
             </div>
 
-            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', fontWeight: 800, lineHeight: 1.25, margin: '14px 0 8px', color: '#FFFFFF' }}>
-              Khơi Dậy Đỉnh Cao Cảm Xúc Sự Kiện
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.35rem', fontWeight: 600, lineHeight: 1.3, margin: '8px 0', color: '#EDEDEE' }}>
+              Điều hành sản xuất đại nhạc hội & bán vé trực tuyến
             </h3>
-            <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.7)', lineHeight: 1.6, margin: 0 }}>
-              Nền tảng quản lý, đặt vé hòa nhạc và tổ chức sự kiện chuyên nghiệp chuẩn quốc tế.
+            <p style={{ fontSize: '0.85rem', color: 'rgba(237,237,238,0.68)', lineHeight: 1.6, margin: 0 }}>
+              Một nền tảng thống nhất cho khán giả mua vé, đối tác B2B, nhà cung cấp thiết bị và đội ngũ hiện trường.
             </p>
           </div>
 
-          {/* 3 Pillars of Lumina VIP */}
-          <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 14, margin: '24px 0' }}>
+          {/* 3 Pillars */}
+          <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 16, margin: '24px 0' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Ticket size={16} color="#F59E0B" />
+              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.10)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Ticket size={16} strokeWidth={1.5} color="#A1A1AA" />
               </div>
               <div>
-                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#FFFFFF' }}>Vé Điện Tử & QR Động Siêu Tốc</div>
-                <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.6)' }}>Check-in mượt mà, lưu vào Google & Apple Wallet</div>
+                <div style={{ fontSize: '0.85rem', fontWeight: 500, color: '#EDEDEE' }}>Giữ chỗ 10 phút & Vé QR động</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(237,237,238,0.58)' }}>Sơ đồ phân khu 3D và mã vé xoay vòng chống sao chép</div>
               </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Award size={16} color="#F59E0B" />
+              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.10)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Award size={16} strokeWidth={1.5} color="#A1A1AA" />
               </div>
               <div>
-                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#FFFFFF' }}>Đặc Quyền Centurion VIP Pass</div>
-                <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.6)' }}>Lối đi Fast-Track, phòng chờ cao cấp & dạ tiệc</div>
+                <div style={{ fontSize: '0.85rem', fontWeight: 500, color: '#EDEDEE' }}>Đấu thầu thiết bị & Kiểm soát 4 mắt</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(237,237,238,0.58)' }}>Báo giá 3 phương án, cô lập RFQ nhà cung cấp và sổ cái P&L</div>
               </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <ShieldCheck size={16} color="#F59E0B" />
+              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.10)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <ShieldCheck size={16} strokeWidth={1.5} color="#A1A1AA" />
               </div>
               <div>
-                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#FFFFFF' }}>Bảo Mật VietQR & Chống Phe Vé</div>
-                <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.6)' }}>Mã định danh duy nhất và minh bạch tuyệt đối</div>
+                <div style={{ fontSize: '0.85rem', fontWeight: 500, color: '#EDEDEE' }}>Đối soát VietQR SePay tự động</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(237,237,238,0.58)' }}>Gạch nợ tự động theo mã giao dịch và chấm công khuôn mặt</div>
               </div>
             </div>
           </div>
 
-          {/* Footer Badge */}
-          <div style={{ position: 'relative', zIndex: 2, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.75rem', color: 'rgba(255,255,255,0.55)' }}>
-            <span style={{ color: '#F59E0B' }}>✦</span>
-            <span>Bảo mật dữ liệu tối đa • Tinh hoa văn hóa Việt</span>
+          {/* Footer */}
+          <div style={{ position: 'relative', zIndex: 2, paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.08)', fontSize: '0.75rem', color: 'rgba(237,237,238,0.5)' }}>
+            Xác thực JWT · Phân quyền RBAC 10 vai trò
           </div>
         </div>
 
@@ -287,19 +285,19 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
           {/* Thông báo lỗi (Luồng thay thế 4.1 & Luồng ngoại lệ theo đặc tả Use Case 3.5.2) */}
           {errorMessage && (
             <div style={{
-              background: 'rgba(220, 38, 38, 0.12)',
-              border: '1px solid rgba(220, 38, 38, 0.4)',
-              borderRadius: 12,
-              padding: '10px 14px',
+              background: 'var(--redlight-soft)',
+              border: '1px solid rgba(229, 72, 77, 0.35)',
+              borderRadius: 8,
+              padding: '10px 12px',
               fontSize: '0.82rem',
-              color: 'var(--redlight, #EF4444)',
+              color: 'var(--redlight)',
               marginBottom: 16,
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              fontWeight: 600
+              fontWeight: 500
             }}>
-              <span>⚠️</span>
+              <AlertCircle size={16} strokeWidth={1.5} style={{ flexShrink: 0 }} />
               <span>{errorMessage}</span>
             </div>
           )}
@@ -317,7 +315,7 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              fontWeight: 700
+              fontWeight: 600
             }}>
               <CheckCircle size={18} />
               <span>{registerSuccess}</span>
@@ -327,12 +325,12 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
           {/* ════ FORM ĐĂNG NHẬP ════ */}
           {isLogin && (
             <div>
-              <div style={{ marginBottom: 18 }}>
-                <h4 style={{ margin: '0 0 6px', fontSize: '1.25rem', fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--text-headline)' }}>
-                  Chào Mừng Trở Lại
+              <div style={{ marginBottom: 16 }}>
+                <h4 style={{ margin: '0 0 4px', fontSize: '1.2rem', fontFamily: 'var(--font-heading)', fontWeight: 600, color: 'var(--text-headline)' }}>
+                  Đăng nhập tài khoản
                 </h4>
                 <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                  Đăng nhập để khám phá sự kiện và quản lý tủ vé VIP của bạn.
+                  Nhập thông tin tài khoản để truy cập không gian làm việc hoặc tủ vé cá nhân
                 </p>
               </div>
 
@@ -380,7 +378,7 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
                   />
                   <span>Ghi nhớ đăng nhập</span>
                 </label>
-                <span style={{ color: 'var(--spotlight)', cursor: 'pointer', fontWeight: 600 }} onClick={() => alert('Vui lòng liên hệ Quản trị viên hệ thống để khôi phục mật khẩu!')}>
+                <span style={{ color: 'var(--spotlight)', cursor: 'pointer', fontWeight: 500 }} onClick={() => alert('Vui lòng liên hệ Quản trị viên hệ thống để khôi phục mật khẩu.')}>
                   Quên mật khẩu?
                 </span>
               </div>
@@ -388,14 +386,14 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
               {/* Submit CTA Button */}
               <button 
                 className="btn" 
-                style={{ width: '100%', justifyContent: 'center', padding: '13px', borderRadius: 14, fontSize: '0.96rem', fontWeight: 700 }} 
+                style={{ width: '100%', justifyContent: 'center', padding: '12px', borderRadius: 8, fontSize: '0.92rem', fontWeight: 500 }} 
                 onClick={submitLogin}
                 disabled={loggingIn}
               >
                 {loggingIn ? (
-                  <><Loader size={18} className="spin" /> Đang xác thực...</>
+                  <><Loader size={16} className="spin" /> Đang xác thực...</>
                 ) : (
-                  <><ArrowRight size={18} /> Đăng Nhập Hệ Thống</>
+                  <><ArrowRight size={16} strokeWidth={1.5} /> Đăng nhập</>
                 )}
               </button>
 
@@ -406,22 +404,22 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
                   className="auth-demo-toggle-btn"
                   onClick={() => setShowDemoDrawer(!showDemoDrawer)}
                 >
-                  <Sparkles size={15} color="var(--spotlight)" />
-                  <span>Truy Cập Nhanh Vai Trò Demo (1 Chạm)</span>
+                  <KeyRound size={15} strokeWidth={1.5} color="var(--text-secondary)" />
+                  <span>Tài khoản thử nghiệm theo vai trò</span>
                   {showDemoDrawer ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                 </button>
 
                 {showDemoDrawer && (
-                  <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {/* Nhóm 1: Quản Trị & Điều Hành */}
                     <div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginBottom: 6, letterSpacing: '0.04em' }}>
-                        👑 Quản Trị & Điều Hành
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500, marginBottom: 6 }}>
+                        Quản trị & Điều hành
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>
                         {[
                           { label: 'Quản trị hệ thống', u: 'admin', r: 'ADMIN' },
-                          { label: 'Quản trị doanh nghiệp', u: 'bizadmin', r: 'BUSINESS_ADMINISTRATOR' }
+                          { label: 'Quản lý', u: 'bizadmin', r: 'BUSINESS_ADMINISTRATOR' }
                         ].map(d => (
                           <button key={d.u} type="button" className="auth-demo-role-btn" onClick={() => handleQuickDemoLogin(d.u, d.r, d.label)}>
                             <span>{d.label}</span>
@@ -432,13 +430,13 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
 
                     {/* Nhóm 2: Nghiệp Vụ & Vận Hành */}
                     <div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginBottom: 6, letterSpacing: '0.04em' }}>
-                        💼 Nghiệp Vụ & Vận Hành (Nội Bộ)
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500, marginBottom: 6 }}>
+                        Nghiệp vụ nội bộ
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>
                         {[
                           { label: 'Nhân viên tổ chức', u: 'organizer', r: 'ORGANIZER' },
-                          { label: 'Kinh doanh', u: 'sales', r: 'SALES' },
+                          { label: 'Nhân viên bán vé', u: 'sales', r: 'SALES' },
                           { label: 'Kế toán', u: 'accountant', r: 'ACCOUNTANT' },
                           { label: 'Nhân sự', u: 'hr', r: 'HR' }
                         ].map(d => (
@@ -456,8 +454,8 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
 
                     {/* Nhóm 3: Đối Tác & Khách Hàng */}
                     <div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginBottom: 6, letterSpacing: '0.04em' }}>
-                        🤝 Khách Hàng & Đối Tác
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500, marginBottom: 6 }}>
+                        Đối tác & Nhà cung cấp
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>
                         {[
@@ -485,26 +483,26 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
           {!isLogin && (
             <div>
               <div style={{ marginBottom: 16 }}>
-                <h4 style={{ margin: '0 0 6px', fontSize: '1.25rem', fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--text-headline)' }}>
-                  Đăng Ký Tài Khoản Khách Hàng
+                <h4 style={{ margin: '0 0 4px', fontSize: '1.2rem', fontFamily: 'var(--font-heading)', fontWeight: 600, color: 'var(--text-headline)' }}>
+                  Đăng ký tài khoản mới
                 </h4>
                 <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                  Nhập đầy đủ thông tin bên dưới để đăng ký tài khoản mới trên hệ thống.
+                  Chọn loại tài khoản và điền thông tin định danh bên dưới
                 </p>
               </div>
 
               {/* Lựa chọn loại tài khoản */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
                 <div 
                   className={`auth-role-card ${regRole === 'MEMBER' ? 'active' : ''}`}
                   onClick={() => setRegRole('MEMBER')}
                 >
-                  <div style={{ fontSize: '1.2rem' }}>🎟️</div>
-                  <div style={{ fontWeight: 800, fontSize: '0.86rem', color: regRole === 'MEMBER' ? 'var(--spotlight)' : 'var(--text-headline)' }}>
-                    Khách Hàng (Member)
+                  <Ticket size={18} strokeWidth={1.5} color={regRole === 'MEMBER' ? 'var(--spotlight)' : 'var(--text-muted)'} />
+                  <div style={{ fontWeight: 600, fontSize: '0.86rem', color: regRole === 'MEMBER' ? 'var(--spotlight)' : 'var(--text-headline)' }}>
+                    Khách hàng mua vé
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                    Mua vé, đặt chỗ &amp; tham gia sự kiện
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    Đặt chỗ, thanh toán & nhận vé QR
                   </div>
                 </div>
 
@@ -512,12 +510,12 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
                   className={`auth-role-card ${regRole === 'PARTNER' ? 'active' : ''}`}
                   onClick={() => setRegRole('PARTNER')}
                 >
-                  <div style={{ fontSize: '1.2rem' }}>🏢</div>
-                  <div style={{ fontWeight: 800, fontSize: '0.86rem', color: regRole === 'PARTNER' ? 'var(--spotlight)' : 'var(--text-headline)' }}>
-                    Đối Tác Doanh Nghiệp (B2B)
+                  <Building size={18} strokeWidth={1.5} color={regRole === 'PARTNER' ? 'var(--spotlight)' : 'var(--text-muted)'} />
+                  <div style={{ fontWeight: 600, fontSize: '0.86rem', color: regRole === 'PARTNER' ? 'var(--spotlight)' : 'var(--text-headline)' }}>
+                    Đối tác doanh nghiệp
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                    Tổ chức sự kiện &amp; hội nghị
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    Thuê tổ chức sự kiện & hội nghị
                   </div>
                 </div>
               </div>
@@ -627,21 +625,21 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
               <button 
                 type="button"
                 className="btn" 
-                style={{ width: '100%', justifyContent: 'center', padding: '13px', borderRadius: 14, fontSize: '0.96rem', fontWeight: 800, marginTop: 4 }} 
+                style={{ width: '100%', justifyContent: 'center', padding: '12px', borderRadius: 8, fontSize: '0.92rem', fontWeight: 500, marginTop: 4 }} 
                 onClick={submitRegister} 
                 disabled={registering}
               >
                 {registering ? (
-                  <><Loader size={18} className="spin" /> Đang kiểm tra &amp; đăng ký tài khoản...</>
+                  <><Loader size={16} className="spin" /> Đang kiểm tra &amp; đăng ký...</>
                 ) : (
-                  <><ArrowRight size={18} /> Đăng Ký</>
+                  <><ArrowRight size={16} strokeWidth={1.5} /> Đăng ký tài khoản</>
                 )}
               </button>
 
               <div style={{ textAlign: 'center', marginTop: 14, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                 Đã có tài khoản?{' '}
                 <span 
-                  style={{ color: 'var(--spotlight)', cursor: 'pointer', fontWeight: 700 }}
+                  style={{ color: 'var(--spotlight)', cursor: 'pointer', fontWeight: 600 }}
                   onClick={() => { setIsLogin(true); setErrorMessage(''); setRegisterSuccess(''); }}
                 >
                   Đăng nhập ngay

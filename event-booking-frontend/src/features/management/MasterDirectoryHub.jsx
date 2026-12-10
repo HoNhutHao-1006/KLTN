@@ -1,11 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import {
-  Users, UserCheck, Briefcase, Plus, Search, Edit3, Trash2,
-  Check, X, Phone, Mail, MapPin, DollarSign, Calendar, Eye,
-  Building2, ShieldCheck, Download, RefreshCw, FileText, Award,
-  Sparkles, Layers, Upload, Camera, Image as ImageIcon
-} from 'lucide-react';
+import { Users, UserCheck, Briefcase, Plus, Search, Edit3, Trash2, Check, X, Phone, Mail, MapPin, DollarSign, Calendar, Eye, Building2, ShieldCheck, Download, RefreshCw, FileText, Award, Cpu, Layers, Upload, Camera, Image as ImageIcon } from 'lucide-react';
 import { UPLOAD_AVATAR_URL } from '../../api/config';
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -378,8 +373,8 @@ const UserAvatar = ({ avatar, name, size = 44, isCompany = false }) => {
   }
 
   const bgGradient = isCompany
-    ? 'linear-gradient(135deg, #0EA5E9, #0284C7)'
-    : 'linear-gradient(135deg, #3B82F6, #1D4ED8)';
+    ? '#2563EB'
+    : '#2563EB';
 
   return (
     <div
@@ -392,7 +387,7 @@ const UserAvatar = ({ avatar, name, size = 44, isCompany = false }) => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontWeight: 800,
+        fontWeight: 600,
         fontSize: size * 0.36,
         letterSpacing: '0.5px',
         border: "1px solid var(--border-subtle)",
@@ -755,9 +750,9 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
             textAlign: 'center'
           }}>
             <div style={{ fontSize: 48, marginBottom: 12 }}>
-              {successNotice.emailSent ? '🎉' : '📋'}
+              {successNotice.emailSent ? '' : ''}
             </div>
-            <h3 style={{ margin: '0 0 8px 0', fontSize: '1.35rem', fontWeight: 900, color: 'var(--limelight)' }}>
+            <h3 style={{ margin: '0 0 8px 0', fontSize: '1.35rem', fontWeight: 600, color: 'var(--limelight)' }}>
               {successNotice.emailSent ? 'Đã Cấp Tài Khoản & Gửi Email Thành Công!' : 'Đã Cấp Tài Khoản Nhân Viên!'}
             </h3>
             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', margin: '0 0 16px 0' }}>
@@ -793,7 +788,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                   padding: '3px 10px',
                   borderRadius: 6,
                   fontFamily: 'monospace',
-                  fontWeight: 900,
+                  fontWeight: 600,
                   fontSize: '1rem'
                 }}>
                   {successNotice.temporaryPassword}
@@ -809,19 +804,18 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
               <button
                 type="button"
                 className="btn btn-secondary"
-                style={{ flex: 1, padding: '10px', fontSize: '0.88rem', fontWeight: 700 }}
+                style={{ flex: 1, padding: '10px', fontSize: '0.88rem', fontWeight: 600 }}
                 onClick={() => {
                   const text = `[Lumina EMS] Thông tin tài khoản nhân sự:\n- Link đăng nhập: ${window.location.origin}\n- Tên đăng nhập: ${successNotice.username}\n- Email: ${successNotice.email}\n- Mật khẩu: ${successNotice.temporaryPassword} (hoặc mật khẩu mặc định: 123)`;
                   navigator.clipboard?.writeText(text);
                   alert('Đã sao chép thông tin tài khoản vào bộ nhớ tạm!');
                 }}
-              >
-                📋 Sao Chép Thông Tin
+              >Sao Chép Thông Tin
               </button>
               <button
                 type="button"
                 className="btn btn-primary"
-                style={{ flex: 1, padding: '10px', fontWeight: 800, fontSize: '0.88rem' }}
+                style={{ flex: 1, padding: '10px', fontWeight: 600, fontSize: '0.88rem' }}
                 onClick={() => setSuccessNotice(null)}
               >
                 ✓ Đã Hiểu & Đóng
@@ -853,13 +847,13 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
               border: currentTab === 'STAFF' ? '2px solid var(--daylight)' : '1px solid #CBD5E1',
               background: currentTab === 'STAFF' ? 'var(--daylight)' : '#F8FAFC',
               color: currentTab === 'STAFF' ? '#FFFFFF' : '#334155',
-              fontWeight: 800,
+              fontWeight: 600,
               fontSize: '0.88rem',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
               cursor: 'pointer',
-              transition: 'all 0.2s ease',
+              transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
               boxShadow: currentTab === 'STAFF' ? '0 3px 10px rgba(24, 119, 242, 0.3)' : 'none'
             }}
           >
@@ -883,13 +877,13 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
               border: currentTab === 'CUSTOMERS' ? '2px solid var(--daylight)' : '1px solid #CBD5E1',
               background: currentTab === 'CUSTOMERS' ? 'var(--daylight)' : '#F8FAFC',
               color: currentTab === 'CUSTOMERS' ? '#FFFFFF' : '#334155',
-              fontWeight: 800,
+              fontWeight: 600,
               fontSize: '0.88rem',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
               cursor: 'pointer',
-              transition: 'all 0.2s ease',
+              transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
               boxShadow: currentTab === 'CUSTOMERS' ? '0 3px 10px rgba(24, 119, 242, 0.3)' : 'none'
             }}
           >
@@ -913,13 +907,13 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
               border: currentTab === 'PARTNERS' ? '2px solid var(--daylight)' : '1px solid #CBD5E1',
               background: currentTab === 'PARTNERS' ? 'var(--daylight)' : '#F8FAFC',
               color: currentTab === 'PARTNERS' ? '#FFFFFF' : '#334155',
-              fontWeight: 800,
+              fontWeight: 600,
               fontSize: '0.88rem',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
               cursor: 'pointer',
-              transition: 'all 0.2s ease',
+              transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
               boxShadow: currentTab === 'PARTNERS' ? '0 3px 10px rgba(24, 119, 242, 0.3)' : 'none'
             }}
           >
@@ -980,7 +974,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
             borderBottom: "1px solid var(--border-subtle)"
           }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: "var(--text-headline)" }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: "var(--text-headline)" }}>
                 Danh sách nhân sự sự kiện ({filteredStaff.length})
               </h3>
               <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: "var(--text-muted)" }}>
@@ -995,7 +989,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                 background: 'transparent',
                 border: 'none',
                 color: 'var(--daylight)',
-                fontWeight: 800,
+                fontWeight: 600,
                 fontSize: '0.94rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -1017,16 +1011,16 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                 <tr style={{
                   background: 'var(--daylight)',
                   color: '#FFFFFF',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   fontSize: '0.8rem',
                   letterSpacing: '0.5px'
                 }}>
-                  <th style={{ padding: '14px 16px', width: '8%' }}>MÃ NHÂN VIÊN</th>
+                  <th style={{ padding: '14px 16px', width: '8%' }}>Mã nhân viên</th>
                   <th style={{ padding: '14px 14px', width: '7%', textAlign: 'center' }}>HÌNH ẢNH</th>
                   <th style={{ padding: '14px 16px', width: '14%' }}>HỌ TÊN</th>
                   <th style={{ padding: '14px 12px', width: '6%' }}>GIỚI TÍNH</th>
                   <th style={{ padding: '14px 16px', width: '19%' }}>CHỨC VỤ</th>
-                  <th style={{ padding: '14px 14px', width: '10%' }}>SỐ ĐIỆN THOẠI</th>
+                  <th style={{ padding: '14px 14px', width: '10%' }}>Số điện thoại</th>
                   <th style={{ padding: '14px 16px', width: '13%' }}>EMAIL</th>
                   <th style={{ padding: '14px 14px', width: '11%' }}>ĐỊA CHỈ</th>
                   <th style={{ padding: '14px 14px', width: '9%' }}>LƯƠNG</th>
@@ -1044,7 +1038,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                     }}
                   >
                     {/* Cột 1: Mã nhân viên */}
-                    <td style={{ padding: '12px 16px', fontWeight: 800, color: 'var(--daylight)' }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--daylight)' }}>
                       {staff.id}
                     </td>
 
@@ -1054,7 +1048,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                     </td>
 
                     {/* Cột 3: Họ tên */}
-                    <td style={{ padding: '12px 16px', fontWeight: 700, color: "var(--text-headline)" }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 600, color: "var(--text-headline)" }}>
                       {staff.fullname}
                     </td>
 
@@ -1072,7 +1066,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                         padding: '4px 10px',
                         borderRadius: 6,
                         fontSize: '0.8rem',
-                        fontWeight: 700
+                        fontWeight: 600
                       }}>
                         {staff.role}
                       </span>
@@ -1094,7 +1088,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                     </td>
 
                     {/* Cột 9: Lương */}
-                    <td style={{ padding: '12px 14px', color: "var(--text-headline)", fontWeight: 800 }}>
+                    <td style={{ padding: '12px 14px', color: "var(--text-headline)", fontWeight: 600 }}>
                       {formatVND(staff.salary)}
                     </td>
 
@@ -1115,7 +1109,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                             alignItems: 'center',
                             justifyContent: 'center',
                             cursor: 'pointer',
-                            boxShadow: '0 1px 3px rgba(245, 158, 11, 0.3)'
+                            boxShadow: 'none'
                           }}
                         >
                           <Edit3 size={15} />
@@ -1135,7 +1129,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                             alignItems: 'center',
                             justifyContent: 'center',
                             cursor: 'pointer',
-                            boxShadow: '0 1px 3px rgba(239, 68, 68, 0.3)'
+                            boxShadow: 'none'
                           }}
                         >
                           <Trash2 size={15} />
@@ -1170,7 +1164,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
             borderBottom: "1px solid var(--border-subtle)"
           }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: "var(--text-headline)" }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: "var(--text-headline)" }}>
                 Danh sách khán giả &amp; khách hàng thành viên ({filteredCustomers.length})
               </h3>
               <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: "var(--text-muted)" }}>
@@ -1185,7 +1179,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                 background: 'transparent',
                 border: 'none',
                 color: 'var(--daylight)',
-                fontWeight: 800,
+                fontWeight: 600,
                 fontSize: '0.94rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -1207,18 +1201,18 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                 <tr style={{
                   background: 'var(--daylight)',
                   color: '#FFFFFF',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   fontSize: '0.8rem',
                   letterSpacing: '0.5px'
                 }}>
-                  <th style={{ padding: '14px 16px', width: '9%' }}>MÃ KHÁCH HÀNG</th>
+                  <th style={{ padding: '14px 16px', width: '9%' }}>Mã khách hàng</th>
                   <th style={{ padding: '14px 14px', width: '8%', textAlign: 'center' }}>HÌNH ẢNH</th>
-                  <th style={{ padding: '14px 16px', width: '16%' }}>TÊN KHÁCH HÀNG</th>
-                  <th style={{ padding: '14px 16px', width: '13%' }}>SỐ ĐIỆN THOẠI</th>
+                  <th style={{ padding: '14px 16px', width: '16%' }}>Tên khách hàng</th>
+                  <th style={{ padding: '14px 16px', width: '13%' }}>Số điện thoại</th>
                   <th style={{ padding: '14px 16px', width: '17%' }}>EMAIL</th>
                   <th style={{ padding: '14px 16px', width: '11%' }}>NGÀY SINH</th>
                   <th style={{ padding: '14px 14px', width: '8%' }}>GIỚI TÍNH</th>
-                  <th style={{ padding: '14px 14px', width: '12%' }}>HẠNG THÀNH VIÊN</th>
+                  <th style={{ padding: '14px 14px', width: '12%' }}>Hạng thành viên</th>
                   <th style={{ padding: '14px 16px', width: '9%', textAlign: 'center' }}>TÙY CHỌN</th>
                 </tr>
               </thead>
@@ -1233,7 +1227,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                     }}
                   >
                     {/* Cột 1: Mã khách hàng */}
-                    <td style={{ padding: '12px 16px', fontWeight: 800, color: 'var(--daylight)' }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--daylight)' }}>
                       {cust.id}
                     </td>
 
@@ -1243,7 +1237,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                     </td>
 
                     {/* Cột 3: Tên khách hàng */}
-                    <td style={{ padding: '12px 16px', fontWeight: 700, color: "var(--text-headline)" }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 600, color: "var(--text-headline)" }}>
                       {cust.fullname}
                     </td>
 
@@ -1280,7 +1274,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                         padding: '4px 8px',
                         borderRadius: 6,
                         fontSize: '0.75rem',
-                        fontWeight: 700
+                        fontWeight: 600
                       }}>
                         {cust.tier || 'Thành viên'}
                       </span>
@@ -1303,7 +1297,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                             alignItems: 'center',
                             justifyContent: 'center',
                             cursor: 'pointer',
-                            boxShadow: '0 1px 3px rgba(245, 158, 11, 0.3)'
+                            boxShadow: 'none'
                           }}
                         >
                           <Edit3 size={15} />
@@ -1323,7 +1317,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                             alignItems: 'center',
                             justifyContent: 'center',
                             cursor: 'pointer',
-                            boxShadow: '0 1px 3px rgba(239, 68, 68, 0.3)'
+                            boxShadow: 'none'
                           }}
                         >
                           <Trash2 size={15} />
@@ -1358,7 +1352,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
             borderBottom: "1px solid var(--border-subtle)"
           }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: "var(--text-headline)" }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: "var(--text-headline)" }}>
                 Danh sách đối tác doanh nghiệp &amp; nhà tài trợ B2B ({filteredPartners.length})
               </h3>
               <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: "var(--text-muted)" }}>
@@ -1372,7 +1366,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                 background: 'transparent',
                 border: 'none',
                 color: 'var(--daylight)',
-                fontWeight: 800,
+                fontWeight: 600,
                 fontSize: '0.94rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -1394,18 +1388,18 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                 <tr style={{
                   background: 'var(--daylight)',
                   color: '#FFFFFF',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   fontSize: '0.8rem',
                   letterSpacing: '0.5px'
                 }}>
-                  <th style={{ padding: '14px 16px', width: '8%' }}>MÃ ĐỐI TÁC</th>
+                  <th style={{ padding: '14px 16px', width: '8%' }}>Mã đối tác</th>
                   <th style={{ padding: '14px 14px', width: '7%', textAlign: 'center' }}>LOGO</th>
-                  <th style={{ padding: '14px 16px', width: '22%' }}>TÊN DOANH NGHIỆP / TỔ CHỨC</th>
-                  <th style={{ padding: '14px 14px', width: '10%' }}>MÃ SỐ THUẾ</th>
+                  <th style={{ padding: '14px 16px', width: '22%' }}>Tên doanh nghiệp / Tổ chức</th>
+                  <th style={{ padding: '14px 14px', width: '10%' }}>Mã số thuế</th>
                   <th style={{ padding: '14px 14px', width: '12%' }}>ĐẠI DIỆN</th>
                   <th style={{ padding: '14px 14px', width: '10%' }}>HOTLINE</th>
-                  <th style={{ padding: '14px 14px', width: '11%' }}>GIÁ TRỊ HĐ</th>
-                  <th style={{ padding: '14px 14px', width: '12%' }}>CẤP BẬC ĐỐI TÁC</th>
+                  <th style={{ padding: '14px 14px', width: '11%' }}>Giá trị HĐ</th>
+                  <th style={{ padding: '14px 14px', width: '12%' }}>Cấp bậc đối tác</th>
                   <th style={{ padding: '14px 16px', width: '8%', textAlign: 'center' }}>TÙY CHỌN</th>
                 </tr>
               </thead>
@@ -1420,7 +1414,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                     }}
                   >
                     {/* Cột 1: Mã đối tác */}
-                    <td style={{ padding: '12px 16px', fontWeight: 800, color: 'var(--daylight)' }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--daylight)' }}>
                       {partner.id}
                     </td>
 
@@ -1431,7 +1425,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
 
                     {/* Cột 3: Tên doanh nghiệp */}
                     <td style={{ padding: '12px 16px' }}>
-                      <div style={{ fontWeight: 800, color: "var(--text-headline)", fontSize: '0.88rem' }}>
+                      <div style={{ fontWeight: 600, color: "var(--text-headline)", fontSize: '0.88rem' }}>
                         {partner.companyName}
                       </div>
                       <div style={{ fontSize: '0.76rem', color: "var(--text-muted)", marginTop: 2 }}>
@@ -1455,7 +1449,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                     </td>
 
                     {/* Cột 7: Giá trị hợp đồng */}
-                    <td style={{ padding: '12px 14px', color: '#059669', fontWeight: 800 }}>
+                    <td style={{ padding: '12px 14px', color: '#059669', fontWeight: 600 }}>
                       {formatShortVND(partner.contractValue || 0)}
                     </td>
 
@@ -1472,7 +1466,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                         padding: '4px 8px',
                         borderRadius: 6,
                         fontSize: '0.75rem',
-                        fontWeight: 700
+                        fontWeight: 600
                       }}>
                         {partner.tier}
                       </span>
@@ -1495,7 +1489,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                             alignItems: 'center',
                             justifyContent: 'center',
                             cursor: 'pointer',
-                            boxShadow: '0 1px 3px rgba(245, 158, 11, 0.3)'
+                            boxShadow: 'none'
                           }}
                         >
                           <Edit3 size={15} />
@@ -1515,7 +1509,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                             alignItems: 'center',
                             justifyContent: 'center',
                             cursor: 'pointer',
-                            boxShadow: '0 1px 3px rgba(239, 68, 68, 0.3)'
+                            boxShadow: 'none'
                           }}
                         >
                           <Trash2 size={15} />
@@ -1566,7 +1560,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
               justifyContent: 'space-between',
               alignItems: 'center'
             }}>
-              <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>
+              <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>
                 {modalType === 'ADD_STAFF' && '➕ Thêm Nhân Sự Mới'}
                 {modalType === 'EDIT_STAFF' && '✏️ Chỉnh Sửa Nhân Sự'}
                 {modalType === 'ADD_CUSTOMER' && '➕ Thêm Khách Hàng Mới'}
@@ -1590,7 +1584,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                 <>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Mã nhân viên:
                       </label>
                       <input
@@ -1602,7 +1596,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Giới tính:
                       </label>
                       <select
@@ -1617,7 +1611,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                       Họ và tên:
                     </label>
                     <input
@@ -1632,7 +1626,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Chức vụ sự kiện:
                       </label>
                       <input
@@ -1645,7 +1639,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Lương (VNĐ):
                       </label>
                       <input
@@ -1660,7 +1654,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Số điện thoại:
                       </label>
                       <input
@@ -1672,7 +1666,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Email:
                       </label>
                       <input
@@ -1686,7 +1680,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                       Địa chỉ:
                     </label>
                     <input
@@ -1698,7 +1692,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>
                       Ảnh chân dung nhân sự (Avatar) — Bấm vào để mở file lấy ảnh:
                     </label>
                     <div style={{
@@ -1747,7 +1741,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                                 border: 'none',
                                 borderRadius: 6,
                                 fontSize: '0.78rem',
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 cursor: 'pointer',
                                 display: 'inline-flex',
                                 alignItems: 'center',
@@ -1805,7 +1799,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                 <>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Mã khách hàng:
                       </label>
                       <input
@@ -1817,7 +1811,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Giới tính:
                       </label>
                       <select
@@ -1832,7 +1826,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                       Tên khách hàng:
                     </label>
                     <input
@@ -1846,7 +1840,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Số điện thoại:
                       </label>
                       <input
@@ -1858,7 +1852,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Email:
                       </label>
                       <input
@@ -1873,7 +1867,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Ngày sinh:
                       </label>
                       <input
@@ -1884,7 +1878,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Hạng thành viên:
                       </label>
                       <select
@@ -1902,7 +1896,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>
                       Ảnh đại diện khách hàng — Bấm vào để mở file lấy ảnh:
                     </label>
                     <div style={{
@@ -1951,7 +1945,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                                 border: 'none',
                                 borderRadius: 6,
                                 fontSize: '0.78rem',
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 cursor: 'pointer',
                                 display: 'inline-flex',
                                 alignItems: 'center',
@@ -2009,7 +2003,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                 <>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Mã đối tác:
                       </label>
                       <input
@@ -2021,7 +2015,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Mã số thuế:
                       </label>
                       <input
@@ -2035,7 +2029,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                       Tên doanh nghiệp / Đơn vị:
                     </label>
                     <input
@@ -2049,7 +2043,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Người đại diện:
                       </label>
                       <input
@@ -2061,7 +2055,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Cấp bậc đối tác:
                       </label>
                       <select
@@ -2079,7 +2073,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Số điện thoại liên hệ:
                       </label>
                       <input
@@ -2091,7 +2085,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Email liên hệ:
                       </label>
                       <input
@@ -2106,7 +2100,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Lĩnh vực hợp tác &amp; tài trợ:
                       </label>
                       <input
@@ -2117,7 +2111,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
                         Giá trị hợp đồng (VNĐ):
                       </label>
                       <input
@@ -2130,7 +2124,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: "var(--text-secondary)", marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>
                       Logo đối tác doanh nghiệp — Bấm vào để mở file lấy ảnh:
                     </label>
                     <div style={{
@@ -2165,7 +2159,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                           justifyContent: 'center',
                           background: "var(--ground)",
                           flexShrink: 0,
-                          boxShadow: '0 2px 6px rgba(24, 119, 242, 0.25)',
+                          boxShadow: 'none',
                           position: 'relative'
                         }}
                       >
@@ -2180,7 +2174,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                             }}
                           />
                         ) : (
-                          <div style={{ fontSize: '0.65rem', color: "var(--text-muted)", textAlign: 'center', padding: 2, fontWeight: 700 }}>
+                          <div style={{ fontSize: '0.65rem', color: "var(--text-muted)", textAlign: 'center', padding: 2, fontWeight: 600 }}>
                             Chọn logo
                           </div>
                         )}
@@ -2215,11 +2209,10 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                               color: '#FFFFFF',
                               border: 'none',
                               fontSize: '0.78rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               cursor: 'pointer'
                             }}
-                          >
-                            📁 Mở file lấy ảnh từ máy
+                          >Mở file lấy ảnh từ máy
                           </button>
                           {formData.logo && (
                             <button
@@ -2232,7 +2225,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                                 color: '#DC2626',
                                 border: '1px solid #FCA5A5',
                                 fontSize: '0.74rem',
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 cursor: 'pointer'
                               }}
                             >
@@ -2272,7 +2265,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                     background: "var(--raised)",
                     color: "var(--text-muted)",
                     fontSize: '0.84rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer'
                   }}
                 >
@@ -2287,9 +2280,9 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                     background: 'var(--daylight)',
                     color: '#FFFFFF',
                     fontSize: '0.84rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
-                    boxShadow: '0 2px 6px rgba(24, 119, 242, 0.3)'
+                    boxShadow: 'none'
                   }}
                 >
                   Lưu Thông Tin
@@ -2342,7 +2335,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
               <Trash2 size={26} />
             </div>
 
-            <h4 style={{ margin: '0 0 8px', fontSize: '1.1rem', fontWeight: 800, color: "var(--text-headline)" }}>
+            <h4 style={{ margin: '0 0 8px', fontSize: '1.1rem', fontWeight: 600, color: "var(--text-headline)" }}>
               Xác Nhận Xóa Dữ Liệu?
             </h4>
             <p style={{ margin: '0 0 20px', fontSize: '0.85rem', color: "var(--text-muted)", lineHeight: 1.5 }}>
@@ -2359,7 +2352,7 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                   background: "var(--raised)",
                   color: "var(--text-muted)",
                   fontSize: '0.85rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer'
                 }}
               >
@@ -2374,9 +2367,9 @@ export default function MasterDirectoryHub({ defaultTab = 'STAFF' }) {
                   background: '#EF4444',
                   color: '#FFFFFF',
                   fontSize: '0.85rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
-                  boxShadow: '0 2px 6px rgba(239, 68, 68, 0.3)'
+                  boxShadow: 'none'
                 }}
               >
                 Xóa Vĩnh Viễn

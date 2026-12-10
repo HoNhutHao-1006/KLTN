@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { 
-  Clock, CheckSquare, Play, FastForward, AlertTriangle, Sparkles, 
-  ShieldCheck, Volume2, Sun, Tv, Mic, CheckCircle, RefreshCw, 
-  Plus, Building, UserCheck, CheckCheck, Lock, Unlock, Flame
-} from 'lucide-react';
+import { Clock, CheckSquare, Play, FastForward, AlertTriangle, Cpu, ShieldCheck, Volume2, Sun, Tv, Mic, CheckCircle, RefreshCw, Plus, Building, UserCheck, CheckCheck, Lock, Unlock, Flame } from 'lucide-react';
 
 export default function LiveRundownAndChecklist({ currentUser }) {
   const [events, setEvents] = useState([]);
@@ -118,7 +114,7 @@ export default function LiveRundownAndChecklist({ currentUser }) {
         }
       }`);
     } catch (e) {
-      alert('❌ Lỗi cập nhật phân đoạn: ' + e.message);
+      alert('Lỗi cập nhật phân đoạn: ' + e.message);
     }
   };
 
@@ -147,7 +143,7 @@ export default function LiveRundownAndChecklist({ currentUser }) {
         }
       }`);
     } catch (e) {
-      alert('❌ Lỗi chuyển tiếp phân đoạn: ' + e.message);
+      alert('Lỗi chuyển tiếp phân đoạn: ' + e.message);
     }
   };
 
@@ -168,7 +164,7 @@ export default function LiveRundownAndChecklist({ currentUser }) {
         }
       }`);
     } catch (e) {
-      alert('❌ Lỗi cập nhật checklist: ' + e.message);
+      alert('Lỗi cập nhật checklist: ' + e.message);
     }
   };
 
@@ -181,10 +177,10 @@ export default function LiveRundownAndChecklist({ currentUser }) {
       }`);
       if (res.approveDoorOpen) {
         setChecklist({ ...checklist, isDoorOpenApproved: true, approvedBy: res.approveDoorOpen.approvedBy });
-        alert('🎉 ĐÃ CẤP LỆNH MỞ CỔNG ĐÓN KHÁCH THÀNH CÔNG!\n\nTất cả quầy Check-in QR & Lễ tân sảnh đã nhận được tín hiệu sẵn sàng.');
+        alert('ĐÃ CẤP LỆNH MỞ CỔNG ĐÓN KHÁCH THÀNH CÔNG!\n\nTất cả quầy Check-in QR & Lễ tân sảnh đã nhận được tín hiệu sẵn sàng.');
       }
     } catch (e) {
-      alert('❌ Lỗi duyệt mở cổng: ' + e.message);
+      alert('Lỗi duyệt mở cổng: ' + e.message);
     }
   };
 
@@ -195,9 +191,9 @@ export default function LiveRundownAndChecklist({ currentUser }) {
         generateAIRundownAndChecklist(eventId: "${selectedEventId}", eventType: "PRIVATE", guestCount: 150)
       }`);
       await loadRundownAndChecklist(selectedEventId);
-      alert('✨ AI đã tạo lại toàn bộ Kịch Bản Chuẩn (Rundown Minute-by-Minute) và Bộ Checklist Hiện Trường 3 Giai Đoạn!');
+      alert('AI đã tạo lại toàn bộ Kịch Bản Chuẩn (Rundown Minute-by-Minute) và Bộ Checklist Hiện Trường 3 Giai Đoạn!');
     } catch (e) {
-      alert('❌ Lỗi sinh AI: ' + e.message);
+      alert('Lỗi sinh AI: ' + e.message);
     }
     setLoading(false);
   };
@@ -247,10 +243,10 @@ export default function LiveRundownAndChecklist({ currentUser }) {
 
           <button 
             className="btn" 
-            style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+            style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
             onClick={handleAIAutoGenerate}
           >
-            <Sparkles size={16} /> AI Tối Ưu Kịch Bản
+            <Cpu size={16} /> AI Tối Ưu Kịch Bản
           </button>
 
           <button className="btn outline" onClick={() => loadRundownAndChecklist(selectedEventId)}>
@@ -265,13 +261,13 @@ export default function LiveRundownAndChecklist({ currentUser }) {
           onClick={() => setActiveTab('rundown')}
           style={{
             background: activeTab === 'rundown' ? 'rgba(2, 132, 199, 0.15)' : 'transparent',
-            border: activeTab === 'rundown' ? '1px solid #00F0FF' : '1px solid transparent',
-            color: activeTab === 'rundown' ? '#00F0FF' : 'var(--text-muted)',
-            padding: '10px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer',
+            border: activeTab === 'rundown' ? '1px solid #5EA3E0' : '1px solid transparent',
+            color: activeTab === 'rundown' ? '#5EA3E0' : 'var(--text-muted)',
+            padding: '10px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer',
             display: 'flex', alignItems: 'center', gap: 8
           }}
         >
-          <Play size={18} /> ⏱️ Master Live Rundown (Show Caller)
+          <Play size={18} />Master Live Rundown (Show Caller)
         </button>
 
         <button 
@@ -280,11 +276,11 @@ export default function LiveRundownAndChecklist({ currentUser }) {
             background: activeTab === 'checklist' ? 'rgba(16,185,129,0.15)' : 'transparent',
             border: activeTab === 'checklist' ? '1px solid #10B981' : '1px solid transparent',
             color: activeTab === 'checklist' ? '#10B981' : 'var(--text-muted)',
-            padding: '10px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer',
+            padding: '10px 20px', borderRadius: 8, fontWeight: 600, cursor: 'pointer',
             display: 'flex', alignItems: 'center', gap: 8
           }}
         >
-          <CheckSquare size={18} /> 📋 Operational Checklist 3 Giai Đoạn ({checklistProgress}%)
+          <CheckSquare size={18} />Operational Checklist 3 Giai Đoạn ({checklistProgress}%)
         </button>
       </div>
 
@@ -296,7 +292,7 @@ export default function LiveRundownAndChecklist({ currentUser }) {
           {/* LIVE BROADCAST CONTROLLER BAR */}
           <div className="panel" style={{ 
             padding: '18px 24px', marginBottom: 20, 
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(255,0,229,0.05))', 
+            background: 'var(--raised)', 
             border: '2px solid rgba(2, 132, 199, 0.4)',
             display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16
           }}>
@@ -307,12 +303,11 @@ export default function LiveRundownAndChecklist({ currentUser }) {
                 </span>
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Phân đoạn đang diễn ra:</span>
               </div>
-              <h3 style={{ margin: 0, fontSize: '1.3rem', color: '#fff', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '1.3rem', color: '#fff', fontWeight: 600 }}>
                 {currentRunningCue ? `${currentRunningCue.order}. ${currentRunningCue.activityTitle}` : 'Chưa kích hoạt phân đoạn nào (Sẵn sàng mở màn)'}
               </h3>
               {currentRunningCue && (
-                <div style={{ fontSize: '0.85rem', color: 'var(--daylight)', marginTop: 4 }}>
-                  👤 Phụ trách: <strong>{currentRunningCue.picName}</strong> • Dự kiến: <strong>{currentRunningCue.durationMinutes} phút</strong> (Bắt đầu lúc: {currentRunningCue.actualStartTime})
+                <div style={{ fontSize: '0.85rem', color: 'var(--daylight)', marginTop: 4 }}>Phụ trách: <strong>{currentRunningCue.picName}</strong> • Dự kiến: <strong>{currentRunningCue.durationMinutes} phút</strong> (Bắt đầu lúc: {currentRunningCue.actualStartTime})
                 </div>
               )}
             </div>
@@ -320,8 +315,8 @@ export default function LiveRundownAndChecklist({ currentUser }) {
             {/* LIVE STOPWATCH */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Thời Lượng Live</div>
-                <div style={{ fontSize: '2.4rem', fontWeight: 900, fontFamily: 'monospace', color: '#FFD700', textShadow: '0 0 15px rgba(255,215,0,0.5)' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'none', letterSpacing: '0.01em' }}>Thời Lượng Live</div>
+                <div style={{ fontSize: '2.2rem', fontWeight: 600, fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--spotlight)' }}>
                   {formatTimer(timerSeconds)}
                 </div>
               </div>
@@ -329,7 +324,7 @@ export default function LiveRundownAndChecklist({ currentUser }) {
               {currentRunningCue && (
                 <button 
                   className="btn" 
-                  style={{ background: '#10B981', color: '#fff', fontWeight: 800, padding: '12px 20px', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 8, boxShadow: '0 0 20px rgba(16,185,129,0.4)' }}
+                  style={{ background: '#10B981', color: '#fff', fontWeight: 600, padding: '12px 20px', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 8, boxShadow: 'none' }}
                   onClick={() => handleFinishCue(currentRunningCue.order)}
                 >
                   <FastForward size={20} /> Next Cue (Chuyển Tiếp)
@@ -366,17 +361,17 @@ export default function LiveRundownAndChecklist({ currentUser }) {
                         transition: 'background 0.2s'
                       }}
                     >
-                      <td style={{ padding: '14px 16px', fontWeight: 800, color: isRunning ? '#00F0FF' : 'var(--text-muted)' }}>
+                      <td style={{ padding: '14px 16px', fontWeight: 600, color: isRunning ? '#5EA3E0' : 'var(--text-muted)' }}>
                         #{cue.order}
                       </td>
-                      <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--daylight)' }}>
+                      <td style={{ padding: '14px 16px', fontWeight: 600, color: 'var(--daylight)' }}>
                         {cue.startTime}
                       </td>
                       <td style={{ padding: '14px 16px', color: '#ccc' }}>
                         {cue.durationMinutes} phút
                       </td>
                       <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 800, fontSize: '0.95rem', color: isRunning ? '#00F0FF' : '#fff' }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.95rem', color: isRunning ? '#5EA3E0' : '#fff' }}>
                           {cue.activityTitle}
                         </div>
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -397,15 +392,15 @@ export default function LiveRundownAndChecklist({ currentUser }) {
                         </div>
                       </td>
                       <td style={{ padding: '14px 16px' }}>
-                        {isRunning && <span className="badge red" style={{ animation: 'pulse 1.5s infinite' }}>● ĐANG DIỄN RA</span>}
+                        {isRunning && <span className="badge red" style={{ animation: 'pulse 1.5s infinite' }}>● đang diễn ra</span>}
                         {isDone && <span className="badge success">✔ ĐÃ XONG</span>}
-                        {cue.status === 'NOT_STARTED' && <span className="badge warning">⏳ CHỜ CHẠY</span>}
+                        {cue.status === 'NOT_STARTED' && <span className="badge warning">CHỜ CHẠY</span>}
                       </td>
                       <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                         {!isRunning && !isDone && (
                           <button 
                             className="btn" 
-                            style={{ padding: '6px 12px', fontSize: '0.8rem', background: '#00F0FF', color: '#000', fontWeight: 800 }}
+                            style={{ padding: '6px 12px', fontSize: '0.8rem', background: '#5EA3E0', color: '#000', fontWeight: 600 }}
                             onClick={() => handleStartCue(cue.order)}
                           >
                             <Play size={14} /> Chạy Cue
@@ -414,7 +409,7 @@ export default function LiveRundownAndChecklist({ currentUser }) {
                         {isRunning && (
                           <button 
                             className="btn" 
-                            style={{ padding: '6px 12px', fontSize: '0.8rem', background: '#10B981', color: '#fff', fontWeight: 800 }}
+                            style={{ padding: '6px 12px', fontSize: '0.8rem', background: '#10B981', color: '#fff', fontWeight: 600 }}
                             onClick={() => handleFinishCue(cue.order)}
                           >
                             <CheckCheck size={14} /> Xong
@@ -465,9 +460,9 @@ export default function LiveRundownAndChecklist({ currentUser }) {
               </h3>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 4 }}>
                 {checklist?.isDoorOpenApproved ? (
-                  <span>✅ Đã được phê duyệt mở cửa bởi: <strong style={{ color: '#10B981' }}>{checklist.approvedBy}</strong></span>
+                  <span>Đã được phê duyệt mở cửa bởi: <strong style={{ color: '#10B981' }}>{checklist.approvedBy}</strong></span>
                 ) : (
-                  <span>⚠️ Yêu cầu hoàn tất 100% các mục ở Phase 2 (Pre-show Readiness) để cấp quyền mở cổng đón khách.</span>
+                  <span>Yêu cầu hoàn tất 100% các mục ở Phase 2 (Pre-show Readiness) để cấp quyền mở cổng đón khách.</span>
                 )}
               </div>
             </div>
@@ -478,7 +473,7 @@ export default function LiveRundownAndChecklist({ currentUser }) {
                 className="btn" 
                 style={{ 
                   background: isPhase2Ready ? '#10B981' : '#4B5563', 
-                  color: '#fff', fontWeight: 800, padding: '12px 22px', fontSize: '1rem',
+                  color: '#fff', fontWeight: 600, padding: '12px 22px', fontSize: '1rem',
                   display: 'flex', alignItems: 'center', gap: 8,
                   cursor: isPhase2Ready ? 'pointer' : 'not-allowed'
                 }}
@@ -503,10 +498,10 @@ export default function LiveRundownAndChecklist({ currentUser }) {
                   key={p.id}
                   onClick={() => setActivePhase(p.id)}
                   style={{
-                    padding: '6px 14px', borderRadius: 6, fontSize: '0.8rem', fontWeight: 700,
+                    padding: '6px 14px', borderRadius: 6, fontSize: '0.8rem', fontWeight: 600,
                     background: activePhase === p.id ? 'rgba(2, 132, 199, 0.2)' : 'rgba(255,255,255,0.03)',
-                    border: activePhase === p.id ? '1px solid #00F0FF' : '1px solid var(--border-color)',
-                    color: activePhase === p.id ? '#00F0FF' : 'var(--text-muted)',
+                    border: activePhase === p.id ? '1px solid #5EA3E0' : '1px solid var(--border-color)',
+                    color: activePhase === p.id ? '#5EA3E0' : 'var(--text-muted)',
                     cursor: 'pointer'
                   }}
                 >
@@ -543,7 +538,7 @@ export default function LiveRundownAndChecklist({ currentUser }) {
                     padding: '14px 18px', borderRadius: 10,
                     background: item.isDone ? 'rgba(16,185,129,0.04)' : 'rgba(255,255,255,0.02)',
                     border: item.isDone ? '1px solid rgba(16,185,129,0.3)' : '1px solid var(--border-color)',
-                    cursor: 'pointer', transition: 'all 0.15s ease'
+                    cursor: 'pointer', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -558,15 +553,15 @@ export default function LiveRundownAndChecklist({ currentUser }) {
 
                     <div>
                       <div style={{ 
-                        fontWeight: 700, fontSize: '0.95rem', color: item.isDone ? '#bbb' : '#fff',
+                        fontWeight: 600, fontSize: '0.95rem', color: item.isDone ? '#bbb' : '#fff',
                         textDecoration: item.isDone ? 'line-through' : 'none'
                       }}>
                         {item.taskTitle}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2, display: 'flex', gap: 8 }}>
-                        <span>🏢 {item.department}</span>
-                        <span>• 👤 {item.assigneeName}</span>
-                        {item.isCritical && <span style={{ color: '#EF4444', fontWeight: 700 }}>• [BẮT BUỘC]</span>}
+                        <span>{item.department}</span>
+                        <span>• {item.assigneeName}</span>
+                        {item.isCritical && <span style={{ color: '#EF4444', fontWeight: 600 }}>• [Bắt buộc]</span>}
                       </div>
                     </div>
                   </div>

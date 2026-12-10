@@ -351,11 +351,11 @@ export default function AccountantSepayManagement({ currentUser }) {
       case 'TRE_HAN':
         return <span style={{ color: '#f97316', fontWeight: 600 }}>Chuyển trễ hạn</span>;
       case 'TRUNG_THANH_TOAN':
-        return <span style={{ color: '#a855f7', fontWeight: 600 }}>Trùng thanh toán</span>;
+        return <span style={{ color: '#64748B', fontWeight: 600 }}>Trùng thanh toán</span>;
       case 'KHONG_RO_DON':
         return <span style={{ color: '#3b82f6', fontWeight: 600 }}>Không rõ đơn hàng</span>;
       case 'SAI_TAI_KHOAN':
-        return <span style={{ color: '#ec4899', fontWeight: 600 }}>Sai tài khoản nhận</span>;
+        return <span style={{ color: '#D97706', fontWeight: 600 }}>Sai tài khoản nhận</span>;
       default:
         return <span>{loai}</span>;
     }
@@ -386,7 +386,7 @@ export default function AccountantSepayManagement({ currentUser }) {
           right: 24,
           zIndex: 9999,
           background: 'var(--card-bg, #1e293b)',
-          border: '1px solid var(--accent, #6366f1)',
+          border: '1px solid var(--daylight)',
           padding: '12px 20px',
           borderRadius: 8,
           boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
@@ -394,7 +394,7 @@ export default function AccountantSepayManagement({ currentUser }) {
           alignItems: 'center',
           gap: 10
         }}>
-          <CheckCircle2 size={18} color="var(--accent, #6366f1)" />
+          <CheckCircle2 size={18} color="var(--daylight)" />
           <span>{toast}</span>
         </div>
       )}
@@ -403,8 +403,8 @@ export default function AccountantSepayManagement({ currentUser }) {
       <div className="placard" style={{ padding: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <CreditCard size={22} color="var(--accent, #6366f1)" />
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <CreditCard size={22} color="var(--daylight)" />
               Cổng Kiểm Soát Thanh Toán SePay (Mô Hình A - Đối Tác Tự Bán Vé)
             </h2>
             <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-secondary, #94a3b8)' }}>
@@ -623,7 +623,7 @@ export default function AccountantSepayManagement({ currentUser }) {
                         {ex.ngayGiaoDich || '—'}
                       </td>
                       <td style={{ padding: '12px 8px' }}>{getExceptionTypeBadge(ex.loai)}</td>
-                      <td style={{ padding: '12px 8px', fontWeight: 700, color: '#22c55e' }}>
+                      <td style={{ padding: '12px 8px', fontWeight: 600, color: '#22c55e' }}>
                         {new Intl.NumberFormat('vi-VN').format(ex.soTienNhan || 0)} đ
                       </td>
                       <td style={{ padding: '12px 8px' }}>
@@ -769,7 +769,7 @@ export default function AccountantSepayManagement({ currentUser }) {
                           <div>{entry.eventTitle || 'Sự kiện'}</div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{entry.partnerName}</div>
                         </td>
-                        <td style={{ padding: '12px 8px', fontWeight: 700, color: entry.soTien < 0 ? '#ef4444' : '#22c55e' }}>
+                        <td style={{ padding: '12px 8px', fontWeight: 600, color: entry.soTien < 0 ? '#ef4444' : '#22c55e' }}>
                           {new Intl.NumberFormat('vi-VN').format(entry.soTien)} đ
                         </td>
                         <td style={{ padding: '12px 8px', fontFamily: 'monospace', fontSize: '0.8rem' }}>
@@ -879,7 +879,7 @@ export default function AccountantSepayManagement({ currentUser }) {
           padding: 20
         }}>
           <div className="placard" style={{ maxWidth: 450, width: '100%', padding: 24, borderRadius: 12 }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '1.1rem', fontWeight: 700, color: '#ef4444' }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '1.1rem', fontWeight: 600, color: '#ef4444' }}>
               Từ chối duyệt tài khoản nhận tiền
             </h3>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
@@ -916,7 +916,7 @@ export default function AccountantSepayManagement({ currentUser }) {
           padding: 20
         }}>
           <div className="placard" style={{ maxWidth: 450, width: '100%', padding: 24, borderRadius: 12 }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '1.1rem', fontWeight: 700, color: '#f59e0b' }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '1.1rem', fontWeight: 600, color: '#f59e0b' }}>
               Tạm ngưng tài khoản nhận tiền
             </h3>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
@@ -953,7 +953,7 @@ export default function AccountantSepayManagement({ currentUser }) {
           padding: 20
         }}>
           <div className="placard" style={{ maxWidth: 500, width: '100%', padding: 24, borderRadius: 12 }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '1.1rem', fontWeight: 700 }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '1.1rem', fontWeight: 600 }}>
               Xử lý biến động số dư bất thường
             </h3>
             <div style={{ background: 'var(--hover-bg)', padding: 12, borderRadius: 8, fontSize: '0.85rem', marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>

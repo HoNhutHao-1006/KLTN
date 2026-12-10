@@ -136,17 +136,17 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
     // Kiểm tra quy tắc bảo mật: Người gửi không được tự duyệt hồ sơ của chính mình
     const currentUserId = currentUser?.id || currentUser?._id;
     if (actionType === 'APPROVED' && selectedRequest.requesterId && currentUserId && String(selectedRequest.requesterId) === String(currentUserId)) {
-      setActionError('⚠️ QUY TẮC BẢO MẬT: Bạn không thể tự phê duyệt hồ sơ do chính bạn gửi lên! Hồ sơ phải do Quản lý khác hoặc Ban điều hành độc lập xem xét.');
+      setActionError('QUY TẮC BẢO MẬT: Bạn không thể tự phê duyệt hồ sơ do chính bạn gửi lên! Hồ sơ phải do Quản lý khác hoặc Ban điều hành độc lập xem xét.');
       return;
     }
 
     if (actionType === 'REJECTED' && (!actionNote || actionNote.trim().length === 0)) {
-      setActionError('⚠️ Bắt buộc phải nhập lý do từ chối để người gửi nắm rõ nguyên nhân chỉnh sửa!');
+      setActionError('Bắt buộc phải nhập lý do từ chối để người gửi nắm rõ nguyên nhân chỉnh sửa!');
       return;
     }
 
     if (actionType === 'CLARIFICATION_REQUESTED' && (!actionNote || actionNote.trim().length === 0)) {
-      setActionError('⚠️ Bắt buộc phải nhập câu hỏi hoặc nội dung cần làm rõ cho người gửi!');
+      setActionError('Bắt buộc phải nhập câu hỏi hoặc nội dung cần làm rõ cho người gửi!');
       return;
     }
 
@@ -300,11 +300,11 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 20 }}>
         <div 
           className="panel" 
-          style={{ padding: 16, cursor: 'pointer', border: (filterStatus === 'PENDING' && filterUrgency === 'ALL') ? '2px solid #00F0FF' : undefined }}
+          style={{ padding: 16, cursor: 'pointer', border: (filterStatus === 'PENDING' && filterUrgency === 'ALL') ? '2px solid #5EA3E0' : undefined }}
           onClick={() => { setFilterStatus('PENDING'); setFilterUrgency('ALL'); setFilterOverdueOnly(false); }}
         >
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>⏳ CHỜ DUYỆT TỔNG CỘNG</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--daylight)', marginTop: 4 }}>{pendingCount}</div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'none' }}>Chờ duyệt tổng cộng</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--daylight)', marginTop: 4 }}>{pendingCount}</div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 4 }}>Sắp xếp theo thứ tự ưu tiên</div>
         </div>
 
@@ -318,10 +318,10 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
           }}
           onClick={() => { setFilterUrgency('CRITICAL'); setFilterStatus('PENDING'); setFilterOverdueOnly(false); }}
         >
-          <div style={{ fontSize: '0.78rem', color: '#EF4444', fontWeight: 700, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Flame size={15} /> 🔥 RẤT GẤP (CẦN XỬ LÝ NGAY)
+          <div style={{ fontSize: '0.78rem', color: '#EF4444', fontWeight: 600, textTransform: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Flame size={15} />RẤT GẤP (CẦN XỬ LÝ NGAY)
           </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#EF4444', marginTop: 4 }}>{criticalCount}</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#EF4444', marginTop: 4 }}>{criticalCount}</div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 4 }}>Hạn duyệt &lt; 24 giờ</div>
         </div>
 
@@ -335,10 +335,10 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
           }}
           onClick={() => { setFilterOverdueOnly(true); setFilterStatus('PENDING'); }}
         >
-          <div style={{ fontSize: '0.78rem', color: '#DC2626', fontWeight: 700, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <ShieldAlert size={15} /> ⚠️ QUÁ HẠN (OVERDUE)
+          <div style={{ fontSize: '0.78rem', color: '#DC2626', fontWeight: 600, textTransform: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <ShieldAlert size={15} />QUÁ HẠN (OVERDUE)
           </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#DC2626', marginTop: 4 }}>{overdueCount}</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#DC2626', marginTop: 4 }}>{overdueCount}</div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 4 }}>Cần báo cáo Ban Giám Đốc</div>
         </div>
 
@@ -347,10 +347,10 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
           style={{ padding: 16, cursor: 'pointer', border: filterStatus === 'CLARIFICATION_REQUESTED' ? '2px solid #F59E0B' : undefined }}
           onClick={() => { setFilterStatus('CLARIFICATION_REQUESTED'); setFilterUrgency('ALL'); setFilterOverdueOnly(false); }}
         >
-          <div style={{ fontSize: '0.78rem', color: '#F59E0B', fontWeight: 700, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <MessageSquare size={15} /> 💬 ĐANG HỎI LẠI (TRAO ĐỔI)
+          <div style={{ fontSize: '0.78rem', color: '#F59E0B', fontWeight: 600, textTransform: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <MessageSquare size={15} />ĐANG HỎI LẠI (TRAO ĐỔI)
           </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#F59E0B', marginTop: 4 }}>{clarifyCount}</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#F59E0B', marginTop: 4 }}>{clarifyCount}</div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 4 }}>Chờ nhân viên giải trình</div>
         </div>
       </div>
@@ -414,9 +414,9 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
               }}
             >
               <option value="ALL">Mọi mức độ gấp</option>
-              <option value="CRITICAL">🔥 Rất gấp</option>
-              <option value="URGENT">⚡ Gấp</option>
-              <option value="NORMAL">📋 Bình thường</option>
+              <option value="CRITICAL">Rất gấp</option>
+              <option value="URGENT">Gấp</option>
+              <option value="NORMAL">Bình thường</option>
             </select>
           </div>
 
@@ -503,11 +503,11 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                           padding: '4px 10px',
                           borderRadius: 8,
                           fontSize: '0.78rem',
-                          fontWeight: 800,
+                          fontWeight: 600,
                           width: 'fit-content',
                           background: isCrit ? 'rgba(239,68,68,0.2)' : isUrg ? 'rgba(245,158,11,0.2)' : 'rgba(2, 132, 199, 0.1)',
-                          border: `1px solid ${isCrit ? '#EF4444' : isUrg ? '#F59E0B' : '#00F0FF'}`,
-                          color: isCrit ? '#EF4444' : isUrg ? '#F59E0B' : '#00F0FF'
+                          border: `1px solid ${isCrit ? '#EF4444' : isUrg ? '#F59E0B' : '#5EA3E0'}`,
+                          color: isCrit ? '#EF4444' : isUrg ? '#F59E0B' : '#5EA3E0'
                         }}>
                           {isCrit && <Flame size={13} />}
                           {isUrg && <AlertTriangle size={13} />}
@@ -522,12 +522,11 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                             padding: '2px 8px',
                             borderRadius: 6,
                             fontSize: '0.72rem',
-                            fontWeight: 800,
+                            fontWeight: 600,
                             background: '#DC2626',
                             color: '#fff',
                             width: 'fit-content'
-                          }}>
-                            🚨 QUÁ HẠN
+                          }}>QUÁ HẠN
                           </span>
                         )}
                       </div>
@@ -542,17 +541,16 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                           borderRadius: 4,
                           background: 'rgba(255,255,255,0.06)',
                           color: typeCfg.badgeColor,
-                          fontWeight: 700
+                          fontWeight: 600
                         }}>
                           {typeCfg.label}
                         </span>
                       </div>
-                      <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.94rem' }}>
+                      <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.94rem' }}>
                         {r.targetTitle}
                       </div>
                       {r.message && (
-                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4, fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.message}>
-                          💬 "{r.message}"
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4, fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.message}>"{r.message}"
                         </div>
                       )}
                     </td>
@@ -592,8 +590,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                     <td style={{ padding: '14px 18px' }}>
                       {r.deadline ? (
                         <div>
-                          <div style={{ fontWeight: 700, color: isOverdue ? '#EF4444' : '#fff' }}>
-                            📅 {formatDateTime(r.deadline)}
+                          <div style={{ fontWeight: 600, color: isOverdue ? '#EF4444' : '#fff' }}>{formatDateTime(r.deadline)}
                           </div>
                           {r.hoursUntilDeadline !== null && (
                             <div style={{ fontSize: '0.76rem', color: isOverdue ? '#EF4444' : r.hoursUntilDeadline < 24 ? '#F59E0B' : 'var(--text-muted)', marginTop: 2 }}>
@@ -611,11 +608,10 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                     {/* CỘT 5: TRẠNG THÁI */}
                     <td style={{ padding: '14px 18px' }}>
                       <span className={`badge ${isApproved ? 'success' : isRejected ? 'error' : isClarify ? 'warning' : 'blue'}`}>
-                        {isApproved ? '✅ Đã Phê Duyệt' : isRejected ? '❌ Đã Từ Chối' : isClarify ? '💬 Đang Hỏi Lại' : '⏳ Chờ Duyệt'}
+                        {isApproved ? 'Đã Phê Duyệt' : isRejected ? 'Đã Từ Chối' : isClarify ? 'Đang Hỏi Lại' : 'Chờ Duyệt'}
                       </span>
                       {r.decisionNote && (
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                          📝 {r.decisionNote}
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{r.decisionNote}
                         </div>
                       )}
                     </td>
@@ -629,9 +625,10 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                           style={{
                             padding: '6px 14px',
                             fontSize: '0.82rem',
-                            fontWeight: 800,
-                            background: r.status === 'PENDING' ? 'linear-gradient(135deg, #0284C7, #0369A1)' : 'rgba(255,255,255,0.08)',
-                            color: r.status === 'PENDING' ? '#000' : '#fff'
+                            fontWeight: 600,
+                            background: r.status === 'PENDING' ? '#2563EB' : 'var(--raised)',
+                            color: r.status === 'PENDING' ? '#FFFFFF' : 'var(--text-headline)',
+                            border: r.status === 'PENDING' ? 'none' : '1px solid var(--border-default)'
                           }}
                           onClick={() => setSelectedRequest(r)}
                         >
@@ -695,18 +692,18 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                     padding: '3px 8px',
                     borderRadius: 6,
                     fontSize: '0.74rem',
-                    fontWeight: 800,
+                    fontWeight: 600,
                     background: selectedRequest.urgency === 'CRITICAL' ? '#FEE2E2' : selectedRequest.urgency === 'URGENT' ? '#FEF3C7' : '#EFF6FF',
                     border: `1px solid ${selectedRequest.urgency === 'CRITICAL' ? '#FCA5A5' : selectedRequest.urgency === 'URGENT' ? '#FCD34D' : '#BFDBFE'}`,
                     color: selectedRequest.urgency === 'CRITICAL' ? '#DC2626' : selectedRequest.urgency === 'URGENT' ? '#B45309' : '#1D4ED8'
                   }}>
-                    {selectedRequest.urgency === 'CRITICAL' ? '🔥 RẤT GẤP' : selectedRequest.urgency === 'URGENT' ? '⚡ GẤP' : '📋 BÌNH THƯỜNG'}
+                    {selectedRequest.urgency === 'CRITICAL' ? 'RẤT GẤP' : selectedRequest.urgency === 'URGENT' ? 'GẤP' : 'BÌNH THƯỜNG'}
                   </span>
                   <span style={{ fontSize: '0.8rem', color: '#64748B', fontWeight: 600 }}>
                     Mã hồ sơ: #{selectedRequest.id.slice(-6).toUpperCase()}
                   </span>
                 </div>
-                <h3 style={{ margin: '6px 0 0', fontSize: '1.25rem', fontWeight: 800, color: '#0F172A' }}>
+                <h3 style={{ margin: '6px 0 0', fontSize: '1.25rem', fontWeight: 600, color: '#0F172A' }}>
                   {selectedRequest.targetTitle}
                 </h3>
               </div>
@@ -745,29 +742,29 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                 border: '1px solid #E2E8F0'
               }}>
                 <div>
-                  <div style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 800 }}>LOẠI HỒ SƠ PHÊ DUYỆT</div>
-                  <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#D97706', marginTop: 2 }}>
+                  <div style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 600 }}>Loại hồ sơ phê duyệt</div>
+                  <div style={{ fontSize: '0.94rem', fontWeight: 600, color: '#D97706', marginTop: 2 }}>
                     {APPROVAL_TYPE_REGISTRY[selectedRequest.targetType]?.label || selectedRequest.targetType}
                   </div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 800 }}>NGƯỜI GỬI (NHÂN SỰ)</div>
-                  <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#0F172A', marginTop: 2 }}>
+                  <div style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 600 }}>Người gửi (Nhân sự)</div>
+                  <div style={{ fontSize: '0.94rem', fontWeight: 600, color: '#0F172A', marginTop: 2 }}>
                     {selectedRequest.requesterName} ({selectedRequest.requesterRole})
                   </div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 800 }}>HẠN CẦN DUYỆT TRƯỚC</div>
-                  <div style={{ fontSize: '0.94rem', fontWeight: 800, color: selectedRequest.isOverdue ? '#DC2626' : '#0F172A', marginTop: 2 }}>
+                  <div style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 600 }}>Hạn cần duyệt trước</div>
+                  <div style={{ fontSize: '0.94rem', fontWeight: 600, color: selectedRequest.isOverdue ? '#DC2626' : '#0F172A', marginTop: 2 }}>
                     {formatDateTime(selectedRequest.deadline)}
                     {selectedRequest.isOverdue && ' (ĐÃ QUÁ HẠN!)'}
                   </div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 800 }}>TRẠNG THÁI HIỆN TẠI</div>
-                  <div style={{ fontSize: '0.94rem', fontWeight: 800, marginTop: 2 }}>
+                  <div style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 600 }}>Trạng thái hiện tại</div>
+                  <div style={{ fontSize: '0.94rem', fontWeight: 600, marginTop: 2 }}>
                     <span className={`badge ${selectedRequest.status === 'APPROVED' ? 'success' : selectedRequest.status === 'REJECTED' ? 'error' : selectedRequest.status === 'CLARIFICATION_REQUESTED' ? 'warning' : 'blue'}`}>
-                      {selectedRequest.status === 'APPROVED' ? '✅ Đã Phê Duyệt' : selectedRequest.status === 'REJECTED' ? '❌ Đã Từ Chối' : selectedRequest.status === 'CLARIFICATION_REQUESTED' ? '💬 Đang Hỏi Lại' : '⏳ Chờ Quản Lý Duyệt'}
+                      {selectedRequest.status === 'APPROVED' ? 'Đã Phê Duyệt' : selectedRequest.status === 'REJECTED' ? 'Đã Từ Chối' : selectedRequest.status === 'CLARIFICATION_REQUESTED' ? 'Đang Hỏi Lại' : 'Chờ Quản Lý Duyệt'}
                     </span>
                   </div>
                 </div>
@@ -782,8 +779,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                   borderRadius: 12,
                   marginBottom: 20
                 }}>
-                  <div style={{ fontSize: '0.78rem', color: '#B45309', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
-                    💬 Lời Nhắn Từ Người Gửi ({selectedRequest.requesterName}):
+                  <div style={{ fontSize: '0.78rem', color: '#B45309', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>Lời Nhắn Từ Người Gửi ({selectedRequest.requesterName}):
                   </div>
                   <div style={{ fontSize: '0.92rem', color: '#1E293B', lineHeight: 1.5, fontWeight: 600 }}>
                     "{selectedRequest.message}"
@@ -808,7 +804,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                       borderColor: '#D97706',
                       color: '#B45309',
                       background: '#FFFBEB',
-                      fontWeight: 700
+                      fontWeight: 600
                     }}
                     onClick={() => {
                       if (typeof onOpenDossier === 'function') {
@@ -823,7 +819,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
 
               {/* ── KHU VỰC HỘI THOẠI CHAT TRAO ĐỔI 2 CHIỀU (CLARIFICATION THREAD) ── */}
               <div style={{ marginBottom: 24 }}>
-                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0F172A', textTransform: 'uppercase', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#0F172A', textTransform: 'none', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
                   <MessageSquare size={16} color="#D97706" /> Luồng Trao Đổi &amp; Làm Rõ (Hỏi Lại Trực Tiếp)
                 </div>
 
@@ -857,7 +853,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                             padding: '10px 14px'
                           }}
                         >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: '0.74rem', color: isQuestion ? '#92400E' : '#1D4ED8', fontWeight: 800, marginBottom: 4 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: '0.74rem', color: isQuestion ? '#92400E' : '#1D4ED8', fontWeight: 600, marginBottom: 4 }}>
                             <span>{isQuestion ? `Quản Lý (${msg.senderName})` : `Nhân Viên (${msg.senderName})`}</span>
                             <span style={{ color: '#64748B', fontWeight: 500 }}>{formatDateTime(msg.createdAt)}</span>
                           </div>
@@ -894,7 +890,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                     className="btn"
                     disabled={sendingChat || !chatReply.trim()}
                     onClick={handleSendChatReply}
-                    style={{ padding: '8px 16px', fontSize: '0.82rem', fontWeight: 800 }}
+                    style={{ padding: '8px 16px', fontSize: '0.82rem', fontWeight: 600 }}
                   >
                     <Send size={14} /> Gửi Trả Lời
                   </button>
@@ -903,8 +899,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
 
               {/* ── NHẬT KÝ KIỂM TOÁN BẤT BIẾN (AUDIT TRAIL LOG) ── */}
               <div style={{ marginBottom: 24 }}>
-                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0F172A', textTransform: 'uppercase', marginBottom: 10 }}>
-                  📜 Lịch Sử Nhật Ký Bất Biến (Audit Trail)
+                <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#0F172A', textTransform: 'none', marginBottom: 10 }}>Lịch Sử Nhật Ký Bất Biến (Audit Trail)
                 </div>
                 <div style={{
                   background: '#F8FAFC',
@@ -915,7 +910,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                 }}>
                   {selectedRequest.history?.map((h, i) => (
                     <div key={i} style={{ display: 'flex', gap: 10, padding: '7px 0', borderBottom: i < selectedRequest.history.length - 1 ? '1px solid #E2E8F0' : 'none' }}>
-                      <span style={{ color: '#D97706', fontWeight: 800, minWidth: 80 }}>{h.action}</span>
+                      <span style={{ color: '#D97706', fontWeight: 600, minWidth: 80 }}>{h.action}</span>
                       <span style={{ color: '#64748B', minWidth: 140, fontWeight: 500 }}>{formatDateTime(h.timestamp)}</span>
                       <span style={{ color: '#0F172A', fontWeight: 500 }}><strong style={{ color: '#0F172A' }}>{h.actorName}</strong>: "{h.message}"</span>
                     </div>
@@ -932,8 +927,8 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                   borderRadius: 14,
                   marginBottom: 20
                 }}>
-                  <div style={{ fontWeight: 800, fontSize: '0.94rem', marginBottom: 8, color: actionType === 'APPROVED' ? '#059669' : actionType === 'REJECTED' ? '#DC2626' : '#D97706' }}>
-                    {actionType === 'APPROVED' ? '✅ Xác Nhận Phê Duyệt Hồ Sơ' : actionType === 'REJECTED' ? '❌ Từ Chối Hồ Sơ (Bắt buộc nhập lý do)' : '💬 Hỏi Lại / Yêu Cầu Giải Trình (Mở luồng trao đổi)'}
+                  <div style={{ fontWeight: 600, fontSize: '0.94rem', marginBottom: 8, color: actionType === 'APPROVED' ? '#059669' : actionType === 'REJECTED' ? '#DC2626' : '#D97706' }}>
+                    {actionType === 'APPROVED' ? 'Xác Nhận Phê Duyệt Hồ Sơ' : actionType === 'REJECTED' ? 'Từ Chối Hồ Sơ (Bắt buộc nhập lý do)' : 'Hỏi Lại / Yêu Cầu Giải Trình (Mở luồng trao đổi)'}
                   </div>
 
                   <textarea
@@ -960,7 +955,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                   />
 
                   {actionError && (
-                    <div style={{ color: '#DC2626', fontSize: '0.82rem', marginTop: 8, display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}>
+                    <div style={{ color: '#DC2626', fontSize: '0.82rem', marginTop: 8, display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
                       <AlertTriangle size={15} /> {actionError}
                     </div>
                   )}
@@ -982,7 +977,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                       style={{
                         padding: '7px 18px',
                         fontSize: '0.82rem',
-                        fontWeight: 800,
+                        fontWeight: 600,
                         background: actionType === 'APPROVED' ? '#059669' : actionType === 'REJECTED' ? '#DC2626' : '#D97706',
                         color: '#FFFFFF'
                       }}
@@ -1014,7 +1009,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                   <button
                     type="button"
                     className="btn outline"
-                    style={{ padding: '8px 16px', fontSize: '0.85rem', borderColor: '#D97706', color: '#B45309', background: '#FFFBEB', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}
+                    style={{ padding: '8px 16px', fontSize: '0.85rem', borderColor: '#D97706', color: '#B45309', background: '#FFFBEB', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}
                     onClick={() => { setActionType('CLARIFICATION_REQUESTED'); setActionNote(''); }}
                   >
                     <MessageSquare size={16} /> Hỏi Lại (Làm Rõ)
@@ -1023,7 +1018,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                   <button
                     type="button"
                     className="btn outline"
-                    style={{ padding: '8px 16px', fontSize: '0.85rem', borderColor: '#DC2626', color: '#B91C1C', background: '#FEF2F2', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}
+                    style={{ padding: '8px 16px', fontSize: '0.85rem', borderColor: '#DC2626', color: '#B91C1C', background: '#FEF2F2', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}
                     onClick={() => { setActionType('REJECTED'); setActionNote(''); }}
                   >
                     <XCircle size={16} /> Từ Chối
@@ -1032,7 +1027,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                   <button
                     type="button"
                     className="btn"
-                    style={{ padding: '8px 22px', fontSize: '0.85rem', fontWeight: 800, background: '#059669', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: 6 }}
+                    style={{ padding: '8px 22px', fontSize: '0.85rem', fontWeight: 600, background: '#059669', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: 6 }}
                     onClick={() => { setActionType('APPROVED'); setActionNote('Đã phê duyệt.'); }}
                   >
                     <CheckCircle size={16} /> Phê Duyệt Hồ Sơ
@@ -1078,7 +1073,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <BarChart2 size={20} color="#D97706" />
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0F172A' }}>Thống Kê Tỷ Lệ Cờ Gấp</h3>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: '#0F172A' }}>Thống Kê Tỷ Lệ Cờ Gấp</h3>
               </div>
               <button 
                 type="button" 
@@ -1099,7 +1094,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                     <span style={{ fontSize: '0.84rem', color: '#475569', fontWeight: 600 }}>Tỷ lệ hồ sơ đánh dấu Gấp / Rất gấp:</span>
                     <span style={{ 
-                      fontWeight: 800, 
+                      fontWeight: 600, 
                       fontSize: '1rem', 
                       color: statsData.highUrgencyRate > 50 ? '#DC2626' : statsData.highUrgencyRate > 25 ? '#D97706' : '#059669' 
                     }}>
@@ -1114,8 +1109,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                     }} />
                   </div>
                   {statsData.highUrgencyRate > 50 && (
-                    <div style={{ fontSize: '0.78rem', color: '#DC2626', marginTop: 6, fontWeight: 600 }}>
-                      ⚠️ Cảnh báo: Tỷ lệ đánh dấu Gấp vượt quá 50%! Nhân viên có dấu hiệu lạm dụng mức ưu tiên để chen hàng duyệt.
+                    <div style={{ fontSize: '0.78rem', color: '#DC2626', marginTop: 6, fontWeight: 600 }}>Cảnh báo: Tỷ lệ đánh dấu Gấp vượt quá 50%! Nhân viên có dấu hiệu lạm dụng mức ưu tiên để chen hàng duyệt.
                     </div>
                   )}
                 </div>
@@ -1123,15 +1117,15 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, textAlign: 'center' }}>
                   <div style={{ padding: 10, background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8 }}>
                     <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>Bình Thường</div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#2563EB', marginTop: 2 }}>{statsData.normalCount}</div>
+                    <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#2563EB', marginTop: 2 }}>{statsData.normalCount}</div>
                   </div>
                   <div style={{ padding: 10, background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 8 }}>
                     <div style={{ fontSize: '0.75rem', color: '#B45309', fontWeight: 600 }}>Gấp</div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#D97706', marginTop: 2 }}>{statsData.urgentCount}</div>
+                    <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#D97706', marginTop: 2 }}>{statsData.urgentCount}</div>
                   </div>
                   <div style={{ padding: 10, background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 8 }}>
                     <div style={{ fontSize: '0.75rem', color: '#991B1B', fontWeight: 600 }}>Rất Gấp</div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#DC2626', marginTop: 2 }}>{statsData.criticalCount}</div>
+                    <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#DC2626', marginTop: 2 }}>{statsData.criticalCount}</div>
                   </div>
                 </div>
               </div>
@@ -1186,7 +1180,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <UserCheck size={20} color="#D97706" />
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0F172A' }}>Ủy Quyền Người Duyệt Thay Thế</h3>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: '#0F172A' }}>Ủy Quyền Người Duyệt Thay Thế</h3>
               </div>
               <button 
                 type="button" 
@@ -1202,7 +1196,7 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
             </p>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: '#0F172A', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#0F172A', marginBottom: 6 }}>
                 Chọn Nhân Sự Được Ủy Quyền:
               </label>
               <input
@@ -1237,10 +1231,10 @@ export default function UniversalApprovalHub({ currentUser, onOpenDossier }) {
                 type="button" 
                 className="btn" 
                 onClick={() => {
-                  alert(`✅ Đã lưu cấu hình ủy quyền người duyệt thay thế: "${delegateStaffName || 'Phó Ban Quản Lý'}"!`);
+                  alert(`Đã lưu cấu hình ủy quyền người duyệt thay thế: "${delegateStaffName || 'Phó Ban Quản Lý'}"!`);
                   setShowDelegateModal(false);
                 }}
-                style={{ padding: '7px 20px', fontSize: '0.82rem', fontWeight: 800 }}
+                style={{ padding: '7px 20px', fontSize: '0.82rem', fontWeight: 600 }}
               >
                 Lưu Ủy Quyền
               </button>

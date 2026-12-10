@@ -8,12 +8,7 @@ import {
   resetFaceModelsCache,
   analyzeSingleFaceFrame
 } from '../utils/faceModelLoader';
-import {
-  Camera, CheckCircle, XCircle, RefreshCw, ShieldCheck, UserCheck,
-  AlertTriangle, MapPin, ShieldAlert, LogIn, LogOut, Sparkles, ScanFace,
-  Eye, CheckSquare, Square, Wrench, FileText, Calendar, Clock, ChevronRight,
-  Info, AlertOctagon, HelpCircle, Send, X
-} from 'lucide-react';
+import { Camera, CheckCircle, XCircle, RefreshCw, ShieldCheck, UserCheck, AlertTriangle, MapPin, ShieldAlert, LogIn, LogOut, Cpu, ScanFace, Eye, CheckSquare, Square, Wrench, FileText, Calendar, Clock, ChevronRight, Info, AlertOctagon, HelpCircle, Send, X } from 'lucide-react';
 
 /**
  * Tính khoảng cách Haversine giữa 2 tọa độ GPS (mét)
@@ -848,7 +843,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
         setFaceApprovalStatus(res.enrollStaffFaceMultiAngle.faceApprovalStatus || 'PENDING');
         setEnrollMsg({
           success: true,
-          text: `🎉 Đã trích xuất và lưu vector 128 chiều từ ${frames.length} khung hình (không lưu ảnh gốc)! Hồ sơ của ${currentStaffName} đang ở trạng thái "Chờ Nhân sự duyệt (PENDING)".`
+          text: `Đã trích xuất và lưu vector 128 chiều từ ${frames.length} khung hình (không lưu ảnh gốc)! Hồ sơ của ${currentStaffName} đang ở trạng thái "Chờ Nhân sự duyệt (PENDING)".`
         });
         await refreshAttendanceStatus();
       } else {
@@ -858,7 +853,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
       console.error('Enrollment error:', err);
       setEnrollMsg({
         success: false,
-        text: `⚠️ Đăng ký chưa hoàn tất: ${err.message}`
+        text: `Đăng ký chưa hoàn tất: ${err.message}`
       });
     } finally {
       setEnrolling(false);
@@ -1232,7 +1227,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 18 }}>
         <button
           className={`btn ${activeTab === 'ATTENDANCE' ? '' : 'outline'}`}
-          style={{ padding: '8px 16px', fontSize: '0.84rem', fontWeight: 700 }}
+          style={{ padding: '8px 16px', fontSize: '0.84rem', fontWeight: 600 }}
           onClick={() => { setActiveTab('ATTENDANCE'); setResult(null); setUiNotice(null); }}
         >
           <ScanFace size={16} /> Chấm Công Khuôn Mặt
@@ -1240,7 +1235,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
 
         <button
           className={`btn ${activeTab === 'MANUAL' ? '' : 'outline'}`}
-          style={{ padding: '8px 16px', fontSize: '0.84rem', fontWeight: 700, borderColor: activeTab === 'MANUAL' ? '#F59E0B' : undefined }}
+          style={{ padding: '8px 16px', fontSize: '0.84rem', fontWeight: 600, borderColor: activeTab === 'MANUAL' ? '#F59E0B' : undefined }}
           onClick={() => { setActiveTab('MANUAL'); setResult(null); setUiNotice(null); }}
         >
           <Wrench size={16} /> Điểm Danh Dự Phòng
@@ -1248,7 +1243,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
 
         <button
           className={`btn ${activeTab === 'HISTORY' ? '' : 'outline'}`}
-          style={{ padding: '8px 16px', fontSize: '0.84rem', fontWeight: 700 }}
+          style={{ padding: '8px 16px', fontSize: '0.84rem', fontWeight: 600 }}
           onClick={() => { setActiveTab('HISTORY'); setResult(null); setUiNotice(null); }}
         >
           <Clock size={16} /> Lịch Sử Chấm Công
@@ -1271,7 +1266,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
           border: `1px solid ${uiNotice.type === 'error' ? '#EF4444' : uiNotice.type === 'success' ? '#10B981' : uiNotice.type === 'warning' ? '#F59E0B' : '#38BDF8'}`,
           color: uiNotice.type === 'error' ? '#FCA5A5' : uiNotice.type === 'success' ? '#6EE7B7' : uiNotice.type === 'warning' ? '#FDE68A' : '#BAE6FD',
           fontSize: '0.82rem',
-          fontWeight: 700,
+          fontWeight: 600,
           textAlign: 'left'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1291,13 +1286,13 @@ export default function FaceCheckin({ eventId = 'all' }) {
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* TAB 1: CHẤM CÔNG NHẬN DIỆN KHUÔN MẶT                                 */}
+      {/* TAB 1: CHẤM CÔNG NHẬN DIỆN KHUÔN MẶT */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {activeTab === 'ATTENDANCE' && (
         <>
           {/* ── THÔNG TIN CA LÀM VIỆC ĐƯỢC PHÂN CÔNG HÔM NAY ── */}
           <div style={{
-            background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8))',
+            background: 'var(--ground)',
             border: '1px solid #334155',
             borderRadius: 12,
             padding: '12px 16px',
@@ -1306,12 +1301,12 @@ export default function FaceCheckin({ eventId = 'all' }) {
             color: '#e2e8f0'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-              <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#38BDF8', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#38BDF8', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Calendar size={15} /> CA LÀM HÔM NAY: {todayShift ? todayShift.viTri : 'Không có ca trực'}
               </span>
               <span style={{
                 fontSize: '0.74rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 padding: '2px 8px',
                 borderRadius: 6,
                 background: faceApprovalStatus === 'APPROVED' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(234, 179, 8, 0.2)',
@@ -1346,15 +1341,15 @@ export default function FaceCheckin({ eventId = 'all' }) {
           {/* ── B. KHUNG CAM KẾT & ĐỒNG Ý DỮ LIỆU SINH TRẮC HỌC ── */}
           <div style={{
             background: '#1E1B4B',
-            border: '1px solid #6366F1',
+            border: '1px solid #0284C7',
             borderRadius: 12,
             padding: '14px 16px',
             marginBottom: 14,
             textAlign: 'left',
-            boxShadow: '0 4px 12px rgba(99, 102, 241, 0.15)'
+            boxShadow: 'none'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#A5B4FC', fontSize: '0.86rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, color: '#A5B4FC', fontSize: '0.86rem' }}>
                 <ShieldCheck size={17} /> CHÍNH SÁCH BẢO VỆ DỮ LIỆU SINH TRẮC HỌC
               </div>
               {isEnrolled && (
@@ -1369,7 +1364,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                     padding: '2px 8px',
                     borderRadius: 6,
                     cursor: 'pointer',
-                    fontWeight: 700
+                    fontWeight: 600
                   }}
                   title="Xóa vĩnh viễn vector khuôn mặt theo quy định pháp lý"
                 >
@@ -1402,9 +1397,9 @@ export default function FaceCheckin({ eventId = 'all' }) {
                   type="checkbox"
                   checked={faceConsentAgreed}
                   onChange={e => setFaceConsentAgreed(e.target.checked)}
-                  style={{ width: 20, height: 20, cursor: 'pointer', accentColor: '#6366F1' }}
+                  style={{ width: 20, height: 20, cursor: 'pointer', accentColor: '#0284C7' }}
                 />
-                <span style={{ fontSize: '0.84rem', color: '#FFFFFF', fontWeight: 700, lineHeight: 1.4 }}>
+                <span style={{ fontSize: '0.84rem', color: '#FFFFFF', fontWeight: 600, lineHeight: 1.4 }}>
                   Tôi tự nguyện đồng ý cho Lumina EMS thu thập &amp; mã hóa vector khuôn mặt phục vụ chấm công ca làm việc.
                 </span>
               </label>
@@ -1428,7 +1423,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
               background: gpsDistance !== null && gpsDistance <= 500 ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
               border: `1px solid ${gpsDistance !== null && gpsDistance <= 500 ? '#10B981' : '#EF4444'}`,
               color: gpsDistance !== null && gpsDistance <= 500 ? '#10B981' : '#EF4444',
-              fontWeight: 700
+              fontWeight: 600
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <MapPin size={15} />
@@ -1450,9 +1445,9 @@ export default function FaceCheckin({ eventId = 'all' }) {
                     color: '#FFFFFF',
                     border: 'none',
                     fontSize: '0.74rem',
-                    fontWeight: 800,
+                    fontWeight: 600,
                     cursor: 'pointer',
-                    boxShadow: '0 2px 6px rgba(239, 68, 68, 0.3)'
+                    boxShadow: 'none'
                   }}
                 >
                   Gửi yêu cầu duyệt ngoài khu vực
@@ -1461,8 +1456,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
             </div>
 
             {gpsDistance !== null && gpsDistance > 500 && (
-              <div style={{ fontSize: '0.74rem', color: '#FDE68A', textAlign: 'left', lineHeight: 1.4 }}>
-                ℹ️ Vị trí ngoài bán kính sự kiện ({gpsDistance} m &gt; 500 m): Hệ thống <strong>vẫn ghi nhận điểm danh bình thường</strong> và gắn cờ <strong>OUT_OF_RANGE</strong> để người có quyền kiểm tra.
+              <div style={{ fontSize: '0.74rem', color: '#FDE68A', textAlign: 'left', lineHeight: 1.4 }}>Vị trí ngoài bán kính sự kiện ({gpsDistance} m &gt; 500 m): Hệ thống <strong>vẫn ghi nhận điểm danh bình thường</strong> và gắn cờ <strong>OUT_OF_RANGE</strong> để người có quyền kiểm tra.
               </div>
             )}
           </div>
@@ -1478,9 +1472,9 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 flex: 1,
                 padding: '9px 12px',
                 fontSize: '0.84rem',
-                fontWeight: 800,
+                fontWeight: 600,
                 justifyContent: 'center',
-                background: attendanceType === 'CHECK_IN' && !hasCheckedIn ? 'linear-gradient(135deg, #10B981, #059669)' : '#334155',
+                background: attendanceType === 'CHECK_IN' && !hasCheckedIn ? '#059669' : '#334155',
                 color: hasCheckedIn ? '#94a3b8' : '#fff',
                 opacity: hasCheckedIn ? 0.6 : 1,
                 cursor: hasCheckedIn ? 'not-allowed' : 'pointer'
@@ -1498,9 +1492,9 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 flex: 1,
                 padding: '9px 12px',
                 fontSize: '0.84rem',
-                fontWeight: 800,
+                fontWeight: 600,
                 justifyContent: 'center',
-                background: attendanceType === 'CHECK_OUT' && hasCheckedIn && !hasCheckedOut ? 'linear-gradient(135deg, #F59E0B, #D97706)' : '#334155',
+                background: attendanceType === 'CHECK_OUT' && hasCheckedIn && !hasCheckedOut ? '#D97706' : '#334155',
                 color: (!hasCheckedIn || hasCheckedOut) ? '#94a3b8' : '#fff',
                 opacity: (!hasCheckedIn || hasCheckedOut) ? 0.6 : 1,
                 cursor: (!hasCheckedIn || hasCheckedOut) ? 'not-allowed' : 'pointer'
@@ -1532,7 +1526,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 zIndex: 30
               }}>
                 <RefreshCw className="spin" size={28} color="#38BDF8" />
-                <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#fff' }}>{modelLoadingStage}</span>
+                <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#fff' }}>{modelLoadingStage}</span>
               </div>
             )}
 
@@ -1601,7 +1595,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                       <span key={item.s} style={{
                         padding: '2px 7px', borderRadius: 4,
                         background: enrollStep > item.s ? '#059669' : enrollStep === item.s ? '#38BDF8' : '#334155',
-                        color: '#fff', fontSize: '0.7rem', fontWeight: 800
+                        color: '#fff', fontSize: '0.7rem', fontWeight: 600
                       }}>
                         {enrollStep > item.s ? `✓ ${item.label}` : item.label}
                       </span>
@@ -1609,7 +1603,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: '0.74rem', color: frameFeedback.boxColor, fontWeight: 800 }}>
+                    <span style={{ fontSize: '0.74rem', color: frameFeedback.boxColor, fontWeight: 600 }}>
                       {frameFeedback.progress}% ({frameFeedback.validCount}/3)
                     </span>
                     <div style={{ width: 38, height: 6, background: '#334155', borderRadius: 3, overflow: 'hidden' }}>
@@ -1625,7 +1619,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                   borderLeft: `4px solid ${frameFeedback.boxColor}`,
                   color: '#FFFFFF',
                   fontSize: '0.8rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -1643,12 +1637,11 @@ export default function FaceCheckin({ eventId = 'all' }) {
                         borderRadius: 6,
                         color: '#fff',
                         fontSize: '0.72rem',
-                        fontWeight: 800,
+                        fontWeight: 600,
                         cursor: 'pointer',
                         whiteSpace: 'nowrap'
                       }}
-                    >
-                      📸 Chụp khung {enrollStep}/4
+                    >Chụp khung {enrollStep}/4
                     </button>
                   )}
                 </div>
@@ -1665,7 +1658,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 padding: 20, gap: 12, zIndex: 25
               }}>
                 <RefreshCw className="spin" size={36} color="#38BDF8" />
-                <span style={{ color: '#fff', fontWeight: 800, fontSize: '0.94rem', textAlign: 'center' }}>
+                <span style={{ color: '#fff', fontWeight: 600, fontSize: '0.94rem', textAlign: 'center' }}>
                   {scanPrompt || 'Đang mã hóa vector 128 chiều và gửi hồ sơ...'}
                 </span>
               </div>
@@ -1681,7 +1674,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 padding: 20, gap: 12, zIndex: 25
               }}>
                 <RefreshCw className="spin" size={36} color="var(--daylight)" />
-                <span style={{ color: '#fff', fontWeight: 800, fontSize: '0.94rem', textAlign: 'center' }}>
+                <span style={{ color: '#fff', fontWeight: 600, fontSize: '0.94rem', textAlign: 'center' }}>
                   {scanPrompt || 'Đang nhận diện khuôn mặt và kiểm tra ca...'}
                 </span>
               </div>
@@ -1695,7 +1688,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 borderRadius: 8, fontSize: '0.74rem', color: frameFeedback.boxColor === '#10B981' ? '#34D399' : '#e2e8f0',
                 textAlign: 'center', fontWeight: 600
               }}>
-                {frameFeedback.reason || '💡 Hướng dẫn: Đứng thẳng trước camera, đủ sáng, không đeo khẩu trang/kính râm.'}
+                {frameFeedback.reason || 'Hướng dẫn: Đứng thẳng trước camera, đủ sáng, không đeo khẩu trang/kính râm.'}
               </div>
             )}
           </div>
@@ -1708,8 +1701,8 @@ export default function FaceCheckin({ eventId = 'all' }) {
               border: `1px solid ${matchPreview ? (matchPreview.passed ? '#10B981' : '#EF4444') : '#475569'}`,
               textAlign: 'left'
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', fontWeight: 800, marginBottom: 6 }}>
-                <span style={{ color: '#e2e8f0' }}>👤 Độ khớp với hồ sơ đã duyệt</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', fontWeight: 600, marginBottom: 6 }}>
+                <span style={{ color: '#e2e8f0' }}>Độ khớp với hồ sơ đã duyệt</span>
                 <span style={{ color: matchPreview ? (matchPreview.passed ? '#34D399' : '#F87171') : '#94a3b8' }}>
                   {matchPreview ? `${matchPreview.similarity}%` : '—'} <span style={{ color: '#94a3b8', fontWeight: 600 }}>(yêu cầu ≥ {matchPreview?.minSimilarity ?? 89}%)</span>
                 </span>
@@ -1735,7 +1728,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
           {enrolling && (
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, padding: '0 4px' }}>
               <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
-                {manualCaptureReady ? '⏱️ Đã qua 10s: Bạn có thể bấm "Chụp thủ công góc này".' : `⏱️ Đang tự động quét (${stepSecondsElapsed}s)...`}
+                {manualCaptureReady ? 'Đã qua 10s: Bạn có thể bấm "Chụp thủ công góc này".' : `Đang tự động quét (${stepSecondsElapsed}s)...`}
               </span>
               <button
                 type="button"
@@ -1746,7 +1739,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                   fontSize: '0.72rem', cursor: 'pointer', textDecoration: 'underline'
                 }}
               >
-                {diagnosticMode ? '✕ Tắt chẩn đoán' : '⚙️ Bật chẩn đoán'}
+                {diagnosticMode ? '✕ Tắt chẩn đoán' : 'Bật chẩn đoán'}
               </button>
             </div>
           )}
@@ -1790,7 +1783,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
               border: `1px solid ${result.success ? '#10B981' : '#EF4444'}`,
               textAlign: 'left'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.94rem', fontWeight: 800, color: result.success ? '#10B981' : '#EF4444', marginBottom: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.94rem', fontWeight: 600, color: result.success ? '#10B981' : '#EF4444', marginBottom: 6 }}>
                 {result.success ? <CheckCircle size={20} /> : <XCircle size={20} />}
                 {result.message}
               </div>
@@ -1807,12 +1800,12 @@ export default function FaceCheckin({ eventId = 'all' }) {
                       color: '#FFFFFF',
                       border: 'none',
                       fontSize: '0.8rem',
-                      fontWeight: 800,
+                      fontWeight: 600,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 6,
-                      boxShadow: '0 2px 8px rgba(239, 68, 68, 0.35)'
+                      boxShadow: 'none'
                     }}
                   >
                     <AlertOctagon size={14} /> Gửi yêu cầu duyệt chấm công ngoài khu vực
@@ -1824,23 +1817,22 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 <div style={{ fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.6 }}>
                   <div>• Nhân sự: <strong style={{ color: '#fff' }}>{result.staffName || currentStaffName}</strong> ({result.type === 'CHECK_IN' ? 'Vào ca' : 'Tan ca'})</div>
                   <div>• Ca trực: <strong style={{ color: '#60A5FA' }}>{result.shiftName || 'Ca theo lịch phân công'}</strong></div>
-                  <div>• 🕒 Giờ máy chủ: <strong style={{ color: '#FCD34D' }}>{result.recordedTime}</strong></div>
-                  <div>• 📍 Khoảng cách GPS: <strong style={{ color: result.isAbnormalLocation ? '#F59E0B' : '#38BDF8' }}>{result.gpsDistanceMeters != null ? `${result.gpsDistanceMeters} m` : 'Không có tọa độ'} ({result.locationStatus || 'Trong khu vực sự kiện'})</strong></div>
+                  <div>• Giờ máy chủ: <strong style={{ color: '#FCD34D' }}>{result.recordedTime}</strong></div>
+                  <div>• Khoảng cách GPS: <strong style={{ color: result.isAbnormalLocation ? '#F59E0B' : '#38BDF8' }}>{result.gpsDistanceMeters != null ? `${result.gpsDistanceMeters} m` : 'Không có tọa độ'} ({result.locationStatus || 'Trong khu vực sự kiện'})</strong></div>
                   {result.similarity != null && (
-                    <div>• ✅ Độ khớp khuôn mặt: <strong style={{ color: '#34D399' }}>{result.similarity}%</strong></div>
+                    <div>• Độ khớp khuôn mặt: <strong style={{ color: '#34D399' }}>{result.similarity}%</strong></div>
                   )}
-                  <div>• 👤 Khoảng cách khuôn mặt (1:1 Euclid): <strong style={{ color: '#34D399' }}>{result.faceDistance != null ? `${result.faceDistance} (ngưỡng ≤ ${result.faceThreshold ?? 0.5})` : 'Đạt chuẩn 1:1'}</strong></div>
+                  <div>• Khoảng cách khuôn mặt (1:1 Euclid): <strong style={{ color: '#34D399' }}>{result.faceDistance != null ? `${result.faceDistance} (ngưỡng ≤ ${result.faceThreshold ?? 0.5})` : 'Đạt chuẩn 1:1'}</strong></div>
                   {Array.isArray(result.flags) && result.flags.length > 0 && (
-                    <div>• 🚩 Cờ kiểm toán: <strong style={{ color: '#F59E0B' }}>{result.flags.join(', ')}</strong></div>
+                    <div>• Cờ kiểm toán: <strong style={{ color: '#F59E0B' }}>{result.flags.join(', ')}</strong></div>
                   )}
                   {result.isAbnormalLocation && (
-                    <div style={{ color: '#FCD34D', fontSize: '0.82rem', marginTop: 3 }}>
-                      ℹ️ Ghi nhận: Lệch vị trí hoặc thiếu GPS — hệ thống vẫn lưu điểm danh và gắn cờ <strong>OUT_OF_RANGE</strong> để người có quyền đối soát.
+                    <div style={{ color: '#FCD34D', fontSize: '0.82rem', marginTop: 3 }}>Ghi nhận: Lệch vị trí hoặc thiếu GPS — hệ thống vẫn lưu điểm danh và gắn cờ <strong>OUT_OF_RANGE</strong> để người có quyền đối soát.
                     </div>
                   )}
                   {result.isLate && (
-                    <div style={{ color: '#EF4444', fontWeight: 700 }}>
-                      • ⚠️ Trạng thái: <strong>Đi trễ {result.lateMinutes} phút</strong> (Đã cập nhật Bảng công)
+                    <div style={{ color: '#EF4444', fontWeight: 600 }}>
+                      • Trạng thái: <strong>Đi trễ {result.lateMinutes} phút</strong> (Đã cập nhật Bảng công)
                     </div>
                   )}
                 </div>
@@ -1855,7 +1847,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
               background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #EF4444',
               textAlign: 'left', color: '#FCA5A5', fontSize: '0.82rem'
             }}>
-              <div style={{ fontWeight: 800, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontWeight: 600, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <AlertOctagon size={16} color="#EF4444" /> Đã vượt quá 3 lần quét khuôn mặt không thành công!
               </div>
               <div>Hệ thống khuyến nghị bạn sử dụng phương thức <strong>Điểm danh dự phòng có Trưởng ca xác nhận</strong> để không ảnh hưởng đến giờ vào ca.</div>
@@ -1865,7 +1857,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 onClick={() => { setActiveTab('MANUAL'); setUiNotice(null); }}
                 style={{
                   marginTop: 10, padding: '6px 12px', fontSize: '0.78rem',
-                  background: '#F59E0B', color: '#000', fontWeight: 800
+                  background: '#F59E0B', color: '#000', fontWeight: 600
                 }}
               >
                 <Wrench size={14} /> Chuyển sang Điểm Danh Dự Phòng Ngay
@@ -1884,14 +1876,14 @@ export default function FaceCheckin({ eventId = 'all' }) {
                   width: '100%',
                   padding: '12px 20px',
                   fontSize: '0.92rem',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   justifyContent: 'center',
-                  background: (loaded && faceConsentAgreed) ? 'linear-gradient(135deg, #6366F1, #4F46E5)' : '#475569',
+                  background: (loaded && faceConsentAgreed) ? '#2563EB' : '#475569',
                   color: '#fff',
                   cursor: (loaded && faceConsentAgreed) ? 'pointer' : 'not-allowed'
                 }}
               >
-                {enrolling ? <RefreshCw className="spin" size={18} /> : <Sparkles size={18} />}
+                {enrolling ? <RefreshCw className="spin" size={18} /> : <ScanFace size={18} />}
                 {!loaded ? 'Đang tải mô hình…' : 'Đăng Ký Khuôn Mặt (Chụp 4 Khung Hình)'}
               </button>
             ) : (faceApprovalStatus === 'PENDING' || faceApprovalStatus === 'PENDING_APPROVAL') ? (
@@ -1902,9 +1894,8 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 padding: '12px 16px',
                 borderRadius: 8,
                 fontSize: '0.84rem',
-                fontWeight: 700
-              }}>
-                ⏳ Hồ sơ khuôn mặt đang ở trạng thái Chờ duyệt (PENDING) bởi Phòng Nhân sự. Vui lòng chờ Nhân sự duyệt trước khi điểm danh.
+                fontWeight: 600
+              }}>Hồ sơ khuôn mặt đang ở trạng thái Chờ duyệt (PENDING) bởi Phòng Nhân sự. Vui lòng chờ Nhân sự duyệt trước khi điểm danh.
               </div>
             ) : faceApprovalStatus === 'REJECTED' || faceApprovalStatus === 'RE_ENROLL_REQUIRED' ? (
               <button
@@ -1915,9 +1906,9 @@ export default function FaceCheckin({ eventId = 'all' }) {
                   width: '100%',
                   padding: '12px 20px',
                   fontSize: '0.92rem',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   justifyContent: 'center',
-                  background: 'linear-gradient(135deg, #EF4444, #DC2626)',
+                  background: '#DC2626',
                   color: '#fff'
                 }}
               >
@@ -1932,13 +1923,13 @@ export default function FaceCheckin({ eventId = 'all' }) {
                   width: '100%',
                   padding: '13px 24px',
                   fontSize: '0.94rem',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   justifyContent: 'center',
                   background: ((!canCheckIn && !canCheckOut) || !matchPreview?.passed)
                     ? '#475569'
                     : attendanceType === 'CHECK_IN'
-                      ? 'linear-gradient(135deg, #10B981, #059669)'
-                      : 'linear-gradient(135deg, #F59E0B, #D97706)',
+                      ? '#059669'
+                      : '#D97706',
                   color: '#fff',
                   cursor: ((!canCheckIn && !canCheckOut) || !matchPreview?.passed) ? 'not-allowed' : 'pointer',
                   boxShadow: ((!canCheckIn && !canCheckOut) || !matchPreview?.passed) ? 'none' : '0 4px 16px rgba(16, 185, 129, 0.3)'
@@ -1961,11 +1952,11 @@ export default function FaceCheckin({ eventId = 'all' }) {
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* TAB 2: ĐIỂM DANH DỰ PHÒNG XÁC NHẬN TAY (TRƯỞNG CA XÁC NHẬN)          */}
+      {/* TAB 2: ĐIỂM DANH DỰ PHÒNG XÁC NHẬN TAY (TRƯỞNG CA XÁC NHẬN) */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {activeTab === 'MANUAL' && (
         <div style={{ textAlign: 'left', padding: '18px 20px', borderRadius: 12, background: 'rgba(245, 158, 11, 0.08)', border: '1px solid #F59E0B' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#F59E0B', fontWeight: 800, fontSize: '0.94rem', marginBottom: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#F59E0B', fontWeight: 600, fontSize: '0.94rem', marginBottom: 6 }}>
             <Wrench size={18} /> ĐIỂM DANH DỰ PHÒNG TẠI HIỆN TRƯỜNG
           </div>
           <p style={{ fontSize: '0.8rem', color: '#cbd5e1', margin: '0 0 14px', lineHeight: 1.5 }}>
@@ -2001,7 +1992,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 style={{
                   flex: 1,
                   background: attendanceType === 'CHECK_IN' ? '#10B981' : '#334155',
-                  color: '#fff', fontSize: '0.8rem', fontWeight: 700
+                  color: '#fff', fontSize: '0.8rem', fontWeight: 600
                 }}
               >
                 Vào Ca
@@ -2013,7 +2004,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 style={{
                   flex: 1,
                   background: attendanceType === 'CHECK_OUT' ? '#F59E0B' : '#334155',
-                  color: '#fff', fontSize: '0.8rem', fontWeight: 700
+                  color: '#fff', fontSize: '0.8rem', fontWeight: 600
                 }}
               >
                 Tan Ca
@@ -2056,9 +2047,9 @@ export default function FaceCheckin({ eventId = 'all' }) {
               style={{
                 width: '100%',
                 padding: '11px 16px',
-                background: 'linear-gradient(135deg, #F59E0B, #D97706)',
+                background: '#D97706',
                 color: '#fff',
-                fontWeight: 800,
+                fontWeight: 600,
                 fontSize: '0.88rem',
                 justifyContent: 'center'
               }}
@@ -2071,13 +2062,12 @@ export default function FaceCheckin({ eventId = 'all' }) {
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* TAB 3: LỊCH SỬ ĐIỂM DANH CÁ NHÂN & GỬI KHIẾU NẠI                      */}
+      {/* TAB 3: LỊCH SỬ ĐIỂM DANH CÁ NHÂN & GỬI KHIẾU NẠI */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {activeTab === 'HISTORY' && (
         <div style={{ textAlign: 'left' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#fff' }}>
-              📋 LỊCH SỬ CHẤM CÔNG CỦA BẠN
+            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#fff' }}>LỊCH SỬ CHẤM CÔNG CỦA BẠN
             </span>
             <button className="btn outline" onClick={loadMyHistory} style={{ fontSize: '0.74rem', padding: '4px 10px' }}>
               <RefreshCw size={12} /> Làm mới
@@ -2113,7 +2103,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                   }}
                 >
                   <div>
-                    <div style={{ fontWeight: 800, color: rec.type === 'CHECK_IN' ? '#10B981' : '#F59E0B' }}>
+                    <div style={{ fontWeight: 600, color: rec.type === 'CHECK_IN' ? '#10B981' : '#F59E0B' }}>
                       {rec.type === 'CHECK_IN' ? '▶ VÀO CA' : '■ TAN CA'}: {rec.time} ({rec.date})
                     </div>
                     <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
@@ -2122,7 +2112,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                       • Vị trí: {rec.location}
                     </div>
                     {rec.isLate && (
-                      <span style={{ color: '#EF4444', fontSize: '0.72rem', fontWeight: 700 }}>
+                      <span style={{ color: '#EF4444', fontSize: '0.72rem', fontWeight: 600 }}>
                         • Đi trễ {rec.lateMinutes} phút
                       </span>
                     )}
@@ -2149,8 +2139,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
               zIndex: 9999, padding: 20
             }}>
               <div style={{ background: '#0F172A', border: '1px solid #38BDF8', borderRadius: 12, padding: 20, maxWidth: 440, width: '100%', textAlign: 'left' }}>
-                <div style={{ fontWeight: 800, color: '#38BDF8', fontSize: '0.94rem', marginBottom: 8 }}>
-                  📝 GỬI KHIẾU NẠI ĐIỀU CHỈNH CHẤM CÔNG
+                <div style={{ fontWeight: 600, color: '#38BDF8', fontSize: '0.94rem', marginBottom: 8 }}>GỬI KHIẾU NẠI ĐIỀU CHỈNH CHẤM CÔNG
                 </div>
                 <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginBottom: 12 }}>
                   Bản ghi: <strong>{complaintModal.type}</strong> lúc {complaintModal.time} ({complaintModal.date}) - Ca: {complaintModal.shiftName}
@@ -2183,7 +2172,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                       type="submit"
                       className="btn"
                       disabled={submittingComplaint}
-                      style={{ fontSize: '0.8rem', background: '#38BDF8', color: '#000', fontWeight: 800 }}
+                      style={{ fontSize: '0.8rem', background: '#38BDF8', color: '#000', fontWeight: 600 }}
                     >
                       {submittingComplaint ? <RefreshCw className="spin" size={14} /> : <Send size={14} />}
                       Gửi Lên HR
@@ -2197,7 +2186,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
           {/* ── YÊU CẦU CHẤM CÔNG NGOÀI KHU VỰC CỦA TÔI ── */}
           <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid #334155' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#F59E0B', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#F59E0B', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <AlertOctagon size={16} /> YÊU CẦU CHẤM CÔNG NGOÀI KHU VỰC ĐÃ GỬI
               </span>
               <button className="btn outline" onClick={loadMyOutOfZoneRequests} style={{ fontSize: '0.72rem', padding: '3px 8px' }}>
@@ -2223,20 +2212,20 @@ export default function FaceCheckin({ eventId = 'all' }) {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                      <span style={{ fontWeight: 800, color: '#fff' }}>
+                      <span style={{ fontWeight: 600, color: '#fff' }}>
                         {req.type === 'CHECK_IN' ? '▶ Vào ca' : '■ Tan ca'} — {new Date(req.requestedAt).toLocaleTimeString('vi-VN')} {new Date(req.requestedAt).toLocaleDateString('vi-VN')}
                       </span>
                       <span
                         style={{
                           fontSize: '0.7rem',
-                          fontWeight: 800,
+                          fontWeight: 600,
                           padding: '2px 8px',
                           borderRadius: 999,
                           background: req.status === 'APPROVED' ? 'rgba(16, 185, 129, 0.2)' : req.status === 'REJECTED' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(245, 158, 11, 0.2)',
                           color: req.status === 'APPROVED' ? '#34D399' : req.status === 'REJECTED' ? '#F87171' : '#FBBF24'
                         }}
                       >
-                        {req.status === 'APPROVED' ? '✓ Đã duyệt (Đã tính công)' : req.status === 'REJECTED' ? '✕ Từ chối' : '⏳ Ngoài khu vực – chờ duyệt'}
+                        {req.status === 'APPROVED' ? '✓ Đã duyệt (Đã tính công)' : req.status === 'REJECTED' ? '✕ Từ chối' : 'Ngoài khu vực – chờ duyệt'}
                       </span>
                     </div>
                     <div style={{ color: '#94A3B8', fontSize: '0.74rem', lineHeight: 1.5 }}>
@@ -2274,9 +2263,9 @@ export default function FaceCheckin({ eventId = 'all' }) {
             maxWidth: 440,
             width: '100%',
             textAlign: 'left',
-            boxShadow: '0 8px 30px rgba(239, 68, 68, 0.3)'
+            boxShadow: 'none'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 800, fontSize: '1rem', marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 600, fontSize: '1rem', marginBottom: 10 }}>
               <ShieldAlert size={22} /> XÁC NHẬN XÓA VECTOR KHUÔN MẶT
             </div>
             <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.6, marginBottom: 18 }}>
@@ -2299,7 +2288,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 onClick={executeRevokeConsent}
                 style={{
                   fontSize: '0.84rem',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   background: '#EF4444',
                   color: '#fff'
                 }}
@@ -2327,9 +2316,9 @@ export default function FaceCheckin({ eventId = 'all' }) {
             maxWidth: 480,
             width: '100%',
             textAlign: 'left',
-            boxShadow: '0 10px 30px rgba(239, 68, 68, 0.25)'
+            boxShadow: 'none'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 800, fontSize: '1rem', marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 600, fontSize: '1rem', marginBottom: 8 }}>
               <AlertOctagon size={20} /> GỬI YÊU CẦU DUYỆT CHẤM CÔNG NGOÀI KHU VỰC
             </div>
             <div style={{
@@ -2341,8 +2330,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
               color: '#FCA5A5',
               marginBottom: 14,
               lineHeight: 1.5
-            }}>
-              📍 Vị trí của bạn đang ở xa hiện trường sự kiện (<strong>Cách {gpsDistance ? `${gpsDistance} m` : 'ngoài bán kính'}</strong> — Giới hạn cho phép: 500 m).
+            }}>Vị trí của bạn đang ở xa hiện trường sự kiện (<strong>Cách {gpsDistance ? `${gpsDistance} m` : 'ngoài bán kính'}</strong> — Giới hạn cho phép: 500 m).
               <br />
               Theo quy định, hệ thống <strong>KHÔNG tự động ghi nhận công</strong>. Vui lòng nêu rõ lý do hợp lệ để Trưởng ca kiểm tra và phê duyệt.
             </div>
@@ -2392,10 +2380,10 @@ export default function FaceCheckin({ eventId = 'all' }) {
                   disabled={submittingOutOfZone}
                   style={{
                     fontSize: '0.84rem',
-                    fontWeight: 800,
+                    fontWeight: 600,
                     background: '#EF4444',
                     color: '#fff',
-                    boxShadow: '0 2px 10px rgba(239, 68, 68, 0.4)'
+                    boxShadow: 'none'
                   }}
                 >
                   {submittingOutOfZone ? <RefreshCw className="spin" size={14} /> : <Send size={14} />}

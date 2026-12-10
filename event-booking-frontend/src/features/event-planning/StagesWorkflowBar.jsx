@@ -278,11 +278,11 @@ export default function StagesWorkflowBar({
         throw new Error(res.errors[0].message);
       }
 
-      setActionMessage({ type: 'success', text: `✅ Đã chuyển thành công sang Giai đoạn ${targetIndex}!` });
+      setActionMessage({ type: 'success', text: `Đã chuyển thành công sang Giai đoạn ${targetIndex}!` });
       await loadStagesOverview();
       if (onRefresh) onRefresh();
     } catch (err) {
-      setActionMessage({ type: 'error', text: `❌ ${err.message}` });
+      setActionMessage({ type: 'error', text: `${err.message}` });
     } finally {
       setAdvancing(false);
     }
@@ -318,11 +318,11 @@ export default function StagesWorkflowBar({
         ...contractForm,
         depositAmount: parseFloat(contractForm.depositAmount) || 0
       });
-      setActionMessage({ type: 'success', text: '✅ Đã lưu thông tin Hợp đồng, Cọc & MST người bán!' });
+      setActionMessage({ type: 'success', text: 'Đã lưu thông tin Hợp đồng, Cọc & MST người bán!' });
       await loadStagesOverview();
       if (onRefresh) onRefresh();
     } catch (err) {
-      setActionMessage({ type: 'error', text: `❌ ${err.message}` });
+      setActionMessage({ type: 'error', text: `${err.message}` });
     }
   };
 
@@ -348,11 +348,11 @@ export default function StagesWorkflowBar({
         permitNumber: legalForm.permitNumber,
         notes: legalForm.notes
       });
-      setActionMessage({ type: 'success', text: '✅ Đã cập nhật văn bản chấp thuận Pháp lý!' });
+      setActionMessage({ type: 'success', text: 'Đã cập nhật văn bản chấp thuận Pháp lý!' });
       await loadStagesOverview();
       if (onRefresh) onRefresh();
     } catch (err) {
-      setActionMessage({ type: 'error', text: `❌ ${err.message}` });
+      setActionMessage({ type: 'error', text: `${err.message}` });
     }
   };
 
@@ -369,11 +369,11 @@ export default function StagesWorkflowBar({
         }
       `;
       await fetchGraphQL(mutation, { eventId, confirmed: true });
-      setActionMessage({ type: 'success', text: '✅ Nhân viên tổ chức đã xác nhận "Đủ điều kiện mở bán"!' });
+      setActionMessage({ type: 'success', text: 'Nhân viên tổ chức đã xác nhận "Đủ điều kiện mở bán"!' });
       await loadStagesOverview();
       if (onRefresh) onRefresh();
     } catch (err) {
-      setActionMessage({ type: 'error', text: `❌ ${err.message}` });
+      setActionMessage({ type: 'error', text: `${err.message}` });
     }
   };
 
@@ -449,11 +449,11 @@ export default function StagesWorkflowBar({
         checklistKeys,
         notes: `Chốt quyết định ${decision} bởi ${currentUser?.fullname || 'Chỉ huy hiện trường'}`
       });
-      setActionMessage({ type: 'success', text: `✅ Đã chốt quyết định "${decision}" tại giờ cố định!` });
+      setActionMessage({ type: 'success', text: `Đã chốt quyết định "${decision}" tại giờ cố định!` });
       await loadStagesOverview();
       if (onRefresh) onRefresh();
     } catch (err) {
-      setActionMessage({ type: 'error', text: `❌ ${err.message}` });
+      setActionMessage({ type: 'error', text: `${err.message}` });
     }
   };
 
@@ -478,11 +478,11 @@ export default function StagesWorkflowBar({
         slowSalesAlert: !salesAlertForm.slowSalesAlert,
         notes: salesAlertForm.slowSalesReason || 'Cần điều chỉnh chiến dịch truyền thông và chính sách giá vé'
       });
-      setActionMessage({ type: 'success', text: '✅ Đã cập nhật cảnh báo bán vé!' });
+      setActionMessage({ type: 'success', text: 'Đã cập nhật cảnh báo bán vé!' });
       await loadStagesOverview();
       if (onRefresh) onRefresh();
     } catch (err) {
-      setActionMessage({ type: 'error', text: `❌ ${err.message}` });
+      setActionMessage({ type: 'error', text: `${err.message}` });
     }
   };
 
@@ -495,11 +495,11 @@ export default function StagesWorkflowBar({
       {/* ── HEADER TIẾN TRÌNH ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#00F0FF', boxShadow: '0 0 10px #00F0FF' }} />
-          <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#5EA3E0', boxShadow: 'none' }} />
+          <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 600, textTransform: 'none', letterSpacing: '0.5px' }}>
             Quy Trình 10 Giai Đoạn & 2 Luồng Song Song (Vietnam Edition)
           </h3>
-          <span style={{ fontSize: '0.74rem', padding: '3px 9px', borderRadius: 12, background: 'rgba(2, 132, 199, 0.12)', color: 'var(--daylight)', fontWeight: 700 }}>
+          <span style={{ fontSize: '0.74rem', padding: '3px 9px', borderRadius: 12, background: 'rgba(2, 132, 199, 0.12)', color: 'var(--daylight)', fontWeight: 600 }}>
             Giai đoạn hiện tại: #{currentIdx}
           </span>
         </div>
@@ -548,9 +548,9 @@ export default function StagesWorkflowBar({
             badgeBg = 'rgba(16,185,129,0.12)';
             borderCol = 'rgba(16,185,129,0.3)';
           } else if (isCurrent) {
-            badgeColor = hasGateErrors ? '#F59E0B' : '#00F0FF';
+            badgeColor = hasGateErrors ? '#F59E0B' : '#5EA3E0';
             badgeBg = hasGateErrors ? 'rgba(245,158,11,0.15)' : 'rgba(2, 132, 199, 0.15)';
-            borderCol = hasGateErrors ? '#F59E0B' : '#00F0FF';
+            borderCol = hasGateErrors ? '#F59E0B' : '#5EA3E0';
           }
 
           return (
@@ -563,7 +563,7 @@ export default function StagesWorkflowBar({
                 background: badgeBg,
                 border: `1px solid ${borderCol}`,
                 cursor: 'pointer',
-                transition: 'all 0.2s',
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                 position: 'relative',
                 display: 'flex',
                 flexDirection: 'column',
@@ -573,13 +573,13 @@ export default function StagesWorkflowBar({
             >
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 900, color: badgeColor }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 600, color: badgeColor }}>
                     #{st.index}
                   </span>
                   {isDone ? (
                     <CheckCircle size={13} color="#10B981" />
                   ) : isCurrent ? (
-                    <Clock size={13} color={hasGateErrors ? '#F59E0B' : '#00F0FF'} className="spin-slow" />
+                    <Clock size={13} color={hasGateErrors ? '#F59E0B' : '#5EA3E0'} className="spin-slow" />
                   ) : (
                     <Lock size={12} color="#6B7280" />
                   )}
@@ -589,8 +589,8 @@ export default function StagesWorkflowBar({
                 </div>
               </div>
 
-              <div style={{ marginTop: 6, fontSize: '0.68rem', color: isDone ? '#10B981' : isCurrent ? badgeColor : 'var(--text-muted)', fontWeight: 700 }}>
-                {isDone ? 'Đã qua cổng' : isCurrent ? (hasGateErrors ? '⚠️ Chưa đủ cổng' : '⚡ Đủ điều kiện') : 'Chờ mở'}
+              <div style={{ marginTop: 6, fontSize: '0.68rem', color: isDone ? '#10B981' : isCurrent ? badgeColor : 'var(--text-muted)', fontWeight: 600 }}>
+                {isDone ? 'Đã qua cổng' : isCurrent ? (hasGateErrors ? 'Chưa đủ cổng' : 'Đủ điều kiện') : 'Chờ mở'}
               </div>
             </div>
           );
@@ -608,7 +608,7 @@ export default function StagesWorkflowBar({
         }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: '0.7rem', padding: '1px 6px', borderRadius: 4, background: '#3B82F6', color: '#fff', fontWeight: 800 }}>
+              <span style={{ fontSize: '0.7rem', padding: '1px 6px', borderRadius: 4, background: '#3B82F6', color: '#fff', fontWeight: 600 }}>
                 LUỒNG 4 (SONG SONG 3-5)
               </span>
               <strong style={{ fontSize: '0.84rem' }}>Pháp lý & Giấy phép biểu diễn</strong>
@@ -629,7 +629,7 @@ export default function StagesWorkflowBar({
             })}
             style={{ fontSize: '0.74rem', padding: '4px 10px', borderColor: legalStream.status === 'APPROVED' ? '#10B981' : '#F59E0B', color: legalStream.status === 'APPROVED' ? '#10B981' : '#F59E0B' }}
           >
-            {legalStream.status === 'APPROVED' ? '✅ Đã chấp thuận' : '⏳ Cập nhật pháp lý'}
+            {legalStream.status === 'APPROVED' ? 'Đã chấp thuận' : 'Cập nhật pháp lý'}
           </button>
         </div>
 
@@ -642,7 +642,7 @@ export default function StagesWorkflowBar({
         }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: '0.7rem', padding: '1px 6px', borderRadius: 4, background: '#8B5CF6', color: '#fff', fontWeight: 800 }}>
+              <span style={{ fontSize: '0.7rem', padding: '1px 6px', borderRadius: 4, background: '#64748B', color: '#fff', fontWeight: 600 }}>
                 LUỒNG 5B (SONG SONG 5-9)
               </span>
               <strong style={{ fontSize: '0.84rem' }}>Bán vé & Theo dõi tiến độ</strong>
@@ -650,7 +650,7 @@ export default function StagesWorkflowBar({
             <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
               Đã bán: <strong>{(ticketingStream.ticketsSold || event?.ticketsSold || 0).toLocaleString('vi-VN')} vé</strong> • 
               Doanh thu: <strong>{((ticketingStream.ticketsRevenue || event?.actualRevenue || 0) / 1000000).toFixed(1)} tr</strong>
-              {ticketingStream.slowSalesAlert && <span style={{ color: '#EF4444', fontWeight: 800, marginLeft: 6 }}>⚠️ BÁN CHẬM</span>}
+              {ticketingStream.slowSalesAlert && <span style={{ color: '#EF4444', fontWeight: 600, marginLeft: 6 }}>BÁN CHẬM</span>}
             </div>
           </div>
           <button
@@ -663,9 +663,8 @@ export default function StagesWorkflowBar({
               collaboratorsLabel: 'Báo cáo định kỳ cho nhân viên tổ chức',
               gateLabel: 'Không có cổng; có ngưỡng cảnh báo'
             })}
-            style={{ fontSize: '0.74rem', padding: '4px 10px', borderColor: '#8B5CF6', color: '#8B5CF6' }}
-          >
-            📊 Theo dõi vé
+            style={{ fontSize: '0.74rem', padding: '4px 10px', borderColor: '#64748B', color: '#64748B' }}
+          >Theo dõi vé
           </button>
         </div>
       </div>
@@ -682,14 +681,13 @@ export default function StagesWorkflowBar({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, borderBottom: '1px solid var(--border-color)', paddingBottom: 12, marginBottom: 14 }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: '0.76rem', padding: '2px 8px', borderRadius: 4, background: '#00F0FF', color: '#000', fontWeight: 900 }}>
+                <span style={{ fontSize: '0.76rem', padding: '2px 8px', borderRadius: 4, background: '#5EA3E0', color: '#000', fontWeight: 600 }}>
                   GIAI ĐOẠN {selectedStage.index === 55 ? '5B' : `#${selectedStage.index}`}
                 </span>
-                <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>{selectedStage.name}</h4>
+                <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>{selectedStage.name}</h4>
               </div>
-              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                👤 <strong>Phụ trách chính:</strong> {selectedStage.primaryOwnerLabel} • 
-                🤝 <strong>Phối hợp:</strong> {selectedStage.collaboratorsLabel || 'Không có'}
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 4 }}><strong>Phụ trách chính:</strong> {selectedStage.primaryOwnerLabel} • 
+                 <strong>Phối hợp:</strong> {selectedStage.collaboratorsLabel || 'Không có'}
               </div>
             </div>
 
@@ -709,12 +707,11 @@ export default function StagesWorkflowBar({
             border: '1px solid var(--border-color)',
             marginBottom: 14
           }}>
-            <div style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--daylight)', marginBottom: 4 }}>
-              🚪 Cổng để qua (Gate): {selectedStage.gateLabel}
+            <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--daylight)', marginBottom: 4 }}>Cổng để qua (Gate): {selectedStage.gateLabel}
             </div>
             {selectedStage.gateErrors && selectedStage.gateErrors.length > 0 ? (
               <div style={{ marginTop: 8 }}>
-                <div style={{ fontSize: '0.78rem', color: '#EF4444', fontWeight: 700, marginBottom: 4 }}>
+                <div style={{ fontSize: '0.78rem', color: '#EF4444', fontWeight: 600, marginBottom: 4 }}>
                   Chưa đủ điều kiện qua cổng (Còn {selectedStage.gateErrors.length} điều kiện):
                 </div>
                 <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.78rem', color: '#FCA5A5' }}>
@@ -725,7 +722,7 @@ export default function StagesWorkflowBar({
               </div>
             ) : selectedStage.gateWarnings && selectedStage.gateWarnings.length > 0 ? (
               <div style={{ marginTop: 8 }}>
-                <div style={{ fontSize: '0.78rem', color: '#F59E0B', fontWeight: 700, marginBottom: 4 }}>
+                <div style={{ fontSize: '0.78rem', color: '#F59E0B', fontWeight: 600, marginBottom: 4 }}>
                   Lưu ý / Cảnh báo:
                 </div>
                 <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.78rem', color: '#FCD34D' }}>
@@ -735,8 +732,7 @@ export default function StagesWorkflowBar({
                 </ul>
               </div>
             ) : (
-              <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 700, marginTop: 4 }}>
-                ✅ Đã đáp ứng đầy đủ điều kiện của Cổng kiểm soát này!
+              <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 600, marginTop: 4 }}>Đã đáp ứng đầy đủ điều kiện của Cổng kiểm soát này!
               </div>
             )}
           </div>
@@ -746,8 +742,7 @@ export default function StagesWorkflowBar({
           {/* Giai đoạn 2: Hợp đồng & Cọc & MST */}
           {selectedStage.index === 2 && (
             <div style={{ padding: 14, borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', marginBottom: 14 }}>
-              <div style={{ fontWeight: 800, fontSize: '0.88rem', marginBottom: 10, color: '#F59E0B' }}>
-                📝 Xác nhận Hợp đồng, Đặt cọc & Người bán (Giai đoạn 2)
+              <div style={{ fontWeight: 600, fontSize: '0.88rem', marginBottom: 10, color: '#F59E0B' }}>Xác nhận Hợp đồng, Đặt cọc & Người bán (Giai đoạn 2)
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, fontSize: '0.82rem' }}>
                 <div>
@@ -806,7 +801,7 @@ export default function StagesWorkflowBar({
           {/* Giai đoạn 4: Luồng Pháp lý song song */}
           {selectedStage.index === 4 && (
             <div style={{ padding: 14, borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', marginBottom: 14 }}>
-              <div style={{ fontWeight: 800, fontSize: '0.88rem', marginBottom: 10, color: '#3B82F6' }}>
+              <div style={{ fontWeight: 600, fontSize: '0.88rem', marginBottom: 10, color: '#3B82F6' }}>
                 ⚖️ Luồng Pháp lý & Giấy phép biểu diễn (Chạy song song 3 đến 5)
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, fontSize: '0.82rem' }}>
@@ -820,7 +815,7 @@ export default function StagesWorkflowBar({
                   >
                     <option value="NOT_STARTED">Chưa nộp hồ sơ</option>
                     <option value="IN_PROGRESS">Đang xử lý tại Sở VH-TT</option>
-                    <option value="APPROVED">✅ ĐÃ CẤP VĂN BẢN CHẤP THUẬN</option>
+                    <option value="APPROVED">Đã cấp văn bản chấp thuận</option>
                     <option value="REJECTED">Bị từ chối</option>
                   </select>
                 </div>
@@ -847,19 +842,16 @@ export default function StagesWorkflowBar({
           {/* Giai đoạn 5: Xác nhận mở bán */}
           {selectedStage.index === 5 && (
             <div style={{ padding: 14, borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', marginBottom: 14 }}>
-              <div style={{ fontWeight: 800, fontSize: '0.88rem', marginBottom: 6, color: 'var(--daylight)' }}>
-                🎟️ Cổng Mở bán (Nhân viên tổ chức xác nhận)
+              <div style={{ fontWeight: 600, fontSize: '0.88rem', marginBottom: 6, color: 'var(--daylight)' }}>Cổng Mở bán (Nhân viên tổ chức xác nhận)
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 10 }}>
                 Nhân viên tổ chức cần xác nhận sự kiện đã hoàn tất khâu chuẩn bị để Nhân viên bán vé được phép đăng bài & mở cổng bán vé.
               </div>
               {stagesOverview?.organizerConfirmedLaunch ? (
-                <div style={{ color: '#10B981', fontWeight: 800, fontSize: '0.85rem' }}>
-                  ✅ Nhân viên tổ chức đã xác nhận "Đủ điều kiện mở bán"!
+                <div style={{ color: '#10B981', fontWeight: 600, fontSize: '0.85rem' }}>Nhân viên tổ chức đã xác nhận "Đủ điều kiện mở bán"!
                 </div>
               ) : (
-                <button className="btn" onClick={handleConfirmLaunch} style={{ padding: '7px 16px', fontSize: '0.82rem' }}>
-                  ✍️ Xác Nhận "Đủ Điều Kiện Mở Bán"
+                <button className="btn" onClick={handleConfirmLaunch} style={{ padding: '7px 16px', fontSize: '0.82rem' }}>Xác Nhận "Đủ Điều Kiện Mở Bán"
                 </button>
               )}
             </div>
@@ -868,8 +860,7 @@ export default function StagesWorkflowBar({
           {/* Giai đoạn 5b: Bán vé và theo dõi song song */}
           {selectedStage.index === 55 && (
             <div style={{ padding: 14, borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', marginBottom: 14 }}>
-              <div style={{ fontWeight: 800, fontSize: '0.88rem', marginBottom: 6, color: '#8B5CF6' }}>
-                📊 Theo dõi Bán vé & Cảnh báo bán chậm (Giai đoạn 5b)
+              <div style={{ fontWeight: 600, fontSize: '0.88rem', marginBottom: 6, color: '#64748B' }}>Theo dõi Bán vé & Cảnh báo bán chậm (Giai đoạn 5b)
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 10 }}>
                 Nhân viên bán vé theo dõi doanh thu vé, tiến độ bán, hoàn và đổi vé, vé đoàn và báo cáo định kỳ cho nhân viên tổ chức.
@@ -884,7 +875,7 @@ export default function StagesWorkflowBar({
                     color: '#fff'
                   }}
                 >
-                  {salesAlertForm.slowSalesAlert ? 'Tắt cờ cảnh báo bán chậm' : '⚠️ Bật cờ CẢNH BÁO BÁN CHẬM'}
+                  {salesAlertForm.slowSalesAlert ? 'Tắt cờ cảnh báo bán chậm' : 'Bật cờ CẢNH BÁO BÁN CHẬM'}
                 </button>
                 <input
                   type="text"
@@ -901,8 +892,7 @@ export default function StagesWorkflowBar({
           {/* Giai đoạn 6: Checklist D-7 */}
           {selectedStage.index === 6 && (
             <div style={{ padding: 14, borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', marginBottom: 14 }}>
-              <div style={{ fontWeight: 800, fontSize: '0.88rem', marginBottom: 10, color: '#10B981' }}>
-                📋 Danh mục Checklist D-7 (Cổng qua Giai đoạn 6)
+              <div style={{ fontWeight: 600, fontSize: '0.88rem', marginBottom: 10, color: '#10B981' }}>Danh mục Checklist D-7 (Cổng qua Giai đoạn 6)
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {(stagesOverview?.checklistD7 || []).map((item) => (
@@ -925,8 +915,7 @@ export default function StagesWorkflowBar({
           {/* Giai đoạn 7: Checklist D-1 */}
           {selectedStage.index === 7 && (
             <div style={{ padding: 14, borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', marginBottom: 14 }}>
-              <div style={{ fontWeight: 800, fontSize: '0.88rem', marginBottom: 10, color: '#10B981' }}>
-                📋 Danh mục Checklist D-1 (8 việc tiêu chuẩn & nghiệm thu an toàn)
+              <div style={{ fontWeight: 600, fontSize: '0.88rem', marginBottom: 10, color: '#10B981' }}>Danh mục Checklist D-1 (8 việc tiêu chuẩn & nghiệm thu an toàn)
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {(stagesOverview?.dDayChecklist || []).map((item) => (
@@ -949,8 +938,7 @@ export default function StagesWorkflowBar({
           {/* Giai đoạn 8: Quyết định Go / No-Go */}
           {selectedStage.index === 8 && (
             <div style={{ padding: 14, borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', marginBottom: 14 }}>
-              <div style={{ fontWeight: 800, fontSize: '0.88rem', marginBottom: 6, color: '#EC4899' }}>
-                ⚡ Điểm kiểm soát Go / No-Go ở giờ cố định (14:00 Ngày diễn)
+              <div style={{ fontWeight: 600, fontSize: '0.88rem', marginBottom: 6, color: '#D97706' }}>Điểm kiểm soát Go / No-Go ở giờ cố định (14:00 Ngày diễn)
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 10 }}>
                 Chỉ huy hiện trường cùng các trưởng ca chốt kiểm tra an ninh, PCCC, kỹ thuật âm thanh/ánh sáng, thời tiết và hệ thống quét vé QR.
@@ -959,19 +947,17 @@ export default function StagesWorkflowBar({
                 <button
                   className="btn"
                   onClick={() => handleSubmitGoNoGo('GO')}
-                  style={{ padding: '8px 20px', background: '#10B981', color: '#fff', fontWeight: 800, fontSize: '0.85rem' }}
-                >
-                  🚀 CHỐT "GO" (SẴN SÀNG KHAI MẠC SHOW)
+                  style={{ padding: '8px 20px', background: '#10B981', color: '#fff', fontWeight: 600, fontSize: '0.85rem' }}
+                >CHỐT "GO" (SẴN SÀNG KHAI MẠC SHOW)
                 </button>
                 <button
                   className="btn outline"
                   onClick={() => handleSubmitGoNoGo('NO_GO')}
-                  style={{ padding: '8px 20px', borderColor: '#EF4444', color: '#EF4444', fontWeight: 800, fontSize: '0.85rem' }}
-                >
-                  🛑 CHỐT "NO-GO" (TẠM HOÃN DO RỦI RO)
+                  style={{ padding: '8px 20px', borderColor: '#EF4444', color: '#EF4444', fontWeight: 600, fontSize: '0.85rem' }}
+                >CHỐT "NO-GO" (TẠM HOÃN DO RỦI RO)
                 </button>
                 {stagesOverview?.goNoGoDecision?.decision && stagesOverview.goNoGoDecision.decision !== 'PENDING' && (
-                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: stagesOverview.goNoGoDecision.decision === 'GO' ? '#10B981' : '#EF4444' }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 600, color: stagesOverview.goNoGoDecision.decision === 'GO' ? '#10B981' : '#EF4444' }}>
                     Trạng thái hiện tại: {stagesOverview.goNoGoDecision.decision}
                   </span>
                 )}
@@ -989,8 +975,8 @@ export default function StagesWorkflowBar({
                 style={{
                   padding: '9px 24px',
                   fontSize: '0.88rem',
-                  fontWeight: 800,
-                  background: 'linear-gradient(135deg, #0284C7, #0369A1)',
+                  fontWeight: 600,
+                  background: '#2563EB',
                   color: '#FFFFFF'
                 }}
               >

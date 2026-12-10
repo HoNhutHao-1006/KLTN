@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  CheckCircle2, Clock, AlertTriangle, ArrowRight, ShieldCheck, 
-  Sparkles, Calendar, TrendingUp, FileText, ChevronRight, PhoneCall,
-  DollarSign, Activity, AlertCircle, Award, Eye, PlusCircle, Layers, MessageSquare, Building2
-} from 'lucide-react';
+import { CheckCircle2, Clock, AlertTriangle, ArrowRight, ShieldCheck, Cpu, Calendar, TrendingUp, FileText, ChevronRight, PhoneCall, DollarSign, Activity, AlertCircle, Award, Eye, PlusCircle, Layers, MessageSquare, Building2 } from 'lucide-react';
 import { 
   getPartnerEvents, 
   getPartnerPendingActions, 
@@ -154,7 +150,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
         className="panel" 
         style={{ 
           padding: '24px 28px', 
-          background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(139, 92, 246, 0.08) 50%, rgba(11, 11, 15, 0.95) 100%)',
+          background: 'var(--raised)',
           borderRadius: 16, 
           border: '1px solid rgba(2, 132, 199, 0.3)',
           boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
@@ -170,10 +166,10 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
             <AvatarDisplay user={currentUser} size={54} />
           </div>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 12px', borderRadius: 20, background: 'rgba(2, 132, 199, 0.15)', border: '1px solid var(--spotlight)', color: 'var(--spotlight)', fontSize: '0.78rem', fontWeight: 800, marginBottom: 8, letterSpacing: '0.04em' }}>
-              <Sparkles size={14} /> CỔNG ĐỐI TÁC B2B (CLIENT PORTAL)
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 12px', borderRadius: 20, background: 'rgba(2, 132, 199, 0.15)', border: '1px solid var(--spotlight)', color: 'var(--spotlight)', fontSize: '0.78rem', fontWeight: 600, marginBottom: 8, letterSpacing: '0.04em' }}>
+              <Cpu size={14} /> CỔNG ĐỐI TÁC B2B (CLIENT PORTAL)
             </div>
-            <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 900, color: '#fff', letterSpacing: '-0.02em' }}>
+            <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 600, color: '#fff', letterSpacing: '-0.02em' }}>
               {hasEvents ? (
                 <>Hôm nay bạn có <span style={{ color: 'var(--spotlight)' }}>{pendingActions.length} việc</span> cần hành động!</>
               ) : (
@@ -190,24 +186,24 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <button 
             className="btn" 
-            style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, padding: '10px 18px', borderRadius: 10 }}
+            style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#D97706', color: '#000', fontWeight: 600, padding: '10px 18px', borderRadius: 10 }}
             onClick={() => onNavigate('ai-create-request')}
           >
-            <Sparkles size={16} /> + Tạo Yêu Cầu RFP Mới
+            <Cpu size={16} /> + Tạo Yêu Cầu RFP Mới
           </button>
           <button 
             className="btn outline" 
             style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 16px', borderRadius: 10, borderColor: '#FEF08A', color: '#FEF08A' }}
             onClick={() => onNavigate('company-profile')}
           >
-            <Building2 size={16} /> 🏢 Hồ Sơ Doanh Nghiệp
+            <Building2 size={16} />Hồ Sơ Doanh Nghiệp
           </button>
           <button 
             className="btn outline" 
             style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 16px', borderRadius: 10 }}
             onClick={() => onNavigate('ai-chat')}
           >
-            <Sparkles size={16} color="var(--spotlight)" /> Trợ Lý AI 24/7
+            <Cpu size={16} color="var(--spotlight)" /> Trợ Lý AI 24/7
           </button>
         </div>
       </div>
@@ -227,15 +223,15 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg, #EAB308, #B45309)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 42, height: 42, borderRadius: 12, background: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Building2 size={22} color="#FFF" />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontWeight: 800, fontSize: '1rem', color: '#FFF' }}>
+              <span style={{ fontWeight: 600, fontSize: '1rem', color: '#FFF' }}>
                 {currentUser?.companyName || 'Công Ty Cổ Phần Đối Tác B2B Lumina'}
               </span>
-              <span style={{ fontSize: '0.74rem', padding: '2px 8px', borderRadius: 100, background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', fontWeight: 800, border: '1px solid #10B981' }}>
+              <span style={{ fontSize: '0.74rem', padding: '2px 8px', borderRadius: 100, background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', fontWeight: 600, border: '1px solid #10B981' }}>
                 ✓ ĐÃ XÁC THỰC PHÁP NHÂN
               </span>
             </div>
@@ -257,7 +253,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
       {/* ══ KHỐI 1: VIỆC CẦN BẠN LÀM (ACTION REQUIRED) ══ */}
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-color, #0f172a)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-color, #0f172a)', display: 'flex', alignItems: 'center', gap: 10 }}>
             <AlertCircle size={22} color="var(--spotlight)" /> Việc Cần Bạn Làm (Action Items)
           </h3>
           <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary, #475569)', fontWeight: 600 }}>
@@ -288,14 +284,14 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
               >
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8, gap: 8 }}>
-                    <span className={`badge ${action.urgent ? 'error' : 'warning'}`} style={{ fontSize: '0.74rem', padding: '3px 8px', fontWeight: 800 }}>
+                    <span className={`badge ${action.urgent ? 'error' : 'warning'}`} style={{ fontSize: '0.74rem', padding: '3px 8px', fontWeight: 600 }}>
                       {action.badge}
                     </span>
-                    <span style={{ fontSize: '0.76rem', color: action.urgent ? '#DC2626' : 'var(--text-secondary, #475569)', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.76rem', color: action.urgent ? '#DC2626' : 'var(--text-secondary, #475569)', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
                       <Clock size={13} /> {action.deadline}
                     </span>
                   </div>
-                  <h4 style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: 800, color: 'var(--text-color, #0f172a)' }}>
+                  <h4 style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: 600, color: 'var(--text-color, #0f172a)' }}>
                     {action.title}
                   </h4>
                   <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary, #334155)', lineHeight: 1.5, fontWeight: 500 }}>
@@ -310,10 +306,10 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
                     justifyContent: 'center', 
                     fontSize: '0.84rem', 
                     padding: '9px 12px',
-                    background: action.urgent ? 'linear-gradient(135deg, #EF4444, #DC2626)' : 'var(--spotlight-soft)',
+                    background: action.urgent ? '#DC2626' : 'var(--spotlight-soft)',
                     color: action.urgent ? '#fff' : 'var(--spotlight)',
                     border: action.urgent ? 'none' : '1px solid var(--spotlight)',
-                    fontWeight: 800,
+                    fontWeight: 600,
                     cursor: 'pointer'
                   }}
                   onClick={() => {
@@ -344,7 +340,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
             <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(16, 185, 129, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
               <CheckCircle2 size={30} color="#059669" />
             </div>
-            <h4 style={{ margin: '0 0 6px', color: 'var(--text-color, #0f172a)', fontSize: '1.1rem', fontWeight: 900 }}>
+            <h4 style={{ margin: '0 0 6px', color: 'var(--text-color, #0f172a)', fontSize: '1.1rem', fontWeight: 600 }}>
               Không có việc nào cần bạn xử lý!
             </h4>
             <p style={{ color: 'var(--text-secondary, #334155)', fontSize: '0.88rem', maxWidth: 520, margin: '0 auto 18px', lineHeight: 1.5 }}>
@@ -353,7 +349,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
               <button 
                 className="btn" 
-                style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 800, fontSize: '0.82rem', padding: '8px 18px' }}
+                style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 600, fontSize: '0.82rem', padding: '8px 18px' }}
                 onClick={() => onNavigate('ai-create-request')}
               >
                 + Bắt Đầu Tạo Yêu Cầu RFP Ngay
@@ -373,7 +369,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
       {/* ══ KHỐI 2: THẺ CÁC SỰ KIỆN ĐANG CHẠY ══ */}
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-color, #0f172a)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-color, #0f172a)', display: 'flex', alignItems: 'center', gap: 10 }}>
             <Calendar size={24} color="#059669" /> Các Sự Kiện Của Bạn
           </h3>
           <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary, #334155)', fontWeight: 600 }}>
@@ -406,12 +402,12 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                     <div style={{ flex: 1 }}>
-                      <h4 style={{ margin: '0 0 6px', fontSize: '1.12rem', fontWeight: 900, color: 'var(--text-color, #0f172a)', lineHeight: 1.4 }}>
+                      <h4 style={{ margin: '0 0 6px', fontSize: '1.12rem', fontWeight: 600, color: 'var(--text-color, #0f172a)', lineHeight: 1.4 }}>
                         {eventTitle}
                       </h4>
                       <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary, #334155)', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12, fontWeight: 600 }}>
-                        <span>📅 {event.date}</span>
-                        <span>📍 {event.venue || event.location || 'Địa điểm chính'}</span>
+                        <span>{event.date}</span>
+                        <span>{event.venue || event.location || 'Địa điểm chính'}</span>
                       </div>
                     </div>
                     <div 
@@ -419,7 +415,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
                         padding: '5px 12px', 
                         borderRadius: 20, 
                         fontSize: '0.78rem', 
-                        fontWeight: 800, 
+                        fontWeight: 600, 
                         background: `${event.statusColor || '#10B981'}15`, 
                         color: event.statusColor || '#059669',
                         border: `1.5px solid ${event.statusColor || '#10B981'}40`,
@@ -429,7 +425,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
                       {event.status === 'GOOD' && '● Ổn định'}
                       {event.status === 'WARNING' && '▲ Cần chú ý'}
                       {event.status === 'DELAYED' && '■ Chậm tiến độ'}
-                      {event.status === 'SUBMITTED' && '⏳ Chờ duyệt'}
+                      {event.status === 'SUBMITTED' && 'Chờ duyệt'}
                     </div>
                   </div>
 
@@ -437,7 +433,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: 6 }}>
                       <span style={{ color: 'var(--text-secondary, #475569)', fontWeight: 600 }}>Tiến độ tổng thể</span>
-                      <span style={{ fontWeight: 900, color: event.statusColor || '#059669' }}>{event.progress || 10}%</span>
+                      <span style={{ fontWeight: 600, color: event.statusColor || '#059669' }}>{event.progress || 10}%</span>
                     </div>
                     <div style={{ width: '100%', height: 8, background: 'var(--bg-secondary, rgba(0,0,0,0.06))', borderRadius: 4, overflow: 'hidden' }}>
                       <div 
@@ -455,23 +451,22 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
                   {/* Thông số vé logic chân thực (không đưa số liệu giả) */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, background: 'var(--bg-secondary, rgba(0,0,0,0.02))', padding: '12px 16px', borderRadius: 12, border: '1px solid var(--border-color, #cbd5e1)' }}>
                     <div>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary, #475569)', textTransform: 'uppercase', fontWeight: 700 }}>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary, #475569)', textTransform: 'none', fontWeight: 600 }}>
                         {event.isGuestList ? 'ĐẠI BIỂU XÁC NHẬN' : 'VÉ ĐÃ BÁN'}
                       </div>
-                      <div style={{ fontSize: '1.05rem', fontWeight: 900, color: isTicketingOpen ? 'var(--spotlight, #0284c7)' : 'var(--text-secondary, #334155)', marginTop: 2 }}>
+                      <div style={{ fontSize: '1.05rem', fontWeight: 600, color: isTicketingOpen ? 'var(--spotlight, #0284c7)' : 'var(--text-secondary, #334155)', marginTop: 2 }}>
                         {isTicketingOpen ? `${ticketsSold} / ${totalTickets}` : `0 / ${totalTickets}`}
                       </div>
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary, #475569)', textTransform: 'uppercase', fontWeight: 700 }}>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary, #475569)', textTransform: 'none', fontWeight: 600 }}>
                         TÌNH TRẠNG MỞ BÁN
                       </div>
-                      <div style={{ fontSize: '0.88rem', fontWeight: 800, marginTop: 2 }}>
+                      <div style={{ fontSize: '0.88rem', fontWeight: 600, marginTop: 2 }}>
                         {isTicketingOpen ? (
                           <span style={{ color: '#059669' }}>Đang bán ({totalTickets > 0 ? Math.round((ticketsSold / totalTickets) * 100) : 0}%)</span>
                         ) : (
-                          <span style={{ color: '#D97706', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                            🔒 Chưa mở bán
+                          <span style={{ color: '#D97706', display: 'inline-flex', alignItems: 'center', gap: 4 }}>Chưa mở bán
                           </span>
                         )}
                       </div>
@@ -488,7 +483,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
                     </span>
                     <button 
                       className="btn outline" 
-                      style={{ padding: '7px 14px', fontSize: '0.8rem', fontWeight: 700 }}
+                      style={{ padding: '7px 14px', fontSize: '0.8rem', fontWeight: 600 }}
                       onClick={() => onNavigate('milestones')}
                     >
                       Chi tiết tiến độ
@@ -513,7 +508,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
             <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(2, 132, 199, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px' }}>
               <Calendar size={32} color="var(--spotlight)" />
             </div>
-            <h4 style={{ margin: '0 0 6px', color: '#fff', fontSize: '1.1rem', fontWeight: 800 }}>
+            <h4 style={{ margin: '0 0 6px', color: '#fff', fontSize: '1.1rem', fontWeight: 600 }}>
               Chưa có sự kiện nào đang chạy
             </h4>
             <p style={{ color: '#888', fontSize: '0.88rem', maxWidth: 500, margin: '0 auto 20px', lineHeight: 1.5 }}>
@@ -521,10 +516,10 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
             </p>
             <button 
               className="btn" 
-              style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, fontSize: '0.85rem', padding: '10px 20px' }}
+              style={{ background: '#D97706', color: '#000', fontWeight: 600, fontSize: '0.85rem', padding: '10px 20px' }}
               onClick={() => onNavigate('ai-create-request')}
             >
-              <Sparkles size={15} style={{ marginRight: 6 }} /> + Tạo Yêu Cầu Tổ Chức Sự Kiện Đầu Tiên
+              <Cpu size={15} style={{ marginRight: 6 }} /> + Tạo Yêu Cầu Tổ Chức Sự Kiện Đầu Tiên
             </button>
           </div>
         )}
@@ -535,15 +530,14 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
         className="placard" 
         style={{ 
           padding: '20px 24px', 
-          background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(2, 132, 199, 0.04))',
+          background: 'var(--raised)',
           borderRadius: 14, 
           border: '1px solid rgba(139, 92, 246, 0.3)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <Sparkles size={20} color="#C084FC" />
-          <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: '#C084FC' }}>
-            💡 Cảnh Báo & Khuyến Nghị Tối Ưu Từ AI (Copilot Recommendations)
+          <Cpu size={20} color="#64748B" />
+          <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: '#64748B' }}>Cảnh Báo & Khuyến Nghị Tối Ưu Từ AI (Copilot Recommendations)
           </h4>
         </div>
 
@@ -557,7 +551,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
                 <div style={{ marginTop: 6 }}>
                   <button 
                     className="btn" 
-                    style={{ padding: '4px 10px', fontSize: '0.75rem', background: '#F59E0B', color: '#000', fontWeight: 800 }}
+                    style={{ padding: '4px 10px', fontSize: '0.75rem', background: '#F59E0B', color: '#000', fontWeight: 600 }}
                     onClick={() => onNavigate('quotations')}
                   >
                     Xem Bảng Báo Giá 3 Phương Án
@@ -567,8 +561,7 @@ export default function PartnerDashboard({ currentUser, onNavigate }) {
             </div>
           </div>
         ) : (
-          <div style={{ fontSize: '0.86rem', color: '#ccc', lineHeight: 1.6 }}>
-            📌 <strong>Gợi ý dành cho Đối tác mới:</strong> Bạn có thể tạo yêu cầu bằng cách nhập tự do một câu văn thông thường tại module <strong>"2. Tạo Yêu Cầu (AI RFP)"</strong> (Ví dụ: <em>"Liveshow âm nhạc 2.500 khán giả, ngân sách 500 triệu, cuối tháng sau tại SVĐ Quân Khu 7"</em>). Trợ lý AI của Lumina sẽ tự động bóc tách thành các thông số chi tiết và đề xuất các phương án tối ưu nhất.
+          <div style={{ fontSize: '0.86rem', color: '#ccc', lineHeight: 1.6 }}><strong>Gợi ý dành cho Đối tác mới:</strong> Bạn có thể tạo yêu cầu bằng cách nhập tự do một câu văn thông thường tại module <strong>"2. Tạo Yêu Cầu (AI RFP)"</strong> (Ví dụ: <em>"Liveshow âm nhạc 2.500 khán giả, ngân sách 500 triệu, cuối tháng sau tại SVĐ Quân Khu 7"</em>). Trợ lý AI của Lumina sẽ tự động bóc tách thành các thông số chi tiết và đề xuất các phương án tối ưu nhất.
           </div>
         )}
       </div>

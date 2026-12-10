@@ -69,7 +69,7 @@ export default function GenericCRUD({ title, dataQuery, dataKey, columns, create
           {headerIllustration && (
             <div style={{ 
               width: 52, height: 52, borderRadius: 14, 
-              background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(255,0,229,0.15))', 
+              background: 'var(--raised)', 
               border: '1px solid rgba(2, 132, 199, 0.2)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               flexShrink: 0
@@ -84,23 +84,21 @@ export default function GenericCRUD({ title, dataQuery, dataKey, columns, create
 
       {/* Stats ribbon */}
       <div style={{ display: 'flex', gap: 12, marginBottom: 20 }}>
-        <div style={{ background: 'rgba(2, 132, 199, 0.08)', border: '1px solid rgba(2, 132, 199, 0.2)', borderRadius: 10, padding: '8px 18px', fontSize: '0.85rem', fontFamily: 'Outfit', fontWeight: 600 }}>
-          📊 Tổng: <span style={{ color: 'var(--primary-color)', fontWeight: 800 }}>{data.length}</span> bản ghi
+        <div style={{ background: 'rgba(2, 132, 199, 0.08)', border: '1px solid rgba(2, 132, 199, 0.2)', borderRadius: 10, padding: '8px 18px', fontSize: '0.85rem', fontFamily: 'Outfit', fontWeight: 600 }}>Tổng: <span style={{ color: 'var(--primary-color)', fontWeight: 600 }}>{data.length}</span> bản ghi
         </div>
         {filtered.length !== data.length && (
-          <div style={{ background: 'rgba(255,0,229,0.08)', border: '1px solid rgba(255,0,229,0.2)', borderRadius: 10, padding: '8px 18px', fontSize: '0.85rem', fontFamily: 'Outfit', fontWeight: 600 }}>
-            🔍 Kết quả: <span style={{ color: 'var(--accent-color)', fontWeight: 800 }}>{filtered.length}</span>
+          <div style={{ background: 'rgba(255,0,229,0.08)', border: '1px solid rgba(255,0,229,0.2)', borderRadius: 10, padding: '8px 18px', fontSize: '0.85rem', fontFamily: 'Outfit', fontWeight: 600 }}>Kết quả: <span style={{ color: 'var(--accent-color)', fontWeight: 600 }}>{filtered.length}</span>
           </div>
         )}
       </div>
 
       <div className="panel">
         <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input className="form-control" placeholder="🔍 Tim kiem du lieu..." value={search} onChange={e => setSearch(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          <input className="form-control" placeholder="Tim kiem du lieu..." value={search} onChange={e => setSearch(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
           {enableDateFilter && (
             <>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: '#888' }}>
-                <span>📅 Tu:</span>
+                <span>Tu:</span>
                 <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #444', background: '#111', color: '#fff', fontSize: '0.82rem', outline: 'none' }} />
                 <span>→ Den:</span>
                 <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #444', background: '#111', color: '#fff', fontSize: '0.82rem', outline: 'none' }} />
@@ -113,14 +111,14 @@ export default function GenericCRUD({ title, dataQuery, dataKey, columns, create
           <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid #444' }}>
-                {columns.map((c, i) => <th key={i} style={{ padding: 15, fontFamily: 'Outfit', fontWeight: 700, color: 'var(--primary-color)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>{c.label}</th>)}
+                {columns.map((c, i) => <th key={i} style={{ padding: 15, fontFamily: 'Outfit', fontWeight: 600, color: 'var(--primary-color)', fontSize: '0.9rem', textTransform: 'none', letterSpacing: 0.5 }}>{c.label}</th>)}
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={columns.length} style={{ padding: 50, textAlign: 'center', color: 'var(--text-muted)' }}>
-                    <div style={{ fontSize: '2.5rem', marginBottom: 10 }}>📭</div>
+                    <span style={{ display: "none" }} />
                     <div style={{ fontFamily: 'Outfit', fontWeight: 600 }}>{emptyMessage || 'Chưa có dữ liệu nào'}</div>
                   </td>
                 </tr>

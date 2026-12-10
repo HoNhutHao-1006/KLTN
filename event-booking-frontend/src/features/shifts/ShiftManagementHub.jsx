@@ -524,22 +524,22 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Top Banner & Quick Stats */}
       <div style={{
-        background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 100%)',
+        background: '#111827',
         borderRadius: 16,
         padding: '24px 28px',
         color: '#fff',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        boxShadow: '0 10px 25px -5px rgba(49, 46, 129, 0.3)',
+        boxShadow: 'none',
         flexWrap: 'wrap',
         gap: 16
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
             <span style={{ 
-              background: '#4F46E5', color: '#EEF2FF', 
-              padding: '4px 10px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 700 
+              background: '#0284C7', color: '#FFFFFF', 
+              padding: '4px 10px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 600 
             }}>
               QUẢN LÝ CA & ĐIỂM DANH HIỆN TRƯỜNG
             </span>
@@ -547,7 +547,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               Múi giờ Asia/Ho_Chi_Minh (Server Time)
             </span>
           </div>
-          <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 800 }}>
+          <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 600 }}>
             {eventTitle || 'Điều Phối Ca Làm & Điểm Danh Trưởng Ca'}
           </h2>
           <p style={{ margin: '6px 0 0', color: '#C7D2FE', fontSize: '0.9rem' }}>
@@ -581,12 +581,12 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               border: 'none',
               padding: '10px 18px',
               borderRadius: 10,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              boxShadow: '0 4px 12px rgba(16,185,129,0.3)'
+              boxShadow: 'none'
             }}
           >
             <Plus size={18} /> Thêm Ca Làm Mới
@@ -612,7 +612,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
           </div>
           <button 
             onClick={() => setActionMessage(null)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}
           >
             ✕
           </button>
@@ -633,7 +633,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
           gap: 12
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottom: '1px solid #F1F5F9' }}>
-            <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#1E293B' }}>
+            <span style={{ fontWeight: 600, fontSize: '0.95rem', color: '#1E293B' }}>
               DANH SÁCH CA ({shifts.length})
             </span>
             <span style={{ fontSize: '0.75rem', background: '#F1F5F9', padding: '3px 8px', borderRadius: 12, fontWeight: 600 }}>
@@ -661,24 +661,24 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                   style={{
                     padding: 14,
                     borderRadius: 12,
-                    border: `2px solid ${isSelected ? '#4F46E5' : '#F1F5F9'}`,
+                    border: `2px solid ${isSelected ? '#0284C7' : '#F1F5F9'}`,
                     background: isSelected ? 'rgba(79, 70, 229, 0.04)' : '#fff',
                     cursor: 'pointer',
-                    transition: 'all 0.2s ease',
+                    transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                     boxShadow: isSelected ? '0 4px 12px rgba(79, 70, 229, 0.1)' : 'none'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                     <span style={{ 
-                      fontWeight: 800, 
-                      color: isSelected ? '#4F46E5' : '#0F172A',
+                      fontWeight: 600, 
+                      color: isSelected ? '#0284C7' : '#0F172A',
                       fontSize: '0.95rem'
                     }}>
                       {shift.shiftName}
                     </span>
                     <span style={{
                       fontSize: '0.7rem',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       padding: '2px 8px',
                       borderRadius: 10,
                       background: isFull ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
@@ -690,13 +690,13 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
 
                   <div style={{ fontSize: '0.8rem', color: '#64748B', display: 'flex', flexDirection: 'column', gap: 4 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Calendar size={13} color="#4F46E5" /> {shift.shiftDate} ({shift.startTime} - {shift.endTime})
+                      <Calendar size={13} color="#0284C7" /> {shift.shiftDate} ({shift.startTime} - {shift.endTime})
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Users size={13} color="#10B981" /> {shift.position} • {shift.zone}
                     </div>
                     {standbyCount > 0 && (
-                      <div style={{ fontSize: '0.75rem', color: '#8B5CF6', fontWeight: 600 }}>
+                      <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>
                         + {standbyCount} nhân sự dự bị ({shift.standbyRatio}%)
                       </div>
                     )}
@@ -720,25 +720,25 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#1E293B' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: '#1E293B' }}>
                       {selectedShift.shiftName}
                     </h3>
                     <span style={{
                       padding: '3px 10px',
                       borderRadius: 12,
                       fontSize: '0.75rem',
-                      fontWeight: 700,
-                      background: '#EEF2FF',
-                      color: '#4F46E5'
+                      fontWeight: 600,
+                      background: '#EFF6FF',
+                      color: '#0284C7'
                     }}>
                       {selectedShift.position}
                     </span>
                   </div>
                   <div style={{ marginTop: 8, display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: '0.85rem', color: '#475569' }}>
-                    <span>📍 <strong>Khu vực:</strong> {selectedShift.zone}</span>
-                    <span>🕒 <strong>Khung giờ:</strong> {selectedShift.startTime} - {selectedShift.endTime}</span>
-                    <span>💰 <strong>Đơn giá:</strong> {selectedShift.hourlyRate?.toLocaleString('vi-VN')} đ/giờ</span>
-                    <span>👤 <strong>Trưởng ca:</strong> {selectedShift.leaderName} ({selectedShift.leaderPhone})</span>
+                    <span><strong>Khu vực:</strong> {selectedShift.zone}</span>
+                    <span><strong>Khung giờ:</strong> {selectedShift.startTime} - {selectedShift.endTime}</span>
+                    <span><strong>Đơn giá:</strong> {selectedShift.hourlyRate?.toLocaleString('vi-VN')} đ/giờ</span>
+                    <span><strong>Trưởng ca:</strong> {selectedShift.leaderName} ({selectedShift.leaderPhone})</span>
                   </div>
                 </div>
 
@@ -780,14 +780,14 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                   <button
                     onClick={() => setShowAssignModal(true)}
                     style={{
-                      background: '#4F46E5',
+                      background: '#0284C7',
                       color: '#fff',
                       border: 'none',
                       padding: '6px 14px',
                       borderRadius: 8,
                       cursor: 'pointer',
                       fontSize: '0.8rem',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       display: 'flex',
                       alignItems: 'center',
                       gap: 6
@@ -805,7 +805,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                       borderRadius: 8,
                       cursor: 'pointer',
                       fontSize: '0.8rem',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       display: 'flex',
                       alignItems: 'center',
                       gap: 6
@@ -819,7 +819,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               {/* Danh sách nhân sự đã phân công: Chính thức & Dự bị */}
               <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid #F1F5F9' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#334155' }}>
+                  <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>
                     NHÂN SỰ ĐÃ PHÂN CÔNG (Chính thức: {(selectedShift.assignedStaff || []).filter(s => !s.isStandby).length}/{selectedShift.requiredHeadcount} • Dự bị: {(selectedShift.assignedStaff || []).filter(s => s.isStandby).length}/{selectedShift.standbyHeadcount || 0})
                   </span>
                 </div>
@@ -832,21 +832,21 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                         padding: '6px 12px',
                         borderRadius: 20,
                         background: staff.isStandby ? 'rgba(139, 92, 246, 0.1)' : 'rgba(79, 70, 229, 0.08)',
-                        border: `1px solid ${staff.isStandby ? '#8B5CF6' : '#818CF8'}`,
+                        border: `1px solid ${staff.isStandby ? '#64748B' : '#818CF8'}`,
                         display: 'flex',
                         alignItems: 'center',
                         gap: 8,
                         fontSize: '0.82rem'
                       }}
                     >
-                      <span style={{ fontWeight: 700, color: staff.isStandby ? '#6D28D9' : '#3730A3' }}>
+                      <span style={{ fontWeight: 600, color: staff.isStandby ? '#6D28D9' : '#3730A3' }}>
                         {staff.staffName}
                       </span>
                       <span style={{
                         fontSize: '0.7rem',
                         padding: '1px 6px',
                         borderRadius: 8,
-                        background: staff.isStandby ? '#8B5CF6' : '#4F46E5',
+                        background: staff.isStandby ? '#64748B' : '#0284C7',
                         color: '#fff',
                         fontWeight: 600
                       }}>
@@ -895,8 +895,8 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 800, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <QrCode size={18} color="#4F46E5" /> BÀN ĐIỂM DANH HIỆN TRƯỜNG CỦA TRƯỞNG CA
+                    <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <QrCode size={18} color="#0284C7" /> BÀN ĐIỂM DANH HIỆN TRƯỜNG CỦA TRƯỞNG CA
                     </h4>
                     <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#64748B' }}>
                       Quét mã QR từ điện thoại của nhân sự hoặc nhập chuỗi QR. Kiểm tra giờ ca và chống trùng ca trên máy chủ.
@@ -913,7 +913,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                         border: 'none',
                         background: qrScanMode === 'CHECK_IN' ? '#10B981' : 'transparent',
                         color: qrScanMode === 'CHECK_IN' ? '#fff' : '#475569',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         fontSize: '0.8rem',
                         cursor: 'pointer'
                       }}
@@ -928,7 +928,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                         border: 'none',
                         background: qrScanMode === 'CHECK_OUT' ? '#EF4444' : 'transparent',
                         color: qrScanMode === 'CHECK_OUT' ? '#fff' : '#475569',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         fontSize: '0.8rem',
                         cursor: 'pointer'
                       }}
@@ -961,7 +961,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                       border: 'none',
                       padding: '10px 20px',
                       borderRadius: 10,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                       fontSize: '0.85rem'
                     }}
@@ -993,8 +993,8 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                         <tr key={staff.staffId} style={{ borderBottom: '1px solid #F1F5F9' }}>
                           {/* Tên & vai trò */}
                           <td style={{ padding: '12px' }}>
-                            <div style={{ fontWeight: 700, color: '#1E293B' }}>{staff.staffName}</div>
-                            <div style={{ fontSize: '0.75rem', color: staff.isStandby ? '#8B5CF6' : '#64748B' }}>
+                            <div style={{ fontWeight: 600, color: '#1E293B' }}>{staff.staffName}</div>
+                            <div style={{ fontSize: '0.75rem', color: staff.isStandby ? '#64748B' : '#64748B' }}>
                               {staff.isStandby ? 'Dự bị' : 'Chính thức'} • {staff.assignedRole}
                             </div>
                           </td>
@@ -1003,11 +1003,11 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                           <td style={{ padding: '12px' }}>
                             {rec?.checkInTime ? (
                               <div>
-                                <span style={{ fontWeight: 700, color: '#059669' }}>
+                                <span style={{ fontWeight: 600, color: '#059669' }}>
                                   {new Date(rec.checkInTime).toLocaleTimeString('vi-VN')}
                                 </span>
                                 <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
-                                  {rec.checkInMethod === 'FACE' ? '📷 FaceID' : rec.checkInMethod === 'QR' ? '📱 QR Code' : '✍️ Tick tay'}
+                                  {rec.checkInMethod === 'FACE' ? 'FaceID' : rec.checkInMethod === 'QR' ? 'QR Code' : 'Tick tay'}
                                 </div>
                               </div>
                             ) : (
@@ -1033,11 +1033,11 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                           <td style={{ padding: '12px' }}>
                             {rec?.checkOutTime ? (
                               <div>
-                                <span style={{ fontWeight: 700, color: '#4F46E5' }}>
+                                <span style={{ fontWeight: 600, color: '#0284C7' }}>
                                   {new Date(rec.checkOutTime).toLocaleTimeString('vi-VN')}
                                 </span>
                                 <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
-                                  {rec.checkOutMethod === 'FACE' ? '📷 FaceID' : rec.checkOutMethod === 'QR' ? '📱 QR Code' : '✍️ Tick tay'}
+                                  {rec.checkOutMethod === 'FACE' ? 'FaceID' : rec.checkOutMethod === 'QR' ? 'QR Code' : 'Tick tay'}
                                 </div>
                               </div>
                             ) : rec?.checkInTime ? (
@@ -1083,7 +1083,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                           </td>
 
                           {/* Số giờ công */}
-                          <td style={{ padding: '12px', fontWeight: 700, color: '#1E293B' }}>
+                          <td style={{ padding: '12px', fontWeight: 600, color: '#1E293B' }}>
                             {rec?.actualWorkHours ? `${rec.actualWorkHours}h` : '-'}
                           </td>
 
@@ -1091,7 +1091,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                           <td style={{ padding: '12px' }}>
                             {rec?.grossPay ? (
                               <div>
-                                <div style={{ fontWeight: 700, color: '#0F172A' }}>
+                                <div style={{ fontWeight: 600, color: '#0F172A' }}>
                                   {rec.netPay?.toLocaleString('vi-VN')} đ
                                 </div>
                                 {rec.withholdingTax > 0 && (
@@ -1111,7 +1111,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                                 borderRadius: 8,
                                 background: 'rgba(16, 185, 129, 0.1)',
                                 color: '#059669',
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 fontSize: '0.75rem'
                               }}>
                                 Đã duyệt công
@@ -1122,7 +1122,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                                 borderRadius: 8,
                                 background: 'rgba(245, 158, 11, 0.1)',
                                 color: '#D97706',
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 fontSize: '0.75rem'
                               }}>
                                 Chờ duyệt
@@ -1146,7 +1146,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                                     padding: '4px 8px',
                                     borderRadius: 6,
                                     fontSize: '0.75rem',
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     cursor: 'pointer'
                                   }}
                                 >
@@ -1199,8 +1199,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                                       cursor: 'pointer',
                                       fontWeight: 600
                                     }}
-                                  >
-                                    ⭐ {rec.rating?.totalScore ? `${rec.rating.totalScore}đ` : 'Chấm'}
+                                  >{rec.rating?.totalScore ? `${rec.rating.totalScore}đ` : 'Chấm'}
                                   </button>
                                 </>
                               )}
@@ -1239,12 +1238,12 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
             background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 540,
             maxHeight: '90vh', overflowY: 'auto'
           }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1.2rem', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 16px', fontSize: '1.2rem', fontWeight: 600 }}>
               {editingShiftId ? 'Cập Nhật Ca Làm Việc' : 'Tạo Ca Làm Mới Cho Sự Kiện'}
             </h3>
             <form onSubmit={handleSaveShift} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Tên ca làm việc *</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Tên ca làm việc *</label>
                 <input
                   type="text"
                   required
@@ -1257,7 +1256,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Vị trí chuyên môn *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Vị trí chuyên môn *</label>
                   <select
                     value={shiftForm.position}
                     onChange={e => setShiftForm({ ...shiftForm, position: e.target.value })}
@@ -1272,7 +1271,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                   </select>
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Khu vực làm việc *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Khu vực làm việc *</label>
                   <input
                     type="text"
                     required
@@ -1286,7 +1285,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Ngày làm *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Ngày làm *</label>
                   <input
                     type="date"
                     required
@@ -1296,7 +1295,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Giờ bắt đầu *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Giờ bắt đầu *</label>
                   <input
                     type="time"
                     required
@@ -1306,7 +1305,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Giờ kết thúc *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Giờ kết thúc *</label>
                   <input
                     type="time"
                     required
@@ -1319,7 +1318,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Số người cần *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Số người cần *</label>
                   <input
                     type="number"
                     min="1"
@@ -1330,7 +1329,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>% Dự phòng *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>% Dự phòng *</label>
                   <input
                     type="number"
                     min="0"
@@ -1342,7 +1341,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Đơn giá (đ/giờ) *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Đơn giá (đ/giờ) *</label>
                   <input
                     type="number"
                     min="10000"
@@ -1357,7 +1356,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Họ tên Trưởng ca *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Họ tên Trưởng ca *</label>
                   <input
                     type="text"
                     required
@@ -1367,7 +1366,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>SĐT Trưởng ca *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>SĐT Trưởng ca *</label>
                   <input
                     type="text"
                     required
@@ -1388,7 +1387,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#4F46E5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#0284C7', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
                 >
                   Lưu Ca Làm
                 </button>
@@ -1410,7 +1409,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
             maxHeight: '90vh', overflowY: 'auto'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600 }}>
                 Phân Công Nhân Sự Vào Ca: {selectedShift?.shiftName}
               </h3>
               <button onClick={() => setShowAssignModal(false)} style={{ background: 'none', border: 'none', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
@@ -1446,27 +1445,27 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 700, color: '#1E293B', display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div style={{ fontWeight: 600, color: '#1E293B', display: 'flex', alignItems: 'center', gap: 8 }}>
                           {staff.fullName}
                           {staff.underageWarning && (
-                            <span style={{ fontSize: '0.65rem', padding: '1px 6px', borderRadius: 6, background: '#FEF3C7', color: '#B45309', fontWeight: 700 }}>
+                            <span style={{ fontSize: '0.65rem', padding: '1px 6px', borderRadius: 6, background: '#FEF3C7', color: '#B45309', fontWeight: 600 }}>
                               15-17 tuổi (Cảnh báo)
                             </span>
                           )}
                           {staff.contractLimitWarning && (
-                            <span style={{ fontSize: '0.65rem', padding: '1px 6px', borderRadius: 6, background: '#FEE2E2', color: '#B91C1C', fontWeight: 700 }}>
+                            <span style={{ fontSize: '0.65rem', padding: '1px 6px', borderRadius: 6, background: '#FEE2E2', color: '#B91C1C', fontWeight: 600 }}>
                               ≥2 HĐ (Cần chuyển không xác định TH)
                             </span>
                           )}
                         </div>
                         <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
-                          SĐT: {staff.phone || 'Chưa cập nhật'} • Tích lũy: {staff.cumulativeWorkDays || 0} ngày làm • {staff.faceCheckinConsent ? '📷 Đã đồng ý FaceID' : 'Chưa FaceID'}
+                          SĐT: {staff.phone || 'Chưa cập nhật'} • Tích lũy: {staff.cumulativeWorkDays || 0} ngày làm • {staff.faceCheckinConsent ? 'Đã đồng ý FaceID' : 'Chưa FaceID'}
                         </div>
                       </div>
 
                       <div style={{ display: 'flex', gap: 6 }}>
                         {isAssigned ? (
-                          <span style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 700, padding: '4px 8px' }}>
+                          <span style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 600, padding: '4px 8px' }}>
                             ✓ Đã gán vào ca
                           </span>
                         ) : (
@@ -1476,11 +1475,11 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                               style={{
                                 padding: '5px 10px',
                                 borderRadius: 6,
-                                background: '#4F46E5',
+                                background: '#0284C7',
                                 color: '#fff',
                                 border: 'none',
                                 fontSize: '0.75rem',
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 cursor: 'pointer'
                               }}
                             >
@@ -1491,11 +1490,11 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                               style={{
                                 padding: '5px 10px',
                                 borderRadius: 6,
-                                background: '#8B5CF6',
+                                background: '#64748B',
                                 color: '#fff',
                                 border: 'none',
                                 fontSize: '0.75rem',
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 cursor: 'pointer'
                               }}
                             >
@@ -1520,8 +1519,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
           zIndex: 1000, padding: 16
         }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 440 }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '1.15rem', fontWeight: 800, color: '#B45309' }}>
-              ✍️ Điểm Danh Tick Tay Dự Phòng ({manualModal.type === 'IN' ? 'VÀO CA' : 'RA CA'})
+            <h3 style={{ margin: '0 0 10px', fontSize: '1.15rem', fontWeight: 600, color: '#B45309' }}>Điểm Danh Tick Tay Dự Phòng ({manualModal.type === 'IN' ? 'VÀO CA' : 'RA CA'})
             </h3>
             <p style={{ margin: '0 0 14px', fontSize: '0.85rem', color: '#475569' }}>
               Nhân sự: <strong>{manualModal.staffName}</strong>. Theo quy định, trưởng ca <strong>bắt buộc phải ghi rõ lý do</strong> tick tay dự phòng thay cho quét QR.
@@ -1547,7 +1545,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               <button
                 type="button"
                 onClick={handleManualCheckIn}
-                style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#D97706', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#D97706', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
               >
                 Xác Nhận Tick Tay
               </button>
@@ -1564,8 +1562,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
           zIndex: 1000, padding: 16
         }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 480 }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '1.15rem', fontWeight: 800 }}>
-              🛡️ Điều Chỉnh Công (Tạo Bản Ghi Kiểm Toán)
+            <h3 style={{ margin: '0 0 8px', fontSize: '1.15rem', fontWeight: 600 }}>Điều Chỉnh Công (Tạo Bản Ghi Kiểm Toán)
             </h3>
             <p style={{ margin: '0 0 14px', fontSize: '0.8rem', color: '#64748B' }}>
               Nhân sự: <strong>{adjustModal.staffName}</strong>. Mọi thay đổi sẽ tạo một bản ghi điều chỉnh lịch sử bất biến và lưu danh tính người duyệt.
@@ -1573,7 +1570,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Giờ vào thực tế mới</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Giờ vào thực tế mới</label>
                 <input
                   type="datetime-local"
                   value={adjustForm.actualCheckIn}
@@ -1583,7 +1580,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Giờ ra thực tế mới</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Giờ ra thực tế mới</label>
                 <input
                   type="datetime-local"
                   value={adjustForm.actualCheckOut}
@@ -1593,7 +1590,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Lý do điều chỉnh *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Lý do điều chỉnh *</label>
                 <textarea
                   rows={2}
                   required
@@ -1627,7 +1624,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                 <button
                   type="button"
                   onClick={handleSaveAdjustment}
-                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#4F46E5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#0284C7', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
                 >
                   Lưu Điều Chỉnh
                 </button>
@@ -1645,8 +1642,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
           zIndex: 1000, padding: 16
         }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 460 }}>
-            <h3 style={{ margin: '0 0 6px', fontSize: '1.2rem', fontWeight: 800 }}>
-              ⭐ Chấm Điểm Sau Ca: {reviewModal.staffName}
+            <h3 style={{ margin: '0 0 6px', fontSize: '1.2rem', fontWeight: 600 }}>Chấm Điểm Sau Ca: {reviewModal.staffName}
             </h3>
             <p style={{ margin: '0 0 14px', fontSize: '0.8rem', color: '#64748B' }}>
               Trưởng ca đánh giá chuyên cần, thái độ và hiệu quả công việc theo thang điểm 1-5 sao.
@@ -1654,7 +1650,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between' }}>
                   <span>Chuyên cần & Đúng giờ:</span>
                   <span style={{ color: '#D97706' }}>{reviewForm.punctuality} / 5 Sao</span>
                 </label>
@@ -1669,7 +1665,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between' }}>
                   <span>Thái độ & Tác phong làm việc:</span>
                   <span style={{ color: '#D97706' }}>{reviewForm.attitude} / 5 Sao</span>
                 </label>
@@ -1684,7 +1680,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between' }}>
                   <span>Hiệu quả hoàn thành nhiệm vụ:</span>
                   <span style={{ color: '#D97706' }}>{reviewForm.performance} / 5 Sao</span>
                 </label>
@@ -1699,7 +1695,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700 }}>Nhận xét thêm của trưởng ca:</label>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600 }}>Nhận xét thêm của trưởng ca:</label>
                 <textarea
                   rows={2}
                   value={reviewForm.note}
@@ -1720,7 +1716,7 @@ export default function ShiftManagementHub({ eventId, eventTitle, currentUser })
                 <button
                   type="button"
                   onClick={handleSaveRating}
-                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#F59E0B', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                  style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#F59E0B', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
                 >
                   Lưu Đánh Giá
                 </button>

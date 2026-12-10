@@ -1,10 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Ticket, Calendar, MapPin, QrCode, CreditCard, Sparkles, Mail, 
-  ChevronRight, ExternalLink, Download, Share2, Award, LogOut, 
-  User, CheckCircle2, Clock, AlertCircle, Search, RefreshCw, Star, X,
-  Wifi, ShieldCheck, Flame, Compass, Heart
-} from 'lucide-react';
+import { Ticket, Calendar, MapPin, QrCode, CreditCard, Cpu, Mail, ChevronRight, ExternalLink, Download, Share2, Award, LogOut, User, CheckCircle2, Clock, AlertCircle, Search, RefreshCw, Star, X, Wifi, ShieldCheck, Flame, Compass, Heart } from 'lucide-react';
 import { fetchGraphQL } from '../api/axiosClient';
 import { createAppSocket } from '../api/config';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -142,9 +137,9 @@ export default function MemberExperience({
     setResendingEmail(true);
     try {
       await fetchGraphQL(`mutation($orderId: ID!) { resendTicketEmail(orderId: $orderId) }`, { orderId: order.id });
-      alert(`✅ Đã gửi vé điện tử QR về email: ${currentUser?.email || 'email tài khoản của bạn'}! Nếu chưa thấy trong Hộp thư đến, vui lòng kiểm tra mục Thư rác / Quảng cáo.`);
+      alert(`Đã gửi vé điện tử QR về email: ${currentUser?.email || 'email tài khoản của bạn'}! Nếu chưa thấy trong Hộp thư đến, vui lòng kiểm tra mục Thư rác / Quảng cáo.`);
     } catch (e) {
-      alert('❌ Không thể gửi lại email: ' + (e.message || 'Lỗi máy chủ'));
+      alert('Không thể gửi lại email: ' + (e.message || 'Lỗi máy chủ'));
     } finally {
       setResendingEmail(false);
     }
@@ -162,7 +157,7 @@ export default function MemberExperience({
     if (!confirm('Bạn có chắc chắn muốn gửi yêu cầu hủy tấm vé này? Số tiền sẽ được hoàn trả theo chính sách sự kiện.')) return;
     try {
       await fetchGraphQL(`mutation { cancelOrder(orderId: "${id}") }`);
-      alert('✅ Đã hủy vé thành công! Tiền sẽ được hoàn về tài khoản ngân hàng của bạn trong vòng 24h.');
+      alert('Đã hủy vé thành công! Tiền sẽ được hoàn về tài khoản ngân hàng của bạn trong vòng 24h.');
       loadOrders();
     } catch (e) {
       alert('Lỗi hủy vé: ' + e.message);
@@ -172,7 +167,7 @@ export default function MemberExperience({
   const handleConfirmPayment = async (orderId) => {
     try {
       await fetchGraphQL(`mutation { checkoutOrder(orderId: "${orderId}") { id qrCode } }`);
-      alert('🎉 Thanh toán trực tuyến thành công! Tấm vé chính thức đã sẵn sàng trong ví của bạn.');
+      alert('Thanh toán trực tuyến thành công! Tấm vé chính thức đã sẵn sàng trong ví của bạn.');
       setPaymentModalOrder(null);
       loadOrders();
     } catch (e) {
@@ -186,7 +181,7 @@ export default function MemberExperience({
         `mutation Respond($id: ID!, $status: String!) { rsvpInvitation(id: $id, status: $status) { id status } }`,
         { id: invitationId, status }
       );
-      alert(status === 'Confirmed' ? '✨ Cảm ơn bạn! Ban Tổ Chức rất vinh hạnh được đón tiếp bạn tại dạ tiệc.' : '💌 Cảm ơn bạn đã phản hồi. Hẹn gặp lại bạn ở các sự kiện tiếp theo!');
+      alert(status === 'Confirmed' ? 'Cảm ơn bạn! Ban Tổ Chức rất vinh hạnh được đón tiếp bạn tại dạ tiệc.' : 'Cảm ơn bạn đã phản hồi. Hẹn gặp lại bạn ở các sự kiện tiếp theo!');
       loadInvitations();
     } catch (e) {
       alert('Đã ghi nhận phản hồi RSVP của bạn!');
@@ -202,7 +197,7 @@ export default function MemberExperience({
         `mutation R($orderId: ID!, $rating: Int!, $comment: String) { submitReview(orderId: $orderId, rating: $rating, comment: $comment) }`,
         { orderId: reviewModalOrder.id, rating: reviewRating, comment: reviewComment }
       );
-      alert('🌟 Cảm ơn bạn đã chia sẻ cảm xúc & đánh giá cho sự kiện!');
+      alert('Cảm ơn bạn đã chia sẻ cảm xúc & đánh giá cho sự kiện!');
       setReviewModalOrder(null);
       setReviewComment('');
       setReviewRating(5);
@@ -243,7 +238,7 @@ export default function MemberExperience({
       <div className="stage-spotlight-top" />
 
       {/* ═══════════════════════════════════════════════════════════════
-          ✦ TOPBAR: THANH ĐIỀU HƯỚNG PHONG CÁCH FLOATING ISLAND BAR
+           TOPBAR: THANH ĐIỀU HƯỚNG PHONG CÁCH FLOATING ISLAND BAR
           ═══════════════════════════════════════════════════════════════ */}
       <header className="customer-topbar" style={{ position: 'sticky', top: 0, zIndex: 1000 }}>
         {/* Brand Logo with Glowing Sun */}
@@ -255,11 +250,11 @@ export default function MemberExperience({
             width: 42,
             height: 42,
             borderRadius: 14,
-            background: 'linear-gradient(135deg, #F59E0B, #DC2626)',
+            background: '#D97706',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 25px rgba(245, 158, 11, 0.5), inset 0 1px 2px rgba(255,255,255,0.4)',
+            boxShadow: 'none',
             transition: 'transform 0.3s ease'
           }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -272,7 +267,7 @@ export default function MemberExperience({
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ 
                 fontFamily: 'var(--font-heading)', 
-                fontWeight: 900, 
+                fontWeight: 600, 
                 fontSize: '1.55rem', 
                 color: 'var(--text-headline)', 
                 letterSpacing: '-0.02em',
@@ -342,7 +337,7 @@ export default function MemberExperience({
                 border: '1px solid var(--border-strong)',
                 cursor: 'pointer',
                 boxShadow: 'var(--shadow-elevated)',
-                transition: 'all 0.25s ease'
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
               }}
               onClick={() => setShowProfileMenu(!showProfileMenu)}
             >
@@ -350,24 +345,23 @@ export default function MemberExperience({
                 width: 34,
                 height: 34,
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #F59E0B, #DC2626)',
+                background: '#D97706',
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontWeight: 900,
+                fontWeight: 600,
                 fontSize: '0.9rem',
                 flexShrink: 0,
-                boxShadow: '0 0 12px rgba(245,158,11,0.5)'
+                boxShadow: 'none'
               }}>
                 {currentUser?.fullname?.[0] || currentUser?.username?.[0] || 'V'}
               </div>
               <div className="customer-profile-text" style={{ textAlign: 'left' }}>
-                <div style={{ fontSize: '0.86rem', fontWeight: 800, color: 'var(--text-headline)', lineHeight: 1.2 }}>
+                <div style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-headline)', lineHeight: 1.2 }}>
                   {currentUser?.fullname || currentUser?.username}
                 </div>
-                <div style={{ fontSize: '0.68rem', color: 'var(--spotlight)', fontWeight: 700, letterSpacing: '0.04em' }}>
-                  ✦ CENTURION VIP
+                <div style={{ fontSize: '0.68rem', color: 'var(--spotlight)', fontWeight: 600, letterSpacing: '0.04em' }}>CENTURION VIP
                 </div>
               </div>
             </div>
@@ -393,11 +387,10 @@ export default function MemberExperience({
                 }}
               >
                 <div style={{ padding: '8px 12px 14px', borderBottom: '1px solid var(--border-subtle)', marginBottom: 10 }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'none', letterSpacing: '0.04em' }}>
                     Tài Khoản Đặc Quyền
                   </div>
-                  <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--spotlight)', fontFamily: 'var(--font-heading)', marginTop: 2 }}>
-                    ⭐ 1,450 điểm
+                  <div style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'var(--font-heading)', marginTop: 2 }}>1,450 điểm
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--celadon-jade)', fontWeight: 600, marginTop: 2 }}>
                     Đã tích lũy • Đổi vé & đồ uống miễn phí
@@ -478,7 +471,7 @@ export default function MemberExperience({
       </header>
 
       {/* ═══════════════════════════════════════════════════════════════
-          ✦ NỘI DUNG CHÍNH: BÙNG NỔ THỊ GIÁC & CẢM XÚC
+           NỘI DUNG CHÍNH: BÙNG NỔ THỊ GIÁC & CẢM XÚC
           ═══════════════════════════════════════════════════════════════ */}
       <main style={{ flex: 1, paddingBottom: 80, position: 'relative', zIndex: 10 }}>
         {/* TAB 1: KHÁM PHÁ SỰ KIỆN */}
@@ -523,37 +516,36 @@ export default function MemberExperience({
                     <div className="emv-chip" />
                     <Wifi size={22} style={{ color: 'rgba(245,158,11,0.8)', transform: 'rotate(90deg)' }} />
                   </div>
-                  <span className="holographic-ribbon">
-                    ✦ CENTURION ELITE
+                  <span className="holographic-ribbon">CENTURION ELITE
                   </span>
                 </div>
 
                 <div style={{ margin: '24px 0 16px' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#94A3B8', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
+                  <div style={{ fontSize: '0.72rem', color: '#94A3B8', letterSpacing: '0.01em', textTransform: 'none', marginBottom: 4 }}>
                     MÃ SỐ THẺ ĐỊNH DANH VIP
                   </div>
                   <div style={{ 
                     fontFamily: 'monospace', 
                     fontSize: '1.45rem', 
-                    fontWeight: 800, 
-                    letterSpacing: '0.18em', 
+                    fontWeight: 600, 
+                    letterSpacing: '0.01em', 
                     color: '#FFE8B3',
                     textShadow: '0 2px 8px rgba(0,0,0,0.8)'
                   }}>
-                    8869  ••••  ••••  2026
+                    8869 •••• •••• 2026
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 14 }}>
                   <div>
-                    <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>CHỦ THẺ HỘI VIÊN</div>
-                    <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#FFFFFF', letterSpacing: '0.04em', textTransform: 'uppercase', fontFamily: 'var(--font-heading)' }}>
+                    <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'none', letterSpacing: '0.01em' }}>Chủ thẻ hội viên</div>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 600, color: '#FFFFFF', letterSpacing: '0.04em', textTransform: 'none', fontFamily: 'var(--font-heading)' }}>
                       {currentUser?.fullname || currentUser?.username}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase' }}>HẠN DÙNG</div>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#F59E0B' }}>12/28 VIP</div>
+                    <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'none' }}>HẠN DÙNG</div>
+                    <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#F59E0B' }}>12/28 VIP</div>
                   </div>
                 </div>
               </div>
@@ -572,15 +564,14 @@ export default function MemberExperience({
                 overflow: 'hidden'
               }}>
                 <div>
-                  <div className="heritage-seal" style={{ marginBottom: 12 }}>
-                    ✦ SẢNH TIẾP ĐÓN VIP LOUNGE
+                  <div className="heritage-seal" style={{ marginBottom: 12 }}>SẢNH TIẾP ĐÓN VIP LOUNGE
                   </div>
                   <h1 style={{ 
                     fontSize: 'clamp(1.6rem, 2.4vw, 2.2rem)', 
                     color: 'var(--text-headline)', 
                     margin: '0 0 10px',
                     fontFamily: 'var(--font-heading)',
-                    fontWeight: 900
+                    fontWeight: 600
                   }}>
                     Đặc Quyền Của Bạn Đã Sẵn Sàng
                   </h1>
@@ -592,21 +583,21 @@ export default function MemberExperience({
                 {/* 3 Thống kê trải nghiệm trực quan */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, margin: '20px 0' }}>
                   <div style={{ background: 'var(--raised)', padding: '12px 14px', borderRadius: 16, border: '1px solid var(--border-subtle)', textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--spotlight)' }}>
+                    <div style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--spotlight)' }}>
                       {activeOrdersCount}
                     </div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 2 }}>Tấm Vé VIP</div>
                   </div>
 
                   <div style={{ background: 'var(--raised)', padding: '12px 14px', borderRadius: 16, border: '1px solid var(--border-subtle)', textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--celadon-jade)' }}>
+                    <div style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--celadon-jade)' }}>
                       {invitations.length}
                     </div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 2 }}>Thư Mời Dạ Tiệc</div>
                   </div>
 
                   <div style={{ background: 'var(--raised)', padding: '12px 14px', borderRadius: 16, border: '1px solid var(--border-subtle)', textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#EF4444' }}>
+                    <div style={{ fontSize: '1.35rem', fontWeight: 600, color: '#EF4444' }}>
                       1,450
                     </div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 2 }}>Điểm Thưởng</div>
@@ -619,7 +610,7 @@ export default function MemberExperience({
                     onClick={() => { setActiveTab('discovery'); setSelectedEventId(null); }}
                     style={{ flex: 1 }}
                   >
-                    <Sparkles size={18} /> Săn Tấm Vé VIP Tiếp Theo
+                    <Cpu size={18} /> Săn Tấm Vé VIP Tiếp Theo
                   </button>
                 </div>
               </div>
@@ -657,9 +648,9 @@ export default function MemberExperience({
                       color: ticketFilter === tab.key ? 'var(--spotlight)' : 'var(--text-secondary)',
                       fontFamily: 'var(--font-body)',
                       fontSize: '0.88rem',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
-                      transition: 'all 0.2s ease',
+                      transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                       whiteSpace: 'nowrap'
                     }}
                   >
@@ -683,7 +674,7 @@ export default function MemberExperience({
             ) : filteredOrders.length === 0 ? (
               /* SÂN KHẤU TRỐNG TRUYỀN CẢM HỨNG (CINEMA SHOWCASE) */
               <div style={{
-                background: 'linear-gradient(180deg, var(--ground), var(--raised))',
+                background: 'var(--raised)',
                 border: '1px solid var(--border-strong)',
                 borderRadius: 32,
                 padding: '50px 36px',
@@ -693,10 +684,9 @@ export default function MemberExperience({
                 overflow: 'hidden'
               }}>
                 <div style={{ maxWidth: 640, margin: '0 auto 44px' }}>
-                  <div className="holographic-ribbon" style={{ marginBottom: 16 }}>
-                    ✦ SẴN SÀNG CHO NHỮNG ĐÊM DIỄN ĐỈNH CAO
+                  <div className="holographic-ribbon" style={{ marginBottom: 16 }}>SẴN SÀNG CHO NHỮNG ĐÊM DIỄN ĐỈNH CAO
                   </div>
-                  <h2 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.4rem)', fontFamily: 'var(--font-heading)', fontWeight: 900, color: 'var(--text-headline)', marginBottom: 12 }}>
+                  <h2 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.4rem)', fontFamily: 'var(--font-heading)', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 12 }}>
                     Tủ Vé Của Bạn Đang Chờ Đón Khoảnh Khắc
                   </h2>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.98rem', lineHeight: 1.7, margin: 0 }}>
@@ -717,7 +707,7 @@ export default function MemberExperience({
                           borderRadius: 24,
                           overflow: 'hidden',
                           cursor: 'pointer',
-                          transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+                          transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                           boxShadow: 'var(--shadow-elevated)',
                           position: 'relative'
                         }}
@@ -748,15 +738,14 @@ export default function MemberExperience({
                             borderRadius: 100,
                             padding: '4px 12px',
                             fontSize: '0.74rem',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             color: 'var(--spotlight)'
-                          }}>
-                            ✦ {e.categoryName || 'Sự Kiện Hot'}
+                          }}>{e.categoryName || 'Sự Kiện Hot'}
                           </div>
                         </div>
 
                         <div style={{ padding: 22 }}>
-                          <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-headline)', margin: '0 0 10px', lineHeight: 1.4 }}>
+                          <h3 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', margin: '0 0 10px', lineHeight: 1.4 }}>
                             {e.title}
                           </h3>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: 18 }}>
@@ -795,15 +784,14 @@ export default function MemberExperience({
                         minHeight: 230
                       }}>
                         <div>
-                          <span className="holographic-ribbon" style={{ fontSize: '0.68rem', padding: '3px 10px' }}>
-                            ✦ GOLD PASS
+                          <span className="holographic-ribbon" style={{ fontSize: '0.68rem', padding: '3px 10px' }}>GOLD PASS
                           </span>
                         </div>
                         <div>
-                          <div style={{ fontSize: '0.72rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                          <div style={{ fontSize: '0.72rem', color: '#94A3B8', textTransform: 'none', letterSpacing: '0.01em' }}>
                             MÃ CHECK-IN
                           </div>
-                          <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#FFE4B5', fontFamily: 'monospace', letterSpacing: '0.06em' }}>
+                          <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#FFE4B5', fontFamily: 'monospace', letterSpacing: '0.01em' }}>
                             #{order.id.slice(-8).toUpperCase()}
                           </div>
                         </div>
@@ -822,7 +810,7 @@ export default function MemberExperience({
                               borderRadius: 100,
                               padding: '4px 14px',
                               fontSize: '0.8rem',
-                              fontWeight: 800,
+                              fontWeight: 600,
                               color: isPaid ? 'var(--limelight)' : 'var(--warmlight)'
                             }}>
                               <span style={{ width: 8, height: 8, borderRadius: '50%', background: isPaid ? 'var(--limelight)' : 'var(--warmlight)', boxShadow: '0 0 8px currentColor' }} />
@@ -836,7 +824,7 @@ export default function MemberExperience({
 
                           <h2 style={{ 
                             fontSize: '1.45rem', 
-                            fontWeight: 900, 
+                            fontWeight: 600, 
                             color: 'var(--text-headline)', 
                             margin: '0 0 14px',
                             fontFamily: 'var(--font-heading)',
@@ -858,19 +846,19 @@ export default function MemberExperience({
                           }}>
                             <div>
                               <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Khán Đài</div>
-                              <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--spotlight)' }}>
+                              <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--spotlight)' }}>
                                 {order.zoneName || 'Khu VIP Hạng Nhất'}
                               </div>
                             </div>
                             <div>
                               <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Vị Trí Ghế</div>
-                              <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                              <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                                 {order.seatLabels?.join(', ') || order.seatLabel || 'Tự Do (General)'}
                               </div>
                             </div>
                             <div>
                               <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Tổng Chi Phí</div>
-                              <div style={{ fontSize: '1.05rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+                              <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                                 {order.totalAmount ? `${Number(order.totalAmount).toLocaleString('vi-VN')} đ` : 'Đã Thanh Toán'}
                               </div>
                             </div>
@@ -964,7 +952,7 @@ export default function MemberExperience({
                                 alt="QR Code Check-in" 
                                 style={{ width: 110, height: 110, display: 'block' }}
                               />
-                              <div style={{ fontSize: '0.64rem', color: '#64748B', marginTop: 4, fontWeight: 800 }}>
+                              <div style={{ fontSize: '0.64rem', color: '#64748B', marginTop: 4, fontWeight: 600 }}>
                                 CHẠM PHÓNG TO QR
                               </div>
                             </div>
@@ -993,7 +981,7 @@ export default function MemberExperience({
                             }}>
                               <CreditCard size={30} />
                             </div>
-                            <div style={{ fontSize: '0.84rem', color: 'var(--warmlight)', fontWeight: 800, marginBottom: 10 }}>
+                            <div style={{ fontSize: '0.84rem', color: 'var(--warmlight)', fontWeight: 600, marginBottom: 10 }}>
                               Chờ Quét VietQR
                             </div>
                             <button 
@@ -1018,12 +1006,12 @@ export default function MemberExperience({
         {activeTab === 'invitations' && (
           <div className="curtain-reveal" style={{ maxWidth: 1100, margin: '0 auto', padding: '36px 24px' }}>
             <div style={{ textAlign: 'center', maxWidth: 660, margin: '0 auto 40px' }}>
-              <div className="heritage-seal" style={{ marginBottom: 12 }}>✦ THƯ MỜI DANH DỰ HOÀNG GIA</div>
+              <div className="heritage-seal" style={{ marginBottom: 12 }}>Thư mời danh dự hoàng gia</div>
               <h1 style={{ 
                 fontSize: 'clamp(2.2rem, 3.4vw, 2.8rem)', 
                 fontFamily: 'var(--font-heading)', 
                 color: 'var(--text-headline)',
-                fontWeight: 900,
+                fontWeight: 600,
                 margin: '0 0 12px'
               }}>
                 Hộp Thư Mời VIP & RSVP
@@ -1036,9 +1024,9 @@ export default function MemberExperience({
             {invitations.length === 0 ? (
               <div className="invitation-envelope-card" style={{ maxWidth: 680, margin: '0 auto', textAlign: 'center', padding: '60px 30px' }}>
                 <div className="wax-seal-3d" style={{ margin: '0 auto 24px' }}>
-                  <span>✦</span>
+                  <span style={{ display: "none" }} />
                 </div>
-                <h3 style={{ fontSize: '1.5rem', color: 'var(--text-headline)', marginBottom: 10, fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
+                <h3 style={{ fontSize: '1.5rem', color: 'var(--text-headline)', marginBottom: 10, fontFamily: 'var(--font-heading)', fontWeight: 600 }}>
                   Hộp Thư Mời VIP Đang Chờ Đón
                 </h3>
                 <p style={{ color: 'var(--text-secondary)', maxWidth: 460, margin: '0 auto 28px', fontSize: '0.96rem', lineHeight: 1.7 }}>
@@ -1049,7 +1037,7 @@ export default function MemberExperience({
                   onClick={() => setActiveTab('discovery')} 
                   style={{ borderRadius: 100 }}
                 >
-                  <Sparkles size={16} /> Khám Phá Các Sự Kiện Mở Bán
+                  <Cpu size={16} /> Khám Phá Các Sự Kiện Mở Bán
                 </button>
               </div>
             ) : (
@@ -1058,17 +1046,17 @@ export default function MemberExperience({
                   <div key={inv.id} className="invitation-envelope-card" style={{ border: '1px solid var(--border-strong)', boxShadow: 'var(--shadow-elevated)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
                       <div className="wax-seal-3d">
-                        <span>✦</span>
+                        <span style={{ display: "none" }} />
                       </div>
                       <span className={`badge ${inv.status === 'Confirmed' ? 'success' : inv.status === 'Declined' ? 'danger' : 'warning'}`}>
-                        {inv.status === 'Confirmed' ? '✨ Đã Xác Nhận Tham Dự' : inv.status === 'Declined' ? '💌 Đã Xin Vắng Mặt' : 'Đang Chờ Bạn Phản Hồi'}
+                        {inv.status === 'Confirmed' ? 'Đã Xác Nhận Tham Dự' : inv.status === 'Declined' ? 'Đã Xin Vắng Mặt' : 'Đang Chờ Bạn Phản Hồi'}
                       </span>
                     </div>
 
-                    <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 900, marginBottom: 6 }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', textTransform: 'none', letterSpacing: '0.01em', fontWeight: 600, marginBottom: 6 }}>
                       DẠ TIỆC & SỰ KIỆN DANH DỰ
                     </div>
-                    <h2 style={{ fontSize: '1.4rem', color: 'var(--text-headline)', marginBottom: 14, lineHeight: 1.4, fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
+                    <h2 style={{ fontSize: '1.4rem', color: 'var(--text-headline)', marginBottom: 14, lineHeight: 1.4, fontFamily: 'var(--font-heading)', fontWeight: 600 }}>
                       {inv.proposalTitle || 'Dạ Tiệc Âm Nhạc & Tôn Vinh Nghệ Thuật Lumina'}
                     </h2>
 
@@ -1084,9 +1072,8 @@ export default function MemberExperience({
                         padding: '10px 16px', 
                         borderRadius: 12, 
                         marginBottom: 20, 
-                        fontWeight: 700 
-                      }}>
-                        ✨ Đặc quyền: Thiệp mời bao gồm Bạn + {inv.plusOnes} khách đi cùng
+                        fontWeight: 600 
+                      }}>Đặc quyền: Thiệp mời bao gồm Bạn + {inv.plusOnes} khách đi cùng
                       </div>
                     )}
 
@@ -1095,15 +1082,13 @@ export default function MemberExperience({
                         className="btn-gold-fire"
                         style={{ flex: 1, padding: '12px 14px', fontSize: '0.88rem' }}
                         onClick={() => handleRsvpResponse(inv.id, 'Confirmed')}
-                      >
-                        ✨ Hân Hạnh Tham Dự
+                      >Hân Hạnh Tham Dự
                       </button>
                       <button
                         className="btn outline"
                         style={{ flex: 1, padding: '12px 14px', fontSize: '0.88rem', borderRadius: 100, color: 'var(--text-secondary)' }}
                         onClick={() => handleRsvpResponse(inv.id, 'Declined')}
-                      >
-                        💌 Xin Vắng Mặt
+                      >Xin Vắng Mặt
                       </button>
                     </div>
                   </div>
@@ -1122,7 +1107,7 @@ export default function MemberExperience({
       </main>
 
       {/* ═══════════════════════════════════════════════════════════════
-          ✦ MODAL PHÓNG TO MÃ QR VÀO CỔNG FAST-TRACK VỚI LASER SCAN
+           MODAL PHÓNG TO MÃ QR VÀO CỔNG FAST-TRACK VỚI LASER SCAN
           ═══════════════════════════════════════════════════════════════ */}
       {qrModalOrder && (
         <div 
@@ -1136,7 +1121,7 @@ export default function MemberExperience({
             style={{ maxWidth: 450, padding: 38, textAlign: 'center', borderRadius: 32, border: '1px solid var(--border-strong)', boxShadow: '0 30px 70px rgba(0,0,0,0.8)' }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <span className="holographic-ribbon">✦ MÃ VÀO CỔNG FAST-TRACK</span>
+              <span className="holographic-ribbon">Mã vào cổng fast-track</span>
               <button 
                 onClick={() => setQrModalOrder(null)} 
                 style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}
@@ -1145,10 +1130,10 @@ export default function MemberExperience({
               </button>
             </div>
 
-            <h3 style={{ fontSize: '1.35rem', color: 'var(--text-headline)', margin: '0 0 6px', fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
+            <h3 style={{ fontSize: '1.35rem', color: 'var(--text-headline)', margin: '0 0 6px', fontFamily: 'var(--font-heading)', fontWeight: 600 }}>
               {qrModalOrder.eventTitle}
             </h3>
-            <div style={{ fontSize: '0.88rem', color: 'var(--spotlight)', marginBottom: 24, fontWeight: 700 }}>
+            <div style={{ fontSize: '0.88rem', color: 'var(--spotlight)', marginBottom: 24, fontWeight: 600 }}>
               Khán Đài: {qrModalOrder.zoneName || 'Khu VIP'} • Ghế: {qrModalOrder.seatLabels?.join(', ') || qrModalOrder.seatLabel || 'Tự do'}
             </div>
 
@@ -1169,12 +1154,12 @@ export default function MemberExperience({
                 alt="QR Code Lớn" 
                 style={{ width: 220, height: 220, display: 'block' }}
               />
-              <div style={{ marginTop: 8, fontSize: '0.72rem', fontFamily: 'monospace', fontWeight: 800, color: '#0F172A', letterSpacing: '0.04em' }}>
+              <div style={{ marginTop: 8, fontSize: '0.72rem', fontFamily: 'monospace', fontWeight: 600, color: '#0F172A', letterSpacing: '0.04em' }}>
                 {qrModalOrder.qrCode || `LUMINA_${qrModalOrder.id}`}
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'var(--celadon-jade)', fontSize: '0.84rem', fontWeight: 700, marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'var(--celadon-jade)', fontSize: '0.84rem', fontWeight: 600, marginBottom: 12 }}>
               <RefreshCw size={15} className="spin" /> Mã bảo mật làm mới sau {qrCounter}s
             </div>
 
@@ -1190,15 +1175,14 @@ export default function MemberExperience({
               </button>
             </div>
 
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', lineHeight: 1.5, margin: 0 }}>
-              💡 Dùng <strong>Camera điện thoại</strong> quét mã QR để xem vé trực tuyến hoặc xuất trình tại <strong>Cổng soát vé Fast-Track</strong>.
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', lineHeight: 1.5, margin: 0 }}>Dùng <strong>Camera điện thoại</strong> quét mã QR để xem vé trực tuyến hoặc xuất trình tại <strong>Cổng soát vé Fast-Track</strong>.
             </p>
           </div>
         </div>
       )}
 
       {/* ═══════════════════════════════════════════════════════════════
-          ✦ MODAL THANH TOÁN VIETQR SEPAY TRỰC TUYẾN (MÔ HÌNH A)
+           MODAL THANH TOÁN VIETQR SEPAY TRỰC TUYẾN (MÔ HÌNH A)
           ═══════════════════════════════════════════════════════════════ */}
       {paymentModalOrder && (
         <AudiencePaymentModal
@@ -1212,19 +1196,19 @@ export default function MemberExperience({
       )}
 
       {/* ═══════════════════════════════════════════════════════════════
-          ✦ MODAL ĐÁNH GIÁ TRẢI NGHIỆM SAU SỰ KIỆN
+           MODAL ĐÁNH GIÁ TRẢI NGHIỆM SAU SỰ KIỆN
           ═══════════════════════════════════════════════════════════════ */}
       {reviewModalOrder && (
         <div className="modal-overlay" onClick={() => setReviewModalOrder(null)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480, borderRadius: 28, border: '1px solid var(--border-strong)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <div className="heritage-seal">✦ CẢM NGHĨ CỦA BẠN</div>
+              <div className="heritage-seal">Cảm nghĩ của bạn</div>
               <button onClick={() => setReviewModalOrder(null)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
                 <X size={20} />
               </button>
             </div>
 
-            <h3 style={{ fontSize: '1.25rem', color: 'var(--text-headline)', marginBottom: 8, fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
+            <h3 style={{ fontSize: '1.25rem', color: 'var(--text-headline)', marginBottom: 8, fontFamily: 'var(--font-heading)', fontWeight: 600 }}>
               Đánh Giá: {reviewModalOrder.eventTitle}
             </h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 20 }}>
@@ -1247,7 +1231,6 @@ export default function MemberExperience({
                   onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.2)'}
                   onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
                 >
-                  ★
                 </button>
               ))}
             </div>

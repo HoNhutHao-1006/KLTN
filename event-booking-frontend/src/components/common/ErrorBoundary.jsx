@@ -53,7 +53,7 @@ export default class ErrorBoundary extends React.Component {
           }}>
             <AlertTriangle size={32} color="#EF4444" />
           </div>
-          <h2 style={{ margin: '0 0 8px', fontSize: '1.25rem', color: '#fff', fontWeight: 800 }}>
+          <h2 style={{ margin: '0 0 8px', fontSize: '1.25rem', color: '#fff', fontWeight: 600 }}>
             Đã có sự cố hiển thị giao diện
           </h2>
           <p style={{ margin: '0 0 20px', color: '#94a3b8', fontSize: '0.88rem', maxWidth: 480 }}>
@@ -67,9 +67,9 @@ export default class ErrorBoundary extends React.Component {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                background: 'linear-gradient(135deg, #0284C7, #0369A1)',
+                background: '#2563EB',
                 color: '#FFFFFF',
-                fontWeight: 800,
+                fontWeight: 600,
                 padding: '9px 20px',
                 borderRadius: 10
               }}

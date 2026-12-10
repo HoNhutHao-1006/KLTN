@@ -82,7 +82,7 @@ export function RevenueVsOrdersTrendChart({ data = [], isMasked = false }) {
       {/* HEADER */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <div>
-          <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 800, color: '#1E293B' }}>
+          <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 600, color: '#1E293B' }}>
             Xu hướng doanh thu &amp; đơn đặt vé
           </h4>
           <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: 2 }}>
@@ -216,15 +216,15 @@ export function RevenueVsOrdersTrendChart({ data = [], isMasked = false }) {
             padding: '5px 12px',
             borderRadius: 6,
             fontSize: '0.74rem',
-            fontWeight: 700,
+            fontWeight: 600,
             boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
             pointerEvents: 'none',
             display: 'flex',
             gap: 12
           }}>
-            <span>📅 {chartData[hoveredIdx].date}</span>
-            <span>💰 Doanh thu: <strong style={{ color: '#FB7185' }}>{formatVND(chartData[hoveredIdx].revenue)}</strong></span>
-            <span>📦 Số đơn: <strong style={{ color: '#93C5FD' }}>{chartData[hoveredIdx].ordersCount} đơn</strong></span>
+            <span>{chartData[hoveredIdx].date}</span>
+            <span>Doanh thu: <strong style={{ color: '#FB7185' }}>{formatVND(chartData[hoveredIdx].revenue)}</strong></span>
+            <span>Số đơn: <strong style={{ color: '#93C5FD' }}>{chartData[hoveredIdx].ordersCount} đơn</strong></span>
           </div>
         )}
       </div>
@@ -269,7 +269,7 @@ export function OrderChannelDonutChart({ data = [] }) {
   return (
     <div style={{ background: '#FFFFFF', borderRadius: 12, border: '1px solid #E2E8F0', padding: '16px 20px', boxShadow: '0 1px 3px rgba(0,0,0,0.02)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
       <div>
-        <h4 style={{ margin: '0 0 4px', fontSize: '0.94rem', fontWeight: 800, color: '#1E293B' }}>
+        <h4 style={{ margin: '0 0 4px', fontSize: '0.94rem', fontWeight: 600, color: '#1E293B' }}>
           Phân bố kênh bán vé sự kiện
         </h4>
         <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginBottom: 14 }}>
@@ -301,10 +301,10 @@ export function OrderChannelDonutChart({ data = [] }) {
 
           {/* CHỮ TRUNG TÂM VÀNH KHUYÊN */}
           <div style={{ position: 'absolute', textAlign: 'center', pointerEvents: 'none' }}>
-            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0F172A', lineHeight: 1.1 }}>
+            <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#0F172A', lineHeight: 1.1 }}>
               {topChannel?.percentage || 55}%
             </div>
-            <div style={{ fontSize: '0.64rem', fontWeight: 700, color: '#64748B', maxWidth: 85, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div style={{ fontSize: '0.64rem', fontWeight: 600, color: '#64748B', maxWidth: 85, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {topChannel?.label?.split(' ')[0] || 'Online Web'}
             </div>
           </div>
@@ -337,9 +337,9 @@ export function TopItemsRevenueBarChart({ data = [], isMasked = false }) {
     { name: 'SVIP - Front Stage', revenue: 12800000, color: '#22C55E' },
     { name: 'SVIP Stage Standing', revenue: 12800000, color: '#14B8A6' },
     { name: 'Diamond Mask Singer', revenue: 12600000, color: '#0EA5E9' },
-    { name: 'Vé Kim Cương Kosmik', revenue: 10800000, color: '#6366F1' },
-    { name: 'VVIP Fan Benefits', revenue: 10200000, color: '#A855F7' },
-    { name: 'PGA 2-Day Pass', revenue: 8800000, color: '#EC4899' },
+    { name: 'Vé Kim Cương Kosmik', revenue: 10800000, color: '#0284C7' },
+    { name: 'VVIP Fan Benefits', revenue: 10200000, color: '#64748B' },
+    { name: 'PGA 2-Day Pass', revenue: 8800000, color: '#D97706' },
     { name: 'VIP - Golden Ring', revenue: 8400000, color: '#F43F5E' }
   ];
 
@@ -363,7 +363,7 @@ export function TopItemsRevenueBarChart({ data = [], isMasked = false }) {
   return (
     <div style={{ background: '#FFFFFF', borderRadius: 12, border: '1px solid #E2E8F0', padding: '16px 20px', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-        <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 800, color: '#1E293B' }}>
+        <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 600, color: '#1E293B' }}>
           Top hạng vé &amp; phân khu theo doanh thu
         </h4>
         <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
@@ -438,11 +438,10 @@ export function TopItemsRevenueBarChart({ data = [], isMasked = false }) {
             padding: '5px 12px',
             borderRadius: 6,
             fontSize: '0.74rem',
-            fontWeight: 700,
+            fontWeight: 600,
             boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
             pointerEvents: 'none'
-          }}>
-            🏷️ {items[hoveredIdx].name}: <strong style={{ color: items[hoveredIdx].color || '#38BDF8' }}>{formatVND(items[hoveredIdx].revenue)}</strong>
+          }}>{items[hoveredIdx].name}: <strong style={{ color: items[hoveredIdx].color || '#38BDF8' }}>{formatVND(items[hoveredIdx].revenue)}</strong>
           </div>
         )}
       </div>
@@ -457,7 +456,7 @@ export function TopCustomersHorizontalChart({ data = [], isMasked = false }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   const defaultCustomers = [
-    { customerName: 'Đối Tác Doanh Nghiệp (Viettel)', spentAmount: 4500000000, color: '#A855F7' },
+    { customerName: 'Đối Tác Doanh Nghiệp (Viettel)', spentAmount: 4500000000, color: '#64748B' },
     { customerName: 'Trần Nhật Hào (VIP Booker)', spentAmount: 50400000, color: '#F43F5E' },
     { customerName: 'Lê Thị Minh Anh (Fan Club)', spentAmount: 43100000, color: '#EAB308' },
     { customerName: 'Nguyễn Vĩnh Bảo', spentAmount: 5800000, color: '#22C55E' },
@@ -470,7 +469,7 @@ export function TopCustomersHorizontalChart({ data = [], isMasked = false }) {
   return (
     <div style={{ background: '#FFFFFF', borderRadius: 12, border: '1px solid #E2E8F0', padding: '16px 20px', boxShadow: '0 1px 3px rgba(0,0,0,0.02)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
       <div>
-        <h4 style={{ margin: '0 0 12px', fontSize: '0.94rem', fontWeight: 800, color: '#1E293B' }}>
+        <h4 style={{ margin: '0 0 12px', fontSize: '0.94rem', fontWeight: 600, color: '#1E293B' }}>
           Top khách hàng &amp; đối tác
         </h4>
 
@@ -496,14 +495,14 @@ export function TopCustomersHorizontalChart({ data = [], isMasked = false }) {
                   <div style={{
                     width: `${pct}%`,
                     height: '100%',
-                    background: c.color || '#A855F7',
+                    background: c.color || '#64748B',
                     borderRadius: 8,
                     transition: 'width 0.6s ease'
                   }} />
                 </div>
 
                 {/* GIÁ TRỊ DOANH THU */}
-                <div style={{ width: 68, fontSize: '0.74rem', fontWeight: 700, color: '#0F172A', textAlign: 'right' }}>
+                <div style={{ width: 68, fontSize: '0.74rem', fontWeight: 600, color: '#0F172A', textAlign: 'right' }}>
                   {formatShortVND(c.spentAmount)}
                 </div>
               </div>
@@ -588,7 +587,7 @@ export function PeakHoursComboChart({ data = [], isMasked = false }) {
       {/* HEADER */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
         <div>
-          <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 800, color: '#1E293B' }}>
+          <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 600, color: '#1E293B' }}>
             Khung giờ mở bán vé cao điểm
           </h4>
           <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: 2 }}>
@@ -705,10 +704,9 @@ export function PeakHoursComboChart({ data = [], isMasked = false }) {
             padding: '4px 10px',
             borderRadius: 6,
             fontSize: '0.72rem',
-            fontWeight: 700,
+            fontWeight: 600,
             pointerEvents: 'none'
-          }}>
-            ⏰ {chartData[hoveredIdx].hour} • Doanh thu: <strong style={{ color: '#FB7185' }}>{formatVND(chartData[hoveredIdx].revenue)}</strong> ({chartData[hoveredIdx].ordersCount} đơn)
+          }}>{chartData[hoveredIdx].hour} • Doanh thu: <strong style={{ color: '#FB7185' }}>{formatVND(chartData[hoveredIdx].revenue)}</strong> ({chartData[hoveredIdx].ordersCount} đơn)
           </div>
         )}
       </div>
@@ -754,7 +752,7 @@ export function DayOfWeekRevenueChart({ data = [], isMasked = false }) {
       {/* HEADER */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
         <div>
-          <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 800, color: '#1E293B' }}>
+          <h4 style={{ margin: 0, fontSize: '0.94rem', fontWeight: 600, color: '#1E293B' }}>
             Doanh thu bán vé theo thứ
           </h4>
           <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 2 }}>
@@ -829,10 +827,9 @@ export function DayOfWeekRevenueChart({ data = [], isMasked = false }) {
             padding: '4px 10px',
             borderRadius: 6,
             fontSize: '0.72rem',
-            fontWeight: 700,
+            fontWeight: 600,
             pointerEvents: 'none'
-          }}>
-            🗓️ {days[hoveredIdx].dayLabel || days[hoveredIdx].day}: <strong style={{ color: days[hoveredIdx].color }}>{formatVND(days[hoveredIdx].revenue)}</strong>
+          }}>{days[hoveredIdx].dayLabel || days[hoveredIdx].day}: <strong style={{ color: days[hoveredIdx].color }}>{formatVND(days[hoveredIdx].revenue)}</strong>
           </div>
         )}
       </div>

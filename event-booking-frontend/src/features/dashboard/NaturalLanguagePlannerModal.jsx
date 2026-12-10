@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { Sparkles, Calendar, DollarSign, Users, CheckSquare, Clock, MapPin, X, ArrowRight, RefreshCw, Layers } from 'lucide-react';
+import { Cpu, Calendar, DollarSign, Users, CheckSquare, Clock, MapPin, X, ArrowRight, RefreshCw, Layers } from 'lucide-react';
 
 export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
   const [prompt, setPrompt] = useState('Workshop 150 sinh viên ĐH KHTN tại TP.HCM ngân sách 30 triệu');
@@ -73,7 +73,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
           border: '1px solid rgba(16, 185, 129, 0.4)',
           width: '95%', maxWidth: '900px', maxHeight: '90vh',
           overflow: 'hidden', display: 'flex', flexDirection: 'column',
-          boxShadow: '0 25px 60px rgba(0,0,0,0.9), 0 0 40px rgba(16,185,129,0.15)'
+          boxShadow: 'var(--shadow-elevated)'
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -81,7 +81,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
         <div style={{
           padding: '18px 24px', borderBottom: '1px solid rgba(255,255,255,0.08)',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          background: 'linear-gradient(90deg, rgba(16,185,129,0.15), rgba(2, 132, 199, 0.08))'
+          background: 'var(--raised)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
@@ -89,7 +89,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
               background: 'rgba(16,185,129,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center',
               border: '1px solid rgba(16,185,129,0.5)'
             }}>
-              <Sparkles size={24} color="#10B981" />
+              <Cpu size={24} color="#10B981" />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -97,7 +97,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
                   Lập Kế Hoạch Sự Kiện Tự Động (Vietnam Edition)
                 </h3>
                 <span style={{
-                  padding: '2px 8px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 800,
+                  padding: '2px 8px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 600,
                   background: 'rgba(16,185,129,0.2)', color: '#10B981', border: '1px solid rgba(16,185,129,0.4)'
                 }}>
                   NLP ENGINE
@@ -149,12 +149,12 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
                 disabled={loading}
                 style={{
                   padding: '10px 20px', borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #10B981, #059669)',
-                  border: 'none', color: '#000', fontWeight: 800, fontSize: '0.8rem',
+                  background: '#059669',
+                  border: 'none', color: '#FFFFFF', fontWeight: 600, fontSize: '0.8rem',
                   cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px'
                 }}
               >
-                {loading ? <RefreshCw size={16} className="spin" /> : <Sparkles size={16} />}
+                {loading ? <RefreshCw size={16} className="spin" /> : <Cpu size={16} />}
                 Lập Kế Hoạch
               </button>
             </div>
@@ -169,7 +169,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
                   style={{
                     background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)',
                     borderRadius: '6px', padding: '4px 10px', color: '#bbb', fontSize: '0.7rem',
-                    cursor: 'pointer', transition: 'all 0.2s'
+                    cursor: 'pointer', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                   }}
                   onMouseEnter={e => { e.currentTarget.style.color = '#10B981'; e.currentTarget.style.borderColor = 'rgba(16,185,129,0.3)'; }}
                   onMouseLeave={e => { e.currentTarget.style.color = '#bbb'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'; }}
@@ -185,7 +185,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
             <div>
               {/* Event Overview Hero Card */}
               <div style={{
-                background: 'linear-gradient(135deg, rgba(16,185,129,0.08), rgba(2, 132, 199, 0.04))',
+                background: 'var(--raised)',
                 border: '1px solid rgba(16,185,129,0.3)', borderRadius: '14px', padding: '18px',
                 marginBottom: '20px'
               }}>
@@ -193,7 +193,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
                   <div>
                     <span style={{
                       fontSize: '0.68rem', padding: '2px 8px', borderRadius: '4px',
-                      background: 'rgba(16,185,129,0.2)', color: '#10B981', fontWeight: 800
+                      background: 'rgba(16,185,129,0.2)', color: '#10B981', fontWeight: 600
                     }}>
                       {plan.eventType}
                     </span>
@@ -201,13 +201,13 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
                       {plan.title}
                     </h3>
                     <div style={{ display: 'flex', gap: '16px', fontSize: '0.78rem', color: '#aaa', marginTop: '6px' }}>
-                      <span>👥 Dự kiến: <strong style={{ color: '#fff' }}>{plan.expectedCapacity} người</strong></span>
-                      <span>🏛️ Địa điểm: <strong style={{ color: '#fff' }}>{plan.recommendedVenueType}</strong></span>
+                      <span>Dự kiến: <strong style={{ color: '#fff' }}>{plan.expectedCapacity} người</strong></span>
+                      <span>Địa điểm: <strong style={{ color: '#fff' }}>{plan.recommendedVenueType}</strong></span>
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'uppercase' }}>Tổng Ngân Sách Định Mức</div>
-                    <div style={{ fontSize: '1.6rem', fontWeight: 900, fontFamily: 'Outfit', color: '#10B981', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'none' }}>Tổng Ngân Sách Định Mức</div>
+                    <div style={{ fontSize: '1.6rem', fontWeight: 600, fontFamily: 'Outfit', color: '#10B981', marginTop: '2px' }}>
                       {(plan.estimatedBudgetVND).toLocaleString()}đ
                     </div>
                   </div>
@@ -218,21 +218,18 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
                   marginTop: '14px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.06)',
                   display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '0.72rem'
                 }}>
-                  <div style={{ color: '#FBBF24' }}>
-                    ⚡ <strong>Kênh thanh toán:</strong> {plan.vietnamLocalization?.paymentMethods?.join(' • ')}
+                  <div style={{ color: '#FBBF24' }}><strong>Kênh thanh toán:</strong> {plan.vietnamLocalization?.paymentMethods?.join(' • ')}
                   </div>
-                  <div style={{ color: 'var(--daylight)' }}>
-                    🌧️ <strong>Lưu ý thời tiết / văn hóa:</strong> {plan.vietnamLocalization?.seasonAlert}
+                  <div style={{ color: 'var(--daylight)' }}><strong>Lưu ý thời tiết / văn hóa:</strong> {plan.vietnamLocalization?.seasonAlert}
                   </div>
-                  <div style={{ color: '#A78BFA' }}>
-                    🛡️ <strong>Dự phòng:</strong> {plan.vietnamLocalization?.contingencyNotice}
+                  <div style={{ color: '#A78BFA' }}><strong>Dự phòng:</strong> {plan.vietnamLocalization?.contingencyNotice}
                   </div>
                 </div>
               </div>
 
               {/* Section 1: Budget Breakdown in VNĐ */}
               <div style={{ marginBottom: '22px' }}>
-                <h4 style={{ margin: '0 0 12px 0', fontSize: '0.85rem', color: 'var(--daylight)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <h4 style={{ margin: '0 0 12px 0', fontSize: '0.85rem', color: 'var(--daylight)', textTransform: 'none', letterSpacing: '0.5px' }}>
                   1. Phân Bổ Ngân Sách Định Mức Việt Nam (Budget Breakdown)
                 </h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -246,10 +243,10 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
                     >
                       <div style={{ flex: 1, paddingRight: '20px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff' }}>{b.category}</span>
+                          <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>{b.category}</span>
                           <span style={{
                             fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px',
-                            background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 800
+                            background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 600
                           }}>
                             {b.percent}%
                           </span>
@@ -259,7 +256,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
                         </div>
                       </div>
                       <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                        <div style={{ fontSize: '1.05rem', fontWeight: 900, fontFamily: 'Outfit', color: '#10B981' }}>
+                        <div style={{ fontSize: '1.05rem', fontWeight: 600, fontFamily: 'Outfit', color: '#10B981' }}>
                           {b.amountVND.toLocaleString()}đ
                         </div>
                       </div>
@@ -270,7 +267,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
 
               {/* Section 2: Chronological Timeline Checklist */}
               <div style={{ marginBottom: '14px' }}>
-                <h4 style={{ margin: '0 0 12px 0', fontSize: '0.85rem', color: '#A78BFA', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <h4 style={{ margin: '0 0 12px 0', fontSize: '0.85rem', color: '#A78BFA', textTransform: 'none', letterSpacing: '0.5px' }}>
                   2. Lộ Trình Vận Hành D-30 Đến D-Day (Timeline Checklist)
                 </h4>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '10px' }}>
@@ -283,7 +280,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
                       }}
                     >
                       <div style={{
-                        fontSize: '0.72rem', fontWeight: 800, color: '#A78BFA',
+                        fontSize: '0.72rem', fontWeight: 600, color: '#A78BFA',
                         paddingBottom: '6px', borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: '6px'
                       }}>
                         {c.phase}
@@ -305,7 +302,7 @@ export default function NaturalLanguagePlannerModal({ isOpen, onClose }) {
               padding: '50px 20px', textAlign: 'center', background: 'rgba(255,255,255,0.01)',
               borderRadius: '14px', border: '1px dashed rgba(255,255,255,0.1)'
             }}>
-              <Sparkles size={36} color="#10B981" style={{ margin: '0 auto 12px auto', opacity: 0.7 }} />
+              <Cpu size={36} color="#10B981" style={{ margin: '0 auto 12px auto', opacity: 0.7 }} />
               <div style={{ fontSize: '0.9rem', color: '#ccc', fontWeight: 600 }}>
                 Nhấn "Lập Kế Hoạch" để AI tính toán ngân sách và lộ trình tự động
               </div>

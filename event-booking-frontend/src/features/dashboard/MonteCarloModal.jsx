@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { Sliders, Activity, TrendingUp, AlertTriangle, CheckCircle2, ShieldAlert, Sparkles, RefreshCw, X } from 'lucide-react';
+import { Sliders, Activity, TrendingUp, AlertTriangle, CheckCircle2, ShieldAlert, Cpu, RefreshCw, X } from 'lucide-react';
 
 export default function MonteCarloModal({ isOpen, onClose, initialEventId = null, eventTitle = 'Siêu Nhạc Hội KOSMIK 2026' }) {
   const [discount, setDiscount] = useState(0);
@@ -89,7 +89,7 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
           border: '1px solid rgba(2, 132, 199, 0.3)',
           width: '95%', maxWidth: '950px', maxHeight: '90vh',
           overflow: 'hidden', display: 'flex', flexDirection: 'column',
-          boxShadow: '0 25px 60px rgba(0,0,0,0.9), 0 0 40px rgba(2, 132, 199, 0.1)'
+          boxShadow: 'var(--shadow-elevated)'
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -97,7 +97,7 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
         <div style={{
           padding: '18px 24px', borderBottom: '1px solid rgba(255,255,255,0.08)',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          background: 'linear-gradient(90deg, rgba(2, 132, 199, 0.12), rgba(167,139,250,0.05))'
+          background: 'var(--raised)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
@@ -121,7 +121,7 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
             style={{
               background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
               color: '#888', borderRadius: 8, width: 32, height: 32, cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s'
+              display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
             }}
             onMouseEnter={e => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'rgba(239,68,68,0.2)'; }}
             onMouseLeave={e => { e.currentTarget.style.color = '#888'; e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}
@@ -141,23 +141,23 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
               border: `1px solid ${probLoss > 20 ? 'rgba(239, 68, 68, 0.4)' : probLoss > 10 ? 'rgba(245, 158, 11, 0.4)' : 'rgba(16, 185, 129, 0.4)'}`,
               borderRadius: '12px', padding: '14px', textAlign: 'center'
             }}>
-              <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'uppercase', fontWeight: 700 }}>Xác Suất Bị Lỗ P(Loss)</div>
+              <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'none', fontWeight: 600 }}>Xác Suất Bị Lỗ P(Loss)</div>
               <div style={{
-                fontSize: '1.9rem', fontWeight: 900, fontFamily: 'Outfit',
+                fontSize: '1.9rem', fontWeight: 600, fontFamily: 'Outfit',
                 color: probLoss > 20 ? '#EF4444' : probLoss > 10 ? '#F59E0B' : '#10B981',
                 marginTop: '4px'
               }}>
                 {probLoss.toFixed(1)}%
               </div>
               <div style={{ fontSize: '0.68rem', color: probLoss > 20 ? '#EF4444' : '#10B981', marginTop: '2px' }}>
-                {probLoss > 20 ? '⚠️ Cảnh báo thâm hụt' : '✅ Mức độ an toàn cao'}
+                {probLoss > 20 ? 'Cảnh báo thâm hụt' : 'Mức độ an toàn cao'}
               </div>
             </div>
 
             {/* 2. Expected Revenue */}
             <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '14px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'uppercase', fontWeight: 700 }}>Doanh Thu Kỳ Vọng</div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 800, fontFamily: 'Outfit', color: 'var(--daylight)', marginTop: '6px' }}>
+              <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'none', fontWeight: 600 }}>Doanh Thu Kỳ Vọng</div>
+              <div style={{ fontSize: '1.4rem', fontWeight: 600, fontFamily: 'Outfit', color: 'var(--daylight)', marginTop: '6px' }}>
                 {((result?.expectedRevenue || 0) / 1000000).toFixed(1)} Triệu
               </div>
               <div style={{ fontSize: '0.68rem', color: '#888', marginTop: '4px' }}>
@@ -167,8 +167,8 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
 
             {/* 3. VaR 90% Bound */}
             <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '14px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'uppercase', fontWeight: 700 }}>Biên Độ VaR 90%</div>
-              <div style={{ fontSize: '1.15rem', fontWeight: 800, fontFamily: 'Outfit', color: '#A78BFA', marginTop: '6px' }}>
+              <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'none', fontWeight: 600 }}>Biên Độ VaR 90%</div>
+              <div style={{ fontSize: '1.15rem', fontWeight: 600, fontFamily: 'Outfit', color: '#A78BFA', marginTop: '6px' }}>
                 {((result?.var90MinRevenue || 0) / 1000000).toFixed(0)}M - {((result?.var90MaxRevenue || 0) / 1000000).toFixed(0)}M
               </div>
               <div style={{ fontSize: '0.68rem', color: '#A78BFA', marginTop: '4px' }}>Độ tin cậy 90% (Box-Muller)</div>
@@ -176,8 +176,8 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
 
             {/* 4. Break-even Tickets */}
             <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '14px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'uppercase', fontWeight: 700 }}>Số Vé Hòa Vốn</div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 800, fontFamily: 'Outfit', color: '#FBBF24', marginTop: '6px' }}>
+              <div style={{ fontSize: '0.72rem', color: '#888', textTransform: 'none', fontWeight: 600 }}>Số Vé Hòa Vốn</div>
+              <div style={{ fontSize: '1.4rem', fontWeight: 600, fontFamily: 'Outfit', color: '#FBBF24', marginTop: '6px' }}>
                 {(result?.breakEvenTickets || 0).toLocaleString()} vé
               </div>
               <div style={{ fontSize: '0.68rem', color: '#888', marginTop: '4px' }}>
@@ -194,7 +194,7 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <TrendingUp size={16} color="var(--daylight)" />
-                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff' }}>
+                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>
                   Phổ Phân Phối Lợi Nhuận Monte Carlo (Gaussian Histogram 15 Bins)
                 </span>
               </div>
@@ -278,13 +278,13 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
 
           {/* Interactive What-If Sliders */}
           <div style={{
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.05), rgba(167,139,250,0.05))',
+            background: 'var(--raised)',
             border: '1px solid rgba(2, 132, 199, 0.2)',
             borderRadius: '14px', padding: '20px', marginBottom: '18px'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
               <Sliders size={18} color="var(--daylight)" />
-              <h4 style={{ margin: 0, fontSize: '0.92rem', color: 'var(--daylight)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              <h4 style={{ margin: 0, fontSize: '0.92rem', color: 'var(--daylight)', textTransform: 'none', letterSpacing: '0.5px' }}>
                 Bộ Điều Khiển Tình Huống Giả Định (What-If Interactive Controls)
               </h4>
             </div>
@@ -294,7 +294,7 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.78rem' }}>
                   <span style={{ color: '#ccc' }}>Chiết khấu vé Flash Sale:</span>
-                  <span style={{ color: 'var(--daylight)', fontWeight: 800, fontFamily: 'Outfit', fontSize: '0.9rem' }}>{discount}%</span>
+                  <span style={{ color: 'var(--daylight)', fontWeight: 600, fontFamily: 'Outfit', fontSize: '0.9rem' }}>{discount}%</span>
                 </div>
                 <input 
                   type="range" min="0" max="30" step="2"
@@ -317,7 +317,7 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.78rem' }}>
                   <span style={{ color: '#ccc' }}>Ngân sách Marketing bổ sung:</span>
-                  <span style={{ color: '#A78BFA', fontWeight: 800, fontFamily: 'Outfit', fontSize: '0.9rem' }}>
+                  <span style={{ color: '#A78BFA', fontWeight: 600, fontFamily: 'Outfit', fontSize: '0.9rem' }}>
                     {(mktSpend / 1000000).toFixed(0)} Triệu VNĐ
                   </span>
                 </div>
@@ -367,9 +367,9 @@ export default function MonteCarloModal({ isOpen, onClose, initialEventId = null
             background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)',
             borderRadius: '10px', padding: '14px 18px', display: 'flex', alignItems: 'flex-start', gap: '12px'
           }}>
-            <Sparkles size={20} color="#FBBF24" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <Cpu size={20} color="#FBBF24" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#FBBF24', marginBottom: '4px' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#FBBF24', marginBottom: '4px' }}>
                 KẾT LUẬN ĐỊNH LƯỢNG TỪ MÔ HÌNH WHAT-IF:
               </div>
               <div style={{ fontSize: '0.75rem', color: '#ddd', lineHeight: '1.6' }}>

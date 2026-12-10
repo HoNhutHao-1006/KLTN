@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  Star, Award, Download, Sparkles, MessageSquare, ThumbsUp, 
-  ThumbsDown, CheckCircle2, TrendingUp, Users, DollarSign, Send
-} from 'lucide-react';
+import { Star, Award, Download, Cpu, MessageSquare, ThumbsUp, ThumbsDown, CheckCircle2, TrendingUp, Users, DollarSign, Send } from 'lucide-react';
 import { isDemoPartnerAccount, getPartnerStorageKey, getPartnerEvents } from './partnerDataService';
 import { fetchGraphQL } from '../../api/axiosClient';
 
@@ -20,7 +17,7 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
     return (
       <div className="curtain-reveal" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#F59E0B', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#F59E0B', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
             <Award size={16} /> Báo Cáo Nghiệm Thu & Đánh Giá Dịch Vụ
           </div>
           <h2 className="page-title" style={{ margin: 0 }}>
@@ -44,7 +41,7 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
           <div style={{ width: 68, height: 68, borderRadius: '50%', background: 'rgba(245, 158, 11, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
             <Award size={32} color="#F59E0B" />
           </div>
-          <h3 style={{ color: 'var(--text-headline)', fontSize: '1.25rem', fontWeight: 800, marginBottom: 8 }}>
+          <h3 style={{ color: 'var(--text-headline)', fontSize: '1.25rem', fontWeight: 600, marginBottom: 8 }}>
             Tài Khoản Chưa Có Báo Cáo Nghiệm Thu Nào
           </h3>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: 540, margin: '0 auto 24px', lineHeight: 1.6 }}>
@@ -53,10 +50,10 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button 
               className="btn" 
-              style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, padding: '12px 24px' }}
+              style={{ background: '#D97706', color: '#000', fontWeight: 600, padding: '12px 24px' }}
               onClick={() => onNavigate && onNavigate('ai-create-request')}
             >
-              <Sparkles size={16} style={{ marginRight: 6 }} /> + Tạo Yêu Cầu RFP Sự Kiện Mới
+              <Cpu size={16} style={{ marginRight: 6 }} /> + Tạo Yêu Cầu RFP Sự Kiện Mới
             </button>
             <button 
               className="btn outline" 
@@ -129,7 +126,7 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
 
     setHasSubmittedRating(true);
     alert(
-      `⭐ ĐÃ KÝ BIÊN BẢN NGHIỆM THU THÀNH CÔNG (BƯỚC 10)!\n\n` +
+      `ĐÃ KÝ BIÊN BẢN NGHIỆM THU THÀNH CÔNG (BƯỚC 10)!\n\n` +
       `• Đại diện ký: ${partnerSigner}\n` +
       `• Đánh giá trung bình: ${avgRating}/5 sao\n` +
       `• Ý kiến: "${partnerFeedback}"\n\n` +
@@ -142,7 +139,7 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#F59E0B', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#F59E0B', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
             <Award size={16} /> Báo Cáo Nghiệm Thu & Đánh Giá Dịch Vụ
           </div>
           <h2 className="page-title" style={{ margin: 0 }}>
@@ -155,7 +152,7 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
 
         <button 
           className="btn" 
-          style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg, #F59E0B, #10B981)', color: '#000', fontWeight: 800 }}
+          style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#059669', color: '#FFFFFF', fontWeight: 600 }}
           onClick={() => alert('Đang tạo và tải xuống file Báo Cáo Tổng Kết PDF chính thức...')}
         >
           <Download size={16} /> Xuất Báo Cáo Tổng Kết (PDF)
@@ -165,8 +162,8 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
       {/* ══ BẢNG KPI TỔNG KẾT SAU SỰ KIỆN ══ */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
         <div className="panel" style={{ padding: 20, borderRadius: 12 }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Người Tham Dự Thực Tế</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 4 }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'none' }}>Người Tham Dự Thực Tế</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 4 }}>
             {postEventReport.attendeesActual.toLocaleString()} <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>/ {postEventReport.attendeesPlanned}</span>
           </div>
           <div style={{ fontSize: '0.8rem', color: '#10B981', marginTop: 4 }}>
@@ -175,8 +172,8 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
         </div>
 
         <div className="panel" style={{ padding: 20, borderRadius: 12 }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Doanh Thu Vé Chính Thức</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--limelight)', marginTop: 4 }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'none' }}>Doanh Thu Vé Chính Thức</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--limelight)', marginTop: 4 }}>
             {postEventReport.finalRevenue.toLocaleString('vi-VN')} ₫
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
@@ -185,8 +182,8 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
         </div>
 
         <div className="panel" style={{ padding: 20, borderRadius: 12 }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Chi Phí Thực Tế vs Báo Giá</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#10B981', marginTop: 4 }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'none' }}>Chi Phí Thực Tế vs Báo Giá</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#10B981', marginTop: 4 }}>
             {postEventReport.actualCost.toLocaleString('vi-VN')} ₫
           </div>
           <div style={{ fontSize: '0.8rem', color: '#10B981', marginTop: 4 }}>
@@ -195,9 +192,9 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
         </div>
 
         <div className="panel" style={{ padding: 20, borderRadius: 12 }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Điểm Hài Lòng Khán Giả</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#F59E0B', marginTop: 4 }}>
-            {postEventReport.satisfactionScore} <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>/ 5.0 ⭐</span>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'none' }}>Điểm Hài Lòng Khán Giả</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#F59E0B', marginTop: 4 }}>
+            {postEventReport.satisfactionScore} <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>/ 5.0 </span>
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
             Từ {postEventReport.surveyCount} phiếu khảo sát
@@ -211,13 +208,13 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
         style={{ 
           padding: '22px', 
           borderRadius: 14, 
-          background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(2, 132, 199, 0.04))',
+          background: 'var(--raised)',
           border: '1px solid rgba(139, 92, 246, 0.3)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <Sparkles size={20} color="#8B5CF6" />
-          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+          <Cpu size={20} color="#64748B" />
+          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
             AI Phân Tích Ý Kiến Phản Hồi (Khen & Chê Thực Tế)
           </h3>
         </div>
@@ -228,7 +225,7 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>
           {/* Khen */}
           <div style={{ padding: 16, background: 'rgba(16, 185, 129, 0.08)', borderRadius: 10, borderLeft: '4px solid #10B981' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#059669', fontWeight: 800, fontSize: '0.85rem', marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#059669', fontWeight: 600, fontSize: '0.85rem', marginBottom: 8 }}>
               <ThumbsUp size={16} /> ĐIỂM ĐƯỢC KHEN NHIỀU NHẤT (+94% Positive)
             </div>
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.82rem', color: 'var(--text-body)', lineHeight: 1.6 }}>
@@ -240,7 +237,7 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
 
           {/* Chê */}
           <div style={{ padding: 16, background: 'rgba(239, 68, 68, 0.08)', borderRadius: 10, borderLeft: '4px solid #EF4444' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#DC2626', fontWeight: 800, fontSize: '0.85rem', marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#DC2626', fontWeight: 600, fontSize: '0.85rem', marginBottom: 8 }}>
               <ThumbsDown size={16} /> ĐIỂM CẦN RÚT KINH NGHIỆM
             </div>
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.82rem', color: 'var(--text-body)', lineHeight: 1.6 }}>
@@ -254,14 +251,14 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
 
       {/* ══ BIỂU MẪU ĐỐI TÁC CHẤM ĐIỂM DỊCH VỤ ══ */}
       <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
-        <h3 style={{ margin: '0 0 16px', fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <h3 style={{ margin: '0 0 16px', fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Star size={20} color="#F59E0B" /> Đánh Giá Trải Nghiệm Đối Tác B2B
         </h3>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, marginBottom: 18 }}>
           {/* Tiêu chí 1 */}
           <div style={{ padding: 14, background: 'var(--surface-subtle)', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-headline)', fontWeight: 700, marginBottom: 6 }}>
+            <div style={{ fontSize: '0.84rem', color: 'var(--text-headline)', fontWeight: 600, marginBottom: 6 }}>
               1. Đúng Tiến Độ & Lịch Trình
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -271,7 +268,6 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
                   style={{ fontSize: '1.5rem', cursor: 'pointer', color: star <= ratingPunctuality ? '#F59E0B' : 'var(--border-active)' }}
                   onClick={() => setRatingPunctuality(star)}
                 >
-                  ★
                 </span>
               ))}
             </div>
@@ -279,7 +275,7 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
 
           {/* Tiêu chí 2 */}
           <div style={{ padding: 14, background: 'var(--surface-subtle)', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-headline)', fontWeight: 700, marginBottom: 6 }}>
+            <div style={{ fontSize: '0.84rem', color: 'var(--text-headline)', fontWeight: 600, marginBottom: 6 }}>
               2. Chất Lượng Kỹ Thuật & Sân Khấu
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -289,7 +285,6 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
                   style={{ fontSize: '1.5rem', cursor: 'pointer', color: star <= ratingQuality ? '#F59E0B' : 'var(--border-active)' }}
                   onClick={() => setRatingQuality(star)}
                 >
-                  ★
                 </span>
               ))}
             </div>
@@ -297,7 +292,7 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
 
           {/* Tiêu chí 3 */}
           <div style={{ padding: 14, background: 'var(--surface-subtle)', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-headline)', fontWeight: 700, marginBottom: 6 }}>
+            <div style={{ fontSize: '0.84rem', color: 'var(--text-headline)', fontWeight: 600, marginBottom: 6 }}>
               3. Thái Độ Giao Tiếp & Phối Hợp
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -307,7 +302,6 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
                   style={{ fontSize: '1.5rem', cursor: 'pointer', color: star <= ratingCommunication ? '#F59E0B' : 'var(--border-active)' }}
                   onClick={() => setRatingCommunication(star)}
                 >
-                  ★
                 </span>
               ))}
             </div>
@@ -329,7 +323,7 @@ export default function PartnerPostEventAudit({ currentUser, onNavigate }) {
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button 
             className="btn" 
-            style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#10B981', color: '#fff', fontWeight: 800, padding: '10px 22px' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#10B981', color: '#fff', fontWeight: 600, padding: '10px 22px' }}
             onClick={handleSubmitReview}
             disabled={hasSubmittedRating}
           >

@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  RefreshCw, Plus, PlusCircle, Calendar, FileText, CheckCircle, Clock, 
-  AlertTriangle, Users, MapPin, Sparkles, Eye, Edit, Trash2, ClipboardList, 
-  XCircle, DollarSign, Package, Wrench, UserCheck, Tag, Ticket, Search 
-} from 'lucide-react';
+import { RefreshCw, Plus, PlusCircle, Calendar, FileText, CheckCircle, Clock, AlertTriangle, Users, MapPin, Cpu, Eye, Edit, Trash2, ClipboardList, XCircle, DollarSign, Package, Wrench, UserCheck, Tag, Ticket, Search } from 'lucide-react';
 import { fetchGraphQL } from '../api/axiosClient';
 import { resolveFileUrl } from '../api/config';
 import SettingsPage from './SettingsPage';
@@ -301,7 +297,7 @@ export default function OrganizerPage({ view, setView, currentUser }) {
   if (view === 'settings') {
     return (
       <div>
-        <h2 className="page-title">⚙️ Thông Tin Cá Nhân</h2>
+        <h2 className="page-title">Thông Tin Cá Nhân</h2>
         <SettingsPage currentUser={currentUser} />
       </div>
     );
@@ -366,36 +362,33 @@ function AIPlanModal({ contract, onClose }) {
     <div className="modal-overlay" onClick={onClose} style={{ zIndex: 9999 }}>
       <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 840, width: '90%', maxHeight: '90vh', overflowY: 'auto', padding: 28, background: '#0F172A', border: '1px solid rgba(2, 132, 199, 0.3)', borderRadius: 20, color: '#fff' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, borderBottom: '1px solid rgba(2, 132, 199, 0.15)', paddingBottom: 12 }}>
-          <h3 style={{ margin: 0, fontFamily: 'Outfit', color: 'var(--daylight)', fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-            🤖 AI Planning Agent — {contract.proposalTitle || `Kế hoạch HĐ #${contract.id?.slice(-6)}`}
+          <h3 style={{ margin: 0, fontFamily: 'Outfit', color: 'var(--daylight)', fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: 8 }}>AI Planning Agent — {contract.proposalTitle || `Kế hoạch HĐ #${contract.id?.slice(-6)}`}
           </h3>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: '1.2rem', fontWeight: 800 }}>✕</button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: '1.2rem', fontWeight: 600 }}>✕</button>
         </div>
 
         {loading ? (
           <div style={{ textAlign: 'center', padding: '40px 20px' }}>
             <div className="spin" style={{ width: 40, height: 40, border: '4px solid rgba(2, 132, 199, 0.2)', borderTopcolor: 'var(--daylight)', borderRadius: '50%', margin: '0 auto 16px' }}></div>
-            <p style={{ color: 'var(--daylight)', fontWeight: 700, fontSize: '0.95rem' }}>✨ Google Gemini 1.5 Flash đang tự động sinh Timeline &amp; Báo giá từ DB thực...</p>
+            <p style={{ color: 'var(--daylight)', fontWeight: 600, fontSize: '0.95rem' }}>Google Gemini 1.5 Flash đang tự động sinh Timeline &amp; Báo giá từ DB thực...</p>
           </div>
         ) : error ? (
           <div style={{ padding: 20, background: 'rgba(239, 68, 68, 0.15)', borderRadius: 12, border: '1px solid #EF4444', color: '#EF4444', textAlign: 'center' }}>
-            <div style={{ fontWeight: 700, marginBottom: 8, fontSize: '1rem' }}>⚠️ Không thể tạo kế hoạch tự động</div>
+            <div style={{ fontWeight: 600, marginBottom: 8, fontSize: '1rem' }}>Không thể tạo kế hoạch tự động</div>
             <div style={{ fontSize: '0.85rem', color: '#ccc', marginBottom: 16 }}>{error}</div>
-            <button className="btn" style={{ padding: '8px 20px' }} onClick={generatePlan}>🔄 Thử lại</button>
+            <button className="btn" style={{ padding: '8px 20px' }} onClick={generatePlan}>Thử lại</button>
           </div>
         ) : plan ? (
           <div>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 20, flexWrap: 'wrap' }}>
-              <div style={{ background: 'rgba(2, 132, 199, 0.1)', border: '1px solid var(--daylight)', borderRadius: 8, padding: '6px 14px', fontSize: '0.85rem' }}>
-                🎯 Độ tin cậy AI: <strong style={{ color: 'var(--daylight)' }}>{plan.confidence}</strong>
+              <div style={{ background: 'rgba(2, 132, 199, 0.1)', border: '1px solid var(--daylight)', borderRadius: 8, padding: '6px 14px', fontSize: '0.85rem' }}>Độ tin cậy AI: <strong style={{ color: 'var(--daylight)' }}>{plan.confidence}</strong>
               </div>
-              <div style={{ background: 'rgba(34, 197, 94, 0.1)', border: '1px solid #22C55E', borderRadius: 8, padding: '6px 14px', fontSize: '0.85rem' }}>
-                💰 Dự toán chi phí thực tế: <strong style={{ color: '#22C55E' }}>{plan.totalEstimate?.toLocaleString()} đ</strong>
+              <div style={{ background: 'rgba(34, 197, 94, 0.1)', border: '1px solid #22C55E', borderRadius: 8, padding: '6px 14px', fontSize: '0.85rem' }}>Dự toán chi phí thực tế: <strong style={{ color: '#22C55E' }}>{plan.totalEstimate?.toLocaleString()} đ</strong>
               </div>
             </div>
 
             {/* Timeline */}
-            <h4 style={{ color: 'var(--daylight)', marginTop: 20, marginBottom: 10 }}>🕒 Kịch Bản Lịch Trình (Timeline)</h4>
+            <h4 style={{ color: 'var(--daylight)', marginTop: 20, marginBottom: 10 }}>Kịch Bản Lịch Trình (Timeline)</h4>
             <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 24, fontSize: '0.85rem' }}>
               <thead>
                 <tr style={{ background: 'rgba(255,255,255,0.05)', textAlign: 'left', borderBottom: '1px solid rgba(2, 132, 199, 0.2)' }}>
@@ -408,7 +401,7 @@ function AIPlanModal({ contract, onClose }) {
               <tbody>
                 {plan.timeline.map((t, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                    <td style={{ padding: 10, color: 'var(--daylight)', fontWeight: 700 }}>{t.time}</td>
+                    <td style={{ padding: 10, color: 'var(--daylight)', fontWeight: 600 }}>{t.time}</td>
                     <td style={{ padding: 10 }}>{t.activity}</td>
                     <td style={{ padding: 10, color: '#aaa' }}>{t.responsible}</td>
                     <td style={{ padding: 10, color: '#FF00E5' }}>{t.duration} phút</td>
@@ -418,7 +411,7 @@ function AIPlanModal({ contract, onClose }) {
             </table>
 
             {/* Budget */}
-            <h4 style={{ color: '#22C55E', marginTop: 20, marginBottom: 10 }}>💵 Dự Toán Chi Phí Chi Tiết (Khớp Giá DB)</h4>
+            <h4 style={{ color: '#22C55E', marginTop: 20, marginBottom: 10 }}>Dự Toán Chi Phí Chi Tiết (Khớp Giá DB)</h4>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
               <thead>
                 <tr style={{ background: 'rgba(255,255,255,0.05)', textAlign: 'left', borderBottom: '1px solid rgba(34,197,94,0.2)' }}>
@@ -432,9 +425,9 @@ function AIPlanModal({ contract, onClose }) {
                 {plan.budget.map((b, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
                     <td style={{ padding: 10, color: '#aaa' }}>{b.category}</td>
-                    <td style={{ padding: 10, fontWeight: 700 }}>{b.item}</td>
+                    <td style={{ padding: 10, fontWeight: 600 }}>{b.item}</td>
                     <td style={{ padding: 10, color: '#888' }}>{b.unit}</td>
-                    <td style={{ padding: 10, color: '#22C55E', fontWeight: 700 }}>{b.estimatedCost?.toLocaleString()} đ</td>
+                    <td style={{ padding: 10, color: '#22C55E', fontWeight: 600 }}>{b.estimatedCost?.toLocaleString()} đ</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,10 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  ClipboardList, CheckCircle, Clock, AlertTriangle, PlusCircle, 
-  Send, DollarSign, Package, Star, Sparkles, FileText, CheckSquare, 
-  Building2, Users, ArrowRight, ShieldCheck, RefreshCw, XCircle, Tag, Eye,
-  Lock, CheckCircle2, History, Calendar, MapPin, AlertCircle
-} from 'lucide-react';
+import { ClipboardList, CheckCircle, Clock, AlertTriangle, PlusCircle, Send, DollarSign, Package, Star, Cpu, FileText, CheckSquare, Building2, Users, ArrowRight, ShieldCheck, RefreshCw, XCircle, Tag, Eye, Lock, CheckCircle2, History, Calendar, MapPin, AlertCircle } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import { notify } from '../../utils/luminaNotification';
 import ProposalDetailDedicatedPage from './ProposalDetailDedicatedPage';
@@ -742,7 +737,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
           PREMIUM: {
             name: 'Phương Án 3: Cao Cấp (VIP Royal Wedding)',
             tag: 'Hôn lễ Hoàng gia Đẳng cấp',
-            color: '#A855F7',
+            color: '#64748B',
             total: pTotal,
             diff: pTotal - budget,
             summary: `Tuyệt tác cưới Hoàng Gia: Thiết kế Concept riêng, hoa nhập khẩu, Visual 3D Mapping và dàn nhạc giao hưởng.`,
@@ -805,7 +800,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
         PREMIUM: {
           name: 'Phương Án 3: Cao Cấp (VIP Experience)',
           tag: 'Đẳng cấp thương hiệu hàng đầu',
-          color: '#A855F7',
+          color: '#64748B',
           total: pTotal,
           diff: pTotal - budget,
           summary: 'Trải nghiệm đỉnh cao: Màn hình LED cong P2.5, Livestream 4K, tiệc Finger Food 5 sao.',
@@ -1009,7 +1004,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
             <ClipboardList color="var(--spotlight)" size={28} /> Tiếp Nhận & Thẩm Định Yêu Cầu (State Machine)
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '4px 0 0' }}>
-            Quản lý quy trình nghiêm ngặt: <strong>SUBMITTED → UNDER_REVIEW → QUOTED → ACCEPTED</strong>. Báo giá chỉ phát hành khi nhân viên duyệt.
+            Quản lý quy trình nghiêm ngặt: <strong>Submitted → under_review → quoted → accepted</strong>. Báo giá chỉ phát hành khi nhân viên duyệt.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
@@ -1032,13 +1027,13 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
 
           const badgeColor = isSubmitted ? 'warning' : isUnderReview ? 'info' : isQuoted ? 'spotlight' : isAccepted ? 'success' : 'outline';
           const statusTextVN = isSubmitted 
-            ? '⏳ 1. SUBMITTED (Đã Gửi - Chờ Tiếp Nhận)' 
+            ? '1. SUBMITTED (Đã Gửi - Chờ Tiếp Nhận)' 
             : isUnderReview 
-            ? '🔍 2. UNDER_REVIEW (Đang Khảo Sát & Tính Giá)' 
+            ? '2. UNDER_REVIEW (Đang Khảo Sát & Tính Giá)' 
             : isQuoted 
-            ? '📋 3. QUOTED (Đã Báo Giá - Chờ Khách Duyệt)' 
+            ? '3. QUOTED (Đã Báo Giá - Chờ Khách Duyệt)' 
             : isAccepted 
-            ? '✅ 4. ACCEPTED (Khách Đã Chấp Thuận)' 
+            ? '4. ACCEPTED (Khách Đã Chấp Thuận)' 
             : p.status;
 
           return (
@@ -1046,28 +1041,26 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                    <h3 style={{ margin: 0, fontWeight: 800, fontSize: '1.15rem' }}>{p.title}</h3>
+                    <h3 style={{ margin: 0, fontWeight: 600, fontSize: '1.15rem' }}>{p.title}</h3>
                     <span style={{ fontSize: '0.72rem', color: '#888' }}>(Mã: {p.id.slice(-6)})</span>
                   </div>
-                  <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-                    👤 Đại diện: <strong>{p.contactName || 'Đối tác B2B'}</strong> • 📞 {p.contactPhone || '—'} • ✉️ {p.contactEmail || '—'}
+                  <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Đại diện: <strong>{p.contactName || 'Đối tác B2B'}</strong> • {p.contactPhone || '—'} • {p.contactEmail || '—'}
                   </div>
                 </div>
-                <span className={`badge ${badgeColor}`} style={{ fontWeight: 800, fontSize: '0.8rem', padding: '6px 12px' }}>
+                <span className={`badge ${badgeColor}`} style={{ fontWeight: 600, fontSize: '0.8rem', padding: '6px 12px' }}>
                   {statusTextVN}
                 </span>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 14, background: 'var(--raised)', border: '1px solid var(--border-subtle)', padding: 12, borderRadius: 8, fontSize: '0.85rem' }}>
-                <div>🏷️ Loại hình: <strong>{p.eventType || 'Sự kiện B2B'}</strong></div>
-                <div>📅 Ngày dự kiến: <strong style={{ color: 'var(--spotlight)' }}>{p.expectedDate}</strong></div>
-                <div>👥 Khách dự kiến: <strong>{p.guestCount || '—'} người</strong></div>
-                <div>💰 Ngân sách mục tiêu: <strong style={{ color: '#10B981' }}>{formatMoney(p.budget)}</strong></div>
+                <div>Loại hình: <strong>{p.eventType || 'Sự kiện B2B'}</strong></div>
+                <div>Ngày dự kiến: <strong style={{ color: 'var(--spotlight)' }}>{p.expectedDate}</strong></div>
+                <div>Khách dự kiến: <strong>{p.guestCount || '—'} người</strong></div>
+                <div>Ngân sách mục tiêu: <strong style={{ color: '#10B981' }}>{formatMoney(p.budget)}</strong></div>
               </div>
 
               {p.description && (
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-body)', marginBottom: 12, background: 'var(--raised)', border: '1px solid var(--border-subtle)', padding: 10, borderRadius: 6 }}>
-                  📝 <strong>Nội dung yêu cầu:</strong> {p.description}
+                <div style={{ fontSize: '0.84rem', color: 'var(--text-body)', marginBottom: 12, background: 'var(--raised)', border: '1px solid var(--border-subtle)', padding: 10, borderRadius: 6 }}><strong>Nội dung yêu cầu:</strong> {p.description}
                 </div>
               )}
 
@@ -1086,7 +1079,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
               )}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>📍 Địa điểm: {p.expectedLocation || 'Chưa xác định'}</span>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Địa điểm: {p.expectedLocation || 'Chưa xác định'}</span>
 
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                   <button 
@@ -1100,31 +1093,30 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                   {isSubmitted && (
                     <button 
                       className="btn" 
-                      style={{ padding: '8px 18px', fontSize: '0.85rem', background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                      style={{ padding: '8px 18px', fontSize: '0.85rem', background: '#2563EB', color: '#FFFFFF', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
                       onClick={() => handleOpenInspectModal(p)}
-                    >
-                      🔍 Mở Thẩm Định & Tiếp Nhận
+                    >Mở Thẩm Định & Tiếp Nhận
                     </button>
                   )}
 
                   {isUnderReview && (
                     <button 
                       className="btn" 
-                      style={{ padding: '8px 18px', fontSize: '0.85rem', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                      style={{ padding: '8px 18px', fontSize: '0.85rem', background: '#059669', color: '#fff', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
                       onClick={() => handleOpenQuotingModal(p)}
                     >
-                      <ClipboardList size={16} /> 📋 Lập Kế Hoạch Sơ Bộ &amp; Báo Giá 3 Phương Án (Bước 3)
+                      <ClipboardList size={16} />Lập Kế Hoạch Sơ Bộ &amp; Báo Giá 3 Phương Án (Bước 3)
                     </button>
                   )}
 
                   {isQuoted && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '0.82rem', color: '#F59E0B', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: 8 }}>
+                      <span style={{ fontSize: '0.82rem', color: '#F59E0B', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: 8 }}>
                         <Clock size={14} color="#F59E0B" /> Đang Chờ Đối Tác Chọn Gói (Tại Cổng B2B)
                       </span>
                       <button 
                         className="btn outline" 
-                        style={{ padding: '7px 14px', fontSize: '0.82rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}
+                        style={{ padding: '7px 14px', fontSize: '0.82rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
                         onClick={() => handleOpenQuotingModal(p)}
                         title="Xem lại hoặc điều chỉnh kế hoạch sơ bộ và bảng 3 phương án báo giá đã gửi khách hàng"
                       >
@@ -1135,15 +1127,14 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
 
                   {isAccepted && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '0.82rem', color: '#10B981', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 8 }}>
+                      <span style={{ fontSize: '0.82rem', color: '#10B981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 8 }}>
                         <CheckCircle2 size={14} color="#10B981" /> Khách hàng đã chốt phương án
                       </span>
                       <button 
                         className="btn" 
-                        style={{ padding: '8px 18px', fontSize: '0.85rem', background: 'linear-gradient(135deg, #059669, #047857)', color: '#FFFFFF', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                        style={{ padding: '8px 18px', fontSize: '0.85rem', background: '#059669', color: '#FFFFFF', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
                         onClick={() => handleOpenPlanningModal(p)}
-                      >
-                        🚀 Lập Kế Hoạch Chi Tiết (WBS) <ArrowRight size={15} />
+                      >Lập Kế Hoạch Chi Tiết (WBS) <ArrowRight size={15} />
                       </button>
                     </div>
                   )}
@@ -1158,27 +1149,26 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
           <div key={r.id} className="panel" style={{ padding: 22, opacity: 0.9 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
               <div>
-                <h3 style={{ margin: '0 0 6px', fontWeight: 800, fontSize: '1.15rem' }}>{r.clientName}</h3>
-                <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-                  👤 Liên hệ: <strong>{r.contactPerson}</strong> • 📞 {r.phone} • ✉️ {r.email}
+                <h3 style={{ margin: '0 0 6px', fontWeight: 600, fontSize: '1.15rem' }}>{r.clientName}</h3>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Liên hệ: <strong>{r.contactPerson}</strong> • {r.phone} • {r.email}
                 </div>
               </div>
               <span className={`badge ${r.status === 'PLANNING_READY' ? 'success' : 'warning'}`}>
-                {r.status === 'PLANNING_READY' ? '✅ Đã Lập Kế Hoạch' : '⏳ Chờ Lập Kế Hoạch'}
+                {r.status === 'PLANNING_READY' ? 'Đã Lập Kế Hoạch' : 'Chờ Lập Kế Hoạch'}
               </span>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 14, background: 'var(--raised)', border: '1px solid var(--border-subtle)', padding: 12, borderRadius: 8, fontSize: '0.85rem' }}>
-              <div>🏷️ Loại sự kiện: <strong>{r.eventType}</strong></div>
-              <div>📅 Ngày dự kiến: <strong>{r.targetDate}</strong></div>
-              <div>👥 Số khách mong muốn: <strong>{r.guestCount} người</strong></div>
-              <div>💰 Ngân sách dự kiến: <strong style={{ color: '#10B981' }}>{formatMoney(r.desiredBudget)}</strong></div>
+              <div>Loại sự kiện: <strong>{r.eventType}</strong></div>
+              <div>Ngày dự kiến: <strong>{r.targetDate}</strong></div>
+              <div>Số khách mong muốn: <strong>{r.guestCount} người</strong></div>
+              <div>Ngân sách dự kiến: <strong style={{ color: '#10B981' }}>{formatMoney(r.desiredBudget)}</strong></div>
             </div>
 
             {/* MỤC TIÊU GỐC CỦA KHÁCH HÀNG */}
             <div style={{ background: 'var(--daylight-soft)', border: '1px solid rgba(2, 132, 199, 0.2)', borderRadius: 10, padding: 14, marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--daylight)', marginBottom: 6, fontSize: '0.88rem' }}>
-                <Sparkles size={16} /> Mục Tiêu Gốc Của Khách Hàng (Lưu trữ cho Giai đoạn 8):
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, color: 'var(--daylight)', marginBottom: 6, fontSize: '0.88rem' }}>
+                <Cpu size={16} /> Mục Tiêu Gốc Của Khách Hàng (Lưu trữ cho Giai đoạn 8):
               </div>
               <div style={{ fontSize: '0.88rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
                 "{r.originalGoal}"
@@ -1186,7 +1176,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>📍 Địa điểm đề xuất: {r.location}</span>
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Địa điểm đề xuất: {r.location}</span>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button 
                   className="btn outline"
@@ -1225,7 +1215,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 900, maxHeight: '90vh', overflowY: 'auto', padding: 26 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
               <div>
-                <h3 style={{ margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.25rem', fontWeight: 800 }}>
+                <h3 style={{ margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.25rem', fontWeight: 600 }}>
                   <ClipboardList color="var(--spotlight)" /> Bước 3: Lập Kế Hoạch Sơ Bộ &amp; Duyệt 3 Phương Án Báo Giá
                 </h3>
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
@@ -1233,8 +1223,8 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Ngân sách mong đợi của khách</div>
-                <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#10B981' }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'none' }}>Ngân sách mong đợi của khách</div>
+                <div style={{ fontSize: '1.15rem', fontWeight: 600, color: '#10B981' }}>
                   {formatMoney(activeQuotingProposal.budget)}
                 </div>
               </div>
@@ -1249,7 +1239,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                   padding: '9px 18px',
                   borderRadius: 8,
                   fontSize: '0.86rem',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   border: '1px solid',
                   cursor: 'pointer',
                   display: 'flex',
@@ -1261,7 +1251,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                   boxShadow: quoteModalView === 'PLAN' ? '0 2px 10px rgba(2, 132, 199, 0.3)' : 'none'
                 }}
               >
-                <ClipboardList size={16} /> 📑 1. Kế Hoạch Sơ Bộ (Preliminary Plan)
+                <ClipboardList size={16} />1. Kế Hoạch Sơ Bộ (Preliminary Plan)
               </button>
               <button
                 type="button"
@@ -1270,7 +1260,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                   padding: '9px 18px',
                   borderRadius: 8,
                   fontSize: '0.86rem',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   border: '1px solid',
                   cursor: 'pointer',
                   display: 'flex',
@@ -1282,7 +1272,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                   boxShadow: quoteModalView === 'QUOTES' ? '0 2px 10px rgba(2, 132, 199, 0.3)' : 'none'
                 }}
               >
-                <DollarSign size={16} /> 💰 2. Báo Giá 3 Phương Án (BASIC / STANDARD / PREMIUM)
+                <DollarSign size={16} />2. Báo Giá 3 Phương Án (BASIC / STANDARD / PREMIUM)
               </button>
             </div>
 
@@ -1291,8 +1281,8 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 18 }}>
                 {/* 1. Concept & Mục tiêu */}
                 <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)', borderRadius: 10, padding: 14 }}>
-                  <div style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--spotlight)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Sparkles size={15} /> 1. Concept &amp; Định Hướng Tổ Chức Sơ Bộ
+                  <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--spotlight)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Cpu size={15} /> 1. Concept &amp; Định Hướng Tổ Chức Sơ Bộ
                   </div>
                   <textarea
                     className="form-control"
@@ -1303,21 +1293,21 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                     style={{ fontSize: '0.85rem' }}
                   />
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginTop: 10, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    <div>👥 Quy mô: <strong style={{ color: 'var(--text-headline)' }}>{editingPreliminaryPlan.guestCount || 500} người</strong></div>
-                    <div>📍 Địa điểm: <strong style={{ color: 'var(--text-headline)' }}>{editingPreliminaryPlan.location}</strong></div>
-                    <div>📅 Ngày dự kiến: <strong style={{ color: 'var(--text-headline)' }}>{editingPreliminaryPlan.targetDate}</strong></div>
+                    <div>Quy mô: <strong style={{ color: 'var(--text-headline)' }}>{editingPreliminaryPlan.guestCount || 500} người</strong></div>
+                    <div>Địa điểm: <strong style={{ color: 'var(--text-headline)' }}>{editingPreliminaryPlan.location}</strong></div>
+                    <div>Ngày dự kiến: <strong style={{ color: 'var(--text-headline)' }}>{editingPreliminaryPlan.targetDate}</strong></div>
                   </div>
                 </div>
 
                 {/* 2. Timeline các mốc sơ bộ */}
                 <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)', borderRadius: 10, padding: 14 }}>
-                  <div style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--spotlight)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--spotlight)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <Clock size={15} /> 2. Khung Thời Gian &amp; Các Mốc Triển Khai Sơ Bộ (Milestones Timeline)
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     {(editingPreliminaryPlan.milestones || []).map((m, idx) => (
                       <div key={idx} style={{ display: 'flex', gap: 10, alignItems: 'center', background: 'rgba(0,0,0,0.2)', padding: '6px 10px', borderRadius: 6, fontSize: '0.82rem' }}>
-                        <span style={{ minWidth: 160, color: 'var(--limelight)', fontWeight: 800 }}>{m.phase}:</span>
+                        <span style={{ minWidth: 160, color: 'var(--limelight)', fontWeight: 600 }}>{m.phase}:</span>
                         <input
                           type="text"
                           className="form-control"
@@ -1337,7 +1327,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                 {/* 3. Mặt bằng & Kỹ thuật */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)', borderRadius: 10, padding: 14 }}>
-                    <div style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--spotlight)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--spotlight)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
                       <MapPin size={15} /> 3. Mặt Bằng &amp; Bố Trí Không Gian Sơ Bộ
                     </div>
                     <textarea
@@ -1349,7 +1339,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                     />
                   </div>
                   <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)', borderRadius: 10, padding: 14 }}>
-                    <div style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--spotlight)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--spotlight)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Package size={15} /> 4. Cấu Hình Kỹ Thuật AV Sơ Bộ
                     </div>
                     <textarea
@@ -1364,25 +1354,20 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
 
                 {/* 4. Định biên nhân sự & An toàn dự phòng */}
                 <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)', borderRadius: 10, padding: 14 }}>
-                  <div style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--spotlight)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--spotlight)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <Users size={15} /> 5. Định Biên Nhân Sự Vận Hành &amp; Dự Phòng Rủi Ro Sơ Bộ
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: '0.8rem', marginBottom: 10 }}>
-                    <div style={{ padding: 8, background: 'rgba(0,0,0,0.2)', borderRadius: 6 }}>
-                      👔 <strong>Chỉ đạo:</strong> {editingPreliminaryPlan.staffingAllocation?.management}
+                    <div style={{ padding: 8, background: 'rgba(0,0,0,0.2)', borderRadius: 6 }}><strong>Chỉ đạo:</strong> {editingPreliminaryPlan.staffingAllocation?.management}
                     </div>
-                    <div style={{ padding: 8, background: 'rgba(0,0,0,0.2)', borderRadius: 6 }}>
-                      🎧 <strong>Kỹ thuật:</strong> {editingPreliminaryPlan.staffingAllocation?.technical}
+                    <div style={{ padding: 8, background: 'rgba(0,0,0,0.2)', borderRadius: 6 }}><strong>Kỹ thuật:</strong> {editingPreliminaryPlan.staffingAllocation?.technical}
                     </div>
-                    <div style={{ padding: 8, background: 'rgba(0,0,0,0.2)', borderRadius: 6 }}>
-                      🛡️ <strong>An ninh:</strong> {editingPreliminaryPlan.staffingAllocation?.security}
+                    <div style={{ padding: 8, background: 'rgba(0,0,0,0.2)', borderRadius: 6 }}><strong>An ninh:</strong> {editingPreliminaryPlan.staffingAllocation?.security}
                     </div>
-                    <div style={{ padding: 8, background: 'rgba(0,0,0,0.2)', borderRadius: 6 }}>
-                      📱 <strong>Soát vé:</strong> {editingPreliminaryPlan.staffingAllocation?.checkin}
+                    <div style={{ padding: 8, background: 'rgba(0,0,0,0.2)', borderRadius: 6 }}><strong>Soát vé:</strong> {editingPreliminaryPlan.staffingAllocation?.checkin}
                     </div>
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: '#aaa' }}>
-                    ⚡ <strong>Phương án an toàn &amp; dự phòng:</strong> {editingPreliminaryPlan.contingencyPlan}
+                  <div style={{ fontSize: '0.78rem', color: '#aaa' }}><strong>Phương án an toàn &amp; dự phòng:</strong> {editingPreliminaryPlan.contingencyPlan}
                   </div>
                 </div>
 
@@ -1390,7 +1375,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                   <button
                     type="button"
                     className="btn"
-                    style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 800, padding: '8px 18px', display: 'flex', alignItems: 'center', gap: 6 }}
+                    style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 600, padding: '8px 18px', display: 'flex', alignItems: 'center', gap: 6 }}
                     onClick={() => setQuoteModalView('QUOTES')}
                   >
                     Tiếp Tục Sang 3 Phương Án Báo Giá Chi Tiết <ArrowRight size={15} />
@@ -1407,7 +1392,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                   {[
                     { key: 'BASIC', label: '1. Cơ Bản (Tiết Kiệm)', color: '#10B981', total: quoteForm.basicTotal },
                     { key: 'STANDARD', label: '2. Tiêu Chuẩn (Khuyên Dùng)', color: 'var(--spotlight)', total: quoteForm.standardTotal },
-                    { key: 'PREMIUM', label: '3. Cao Cấp (VIP Experience)', color: '#C084FC', total: quoteForm.premiumTotal }
+                    { key: 'PREMIUM', label: '3. Cao Cấp (VIP Experience)', color: '#64748B', total: quoteForm.premiumTotal }
                   ].map(t => (
                     <button
                       key={t.key}
@@ -1422,8 +1407,8 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                         cursor: 'pointer'
                       }}
                     >
-                      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: t.color }}>{t.label}</div>
-                      <div style={{ fontSize: '0.98rem', fontWeight: 900, color: '#fff', marginTop: 4 }}>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 600, color: t.color }}>{t.label}</div>
+                      <div style={{ fontSize: '0.98rem', fontWeight: 600, color: '#fff', marginTop: 4 }}>
                         {(t.total || 0).toLocaleString('vi-VN')} ₫
                       </div>
                     </button>
@@ -1441,7 +1426,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                           <span className="badge" style={{ background: `${currentPlan.color}20`, color: currentPlan.color, border: `1px solid ${currentPlan.color}40`, marginBottom: 6 }}>
                             {currentPlan.tag}
                           </span>
-                          <h4 style={{ margin: '4px 0 0', fontSize: '1.1rem', fontWeight: 800, color: '#fff' }}>
+                          <h4 style={{ margin: '4px 0 0', fontSize: '1.1rem', fontWeight: 600, color: '#fff' }}>
                             {currentPlan.name}
                           </h4>
                         </div>
@@ -1451,21 +1436,19 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                           <input 
                             type="number"
                             className="form-control"
-                            style={{ width: 170, fontWeight: 900, color: currentPlan.color, fontSize: '1.05rem', textAlign: 'right' }}
+                            style={{ width: 170, fontWeight: 600, color: currentPlan.color, fontSize: '1.05rem', textAlign: 'right' }}
                             value={currentPlan.total}
                             onChange={e => handleUpdatePlanTotal(quoteSelectedTab, e.target.value)}
                           />
                         </div>
                       </div>
 
-                      <p style={{ fontSize: '0.84rem', color: '#ccc', margin: '0 0 12px', lineHeight: 1.5 }}>
-                        📝 <strong>Tóm tắt:</strong> {currentPlan.summary}
+                      <p style={{ fontSize: '0.84rem', color: '#ccc', margin: '0 0 12px', lineHeight: 1.5 }}><strong>Tóm tắt:</strong> {currentPlan.summary}
                       </p>
 
                       {/* Bảng bóc tách từng hạng mục dịch vụ */}
                       <div style={{ marginBottom: 14 }}>
-                        <div style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--spotlight)', textTransform: 'uppercase', marginBottom: 6 }}>
-                          📋 Bóc Tách Hạng Mục Dịch Vụ Cụ Thể (Chi Tiết Quy Cách &amp; Đơn Giá):
+                        <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--spotlight)', textTransform: 'none', marginBottom: 6 }}>Bóc Tách Hạng Mục Dịch Vụ Cụ Thể (Chi Tiết Quy Cách &amp; Đơn Giá):
                         </div>
                         <div style={{ maxHeight: 220, overflowY: 'auto', border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
                           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', textAlign: 'left' }}>
@@ -1481,7 +1464,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                             <tbody>
                               {(currentPlan.items || []).map((it, idx) => (
                                 <tr key={idx} style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                                  <td style={{ padding: '6px 10px', color: 'var(--spotlight)', fontWeight: 700 }}>{it.category}</td>
+                                  <td style={{ padding: '6px 10px', color: 'var(--spotlight)', fontWeight: 600 }}>{it.category}</td>
                                   <td style={{ padding: '6px 10px', color: '#fff' }}>
                                     <input 
                                       type="text" 
@@ -1509,7 +1492,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                                       onChange={e => handleUpdateItem(quoteSelectedTab, idx, 'qty', Number(e.target.value))}
                                     />
                                   </td>
-                                  <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 800, color: 'var(--limelight)' }}>
+                                  <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 600, color: 'var(--limelight)' }}>
                                     {(it.total || 0).toLocaleString('vi-VN')} ₫
                                   </td>
                                 </tr>
@@ -1522,11 +1505,11 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                       {/* Diễn giải lý do & Lời khuyên tối ưu chi phí */}
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, background: 'rgba(0,0,0,0.25)', padding: 12, borderRadius: 8, fontSize: '0.8rem' }}>
                         <div>
-                          <strong style={{ color: 'var(--spotlight)' }}>❓ Vì sao phương án này có mức giá này:</strong>
+                          <strong style={{ color: 'var(--spotlight)' }}>Vì sao phương án này có mức giá này:</strong>
                           <p style={{ margin: '4px 0 0', color: '#ccc', lineHeight: 1.4 }}>{currentPlan.aiExplanation}</p>
                         </div>
                         <div>
-                          <strong style={{ color: '#10B981' }}>💡 Gợi ý điều chỉnh chi phí:</strong>
+                          <strong style={{ color: '#10B981' }}>Gợi ý điều chỉnh chi phí:</strong>
                           <p style={{ margin: '4px 0 0', color: '#ccc', lineHeight: 1.4 }}>{currentPlan.aiCutSuggestions}</p>
                         </div>
                       </div>
@@ -1538,8 +1521,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
 
             {/* Ghi chú duyệt */}
             <div className="form-group" style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--spotlight)', display: 'block', marginBottom: 4 }}>
-                📝 Ghi chú thẩm định &amp; xác nhận của Chuyên viên (Lưu Audit Trail) *
+              <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--spotlight)', display: 'block', marginBottom: 4 }}>Ghi chú thẩm định &amp; xác nhận của Chuyên viên (Lưu Audit Trail) *
               </label>
               <textarea 
                 className="form-control" 
@@ -1563,7 +1545,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                 style={{ 
                   borderColor: 'var(--daylight)', 
                   color: 'var(--daylight)', 
-                  fontWeight: 800, 
+                  fontWeight: 600, 
                   padding: '10px 18px',
                   display: 'flex',
                   alignItems: 'center',
@@ -1573,15 +1555,14 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                 onClick={() => setShowSupplierQuoteCompareModal(true)}
                 title="So sánh báo giá giữa các nhà cung cấp về địa điểm và thiết bị âm thanh ánh sáng để lập kế hoạch sơ bộ và báo giá khách hàng"
               >
-                <Building2 size={16} /> 📊 So Sánh Báo Giá NCC (Địa Điểm &amp; Thiết Bị)
+                <Building2 size={16} />So Sánh Báo Giá NCC (Địa Điểm &amp; Thiết Bị)
               </button>
 
               <button 
                 className="btn" 
-                style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, padding: '10px 22px' }}
+                style={{ background: '#059669', color: '#fff', fontWeight: 600, padding: '10px 22px' }}
                 onClick={handleApproveAndSendQuotation}
-              >
-                ✅ Duyệt Kế Hoạch Sơ Bộ &amp; Phát Hành Báo Giá (Chuyển sang QUOTED)
+              >Duyệt Kế Hoạch Sơ Bộ &amp; Phát Hành Báo Giá (Chuyển sang QUOTED)
               </button>
             </div>
           </div>
@@ -1607,7 +1588,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 640, padding: 26 }}>
-            <h3 style={{ margin: '0 0 16px' }}>📝 Hồ Sơ Tiếp Nhận Yêu Cầu Khách Hàng Mới</h3>
+            <h3 style={{ margin: '0 0 16px' }}>Hồ Sơ Tiếp Nhận Yêu Cầu Khách Hàng Mới</h3>
             <form onSubmit={handleCreate}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
                 <div className="form-group">
@@ -1658,8 +1639,7 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
               </div>
 
               <div className="form-group" style={{ marginBottom: 18 }}>
-                <label style={{ fontSize: '0.82rem', color: 'var(--daylight)', fontWeight: 700 }}>
-                  🎯 Mục Tiêu Gốc Của Khách Hàng (Bắt buộc — dùng lại ở Giai đoạn 8) *
+                <label style={{ fontSize: '0.82rem', color: 'var(--daylight)', fontWeight: 600 }}>Mục Tiêu Gốc Của Khách Hàng (Bắt buộc — dùng lại ở Giai đoạn 8) *
                 </label>
                 <textarea 
                   className="form-control" 
@@ -1704,8 +1684,8 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
 
             {/* Banner Mục Tiêu Gốc Của Đối Tác */}
             <div style={{ background: 'rgba(2, 132, 199, 0.06)', border: '1px solid rgba(2, 132, 199, 0.25)', borderRadius: 10, padding: 12, marginBottom: 18 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--daylight)', marginBottom: 4, fontSize: '0.85rem' }}>
-                <Sparkles size={16} /> Mục Tiêu Gốc Của Khách Hàng (Được đính kèm vào Kế hoạch để nghiệm thu):
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, color: 'var(--daylight)', marginBottom: 4, fontSize: '0.85rem' }}>
+                <Cpu size={16} /> Mục Tiêu Gốc Của Khách Hàng (Được đính kèm vào Kế hoạch để nghiệm thu):
               </div>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-body)', lineHeight: 1.45, fontStyle: 'italic' }}>
                 "{planningModalRequest.originalGoal || planningModalRequest.description || 'Chưa ghi mục tiêu gốc'}"
@@ -1793,9 +1773,9 @@ export function CustomerRequestsView({ currentUser, onCreatePlanFromRequest, onN
                   type="submit" 
                   className="btn" 
                   disabled={loading}
-                  style={{ background: 'linear-gradient(135deg, #F59E0B, #D97706)', color: '#000', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}
+                  style={{ background: '#D97706', color: '#000', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}
                 >
-                  {loading ? 'Đang Khởi Tạo...' : <>🚀 Khởi Tạo Kế Hoạch & Lưu Vào Hệ Thống <ArrowRight size={16} /></>}
+                  {loading ? 'Đang Khởi Tạo...' : <>Khởi Tạo Kế Hoạch & Lưu Vào Hệ Thống <ArrowRight size={16} /></>}
                 </button>
               </div>
             </form>
@@ -1841,15 +1821,15 @@ export function PurchaseRequestsView() {
           <tbody>
             {items.map(it => (
               <tr key={it.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                <td style={{ padding: 12, fontWeight: 700, color: 'var(--spotlight)' }}>{it.id}</td>
+                <td style={{ padding: 12, fontWeight: 600, color: 'var(--spotlight)' }}>{it.id}</td>
                 <td style={{ padding: 12, fontWeight: 600 }}>{it.eventName}</td>
                 <td style={{ padding: 12 }}>{it.item}</td>
                 <td style={{ padding: 12, color: 'var(--text-muted)' }}>{it.category}</td>
                 <td style={{ padding: 12 }}>{it.qty}</td>
-                <td style={{ padding: 12, fontWeight: 700, color: '#10B981' }}>{formatMoney(it.estBudget)}</td>
+                <td style={{ padding: 12, fontWeight: 600, color: '#10B981' }}>{formatMoney(it.estBudget)}</td>
                 <td style={{ padding: 12 }}>
                   <span className={`badge ${it.status === 'APPROVED' ? 'success' : 'warning'}`}>
-                    {it.status === 'APPROVED' ? '✅ Đã Duyệt Mua' : '⏳ Chờ Duyệt'}
+                    {it.status === 'APPROVED' ? 'Đã Duyệt Mua' : 'Chờ Duyệt'}
                   </span>
                 </td>
               </tr>
@@ -1884,7 +1864,7 @@ export function HandoverView() {
       </p>
 
       <div className="panel" style={{ maxWidth: 720, padding: 24, margin: '0 auto' }}>
-        <h3 style={{ margin: '0 0 16px', color: 'var(--text-headline)' }}>📋 Checklist Nghiệm Thu & Bàn Giao Hiện Trường</h3>
+        <h3 style={{ margin: '0 0 16px', color: 'var(--text-headline)' }}>Checklist Nghiệm Thu & Bàn Giao Hiện Trường</h3>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
           {checklist.map(c => (
             <div 
@@ -1951,7 +1931,7 @@ export function SettlementView() {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: '#10B981' }} />
           <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Tổng Doanh Thu</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#10B981', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#10B981', margin: '4px 0' }}>
             {formatMoney(settlement.totalRevenue)}
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Vé &amp; Tài trợ</div>
@@ -1960,7 +1940,7 @@ export function SettlementView() {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: '#EF4444' }} />
           <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Tổng Chi Phí Thực Tế</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#EF4444', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#EF4444', margin: '4px 0' }}>
             {formatMoney(settlement.totalExpenses)}
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Theo PO đã nghiệm thu</div>
@@ -1969,7 +1949,7 @@ export function SettlementView() {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: 'var(--spotlight)' }} />
           <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Lợi Nhuận Thuần (P&L)</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--spotlight)', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--spotlight)', margin: '4px 0' }}>
             {formatMoney(settlement.netProfit)}
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Biên lợi nhuận {settlement.profitMargin}%</div>
@@ -1978,7 +1958,7 @@ export function SettlementView() {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: '#3B82F6' }} />
           <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Đối Soát Kế Toán</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#3B82F6', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#3B82F6', margin: '4px 0' }}>
             100%
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Khớp hóa đơn với PO</div>
@@ -1986,7 +1966,7 @@ export function SettlementView() {
       </div>
 
       <div className="placard">
-        <h3 style={{ margin: '0 0 14px' }}>📑 Đối Chiếu Hóa Đơn Nhà Cung Cấp Với Đơn Mua Hàng (PO)</h3>
+        <h3 style={{ margin: '0 0 14px' }}>Đối Chiếu Hóa Đơn Nhà Cung Cấp Với Đơn Mua Hàng (PO)</h3>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
@@ -1999,11 +1979,11 @@ export function SettlementView() {
           <tbody>
             {settlement.supplierInvoices.map((inv, idx) => (
               <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                <td style={{ padding: 12, fontWeight: 700 }}>{inv.supplier}</td>
+                <td style={{ padding: 12, fontWeight: 600 }}>{inv.supplier}</td>
                 <td style={{ padding: 12, color: 'var(--spotlight)' }}>{inv.poNumber}</td>
-                <td style={{ padding: 12, fontWeight: 700, color: '#10B981' }}>{formatMoney(inv.amount)}</td>
+                <td style={{ padding: 12, fontWeight: 600, color: '#10B981' }}>{formatMoney(inv.amount)}</td>
                 <td style={{ padding: 12 }}>
-                  <span className="badge success">✅ Khớp PO &amp; Đã Thanh Toán</span>
+                  <span className="badge success">Khớp PO &amp; Đã Thanh Toán</span>
                 </td>
               </tr>
             ))}
@@ -2050,8 +2030,8 @@ export function SurveysView() {
               <div>
                 <strong>{s.name}</strong> <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>({s.respondentType})</span>
               </div>
-              <div style={{ color: '#F59E0B', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}>
-                {'⭐'.repeat(s.rating)} ({s.rating}/5)
+              <div style={{ color: '#F59E0B', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+                {''.repeat(s.rating)} ({s.rating}/5)
               </div>
             </div>
             <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-body)', fontStyle: 'italic' }}>
@@ -2076,7 +2056,7 @@ export function LessonsLearnedView() {
   return (
     <div className="curtain-reveal">
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        <Sparkles color="var(--spotlight)" size={28} />
+        <Cpu color="var(--spotlight)" size={28} />
         <h2 className="page-title" style={{ margin: 0 }}>
           AI Phân Tích & Bài Học Kinh Nghiệm (Giai Đoạn 8)
         </h2>
@@ -2088,11 +2068,10 @@ export function LessonsLearnedView() {
       {/* ĐỐI CHIẾU MỤC TIÊU GỐC */}
       <div className="panel" style={{ padding: 24, marginBottom: 24, border: '1px solid rgba(2, 132, 199, 0.3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <h3 style={{ margin: 0, color: 'var(--daylight)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            🎯 Đối Chiếu Với Mục Tiêu Gốc Ban Đầu (Giai Đoạn 1)
+          <h3 style={{ margin: 0, color: 'var(--daylight)', display: 'flex', alignItems: 'center', gap: 8 }}>Đối Chiếu Với Mục Tiêu Gốc Ban Đầu (Giai Đoạn 1)
           </h3>
           <span className={`badge ${isGoalAchieved ? 'success' : 'warning'}`} style={{ fontSize: '0.88rem', padding: '6px 14px' }}>
-            {isGoalAchieved ? '🏆 ĐẠT MỤC TIÊU BAN ĐẦU' : '⚠️ CHƯA ĐẠT MỤC TIÊU'}
+            {isGoalAchieved ? 'ĐẠT MỤC TIÊU BAN ĐẦU' : 'CHƯA ĐẠT MỤC TIÊU'}
           </span>
         </div>
 
@@ -2103,19 +2082,19 @@ export function LessonsLearnedView() {
         <div className="grid-cards" style={{ gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
           <div className="panel" style={{ padding: 16, textAlign: 'center' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Khách Tham Dự Thực Tế</div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#10B981', margin: '4px 0' }}>{actualGuests} / 1.000</div>
+            <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#10B981', margin: '4px 0' }}>{actualGuests} / 1.000</div>
             <div style={{ fontSize: '0.74rem', color: '#10B981' }}>✓ Vượt 18% mục tiêu (Nguồn: QR Scan Check-in)</div>
           </div>
 
           <div className="panel" style={{ padding: 16, textAlign: 'center' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Tỷ Lệ Hài Lòng</div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--daylight)', margin: '4px 0' }}>{satisfactionRate}% / 85%</div>
+            <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--daylight)', margin: '4px 0' }}>{satisfactionRate}% / 85%</div>
             <div style={{ fontSize: '0.74rem', color: 'var(--daylight)' }}>✓ Vượt 7% mục tiêu (Nguồn: Khảo sát sau SK)</div>
           </div>
 
           <div className="panel" style={{ padding: 16, textAlign: 'center' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Biên Bản Ghi Nhớ Ký Kết</div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#F59E0B', margin: '4px 0' }}>{mouSigned} / 10</div>
+            <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#F59E0B', margin: '4px 0' }}>{mouSigned} / 10</div>
             <div style={{ fontSize: '0.74rem', color: '#F59E0B' }}>✓ Đạt 120% mục tiêu (Nguồn: Bàn giao B2B)</div>
           </div>
         </div>
@@ -2123,7 +2102,7 @@ export function LessonsLearnedView() {
 
       {/* ĐÚC KẾT BÀI HỌC KINH NGHIỆM TỪ AI */}
       <div className="panel" style={{ padding: 24 }}>
-        <h3 style={{ margin: '0 0 14px', color: 'var(--text-headline)' }}>💡 Đúc Kết Bài Học Kinh Nghiệm (AI Insights Dựa Trên Dữ Liệu Thật):</h3>
+        <h3 style={{ margin: '0 0 14px', color: 'var(--text-headline)' }}>Đúc Kết Bài Học Kinh Nghiệm (AI Insights Dựa Trên Dữ Liệu Thật):</h3>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ padding: 14, background: 'rgba(255,255,255,0.02)', borderRadius: 10, borderLeft: '4px solid #10B981' }}>
             <strong style={{ color: '#10B981' }}>1. Điểm mạnh cốt lõi cần phát huy:</strong>

@@ -1,39 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import ExecutiveAnalyticsChartsGrid from './ExecutiveAnalyticsCharts';
-import {
-  BarChart3,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  Sliders,
-  ShieldAlert,
-  DollarSign,
-  Ticket,
-  Calendar,
-  MapPin,
-  TrendingUp,
-  Info,
-  X,
-  ChevronRight,
-  RefreshCw,
-  Users,
-  FileText,
-  Check,
-  Eye,
-  HelpCircle,
-  Lock,
-  ArrowUpRight,
-  Layers,
-  Music,
-  Activity,
-  AlertCircle,
-  PieChart,
-  Wallet,
-  Receipt,
-  Scale
-} from 'lucide-react';
+import { BarChart3, AlertTriangle, CheckCircle2, Clock, Cpu, Sliders, ShieldAlert, DollarSign, Ticket, Calendar, MapPin, TrendingUp, Info, X, ChevronRight, RefreshCw, Users, FileText, Check, Eye, HelpCircle, Lock, ArrowUpRight, Layers, Music, Activity, AlertCircle, PieChart, Wallet, Receipt, Scale } from 'lucide-react';
 
 // Format currency VND
 const formatVND = (num) => {
@@ -67,12 +35,13 @@ const MonthlyRevenueBarChart = ({ data, isMasked }) => {
               <div style={{
                 position: 'absolute',
                 top: -28,
-                background: 'var(--ground)',
-                color: '#fff',
+                background: 'var(--raised)',
+                border: '1px solid var(--border-default)',
+                color: 'var(--text-headline)',
                 fontSize: '0.68rem',
                 padding: '2px 6px',
                 borderRadius: 4,
-                fontWeight: 700,
+                fontWeight: 600,
                 whiteSpace: 'nowrap'
               }}>
                 {isMasked ? `${item.ticketsCount} vé` : `${(item.revenue / 1000000).toFixed(1)}M`}
@@ -84,9 +53,9 @@ const MonthlyRevenueBarChart = ({ data, isMasked }) => {
                   width: '70%',
                   maxWidth: 42,
                   height: `${heightPercent}%`,
-                  background: 'linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%)',
+                  background: '#2563EB',
                   borderRadius: '6px 6px 0 0',
-                  boxShadow: '0 2px 8px rgba(59,130,246,0.3)',
+                  boxShadow: 'none',
                   transition: 'height 0.8s ease'
                 }}
               />
@@ -117,7 +86,7 @@ const EventRevenueDonutChart = ({ data, isMasked }) => {
     );
   }
 
-  const colors = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4'];
+  const colors = ['#3B82F6', '#10B981', '#F59E0B', '#64748B', '#D97706', '#06B6D4'];
   const total = data.reduce((s, d) => s + (isMasked ? d.ticketsSold : d.revenue), 0) || 1;
   let accumulatedPercent = 0;
 
@@ -152,7 +121,7 @@ const EventRevenueDonutChart = ({ data, isMasked }) => {
         </svg>
         <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
           <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 600 }}>Tổng show</span>
-          <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0F172A' }}>{data.length}</span>
+          <span style={{ fontSize: '1.1rem', fontWeight: 600, color: '#0F172A' }}>{data.length}</span>
         </div>
       </div>
 
@@ -167,7 +136,7 @@ const EventRevenueDonutChart = ({ data, isMasked }) => {
               </span>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <span style={{ fontWeight: 800, color: '#0F172A' }}>
+              <span style={{ fontWeight: 600, color: '#0F172A' }}>
                 {isMasked ? `${item.ticketsSold} vé` : `${item.percentage}%`}
               </span>
               {!isMasked && (
@@ -565,62 +534,46 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
           HEADER COMMAND BAR
           ══════════════════════════════════════════════════════════ */}
       <div style={{
-        background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
-        borderRadius: 16,
-        padding: '28px 32px',
-        color: '#fff',
-        marginBottom: 28,
-        boxShadow: '0 8px 30px rgba(15,23,42,0.15)',
-        position: 'relative',
-        overflow: 'hidden'
+        background: 'var(--ground)',
+        border: '1px solid var(--border-default)',
+        borderRadius: 12,
+        padding: '24px 28px',
+        color: 'var(--text-headline)',
+        marginBottom: 24,
+        position: 'relative'
       }}>
-        {/* Glow decoration */}
-        <div style={{
-          position: 'absolute',
-          top: -40,
-          right: -40,
-          width: 240,
-          height: 240,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(245,158,11,0.2) 0%, rgba(0,0,0,0) 70%)',
-          pointerEvents: 'none'
-        }} />
-
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <span style={{
-                background: 'rgba(239, 68, 68, 0.2)',
-                color: '#FCA5A5',
-                border: '1px solid rgba(239, 68, 68, 0.4)',
-                padding: '3px 10px',
-                borderRadius: 999,
-                fontSize: '0.72rem',
-                fontWeight: 800,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase'
+                background: 'var(--raised)',
+                color: 'var(--text-secondary)',
+                border: '1px solid var(--border-default)',
+                padding: '2px 10px',
+                borderRadius: 6,
+                fontSize: '0.73rem',
+                fontWeight: 500
               }}>
-                Lumina EMS • Vietnam Music Industry Edition
+                Lumina EMS · Bảng điều hành sự kiện âm nhạc
               </span>
               <span style={{
-                background: 'rgba(59, 130, 246, 0.2)',
-                color: '#93C5FD',
-                border: '1px solid rgba(59, 130, 246, 0.4)',
-                padding: '3px 10px',
-                borderRadius: 999,
-                fontSize: '0.72rem',
-                fontWeight: 700
+                background: 'var(--daylight-soft)',
+                color: 'var(--daylight)',
+                padding: '2px 10px',
+                borderRadius: 6,
+                fontSize: '0.73rem',
+                fontWeight: 500
               }}>
                 Vai trò: {role === 'SALES' ? 'Nhân viên bán vé' : role === 'ORGANIZER' ? 'Nhân viên tổ chức' : role === 'ACCOUNTANT' ? 'Kế toán' : 'Quản lý điều hành'}
               </span>
             </div>
 
-            <h1 style={{ fontSize: '1.9rem', fontWeight: 800, margin: 0, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 12 }}>
-              <BarChart3 size={30} color="#F59E0B" />
-              Tổng Quan Tài Chính, Doanh Thu & AI Insights
+            <h1 style={{ fontSize: '1.5rem', fontWeight: 600, margin: 0, letterSpacing: '-0.015em', display: 'flex', alignItems: 'center', gap: 10 }}>
+              <BarChart3 size={22} color="var(--spotlight)" />
+              Tổng quan tài chính, doanh thu & AI Insights
             </h1>
-            <p style={{ margin: '8px 0 0 0', color: 'var(--text-muted)', fontSize: '0.92rem' }}>
-              Bảng điều hành thời gian thực: Dòng tiền, Biểu đồ doanh thu vé & hợp đồng, Tiến độ D-Day, và AI Radar giám sát 2 tầng.
+            <p style={{ margin: '6px 0 0 0', color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
+              Dòng tiền thực tế, biểu đồ doanh thu vé và hợp đồng, tiến độ D-Day cùng hệ thống giám sát 2 tầng
             </p>
           </div>
 
@@ -640,7 +593,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                   alignItems: 'center',
                   gap: 8,
                   cursor: 'pointer',
-                  transition: 'all 0.2s'
+                  transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                 }}
                 onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
                 onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
@@ -660,13 +613,13 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 padding: '9px 18px',
                 borderRadius: 8,
                 fontSize: '0.85rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
                 cursor: refreshing ? 'not-allowed' : 'pointer',
-                boxShadow: '0 2px 10px rgba(59,130,246,0.3)',
-                transition: 'all 0.2s'
+                boxShadow: 'none',
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
               }}
             >
               <RefreshCw size={16} style={{ animation: refreshing ? 'spin 1s linear infinite' : 'none' }} />
@@ -690,7 +643,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Wallet size={20} color="#059669" />
-                <h2 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#0F172A' }}>
+                <h2 style={{ fontSize: '1.18rem', fontWeight: 600, margin: 0, color: '#0F172A' }}>
                   Tổng Quan Tài Chính & Dòng Tiền Âm Nhạc
                 </h2>
               </div>
@@ -713,7 +666,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Tổng Doanh Thu Gộp</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Tổng Doanh Thu Gộp</span>
                   <div style={{ width: 32, height: 32, borderRadius: 8, background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <DollarSign size={17} color="#059669" />
                   </div>
@@ -723,7 +676,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                     <Lock size={14} /> Ẩn với vai trò Bán vé
                   </div>
                 ) : (
-                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#059669' }}>
+                  <div style={{ fontSize: '1.65rem', fontWeight: 600, color: '#059669' }}>
                     {formatVND(financials.totalGrossRevenue)}
                   </div>
                 )}
@@ -748,17 +701,17 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Doanh Thu Bán Vé</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Doanh Thu Bán Vé</span>
                   <div style={{ width: 32, height: 32, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Ticket size={17} color="#2563EB" />
                   </div>
                 </div>
                 {financials.isMaskedForSales ? (
-                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#2563EB' }}>
+                  <div style={{ fontSize: '1.65rem', fontWeight: 600, color: '#2563EB' }}>
                     {financials.totalTicketsSold.toLocaleString()} <span style={{ fontSize: '0.9rem' }}>vé</span>
                   </div>
                 ) : (
-                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#2563EB' }}>
+                  <div style={{ fontSize: '1.65rem', fontWeight: 600, color: '#2563EB' }}>
                     {formatVND(financials.totalTicketRevenue)}
                   </div>
                 )}
@@ -782,9 +735,9 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Giá Trị Hợp Đồng</span>
-                  <div style={{ width: 32, height: 32, borderRadius: 8, background: '#FAF5FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FileText size={17} color="#7C3AED" />
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Giá Trị Hợp Đồng</span>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <FileText size={17} color="#64748B" />
                   </div>
                 </div>
                 {financials.isMaskedForSales ? (
@@ -792,7 +745,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                     <Lock size={14} /> Ẩn theo RBAC
                   </div>
                 ) : (
-                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#7C3AED' }}>
+                  <div style={{ fontSize: '1.65rem', fontWeight: 600, color: '#64748B' }}>
                     {formatVND(financials.totalContractValue)}
                   </div>
                 )}
@@ -816,7 +769,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Quỹ Cọc Đã Vào (Escrow)</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Quỹ Cọc Đã Vào (Escrow)</span>
                   <div style={{ width: 32, height: 32, borderRadius: 8, background: '#FFFBEB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <ShieldAlert size={17} color="#D97706" />
                   </div>
@@ -826,7 +779,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                     <Lock size={14} /> Ẩn theo RBAC
                   </div>
                 ) : (
-                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#D97706' }}>
+                  <div style={{ fontSize: '1.65rem', fontWeight: 600, color: '#D97706' }}>
                     {formatVND(financials.totalDepositConfirmed)}
                   </div>
                 )}
@@ -844,17 +797,17 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Giá Trị Đơn TB (AOV)</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Giá Trị Đơn TB (AOV)</span>
                   <div style={{ width: 32, height: 32, borderRadius: 8, background: '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <TrendingUp size={17} color="#475569" />
                   </div>
                 </div>
                 {financials.isMaskedForSales ? (
-                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#0F172A' }}>
+                  <div style={{ fontSize: '1.65rem', fontWeight: 600, color: '#0F172A' }}>
                     {(financials.totalTicketsSold / (financials.totalOrdersCount || 1)).toFixed(1)} <span style={{ fontSize: '0.85rem' }}>vé/đơn</span>
                   </div>
                 ) : (
-                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#0F172A' }}>
+                  <div style={{ fontSize: '1.65rem', fontWeight: 600, color: '#0F172A' }}>
                     {formatVND(financials.avgOrderValue)}
                   </div>
                 )}
@@ -872,7 +825,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Biên Lợi Nhuận Gộp</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Biên Lợi Nhuận Gộp</span>
                   <div style={{ width: 32, height: 32, borderRadius: 8, background: '#F0FDF4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Scale size={17} color="#16A34A" />
                   </div>
@@ -882,7 +835,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                     <Lock size={14} /> Ẩn theo RBAC
                   </div>
                 ) : (
-                  <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#16A34A' }}>
+                  <div style={{ fontSize: '1.65rem', fontWeight: 600, color: '#16A34A' }}>
                     {financials.grossProfitMarginPercent}%
                   </div>
                 )}
@@ -916,8 +869,8 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Ticket size={18} color="#7C3AED" />
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Ticket size={18} color="#64748B" />
                     Tỷ Lệ Lấp Đầy & Hiệu Suất Theo Hạng Vé
                   </h3>
                   <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: 2 }}>
@@ -930,7 +883,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 {financials.topTicketTiers.map((tier, idx) => (
                   <div key={idx}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', marginBottom: 4 }}>
-                      <span style={{ fontWeight: 700, color: '#0F172A' }}>{tier.tierName}</span>
+                      <span style={{ fontWeight: 600, color: '#0F172A' }}>{tier.tierName}</span>
                       <span style={{ color: '#64748B' }}>
                         <strong style={{ color: tier.occupancyPercent >= 70 ? '#10B981' : '#3B82F6' }}>{tier.sold.toLocaleString()}</strong> / {tier.total.toLocaleString()} vé ({tier.occupancyPercent}%)
                       </span>
@@ -959,7 +912,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Receipt size={18} color="#D97706" />
                     Cơ Cấu Dòng Tiền: Doanh Thu vs Dự Toán Chi Phí
                   </h3>
@@ -1001,7 +954,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
 
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 4 }}>
-                      <span style={{ fontWeight: 700, color: '#0F172A' }}>Lợi nhuận gộp giữ lại (Gross Profit)</span>
+                      <span style={{ fontWeight: 600, color: '#0F172A' }}>Lợi nhuận gộp giữ lại (Gross Profit)</span>
                       <strong style={{ color: '#2563EB' }}>{formatVND(financials.estimatedGrossProfit)}</strong>
                     </div>
                     <div style={{ width: '100%', height: 10, background: '#EFF6FF', borderRadius: 6, overflow: 'hidden' }}>
@@ -1042,12 +995,12 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Sự kiện đang chạy</span>
+                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Sự kiện đang chạy</span>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Music size={17} color="#2563EB" />
                 </div>
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0F172A' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#0F172A' }}>
                 {kpis.activeMusicEventsCount}
               </div>
               <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
@@ -1068,12 +1021,12 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Nhiệm vụ quá hạn</span>
+                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Nhiệm vụ quá hạn</span>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: kpis.overdueTasksCount > 0 ? '#FEE2E2' : '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Clock size={17} color={kpis.overdueTasksCount > 0 ? '#DC2626' : '#64748B'} />
                 </div>
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: kpis.overdueTasksCount > 0 ? '#DC2626' : '#0F172A' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: kpis.overdueTasksCount > 0 ? '#DC2626' : '#0F172A' }}>
                 {kpis.overdueTasksCount}
               </div>
               <div style={{ fontSize: '0.72rem', color: kpis.overdueTasksCount > 0 ? '#DC2626' : '#64748B', marginTop: 4 }}>
@@ -1094,12 +1047,12 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Hồ sơ chờ duyệt</span>
+                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Hồ sơ chờ duyệt</span>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: '#FFEDD5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <CheckCircle2 size={17} color="#D97706" />
                 </div>
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: kpis.pendingApprovalsCount > 0 ? '#D97706' : '#0F172A' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: kpis.pendingApprovalsCount > 0 ? '#D97706' : '#0F172A' }}>
                 {kpis.pendingApprovalsCount}
               </div>
               <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
@@ -1120,12 +1073,12 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Vé bán hôm nay</span>
-                <div style={{ width: 32, height: 32, borderRadius: 8, background: '#F5F3FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Ticket size={17} color="#7C3AED" />
+                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', textTransform: 'none' }}>Vé bán hôm nay</span>
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Ticket size={17} color="#64748B" />
                 </div>
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0F172A' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#0F172A' }}>
                 {kpis.ticketsSoldToday} <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#64748B' }}>vé</span>
               </div>
               <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 4 }}>
@@ -1151,7 +1104,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                   <ShieldAlert size={18} color="#DC2626" />
                 </div>
                 <div>
-                  <h2 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#0F172A' }}>
+                  <h2 style={{ fontSize: '1.18rem', fontWeight: 600, margin: 0, color: '#0F172A' }}>
                     Cần Xử Lý Ngay (Sắp xếp theo mức độ khẩn cấp)
                   </h2>
                   <div style={{ fontSize: '0.8rem', color: '#64748B', marginTop: 2 }}>
@@ -1165,7 +1118,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 padding: '4px 12px',
                 borderRadius: 999,
                 fontSize: '0.8rem',
-                fontWeight: 700
+                fontWeight: 600
               }}>
                 {urgentActions.length} mục hành động
               </span>
@@ -1180,7 +1133,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 border: '1px dashed #CBD5E1'
               }}>
                 <CheckCircle2 size={36} color="#10B981" style={{ margin: '0 auto 10px auto' }} />
-                <div style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.95rem' }}>
+                <div style={{ fontWeight: 600, color: '#0F172A', fontSize: '0.95rem' }}>
                   Hiện tại không có mục nào cần xử lý khẩn cấp!
                 </div>
                 <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
@@ -1215,7 +1168,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                           padding: '3px 9px',
                           borderRadius: 6,
                           fontSize: '0.7rem',
-                          fontWeight: 800,
+                          fontWeight: 600,
                           flexShrink: 0
                         }}>
                           {isCritical ? 'RẤT GẤP' : isHigh ? 'ƯU TIÊN CAO' : 'CẦN XỬ LÝ'}
@@ -1225,7 +1178,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                           <div style={{ fontSize: '0.78rem', color: '#64748B', fontWeight: 600 }}>
                             {item.eventTitle}
                           </div>
-                          <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
+                          <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#0F172A', marginTop: 2 }}>
                             {item.title}
                           </div>
                         </div>
@@ -1234,7 +1187,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                         <div style={{ textAlign: 'right', fontSize: '0.78rem', color: '#64748B' }}>
                           <span style={{ display: 'block', fontWeight: 600 }}>Hạn chót:</span>
-                          <span style={{ color: isCritical ? '#DC2626' : '#0F172A', fontWeight: 700 }}>
+                          <span style={{ color: isCritical ? '#DC2626' : '#0F172A', fontWeight: 600 }}>
                             {item.deadline}
                           </span>
                         </div>
@@ -1248,7 +1201,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                             padding: '8px 16px',
                             borderRadius: 8,
                             fontSize: '0.82rem',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
@@ -1265,7 +1218,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                             e.currentTarget.style.transform = 'translateY(0)';
                           }}
                         >
-                          <span style={{ color: 'var(--text-headline)', fontWeight: 700 }}>{item.actionLabel}</span>
+                          <span style={{ color: 'var(--text-headline)', fontWeight: 600 }}>{item.actionLabel}</span>
                           <ChevronRight size={14} color="#FFFFFF" />
                         </button>
                       </div>
@@ -1282,21 +1235,20 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
           <div
             id="music-events-progress-section"
             style={{
-              background: '#fff',
-              borderRadius: 16,
-              border: '1px solid #E2E8F0',
+              background: 'var(--ground)',
+              borderRadius: 12,
+              border: '1px solid var(--border-default)',
               padding: '24px 28px',
-              marginBottom: 32,
-              boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+              marginBottom: 32
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 14 }}>
               <div>
-                <h2 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Activity size={20} color="#3B82F6" />
-                  Tiến Độ Từng Sự Kiện Âm Nhạc & Điểm Sẵn Sàng (Readiness Score)
+                <h2 style={{ fontSize: '1.12rem', fontWeight: 600, margin: 0, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Activity size={18} color="var(--daylight)" />
+                  Tiến độ từng sự kiện âm nhạc & Điểm sẵn sàng (Readiness Score)
                 </h2>
-                <div style={{ fontSize: '0.8rem', color: '#64748B', marginTop: 2 }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
                   Điểm sẵn sàng tính thực tế 100% từ: Giấy phép (20đ) + Hợp đồng/Cọc (20đ) + Vé (20đ) + Mặt bằng (20đ) + Checklist (20đ)
                 </div>
               </div>
@@ -1310,7 +1262,9 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                   style={{
                     padding: '8px 14px',
                     borderRadius: 8,
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid var(--border-default)',
+                    background: 'var(--canvas)',
+                    color: 'var(--text-headline)',
                     fontSize: '0.85rem',
                     width: 240,
                     outline: 'none'
@@ -1323,15 +1277,15 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               <div style={{
                 textAlign: 'center',
                 padding: '40px 20px',
-                background: '#F8FAFC',
-                borderRadius: 12,
-                border: '1px dashed #CBD5E1'
+                background: 'var(--canvas)',
+                borderRadius: 10,
+                border: '1px dashed var(--border-default)'
               }}>
-                <Music size={40} color="#94A3B8" style={{ margin: '0 auto 10px auto' }} />
-                <div style={{ fontWeight: 700, color: '#0F172A' }}>
+                <Music size={36} color="var(--text-muted)" style={{ margin: '0 auto 10px auto' }} />
+                <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>
                   {searchQuery ? 'Không tìm thấy sự kiện âm nhạc phù hợp với từ khóa' : 'Chưa có sự kiện âm nhạc nào trong hệ thống'}
                 </div>
-                <div style={{ fontSize: '0.82rem', color: '#64748B', marginTop: 4 }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 4 }}>
                   Vui lòng tạo kế hoạch sự kiện mới để bắt đầu theo dõi tiến độ vận hành.
                 </div>
               </div>
@@ -1339,57 +1293,58 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
                   <thead>
-                    <tr style={{ borderBottom: '2px solid #E2E8F0', color: '#64748B', fontSize: '0.78rem', textTransform: 'uppercase' }}>
+                    <tr style={{ borderBottom: '1px solid var(--border-default)', color: 'var(--text-secondary)', fontSize: '0.78rem' }}>
                       <th style={{ padding: '12px 14px' }}>Sự kiện âm nhạc</th>
                       <th style={{ padding: '12px 14px' }}>Ngày diễn & Giờ G</th>
                       <th style={{ padding: '12px 14px' }}>Giai đoạn</th>
-                      <th style={{ padding: '12px 14px' }}>Điểm sẵn sàng (0-100)</th>
+                      <th style={{ padding: '12px 14px' }}>Điểm sẵn sàng (0–100)</th>
                       <th style={{ padding: '12px 14px', textAlign: 'right' }}>Thao tác</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredEvents.map((ev) => {
                       const score = ev.readinessScore || 0;
-                      const scoreColor = score >= 80 ? '#10B981' : score >= 50 ? '#F59E0B' : '#EF4444';
+                      const scoreColor = score >= 80 ? 'var(--limelight)' : score >= 50 ? 'var(--warmlight)' : 'var(--redlight)';
 
                       return (
                         <tr
                           key={ev.id}
                           style={{
-                            borderBottom: '1px solid #F1F5F9',
+                            borderBottom: '1px solid var(--border-subtle)',
                             transition: 'background 0.15s'
                           }}
-                          onMouseOver={(e) => e.currentTarget.style.background = '#F8FAFC'}
-                          onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
                         >
                           <td style={{ padding: '14px' }}>
-                            <div style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.93rem' }}>
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.93rem' }}>
                               {ev.title}
                             </div>
-                            <div style={{ fontSize: '0.75rem', color: '#64748B', display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                              <span style={{ fontWeight: 600 }}>{ev.eventCode}</span>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}>
+                              <span style={{ fontWeight: 500, fontFamily: 'var(--font-mono)' }}>{ev.eventCode}</span>
                               <span>•</span>
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                                 <MapPin size={12} /> {ev.location}
                               </span>
                             </div>
                           </td>
 
-                          <td style={{ padding: '14px' }}>
-                            <div style={{ fontWeight: 600, color: '#1E293B' }}>
+                          <td style={{ padding: '14px', whiteSpace: 'nowrap' }}>
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontFamily: 'var(--font-mono)', fontSize: '0.84rem' }}>
                               {ev.date}
                             </div>
                             {ev.daysToDDay !== null && (
-                              <div style={{ marginTop: 3 }}>
+                              <div style={{ marginTop: 4 }}>
                                 <span style={{
-                                  fontSize: '0.72rem',
-                                  fontWeight: 800,
+                                  display: 'inline-block',
+                                  whiteSpace: 'nowrap',
+                                  fontSize: '0.73rem',
+                                  fontWeight: 500,
                                   padding: '2px 8px',
-                                  borderRadius: 4,
-                                  background: ev.daysToDDay <= 3 ? '#FEE2E2' : ev.daysToDDay <= 14 ? '#FEF3C7' : '#EFF6FF',
-                                  color: ev.daysToDDay <= 3 ? '#DC2626' : ev.daysToDDay <= 14 ? '#D97706' : '#2563EB'
+                                  borderRadius: 6,
+                                  background: ev.daysToDDay <= 3 ? 'var(--redlight-soft)' : ev.daysToDDay <= 14 ? 'var(--warmlight-soft)' : 'var(--daylight-soft)',
+                                  color: ev.daysToDDay <= 3 ? 'var(--redlight)' : ev.daysToDDay <= 14 ? 'var(--warmlight)' : 'var(--daylight)',
+                                  border: `1px solid ${ev.daysToDDay <= 3 ? 'var(--redlight-soft)' : ev.daysToDDay <= 14 ? 'var(--warmlight-soft)' : 'var(--daylight-soft)'}`
                                 }}>
-                                  {ev.daysToDDay === 0 ? 'HÔM NAY D-DAY' : ev.daysToDDay > 0 ? `D-${ev.daysToDDay} ngày` : `Đã diễn ra (${Math.abs(ev.daysToDDay)}d)`}
+                                  {ev.daysToDDay === 0 ? 'Hôm nay D-Day' : ev.daysToDDay > 0 ? `D-${ev.daysToDDay} ngày` : `Đã diễn ra (${Math.abs(ev.daysToDDay)}d)`}
                                 </span>
                               </div>
                             )}
@@ -1397,55 +1352,58 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
 
                           <td style={{ padding: '14px' }}>
                             <span style={{
-                              fontSize: '0.75rem',
-                              fontWeight: 700,
-                              background: '#F1F5F9',
-                              color: '#334155',
+                              fontSize: '0.76rem',
+                              fontWeight: 500,
+                              background: 'var(--raised)',
+                              border: '1px solid var(--border-default)',
+                              color: 'var(--text-headline)',
                               padding: '4px 10px',
                               borderRadius: 6,
-                              display: 'inline-block'
+                              display: 'inline-block',
+                              whiteSpace: 'nowrap'
                             }}>
                               {ev.lifecyclePhase}
                             </span>
                           </td>
 
                           <td style={{ padding: '14px', minWidth: 220 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                              <span style={{ fontSize: '0.92rem', fontWeight: 900, color: scoreColor }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
+                              <span style={{ fontSize: '0.9rem', fontWeight: 600, color: scoreColor, fontFamily: 'var(--font-mono)' }}>
                                 {score}/100 điểm
                               </span>
                               <span style={{
-                                fontSize: '0.76rem',
-                                fontWeight: 800,
-                                color: score >= 80 ? '#059669' : score >= 50 ? '#D97706' : '#DC2626',
-                                background: score >= 80 ? '#ECFDF5' : score >= 50 ? '#FFFBEB' : '#FEF2F2',
+                                fontSize: '0.74rem',
+                                fontWeight: 500,
+                                color: scoreColor,
+                                background: score >= 80 ? 'var(--limelight-soft)' : score >= 50 ? 'var(--warmlight-soft)' : 'var(--redlight-soft)',
                                 padding: '2px 8px',
                                 borderRadius: 6,
-                                border: `1px solid ${score >= 80 ? '#A7F3D0' : score >= 50 ? '#FDE68A' : '#FECACA'}`
+                                whiteSpace: 'nowrap'
                               }}>
                                 {score >= 80 ? 'Sẵn sàng cao' : score >= 50 ? 'Đang hoàn thiện' : 'Cần bổ sung'}
                               </span>
                             </div>
                             {/* Progress bar */}
-                            <div style={{ width: '100%', height: 8, background: '#E2E8F0', borderRadius: 999, overflow: 'hidden' }}>
+                            <div style={{ width: '100%', height: 6, background: 'var(--raised)', borderRadius: 999, overflow: 'hidden' }}>
                               <div style={{
                                 width: `${score}%`,
                                 height: '100%',
                                 background: scoreColor,
                                 borderRadius: 999,
-                                transition: 'width 0.6s ease'
+                                transition: 'width 0.4s ease'
                               }} />
                             </div>
                             {/* Score breakdown tooltip text */}
                             {ev.readinessBreakdown && (
-                              <div style={{ fontSize: '0.78rem', color: '#334155', fontWeight: 600, marginTop: 6, lineHeight: 1.4 }}>
-                                GP: {ev.readinessBreakdown.permitsScore}/20 • HĐ: {ev.readinessBreakdown.contractsScore}/20 • Vé: {ev.readinessBreakdown.ticketsScore}/20 • ĐĐ: {ev.readinessBreakdown.venueScore}/20 • CL: {ev.readinessBreakdown.tasksScore}/20
+                              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', fontWeight: 500, marginTop: 6, lineHeight: 1.4, fontFamily: 'var(--font-mono)' }}>
+                                GP: {ev.readinessBreakdown.permitsScore}/20 · HĐ: {ev.readinessBreakdown.contractsScore}/20 · Vé: {ev.readinessBreakdown.ticketsScore}/20 · ĐĐ: {ev.readinessBreakdown.venueScore}/20 · CL: {ev.readinessBreakdown.tasksScore}/20
                               </div>
                             )}
                           </td>
 
-                          <td style={{ padding: '14px', textAlign: 'right' }}>
+                          <td style={{ padding: '14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                             <button
+                              className="btn outline"
                               onClick={() => {
                                 if (onOpenWorkspace) {
                                   onOpenWorkspace(ev.id);
@@ -1454,37 +1412,19 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                                 }
                               }}
                               style={{
-                                background: '#EFF6FF',
-                                border: '1.5px solid #3B82F6',
-                                color: '#1D4ED8',
-                                padding: '7px 15px',
+                                padding: '6px 14px',
+                                minHeight: 34,
                                 borderRadius: 8,
                                 fontSize: '0.82rem',
-                                fontWeight: 800,
-                                cursor: 'pointer',
+                                fontWeight: 500,
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 6,
-                                transition: 'all 0.15s',
-                                boxShadow: '0 1px 3px rgba(37,99,235,0.1)'
-                              }}
-                              onMouseOver={(e) => {
-                                e.currentTarget.style.background = '#2563EB';
-                                e.currentTarget.style.borderColor = '#2563EB';
-                                e.currentTarget.style.color = '#FFFFFF';
-                                const span = e.currentTarget.querySelector('span');
-                                if (span) span.style.color = '#FFFFFF';
-                              }}
-                              onMouseOut={(e) => {
-                                e.currentTarget.style.background = '#EFF6FF';
-                                e.currentTarget.style.borderColor = '#3B82F6';
-                                e.currentTarget.style.color = '#1D4ED8';
-                                const span = e.currentTarget.querySelector('span');
-                                if (span) span.style.color = '#1D4ED8';
+                                whiteSpace: 'nowrap'
                               }}
                             >
-                              <span style={{ color: 'inherit', fontWeight: 800 }}>Vào Workspace</span>
-                              <ArrowUpRight size={14} color="currentColor" />
+                              <span>Vào Workspace</span>
+                              <ArrowUpRight size={14} />
                             </button>
                           </td>
                         </tr>
@@ -1509,11 +1449,11 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#FAF5FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Sparkles size={20} color="#9333EA" />
+                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Cpu size={20} color="#D97706" />
                   </div>
                   <div>
-                    <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#0F172A' }}>
+                    <h2 style={{ fontSize: '1.25rem', fontWeight: 600, margin: 0, color: '#0F172A' }}>
                       AI Insights & Radar Điều Hành 2 Tầng (Lumina Engine)
                     </h2>
                     <div style={{ fontSize: '0.8rem', color: '#64748B', marginTop: 2 }}>
@@ -1577,8 +1517,8 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 borderRadius: 12,
                 border: '1px dashed #CBD5E1'
               }}>
-                <Sparkles size={40} color="#A855F7" style={{ margin: '0 auto 12px auto' }} />
-                <div style={{ fontWeight: 800, color: '#0F172A', fontSize: '1rem' }}>
+                <Cpu size={40} color="#64748B" style={{ margin: '0 auto 12px auto' }} />
+                <div style={{ fontWeight: 600, color: '#0F172A', fontSize: '1rem' }}>
                   Chưa phát hiện rủi ro vượt ngưỡng cảnh báo
                 </div>
                 <div style={{ fontSize: '0.84rem', color: '#64748B', marginTop: 4, maxWidth: 520, margin: '6px auto 0 auto' }}>
@@ -1603,7 +1543,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                         padding: '20px 22px',
                         boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
                         opacity: isResolved || isDismissed ? 0.75 : 1,
-                        transition: 'all 0.2s'
+                        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                       }}
                     >
                       {/* Top bar: Code, Severity, Category, Status */}
@@ -1615,7 +1555,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                             padding: '3px 8px',
                             borderRadius: 6,
                             fontSize: '0.7rem',
-                            fontWeight: 800
+                            fontWeight: 600
                           }}>
                             {ins.severity}
                           </span>
@@ -1626,7 +1566,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                             padding: '3px 8px',
                             borderRadius: 6,
                             fontSize: '0.72rem',
-                            fontWeight: 700
+                            fontWeight: 600
                           }}>
                             {ins.category === 'PERMIT' ? 'Giấy Phép Sở VHTT' : ins.category === 'TICKETING' ? 'Vé & Doanh Thu' : ins.category === 'WORKFORCE' ? 'Nhân Sự Hiện Trường' : 'Tài Chính & Chi Phí'}
                           </span>
@@ -1640,7 +1580,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                         <div>
                           <span style={{
                             fontSize: '0.72rem',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             padding: '3px 8px',
                             borderRadius: 6,
                             background: isResolved ? '#DCFCE7' : isDismissed ? '#E2E8F0' : ins.status === 'VIEWED' ? '#FEF3C7' : '#EFF6FF',
@@ -1652,12 +1592,12 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                       </div>
 
                       {/* Event Title */}
-                      <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#3B82F6', marginBottom: 4 }}>
+                      <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#3B82F6', marginBottom: 4 }}>
                         {ins.eventTitle}
                       </div>
 
                       {/* Finding */}
-                      <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#0F172A', marginBottom: 8, lineHeight: 1.4 }}>
+                      <div style={{ fontSize: '1.02rem', fontWeight: 600, color: '#0F172A', marginBottom: 8, lineHeight: 1.4 }}>
                         {ins.finding}
                       </div>
 
@@ -1694,18 +1634,18 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                               padding: '8px 16px',
                               borderRadius: 8,
                               fontSize: '0.82rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
                               gap: 6,
-                              boxShadow: '0 2px 6px rgba(37,99,235,0.25)',
+                              boxShadow: 'none',
                               transition: 'background 0.2s'
                             }}
                             onMouseOver={(e) => e.currentTarget.style.background = '#1D4ED8'}
                             onMouseOut={(e) => e.currentTarget.style.background = '#2563EB'}
                           >
-                            <span style={{ color: 'var(--text-headline)', fontWeight: 700 }}>Hành động: {ins.suggestedAction}</span>
+                            <span style={{ color: 'var(--text-headline)', fontWeight: 600 }}>Hành động: {ins.suggestedAction}</span>
                             <ArrowUpRight size={14} color="#FFFFFF" />
                           </button>
 
@@ -1761,7 +1701,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                                 padding: '6px 12px',
                                 borderRadius: 6,
                                 fontSize: '0.75rem',
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -1843,7 +1783,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 <HelpCircle size={22} color="#2563EB" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0F172A' }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: '#0F172A' }}>
                   Cơ Chế Đánh Giá & Lý Do Kích Hoạt Cảnh Báo
                 </h3>
                 <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
@@ -1853,7 +1793,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
             </div>
 
             <div style={{ background: '#F8FAFC', borderRadius: 10, padding: '14px 16px', marginBottom: 16, border: '1px solid #E2E8F0' }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0F172A', marginBottom: 4 }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#0F172A', marginBottom: 4 }}>
                 Phát hiện thực tế:
               </div>
               <div style={{ fontSize: '0.88rem', color: '#334155', lineHeight: 1.45 }}>
@@ -1862,11 +1802,11 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0F172A', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Layers size={16} color="#7C3AED" />
+              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#0F172A', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <Layers size={16} color="#64748B" />
                 Giải thích căn cứ từ bảng ngưỡng cấu hình:
               </div>
-              <p style={{ fontSize: '0.86rem', color: '#334155', lineHeight: 1.5, background: '#FAF5FF', padding: '12px 14px', borderRadius: 8, margin: 0 }}>
+              <p style={{ fontSize: '0.86rem', color: '#334155', lineHeight: 1.5, background: '#EFF6FF', padding: '12px 14px', borderRadius: 8, margin: 0 }}>
                 {activeWhyInsight.whyExplanation}
               </p>
             </div>
@@ -1885,7 +1825,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                   padding: '9px 20px',
                   borderRadius: 8,
                   fontSize: '0.85rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer'
                 }}
               >
@@ -1935,7 +1875,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               <X size={18} />
             </button>
 
-            <h3 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', fontWeight: 800, color: '#0F172A' }}>
+            <h3 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', fontWeight: 600, color: '#0F172A' }}>
               Bỏ Qua Cảnh Báo Điều Hành
             </h3>
             <p style={{ fontSize: '0.82rem', color: '#64748B', margin: '0 0 16px 0' }}>
@@ -1986,7 +1926,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                   padding: '8px 18px',
                   borderRadius: 8,
                   fontSize: '0.82rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: dismissReason.trim() ? 'pointer' : 'not-allowed'
                 }}
               >
@@ -2047,7 +1987,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                 <Sliders size={20} color="#2563EB" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#0F172A' }}>
                   Cấu Hình Ngưỡng Rủi Ro Tầng 1
                 </h3>
                 <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
@@ -2058,7 +1998,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 24 }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                   Hạn nộp giấy phép Sở VHTT (Số ngày trước D-Day):
                 </label>
                 <input
@@ -2076,7 +2016,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                   Tỷ lệ bán vé tối thiểu tại mốc D-7 (%):
                 </label>
                 <input
@@ -2094,7 +2034,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                   Tỷ lệ bán vé tối thiểu tại mốc D-14 (%):
                 </label>
                 <input
@@ -2112,7 +2052,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                   Giới hạn số giờ làm thêm tối đa / ca trực (Giờ OT):
                 </label>
                 <input
@@ -2130,7 +2070,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                   Dung sai chi phí thực tế vượt dự toán ban đầu (%):
                 </label>
                 <input
@@ -2148,7 +2088,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                   Hạn chót thu cọc đối tác sau khi ký hợp đồng (Ngày):
                 </label>
                 <input
@@ -2192,9 +2132,9 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                   padding: '9px 20px',
                   borderRadius: 8,
                   fontSize: '0.85rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
-                  boxShadow: '0 2px 8px rgba(37,99,235,0.3)'
+                  boxShadow: 'none'
                 }}
               >
                 Lưu cấu hình ngưỡng & Kích hoạt lại

@@ -1,11 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import EventPlanDossierModal from './EventPlanDossierModal';
-import {
-  Sparkles, CheckCircle, AlertTriangle, RefreshCw, Eye, Calendar, MapPin,
-  Clock, DollarSign, Users, ShieldAlert, Check, X, FileText, Send, PlusCircle,
-  TrendingUp, Navigation, CloudRain, Sun, Car, Tag, ChevronRight, Info, Building2
-} from 'lucide-react';
+import { Cpu, CheckCircle, AlertTriangle, RefreshCw, Eye, Calendar, MapPin, Clock, DollarSign, Users, ShieldAlert, Check, X, FileText, Send, PlusCircle, TrendingUp, Navigation, CloudRain, Sun, Car, Tag, ChevronRight, Info, Building2 } from 'lucide-react';
 
 export default function AIPlanFeasibilityHub({ currentUser }) {
   const [plans, setPlans] = useState([]);
@@ -183,9 +179,9 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
         }
       }`);
       await loadPlans();
-      alert('✅ Đã cập nhật lại kết quả đánh giá khả thi bằng dữ liệu mới nhất!');
+      alert('Đã cập nhật lại kết quả đánh giá khả thi bằng dữ liệu mới nhất!');
     } catch (err) {
-      alert('❌ Lỗi cập nhật đánh giá: ' + err.message);
+      alert('Lỗi cập nhật đánh giá: ' + err.message);
     }
     setActionLoading(false);
   };
@@ -200,13 +196,13 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
           await fetchGraphQL(`mutation M($id: ID!) {
             approveEvent(eventId: $id) { id status lifecycleStatus }
           }`, { id: selectedPlan.id });
-          alert(`✅ Đã PHÊ DUYỆT thành công kế hoạch sự kiện "${selectedPlan.eventTitle}"!\n\nNhân viên tổ chức đã được mở khóa để triển khai phân công nhân sự.`);
+          alert(`Đã PHÊ DUYỆT thành công kế hoạch sự kiện "${selectedPlan.eventTitle}"!\n\nNhân viên tổ chức đã được mở khóa để triển khai phân công nhân sự.`);
         } else {
           const reason = adminFeedbackInput.trim() || 'Cần bổ sung thêm phương án dự phòng và ngân sách chi tiết.';
           await fetchGraphQL(`mutation M($id: ID!, $reason: String!) {
             requestEventRevision(eventId: $id, reason: $reason) { id status reviewNote }
           }`, { id: selectedPlan.id, reason });
-          alert(`⚠️ Đã gửi yêu cầu chỉnh sửa cho Nhân viên tổ chức kèm ghi chú.`);
+          alert(`Đã gửi yêu cầu chỉnh sửa cho Nhân viên tổ chức kèm ghi chú.`);
         }
       } else {
         await fetchGraphQL(`mutation {
@@ -214,13 +210,13 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
             id status adminFeedback
           }
         }`);
-        alert(`✅ Đã ${status === 'APPROVED' ? 'phê duyệt' : 'yêu cầu chỉnh sửa'} kế hoạch triển khai thành công!`);
+        alert(`Đã ${status === 'APPROVED' ? 'phê duyệt' : 'yêu cầu chỉnh sửa'} kế hoạch triển khai thành công!`);
       }
 
       setAdminFeedbackInput('');
       await loadPlans();
     } catch (err) {
-      alert('❌ Lỗi xử lý duyệt kế hoạch: ' + err.message);
+      alert('Lỗi xử lý duyệt kế hoạch: ' + err.message);
     }
     setActionLoading(false);
   };
@@ -259,27 +255,27 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
       });
       setShowCreateModal(false);
       await loadPlans();
-      alert('✅ Đã nộp bảng kế hoạch triển khai lên Trợ Lý AI Assistant thành công!');
+      alert('Đã nộp bảng kế hoạch triển khai lên Trợ Lý AI Assistant thành công!');
     } catch (err) {
-      alert('❌ Lỗi tạo kế hoạch: ' + err.message);
+      alert('Lỗi tạo kế hoạch: ' + err.message);
     }
     setActionLoading(false);
   };
 
   const getFeasibilityBadge = (score) => {
     if (score >= 75) {
-      return <span className="badge success" style={{ padding: '6px 14px', fontSize: '0.85rem' }}>🟢 Khả Thi Cao ({score}/100)</span>;
+      return <span className="badge success" style={{ padding: '6px 14px', fontSize: '0.85rem' }}>Khả Thi Cao ({score}/100)</span>;
     } else if (score >= 50) {
-      return <span className="badge warning" style={{ padding: '6px 14px', fontSize: '0.85rem' }}>🟡 Khả Thi Trung Bình ({score}/100)</span>;
+      return <span className="badge warning" style={{ padding: '6px 14px', fontSize: '0.85rem' }}>Khả Thi Trung Bình ({score}/100)</span>;
     }
-    return <span className="badge error" style={{ padding: '6px 14px', fontSize: '0.85rem' }}>🔴 Rủi Ro Cao / Khả Thi Thấp ({score}/100)</span>;
+    return <span className="badge error" style={{ padding: '6px 14px', fontSize: '0.85rem' }}>Rủi Ro Cao / Khả Thi Thấp ({score}/100)</span>;
   };
 
   const getStatusBadge = (status) => {
     switch (status) {
-      case 'APPROVED': return <span className="badge success">✅ Đã Phê Duyệt</span>;
-      case 'REVISION_REQUESTED': return <span className="badge error">⚠️ Cần Chỉnh Sửa</span>;
-      default: return <span className="badge warning">⏳ Đang Chờ Duyệt</span>;
+      case 'APPROVED': return <span className="badge success">Đã Phê Duyệt</span>;
+      case 'REVISION_REQUESTED': return <span className="badge error">Cần Chỉnh Sửa</span>;
+      default: return <span className="badge warning">Đang Chờ Duyệt</span>;
     }
   };
 
@@ -288,7 +284,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
   return (
     <div className="curtain-reveal">
       {/* ── HEADER BANNER ── */}
-      <div className="panel" style={{ padding: 22, marginBottom: 20, background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.1), rgba(255,0,229,0.05), rgba(11,11,15,0.95))', borderRadius: 14, border: '1px solid rgba(2, 132, 199, 0.3)' }}>
+      <div className="panel" style={{ padding: 22, marginBottom: 20, background: 'var(--raised)', borderRadius: 14, border: '1px solid rgba(2, 132, 199, 0.3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -299,8 +295,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
                 Kiểm định khả thi kế hoạch sự kiện dựa trên dữ liệu thật (Real-Data Feasibility Check)
               </span>
             </div>
-            <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
-              🎯 TRỢ LÝ AI: ĐÁNH GIÁ TÍNH KHẢ THI KẾ HOẠCH TRIỂN KHAI SỰ KIỆN
+            <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>TRỢ LÝ AI: ĐÁNH GIÁ TÍNH KHẢ THI KẾ HOẠCH TRIỂN KHAI SỰ KIỆN
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
               Khi Nhân viên tổ chức gửi Bảng kế hoạch chi tiết, AI tự động quét 6 yếu tố từ nguồn dữ liệu thật: Thời tiết API, Lưu lượng giao thông, Lịch sử bán vé, Trùng lịch đối thủ, Lịch nghỉ lễ & Thứ trong tuần.
@@ -313,7 +308,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
             </button>
             <button 
               className="btn" 
-              style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 700 }}
+              style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}
               onClick={() => setShowCreateModal(true)}
             >
               <PlusCircle size={16} /> Lập Bảng Kế Hoạch Mới
@@ -332,7 +327,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
               style={{ padding: '6px 14px', fontSize: '0.82rem' }}
               onClick={() => setStatusFilter(st)}
             >
-              {st === 'ALL' ? 'Tất cả' : st === 'SUBMITTED' ? '⏳ Chờ duyệt' : st === 'APPROVED' ? '✅ Đã duyệt' : '⚠️ Cần chỉnh sửa'}
+              {st === 'ALL' ? 'Tất cả' : st === 'SUBMITTED' ? 'Chờ duyệt' : st === 'APPROVED' ? 'Đã duyệt' : 'Cần chỉnh sửa'}
             </button>
           ))}
         </div>
@@ -348,8 +343,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
         <div>
           {/* Card list of plans */}
           <div className="panel" style={{ padding: 16, marginBottom: 16, maxHeight: 300, overflowY: 'auto' }}>
-            <h4 style={{ margin: '0 0 12px', fontSize: '0.95rem', color: 'var(--text-headline)' }}>
-              📑 Danh Sách Kế Hoạch Đã Gửi ({plans.length})
+            <h4 style={{ margin: '0 0 12px', fontSize: '0.95rem', color: 'var(--text-headline)' }}>Danh Sách Kế Hoạch Đã Gửi ({plans.length})
             </h4>
             {plans.length === 0 ? (
               <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
@@ -370,23 +364,21 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
                         cursor: 'pointer',
                         background: isSelected ? 'rgba(2, 132, 199, 0.12)' : 'rgba(255,255,255,0.02)',
                         border: isSelected ? '1px solid var(--spotlight)' : '1px solid var(--border-color)',
-                        transition: 'all 0.2s ease'
+                        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
-                        <strong style={{ fontSize: '0.92rem', color: isSelected ? '#00F0FF' : '#fff' }}>
+                        <strong style={{ fontSize: '0.92rem', color: isSelected ? '#5EA3E0' : '#fff' }}>
                           {p.planTitle}
                         </strong>
                         {getStatusBadge(p.status)}
                       </div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
-                        📅 Ngày diễn: <strong style={{ color: '#fff' }}>{p.targetDate}</strong> ({p.timeSlot}) • 📍 {p.locationName}
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>Ngày diễn: <strong style={{ color: '#fff' }}>{p.targetDate}</strong> ({p.timeSlot}) • {p.locationName}
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem' }}>
                         <span style={{ color: 'var(--text-muted)' }}>Người lập: {p.coordinatorName}</span>
                         {score !== undefined && (
-                          <span style={{ fontWeight: 700, color: score >= 75 ? '#10B981' : score >= 50 ? '#F59E0B' : '#EF4444' }}>
-                            🎯 Điểm khả thi: {score}/100
+                          <span style={{ fontWeight: 600, color: score >= 75 ? '#10B981' : score >= 50 ? '#F59E0B' : '#EF4444' }}>Điểm khả thi: {score}/100
                           </span>
                         )}
                       </div>
@@ -402,7 +394,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
             <div className="panel" style={{ padding: 20 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, borderBottom: '1px solid var(--border-color)', paddingBottom: 10 }}>
                 <div>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--spotlight)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--spotlight)', textTransform: 'none', letterSpacing: '0.5px', fontWeight: 600 }}>
                     THÔNG SỐ TRIỂN KHAI CHI TIẾT DO ĐIỀU PHỐI VIÊN GỬI
                   </span>
                   <h3 style={{ margin: '4px 0 0', fontSize: '1.1rem', color: '#fff' }}>
@@ -418,9 +410,9 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
                 style={{ 
                   width: '100%', 
                   marginBottom: 14, 
-                  background: 'linear-gradient(135deg, #F59E0B, #D97706)', 
+                  background: '#D97706', 
                   color: '#000', 
-                  fontWeight: 800, 
+                  fontWeight: 600, 
                   display: 'flex', 
                   alignItems: 'center', 
                   justifyContent: 'center', 
@@ -431,14 +423,14 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
                 }}
                 onClick={() => setDossierModalEvent(selectedPlan.rawEvent || selectedPlan)}
               >
-                <FileText size={18} /> 👁️ Xem Toàn Bộ Hồ Sơ Kế Hoạch & Thẩm Định Chi Tiết
+                <FileText size={18} />Xem Toàn Bộ Hồ Sơ Kế Hoạch & Thẩm Định Chi Tiết
               </button>
 
               {/* Mục tiêu gốc khách hàng nếu có */}
               {selectedPlan.targetGoals && (
                 <div style={{ background: 'rgba(2, 132, 199, 0.06)', border: '1px solid rgba(2, 132, 199, 0.25)', borderRadius: 10, padding: 12, marginBottom: 14 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--daylight)', marginBottom: 4, fontSize: '0.82rem' }}>
-                    <Sparkles size={15} /> Mục Tiêu Gốc Của Khách Hàng (KPI bắt buộc):
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, color: 'var(--daylight)', marginBottom: 4, fontSize: '0.82rem' }}>
+                    <Cpu size={15} /> Mục Tiêu Gốc Của Khách Hàng (KPI bắt buộc):
                   </div>
                   <div style={{ fontSize: '0.84rem', color: '#fff', lineHeight: 1.45, fontStyle: 'italic' }}>
                     "{selectedPlan.targetGoals}"
@@ -449,52 +441,52 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
               {/* Grid of parameters */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginBottom: 16 }}>
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: 10, borderRadius: 8 }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>📅 Ngày & Khung giờ</div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#fff' }}>{selectedPlan.targetDate} ({selectedPlan.timeSlot})</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Ngày & Khung giờ</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#fff' }}>{selectedPlan.targetDate} ({selectedPlan.timeSlot})</div>
                 </div>
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: 10, borderRadius: 8 }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>📍 Địa điểm & Không gian</div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#fff' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Địa điểm & Không gian</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#fff' }}>
                     {selectedPlan.locationName} <span className="badge blue" style={{ fontSize: '0.7rem', padding: '1px 6px' }}>{selectedPlan.spaceType === 'OUTDOOR' ? 'Ngoài trời (Outdoor)' : 'Trong nhà (Indoor)'}</span>
                   </div>
                 </div>
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: 10, borderRadius: 8 }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>👥 Quy mô khách dự kiến</div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#fff' }}>{selectedPlan.expectedGuests?.toLocaleString()} khách</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Quy mô khách dự kiến</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#fff' }}>{selectedPlan.expectedGuests?.toLocaleString()} khách</div>
                 </div>
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: 10, borderRadius: 8 }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>💵 Dự toán & Giá vé</div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#fff' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Dự toán & Giá vé</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#fff' }}>
                     {selectedPlan.estimatedBudget?.toLocaleString()}đ {selectedPlan.expectedTicketPrice > 0 ? `(Vé: ${selectedPlan.expectedTicketPrice.toLocaleString()}đ)` : '(Miễn phí)'}
                   </div>
                 </div>
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: 10, borderRadius: 8 }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>🎯 Mục tiêu bán vé</div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#10B981' }}>{selectedPlan.targetSalesRate}% công suất</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Mục tiêu bán vé</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#10B981' }}>{selectedPlan.targetSalesRate}% công suất</div>
                 </div>
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: 10, borderRadius: 8 }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>👷 Nhân sự phân bổ</div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#fff' }}>{selectedPlan.personnelCount} nhân sự</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Nhân sự phân bổ</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#fff' }}>{selectedPlan.personnelCount} nhân sự</div>
                 </div>
               </div>
 
               {/* Text parameter blocks */}
               <div style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 4 }}>🚦 Phương án phân luồng giao thông:</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-headline)', background: 'rgba(255,255,255,0.02)', padding: '8px 12px', borderRadius: 6, borderLeft: '3px solid #00F0FF' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 4 }}>Phương án phân luồng giao thông:</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-headline)', background: 'rgba(255,255,255,0.02)', padding: '8px 12px', borderRadius: 6, borderLeft: '3px solid #5EA3E0' }}>
                   {selectedPlan.trafficArrangement || 'Chưa thiết lập phương án phân luồng riêng.'}
                 </div>
               </div>
 
               <div style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 4 }}>⚙️ Trang thiết bị kỹ thuật chính:</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 4 }}>Trang thiết bị kỹ thuật chính:</div>
                 <div style={{ fontSize: '0.85rem', color: 'var(--text-headline)', background: 'rgba(255,255,255,0.02)', padding: '8px 12px', borderRadius: 6, borderLeft: '3px solid #FF00E5' }}>
                   {selectedPlan.equipmentSummary || 'Hệ thống thiết bị âm thanh, ánh sáng tiêu chuẩn.'}
                 </div>
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 4 }}>🛡️ Phương án dự phòng rủi ro / sự cố:</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 4 }}>Phương án dự phòng rủi ro / sự cố:</div>
                 <div style={{ fontSize: '0.85rem', color: 'var(--text-headline)', background: 'rgba(255,255,255,0.02)', padding: '8px 12px', borderRadius: 6, borderLeft: '3px solid #F59E0B' }}>
                   {selectedPlan.contingencyPlan || 'Kế hoạch an toàn, cứu thương & bảo an tiêu chuẩn.'}
                 </div>
@@ -502,8 +494,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
 
               {selectedPlan.adminFeedback && (
                 <div style={{ padding: 12, borderRadius: 8, background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.2)', marginBottom: 14 }}>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', fontWeight: 700, marginBottom: 2 }}>
-                    💬 Ý KIẾN CHỈ ĐẠO CỦA ADMIN:
+                  <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', fontWeight: 600, marginBottom: 2 }}>Ý KIẾN CHỈ ĐẠO CỦA ADMIN:
                   </div>
                   <div style={{ fontSize: '0.85rem', color: '#fff' }}>{selectedPlan.adminFeedback}</div>
                 </div>
@@ -525,7 +516,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button
                     className="btn"
-                    style={{ flex: 1, background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 700 }}
+                    style={{ flex: 1, background: '#059669', color: '#fff', fontWeight: 600 }}
                     onClick={() => handleReviewPlan('APPROVED')}
                     disabled={actionLoading}
                   >
@@ -554,8 +545,8 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18, borderBottom: '1px solid var(--border-color)', paddingBottom: 14 }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                    <Sparkles size={18} color="var(--spotlight)" />
-                    <span style={{ fontSize: '0.85rem', color: 'var(--spotlight)', fontWeight: 700 }}>
+                    <Cpu size={18} color="var(--spotlight)" />
+                    <span style={{ fontSize: '0.85rem', color: 'var(--spotlight)', fontWeight: 600 }}>
                       KẾT QUẢ ĐÁNH GIÁ TÍNH KHẢ THI (AI ASSISTANT FEASIBILITY CHECK)
                     </span>
                   </div>
@@ -577,7 +568,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
               {/* Gauge Score Display */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: 18, background: 'rgba(0,0,0,0.3)', borderRadius: 12, marginBottom: 20 }}>
                 <div style={{ width: 90, height: 90, borderRadius: '50%', border: `4px solid ${fc.overallScore >= 75 ? '#10B981' : fc.overallScore >= 50 ? '#F59E0B' : '#EF4444'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ fontSize: '1.8rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}>{fc.overallScore}</span>
+                  <span style={{ fontSize: '1.8rem', fontWeight: 600, color: '#fff', lineHeight: 1 }}>{fc.overallScore}</span>
                   <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>/100</span>
                 </div>
                 <div style={{ flex: 1 }}>
@@ -589,21 +580,19 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
               </div>
 
               {/* Natural AI Summary from Gemini */}
-              <div style={{ padding: 16, borderRadius: 12, background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(255,0,229,0.04))', border: '1px solid rgba(2, 132, 199, 0.25)', marginBottom: 22 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, color: 'var(--spotlight)', fontWeight: 700, fontSize: '0.9rem' }}>
-                  <Sparkles size={16} /> Tóm Tắt Khả Thi Từ Trợ Lý AI (Gemini Assistant):
+              <div style={{ padding: 16, borderRadius: 12, background: 'var(--raised)', border: '1px solid rgba(2, 132, 199, 0.25)', marginBottom: 22 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, color: 'var(--spotlight)', fontWeight: 600, fontSize: '0.9rem' }}>
+                  <Cpu size={16} /> Tóm Tắt Khả Thi Từ Trợ Lý AI (Gemini Assistant):
                 </div>
                 <div style={{ fontSize: '0.88rem', color: '#fff', lineHeight: 1.6 }}>
                   {fc.aiSummary || 'Đang tổng hợp số liệu thực tế...'}
                 </div>
-                <div style={{ marginTop: 8, fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                  🔒 Chỉ dẫn: AI chỉ diễn giải từ số liệu được cung cấp, không suy đoán thêm.
+                <div style={{ marginTop: 8, fontSize: '0.72rem', color: 'var(--text-muted)' }}>Chỉ dẫn: AI chỉ diễn giải từ số liệu được cung cấp, không suy đoán thêm.
                 </div>
               </div>
 
               {/* 6 Factor Decomposed Cue-Cards */}
-              <h4 style={{ margin: '0 0 12px', fontSize: '0.95rem', color: 'var(--text-headline)' }}>
-                📊 Phân Rã Chi Tiết 6 Yếu Tố Đánh Giá:
+              <h4 style={{ margin: '0 0 12px', fontSize: '0.95rem', color: 'var(--text-headline)' }}>Phân Rã Chi Tiết 6 Yếu Tố Đánh Giá:
               </h4>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -620,7 +609,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.92rem', color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
                           {factor.key === 'weather' && <CloudRain size={16} color="var(--daylight)" />}
                           {factor.key === 'traffic' && <Car size={16} color="#F59E0B" />}
                           {factor.key === 'salesPotential' && <TrendingUp size={16} color="#10B981" />}
@@ -632,7 +621,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
 
                         <div>
                           {isScored ? (
-                            <span style={{ fontWeight: 800, fontSize: '1rem', color: factor.score >= 75 ? '#10B981' : factor.score >= 50 ? '#F59E0B' : '#EF4444' }}>
+                            <span style={{ fontWeight: 600, fontSize: '1rem', color: factor.score >= 75 ? '#10B981' : factor.score >= 50 ? '#F59E0B' : '#EF4444' }}>
                               {factor.score}/100 <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>(Trọng số {Math.round(factor.weight * 100)}%)</span>
                             </span>
                           ) : (
@@ -648,8 +637,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
                       </div>
 
                       {/* Mandatory Real Data Source Badge */}
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 6, background: 'rgba(2, 132, 199, 0.06)', border: '1px solid rgba(2, 132, 199, 0.2)', fontSize: '0.74rem', color: 'var(--spotlight)' }}>
-                        📌 {factor.dataSource}
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 6, background: 'rgba(2, 132, 199, 0.06)', border: '1px solid rgba(2, 132, 199, 0.2)', fontSize: '0.74rem', color: 'var(--spotlight)' }}>{factor.dataSource}
                       </div>
                     </div>
                   );
@@ -659,7 +647,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
               {/* External Risk Score Connection */}
               <div style={{ marginTop: 20, padding: 14, borderRadius: 10, background: 'rgba(255,255,255,0.02)', border: '1px dashed var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>🛡️ Xung Đột Tài Nguyên Hiện Trường (Nhân sự / Thiết bị / NCC)</div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>Xung Đột Tài Nguyên Hiện Trường (Nhân sự / Thiết bị / NCC)</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Không lặp lại tại đây — Được đồng bộ trực tiếp với Event Risk Score.</div>
                 </div>
                 <span className="badge blue" style={{ cursor: 'pointer' }}>
@@ -681,8 +669,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
         <div className="modal-overlay" onClick={() => setShowCreateModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 750, padding: 28, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, borderBottom: '1px solid var(--border-color)', paddingBottom: 10 }}>
-              <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
-                📋 LẬP BẢNG KẾ HOẠCH TRIỂN KHAI SỰ KIỆN (GỬI TRỢ LÝ AI)
+              <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>LẬP BẢNG KẾ HOẠCH TRIỂN KHAI SỰ KIỆN (GỬI TRỢ LÝ AI)
               </h3>
               <button className="btn outline" style={{ padding: '2px 8px' }} onClick={() => setShowCreateModal(false)}>✕</button>
             </div>
@@ -872,7 +859,7 @@ export default function AIPlanFeasibilityHub({ currentUser }) {
                 <button
                   type="submit"
                   className="btn"
-                  style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 700 }}
+                  style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}
                   disabled={actionLoading}
                 >
                   <Send size={16} /> Gửi Lên Trợ Lý AI & Admin Duyệt

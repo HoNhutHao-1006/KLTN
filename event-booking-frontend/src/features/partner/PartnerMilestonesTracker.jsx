@@ -1,10 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  Activity, CheckCircle2, Clock, AlertTriangle, FileText, Image as ImageIcon, 
-  Sparkles, ArrowRight, UserCheck, MessageSquare, ShieldAlert, Check, X, Calendar,
-  Download, Eye, Phone, Building, Layers, Zap, CheckSquare, ChevronDown, ChevronUp,
-  MapPin, ShieldCheck, Camera, Search, Filter
-} from 'lucide-react';
+import { Activity, CheckCircle2, Clock, AlertTriangle, FileText, Image as ImageIcon, Cpu, ArrowRight, UserCheck, MessageSquare, ShieldAlert, Check, X, Calendar, Download, Eye, Phone, Building, Layers, Zap, CheckSquare, ChevronDown, ChevronUp, MapPin, ShieldCheck, Camera, Search, Filter } from 'lucide-react';
 import { getPartnerMilestones, savePartnerMilestones, getPartnerEvents, getPartnerStorageKey } from './partnerDataService';
 
 // Danh sách mốc tiến độ chuẩn hóa theo chu trình vận hành 6 giai đoạn
@@ -194,7 +189,7 @@ const DETAILED_CANONICAL_MILESTONES = (evTitle, evDate, evVenue, contract) => [
       'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&auto=format&fit=crop&q=60'
     ],
     requiresPartnerApproval: false,
-    aiRiskNote: '⚠️ Cảnh báo AI: Nhà cung cấp xe cẩu 10 tấn báo dời thời gian tiếp cận cổng số 2 thêm 2 giờ do giao thông giờ cao điểm. Đội ngũ Lumina đã chủ động điều phối thợ lắp ráp khung phụ trước để đảm bảo đúng tiến độ tổng.'
+    aiRiskNote: 'Cảnh báo AI: Nhà cung cấp xe cẩu 10 tấn báo dời thời gian tiếp cận cổng số 2 thêm 2 giờ do giao thông giờ cao điểm. Đội ngũ Lumina đã chủ động điều phối thợ lắp ráp khung phụ trước để đảm bảo đúng tiến độ tổng.'
   },
   {
     id: 'm9_av_rigging',
@@ -500,10 +495,10 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
       {/* ══ HEADER BẢNG ĐIỀU KHIỂN TIẾN ĐỘ ══ */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--daylight)', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--daylight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
             <Activity size={16} /> Bảng Theo Dõi &amp; Giám Sát Tiến Độ Vận Hành Trực Tuyến (Live Milestones Tracker)
           </div>
-          <h2 className="page-title" style={{ margin: 0, fontSize: '1.45rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+          <h2 className="page-title" style={{ margin: 0, fontSize: '1.45rem', fontWeight: 600, color: 'var(--text-headline)' }}>
             Tiến Độ Tổ Chức: {activeEvent.title}
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '4px 0 0' }}>
@@ -542,9 +537,9 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 18 }}>
           {/* Card 1: % Hoàn Thành */}
           <div style={{ background: 'var(--ground)', padding: 14, borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>Tiến Độ Tổng Thể</div>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Tiến Độ Tổng Thể</div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-              <span style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--daylight)' }}>{stats.percent}%</span>
+              <span style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--daylight)' }}>{stats.percent}%</span>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>({stats.done}/{stats.total} mốc)</span>
             </div>
             {/* Visual Progress Bar */}
@@ -553,7 +548,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                 style={{ 
                   width: `${stats.percent}%`, 
                   height: '100%', 
-                  background: 'linear-gradient(90deg, #0284C7, #10B981)',
+                  background: '#059669',
                   borderRadius: 999,
                   transition: 'width 0.4s ease'
                 }} 
@@ -563,9 +558,9 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
 
           {/* Card 2: Đếm ngược D-Day */}
           <div style={{ background: 'var(--ground)', padding: 14, borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>Đếm Ngược D-Day Show</div>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Đếm Ngược D-Day Show</div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-              <span style={{ fontSize: '1.8rem', fontWeight: 900, color: stats.daysRemaining <= 15 ? '#EF4444' : 'var(--spotlight)' }}>
+              <span style={{ fontSize: '1.8rem', fontWeight: 600, color: stats.daysRemaining <= 15 ? '#EF4444' : 'var(--spotlight)' }}>
                 D-{stats.daysRemaining}
               </span>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>ngày còn lại</span>
@@ -577,26 +572,26 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
 
           {/* Card 3: Địa điểm đã chốt */}
           <div style={{ background: 'var(--ground)', padding: 14, borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>Mặt Bằng &amp; Địa Điểm</div>
-            <div style={{ fontSize: '0.98rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 6, lineHeight: 1.4 }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Mặt Bằng &amp; Địa Điểm</div>
+            <div style={{ fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 6, lineHeight: 1.4 }}>
               {activeEvent.venue || activeEvent.location || 'Sân Vận Động Quân Khu 7 (Tân Bình)'}
             </div>
-            <div style={{ fontSize: '0.76rem', color: '#10B981', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
+            <div style={{ fontSize: '0.76rem', color: '#10B981', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
               <CheckCircle2 size={13} /> Hợp đồng địa điểm: Đã giữ chỗ &amp; cọc 30%
             </div>
           </div>
 
           {/* Card 4: Trạng thái chờ bạn duyệt */}
           <div style={{ background: 'var(--ground)', padding: 14, borderRadius: 12, border: stats.pendingReview > 0 ? '1.5px solid #F59E0B' : '1px solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>Cần Bạn Phê Duyệt</div>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Cần Bạn Phê Duyệt</div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-              <span style={{ fontSize: '1.8rem', fontWeight: 900, color: stats.pendingReview > 0 ? '#F59E0B' : '#10B981' }}>
+              <span style={{ fontSize: '1.8rem', fontWeight: 600, color: stats.pendingReview > 0 ? '#F59E0B' : '#10B981' }}>
                 {stats.pendingReview}
               </span>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>hồ sơ thiết kế</span>
             </div>
             <div style={{ fontSize: '0.76rem', color: stats.pendingReview > 0 ? '#F59E0B' : 'var(--text-muted)', marginTop: 6 }}>
-              {stats.pendingReview > 0 ? '👉 Xem bản vẽ 3D sân khấu bên dưới' : '✓ Mọi mốc thiết kế đã được duyệt'}
+              {stats.pendingReview > 0 ? 'Xem bản vẽ 3D sân khấu bên dưới' : '✓ Mọi mốc thiết kế đã được duyệt'}
             </div>
           </div>
         </div>
@@ -606,7 +601,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
           {/* Chọn sự kiện */}
           {userEvents.length > 1 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700 }}>Sự kiện:</span>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Sự kiện:</span>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {userEvents.map(ev => (
                   <button
@@ -616,7 +611,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                     style={{
                       padding: '5px 12px',
                       fontSize: '0.78rem',
-                      fontWeight: 800,
+                      fontWeight: 600,
                       background: ev.id === activeEvent.id ? 'var(--daylight)' : 'transparent',
                       color: ev.id === activeEvent.id ? '#FFFFFF' : 'var(--text-secondary)',
                       borderColor: ev.id === activeEvent.id ? 'transparent' : 'var(--border-subtle)'
@@ -632,7 +627,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
 
           {/* Bộ lọc trạng thái mốc */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
               <Filter size={13} /> Lọc:
             </span>
             {[
@@ -649,7 +644,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                   cursor: 'pointer',
                   padding: '5px 10px',
                   fontSize: '0.75rem',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   background: statusFilter === f.key ? 'var(--daylight)' : 'transparent',
                   color: statusFilter === f.key ? '#FFFFFF' : 'var(--text-secondary)',
                   borderColor: statusFilter === f.key ? 'transparent' : 'var(--border-subtle)'
@@ -683,15 +678,15 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
               {/* Header Giai Đoạn */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, paddingBottom: 10, borderBottom: '1px solid var(--border-subtle)', flexWrap: 'wrap', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ width: 28, height: 28, borderRadius: 8, background: isPhaseComplete ? 'rgba(16,185,129,0.15)' : 'var(--daylight-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isPhaseComplete ? '#10B981' : 'var(--daylight)', fontWeight: 900, fontSize: '0.85rem' }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: isPhaseComplete ? 'rgba(16,185,129,0.15)' : 'var(--daylight-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isPhaseComplete ? '#10B981' : 'var(--daylight)', fontWeight: 600, fontSize: '0.85rem' }}>
                     {phaseIdx + 1}
                   </div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                     {phaseTitle}
                   </h3>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span className={`badge ${isPhaseComplete ? 'success' : 'outline'}`} style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                  <span className={`badge ${isPhaseComplete ? 'success' : 'outline'}`} style={{ fontSize: '0.72rem', fontWeight: 600 }}>
                     {phaseDoneCount}/{phaseMilestones.length} Mốc Hoàn Tất
                   </span>
                 </div>
@@ -720,7 +715,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                           : isDone 
                           ? '1px solid rgba(16, 185, 129, 0.3)' 
                           : '1px solid var(--border-subtle)',
-                        transition: 'all 0.2s ease'
+                        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                       }}
                     >
                       {/* Dòng tóm tắt mốc (Click để thu gọn/mở rộng) */}
@@ -733,7 +728,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                             {isDone ? (
                               <CheckCircle2 size={20} color="#10B981" />
                             ) : isPendingReview ? (
-                              <Sparkles size={20} color="var(--spotlight)" />
+                              <Cpu size={20} color="var(--spotlight)" />
                             ) : isDelayed ? (
                               <AlertTriangle size={20} color="#EF4444" />
                             ) : (
@@ -741,13 +736,13 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                             )}
                           </div>
                           <div>
-                            <h4 style={{ margin: '0 0 4px', fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                            <h4 style={{ margin: '0 0 4px', fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                               {m.title}
                             </h4>
                             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                              <span>📅 Ngày: <strong>{m.date}</strong></span>
+                              <span>Ngày: <strong>{m.date}</strong></span>
                               <span>•</span>
-                              <span>👤 Phụ trách: <strong>{m.luminaPIC}</strong></span>
+                              <span>Phụ trách: <strong>{m.luminaPIC}</strong></span>
                             </div>
                           </div>
                         </div>
@@ -755,7 +750,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                           <span 
                             className={`badge ${isDone ? 'success' : isPendingReview ? 'blue' : isDelayed ? 'error' : isInProgress ? 'warning' : 'outline'}`}
-                            style={{ fontSize: '0.74rem', fontWeight: 800 }}
+                            style={{ fontSize: '0.74rem', fontWeight: 600 }}
                           >
                             {m.statusLabel}
                           </span>
@@ -783,13 +778,13 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                           {/* 1. Checklist công việc chi tiết */}
                           {m.checklist && m.checklist.length > 0 && (
                             <div style={{ background: 'var(--ground)', padding: 12, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text-headline)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
                                 <CheckSquare size={14} color="var(--daylight)" /> Hạng Mục Công Việc Chi Tiết (Checklist Vận Hành):
                               </div>
                               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 6 }}>
                                 {m.checklist.map((item, cIdx) => (
                                   <div key={cIdx} style={{ fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 8, color: item.done ? 'var(--text-headline)' : 'var(--text-muted)' }}>
-                                    <span style={{ color: item.done ? '#10B981' : 'var(--text-disabled)', fontWeight: 900 }}>
+                                    <span style={{ color: item.done ? '#10B981' : 'var(--text-disabled)', fontWeight: 600 }}>
                                       {item.done ? '✓' : '○'}
                                     </span>
                                     <span>
@@ -804,7 +799,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                           {/* 2. Tài liệu bàn giao đính kèm (Deliverables) */}
                           {m.deliverables && m.deliverables.length > 0 && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                              <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 700 }}>Hồ sơ bàn giao:</span>
+                              <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 600 }}>Hồ sơ bàn giao:</span>
                               {m.deliverables.map((del, dIdx) => (
                                 <div 
                                   key={dIdx}
@@ -830,7 +825,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                           {/* 3. Ảnh hiện trường thực tế (Field Photos) */}
                           {m.fieldPhotos && m.fieldPhotos.length > 0 && (
                             <div style={{ background: 'var(--ground)', padding: 12, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text-headline)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
                                 <Camera size={14} color="var(--spotlight)" /> Báo Cáo Ảnh Thi Công Hiện Trường (Live Field Photos):
                               </div>
                               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
@@ -857,8 +852,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                                     Hồ Sơ Cần Bạn Duyệt: {m.attachment?.name || 'Phối Cảnh 3D Sân Khấu'}
                                   </strong>
                                 </div>
-                                <span className="badge blue" style={{ fontSize: '0.75rem', fontWeight: 900 }}>
-                                  ⭐ ĐỐI TÁC XÁC NHẬN BẢN VẼ
+                                <span className="badge blue" style={{ fontSize: '0.75rem', fontWeight: 600 }}>ĐỐI TÁC XÁC NHẬN BẢN VẼ
                                 </span>
                               </div>
 
@@ -883,7 +877,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                                 <button 
                                   type="button"
                                   className="btn" 
-                                  style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800, fontSize: '0.84rem', padding: '8px 20px', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                                  style={{ background: '#059669', color: '#fff', fontWeight: 600, fontSize: '0.84rem', padding: '8px 20px', display: 'inline-flex', alignItems: 'center', gap: 6 }}
                                   onClick={() => handleApproveMilestone(m.id)}
                                 >
                                   <Check size={15} /> Phê Duyệt Thông Qua Bản Vẽ 3D
@@ -896,7 +890,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
                           {!m.requiresPartnerApproval && (m.status === 'DONE' || m.approvedAt) && m.attachment && (
                             <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 10, padding: 12 }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 8 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#10B981', fontWeight: 800, fontSize: '0.84rem' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#10B981', fontWeight: 600, fontSize: '0.84rem' }}>
                                   <CheckCircle2 size={16} /> Bản vẽ thiết kế 3D đã được Quý đối tác phê duyệt thông qua
                                 </div>
                                 {m.approvedAt && (
@@ -957,7 +951,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
       {selectedMilestone && (
         <div className="modal-overlay" onClick={() => setSelectedMilestone(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 520, padding: 24, borderRadius: 16 }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)' }}>
               Ghi Chú Yêu Cầu Chỉnh Sửa Bản Vẽ Thiết Kế
             </h3>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 14 }}>
@@ -982,7 +976,7 @@ export default function PartnerMilestonesTracker({ currentUser, onNavigate }) {
               <button 
                 type="button"
                 className="btn" 
-                style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#fff', fontWeight: 800 }}
+                style={{ background: '#2563EB', color: '#fff', fontWeight: 600 }}
                 onClick={() => handleRequestRevision(selectedMilestone.id)}
               >
                 Gửi Yêu Cầu Hiệu Chỉnh

@@ -1,12 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  ArrowLeft, Calendar, MapPin, User, CheckCircle, Clock, AlertTriangle,
-  Lock, Sparkles, Ticket, DollarSign, Activity, Eye, ShieldAlert,
-  Save, Plus, Trash2, Edit3, CheckSquare, MessageSquare, Paperclip,
-  FileText, Users, Layers, Sliders, ChevronRight, HelpCircle, Shield,
-  Share2, Award, Zap, Compass, RefreshCw, Printer, Send, Upload, Check,
-  ChevronDown, ArrowRight
-} from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, User, CheckCircle, Clock, AlertTriangle, Lock, Cpu, Ticket, DollarSign, Activity, Eye, ShieldAlert, Save, Plus, Trash2, Edit3, CheckSquare, MessageSquare, Paperclip, FileText, Users, Layers, Sliders, ChevronRight, HelpCircle, Shield, Share2, Award, Zap, Compass, RefreshCw, Printer, Send, Upload, Check, ChevronDown, ArrowRight } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import UniversalSubmitApprovalModal from '../../components/approval/UniversalSubmitApprovalModal';
 import ConcertStadium2DSeatingMap from '../ticketing/ConcertStadium2DSeatingMap';
@@ -25,7 +18,7 @@ const BLEACHER_TEMPLATES = [
       { name: 'Khu VIP Seated (Ghế Ngồi)', capacity: 600, color: '#F59E0B', price: 900000 },
       { name: 'Khán Đài A (Cánh Trái)', capacity: 800, color: '#10B981', price: 650000 },
       { name: 'Khán Đài B (Cánh Phải)', capacity: 800, color: 'var(--daylight)', price: 650000 },
-      { name: 'Khán Đài C (Chính Diện)', capacity: 500, color: '#A855F7', price: 450000 }
+      { name: 'Khán Đài C (Chính Diện)', capacity: 500, color: '#64748B', price: 450000 }
     ]
   },
   {
@@ -39,7 +32,7 @@ const BLEACHER_TEMPLATES = [
       { name: 'Khán Đài Bắc (North Bleachers)', capacity: 700, color: 'var(--daylight)', price: 700000 },
       { name: 'Khán Đài Nam (South Bleachers)', capacity: 700, color: '#10B981', price: 700000 },
       { name: 'Khán Đài Đông (East Bleachers)', capacity: 750, color: '#F59E0B', price: 550000 },
-      { name: 'Khán Đài Tây (West Bleachers)', capacity: 750, color: '#A855F7', price: 550000 }
+      { name: 'Khán Đài Tây (West Bleachers)', capacity: 750, color: '#64748B', price: 550000 }
     ]
   },
   {
@@ -103,7 +96,7 @@ export default function EventWorkspaceView({
         localStorage.setItem('lumina_custom_stage_filename', file.name);
       } catch (_) {}
       setStageDiagramViewMode('2D_INTERACTIVE');
-      alert(`✨ AI Vision Engine đã phân tích thành công bản vẽ "${file.name}"!\n\n✔ Hệ thống đã tự động số hóa và dựng Sơ Đồ 2D Vector Bán Vé Tương Tác khớp 100% hình dạng sân khấu & các phân khu khán đài (Hỏa Lực, Hỏa Ca, Truyền Lửa, Gai Con, Gia Tộc, Anh Tài...).`);
+      alert(`AI Vision Engine đã phân tích thành công bản vẽ "${file.name}"!\n\n✔ Hệ thống đã tự động số hóa và dựng Sơ Đồ 2D Vector Bán Vé Tương Tác khớp 100% hình dạng sân khấu & các phân khu khán đài (Hỏa Lực, Hỏa Ca, Truyền Lửa, Gai Con, Gia Tộc, Anh Tài...).`);
     };
     reader.readAsDataURL(file);
   };
@@ -370,7 +363,7 @@ export default function EventWorkspaceView({
         const updated = localPlans.map(p => p.id === event?.id ? { ...p, ticketSaleDate } : p);
         localStorage.setItem('local_event_plans', JSON.stringify(updated));
       } catch (_) {}
-      alert(`✅ Đã ấn định ngày mở bán vé: ${ticketSaleDate}!\n\nThông báo đã được chuyển giao cho Bộ phận Sales / Marketing để chuẩn bị bài viết và mở cổng thanh toán trên sàn điện tử.`);
+      alert(`Đã ấn định ngày mở bán vé: ${ticketSaleDate}!\n\nThông báo đã được chuyển giao cho Bộ phận Sales / Marketing để chuẩn bị bài viết và mở cổng thanh toán trên sàn điện tử.`);
     }, 400);
   };
 
@@ -382,7 +375,7 @@ export default function EventWorkspaceView({
     }
     setStageDiagramViewMode('2D_INTERACTIVE');
     const chosen = BLEACHER_TEMPLATES.find(t => t.id === tplId);
-    alert(`✅ Đã áp dụng "${chosen.name}"!\n\nSơ đồ 2D bán vé bên dưới đã lập tức thay đổi hình dạng sân khấu & khán đài tương ứng.`);
+    alert(`Đã áp dụng "${chosen.name}"!\n\nSơ đồ 2D bán vé bên dưới đã lập tức thay đổi hình dạng sân khấu & khán đài tương ứng.`);
   };
 
   // ── XỬ LÝ CẬP NHẬT SỐ LƯỢNG NHÂN SỰ ──
@@ -406,7 +399,7 @@ export default function EventWorkspaceView({
         const updated = localPlans.map(p => p.id === event?.id ? { ...p, personnelTeams, totalPersonnel: totalStaff, totalLaborCost } : p);
         localStorage.setItem('local_event_plans', JSON.stringify(updated));
       } catch (_) {}
-      alert(`✅ Đã lưu cấu hình nhân sự thành công!\n\n• Tổng số lượng nhân sự: ${totalStaff} người\n• Dự toán ngân sách nhân công: ${totalLaborCost.toLocaleString('vi-VN')} ₫\n\nDữ liệu ${totalStaff} nhân sự đã được đồng bộ 100% sang Bảng phân công công việc & tiến độ!`);
+      alert(`Đã lưu cấu hình nhân sự thành công!\n\n• Tổng số lượng nhân sự: ${totalStaff} người\n• Dự toán ngân sách nhân công: ${totalLaborCost.toLocaleString('vi-VN')} ₫\n\nDữ liệu ${totalStaff} nhân sự đã được đồng bộ 100% sang Bảng phân công công việc & tiến độ!`);
     }, 400);
   };
 
@@ -429,7 +422,7 @@ export default function EventWorkspaceView({
       updatedAt: nowStr,
       status: 'APPROVED'
     } : p));
-    alert(`✅ Đã tải lên và cập nhật văn bản: "${file.name}" (${sizeMb}) thành công!`);
+    alert(`Đã tải lên và cập nhật văn bản: "${file.name}" (${sizeMb}) thành công!`);
   };
 
   // ── XỬ LÝ CHUYỂN CỘT KANBAN ──
@@ -460,7 +453,7 @@ export default function EventWorkspaceView({
         className="panel"
         style={{ 
           padding: '24px 28px', 
-          background: 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(2, 132, 199, 0.05) 100%)',
+          background: 'var(--raised)',
           borderRadius: 16,
           border: '1px solid rgba(255,255,255,0.1)'
         }}
@@ -477,7 +470,7 @@ export default function EventWorkspaceView({
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ fontSize: '2rem' }}>❄️</span>
               <div>
-                <h1 style={{ margin: 0, fontSize: '1.65rem', fontWeight: 900, color: 'var(--text-headline)', letterSpacing: '-0.02em' }}>
+                <h1 style={{ margin: 0, fontSize: '1.65rem', fontWeight: 600, color: 'var(--text-headline)', letterSpacing: '-0.02em' }}>
                   Kế Hoạch Sự Kiện: {event?.title || 'Hòa nhạc mừng xuân năm 2027'}
                 </h1>
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -503,7 +496,7 @@ export default function EventWorkspaceView({
                 background: 'rgba(255, 255, 255, 0.08)', 
                 color: '#fff', 
                 border: '1px solid rgba(255, 255, 255, 0.25)', 
-                fontWeight: 800, 
+                fontWeight: 600, 
                 display: 'flex', 
                 alignItems: 'center', 
                 gap: 6,
@@ -516,7 +509,7 @@ export default function EventWorkspaceView({
             </button>
             <button 
               className="btn"
-              style={{ padding: '9px 18px', fontSize: '0.85rem', background: 'linear-gradient(135deg, #F59E0B, #D97706)', color: '#000', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+              style={{ padding: '9px 18px', fontSize: '0.85rem', background: '#D97706', color: '#000', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               onClick={() => setShowApprovalModal(true)}
             >
               <Send size={15} /> Gửi Quản Lý Duyệt (NT-05)
@@ -534,17 +527,17 @@ export default function EventWorkspaceView({
             borderRadius: '10px 10px 0 0',
             border: 'none',
             background: activeTab === 'overview' ? 'rgba(2, 132, 199, 0.15)' : 'transparent',
-            color: activeTab === 'overview' ? '#00F0FF' : '#888',
-            fontWeight: 800,
+            color: activeTab === 'overview' ? '#5EA3E0' : '#888',
+            fontWeight: 600,
             fontSize: '0.9rem',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            borderBottom: activeTab === 'overview' ? '2px solid #00F0FF' : 'none'
+            borderBottom: activeTab === 'overview' ? '2px solid #5EA3E0' : 'none'
           }}
         >
-          <FileText size={17} /> 📋 Tổng Quan &amp; Thiết Lập
+          <FileText size={17} />Tổng Quan &amp; Thiết Lập
         </button>
 
         <button
@@ -554,17 +547,17 @@ export default function EventWorkspaceView({
             borderRadius: '10px 10px 0 0',
             border: 'none',
             background: activeTab === 'timeline' ? 'rgba(2, 132, 199, 0.15)' : 'transparent',
-            color: activeTab === 'timeline' ? '#00F0FF' : '#888',
-            fontWeight: 800,
+            color: activeTab === 'timeline' ? '#5EA3E0' : '#888',
+            fontWeight: 600,
             fontSize: '0.9rem',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            borderBottom: activeTab === 'timeline' ? '2px solid #00F0FF' : 'none'
+            borderBottom: activeTab === 'timeline' ? '2px solid #5EA3E0' : 'none'
           }}
         >
-          <Clock size={17} /> ⏱️ Timeline (Lịch Trình Các Mốc)
+          <Clock size={17} />Timeline (Lịch Trình Các Mốc)
         </button>
 
         <button
@@ -574,17 +567,17 @@ export default function EventWorkspaceView({
             borderRadius: '10px 10px 0 0',
             border: 'none',
             background: activeTab === 'kanban' ? 'rgba(2, 132, 199, 0.15)' : 'transparent',
-            color: activeTab === 'kanban' ? '#00F0FF' : '#888',
-            fontWeight: 800,
+            color: activeTab === 'kanban' ? '#5EA3E0' : '#888',
+            fontWeight: 600,
             fontSize: '0.9rem',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            borderBottom: activeTab === 'kanban' ? '2px solid #00F0FF' : 'none'
+            borderBottom: activeTab === 'kanban' ? '2px solid #5EA3E0' : 'none'
           }}
         >
-          <CheckSquare size={17} /> 🗂️ Bảng Việc Cần Làm (Kanban WBS)
+          <CheckSquare size={17} />Bảng Việc Cần Làm (Kanban WBS)
         </button>
       </div>
 
@@ -596,32 +589,32 @@ export default function EventWorkspaceView({
 
           {/* ── KHỐI 1: TỔNG QUAN & ẤN ĐỊNH NGÀY MỞ BÁN VÉ ── */}
           <div className="panel" style={{ padding: 22 }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 800, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
               <Ticket size={20} /> 1. Tổng Quan Sự Kiện &amp; Ấn Định Ngày Mở Bán Vé
             </h3>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 18, fontSize: '0.85rem' }}>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 12, borderRadius: 8 }}>
                 <span style={{ color: 'var(--text-muted)' }}>Loại hình:</span>
-                <div style={{ fontWeight: 800, color: 'var(--text-headline)', marginTop: 2 }}>Đại Nhạc Hội (Concert)</div>
+                <div style={{ fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>Đại Nhạc Hội (Concert)</div>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 12, borderRadius: 8 }}>
                 <span style={{ color: 'var(--text-muted)' }}>Quy mô mong đợi:</span>
-                <div style={{ fontWeight: 800, color: 'var(--text-headline)', marginTop: 2 }}>{(event?.expectedScale || 3000).toLocaleString('vi-VN')} Khán giả</div>
+                <div style={{ fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>{(event?.expectedScale || 3000).toLocaleString('vi-VN')} Khán giả</div>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 12, borderRadius: 8 }}>
                 <span style={{ color: 'var(--text-muted)' }}>Sức chứa tối đa địa điểm:</span>
-                <div style={{ fontWeight: 800, color: 'var(--text-headline)', marginTop: 2 }}>{(event?.venueCapacity || 3500).toLocaleString('vi-VN')} Chỗ</div>
+                <div style={{ fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>{(event?.venueCapacity || 3500).toLocaleString('vi-VN')} Chỗ</div>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.02)', padding: 12, borderRadius: 8 }}>
                 <span style={{ color: 'var(--text-muted)' }}>Tổng dự toán gói:</span>
-                <div style={{ fontWeight: 800, color: '#10B981', marginTop: 2 }}>{(Number(event?.budgetTotal) || 350000000).toLocaleString('vi-VN')} ₫</div>
+                <div style={{ fontWeight: 600, color: '#10B981', marginTop: 2 }}>{(Number(event?.budgetTotal) || 350000000).toLocaleString('vi-VN')} ₫</div>
               </div>
             </div>
 
             {/* Ô ẤN ĐỊNH NGÀY BÁN VÉ */}
             <div style={{
-              background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%)',
+              background: 'var(--raised)',
               border: '1px solid rgba(2, 132, 199, 0.3)',
               borderRadius: 12,
               padding: '16px 20px',
@@ -632,7 +625,7 @@ export default function EventWorkspaceView({
               gap: 16
             }}>
               <div>
-                <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 6 }}>
                   <Calendar size={18} color="var(--spotlight)" /> Ngày Mở Bán Vé Chính Thức (Ticket Launch Date)
                 </div>
                 <div style={{ fontSize: '0.8rem', color: '#ccc', marginTop: 4 }}>
@@ -650,17 +643,16 @@ export default function EventWorkspaceView({
                 />
                 <button
                   className="btn"
-                  style={{ padding: '8px 16px', fontSize: '0.82rem', background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800 }}
+                  style={{ padding: '8px 16px', fontSize: '0.82rem', background: '#D97706', color: '#000', fontWeight: 600 }}
                   onClick={handleSaveTicketSaleDate}
                   disabled={isSavingSaleDate}
                 >
-                  {isSavingSaleDate ? 'Đang lưu...' : '💾 Lưu Ngày Bán Vé'}
+                  {isSavingSaleDate ? 'Đang lưu...' : 'Lưu Ngày Bán Vé'}
                 </button>
               </div>
             </div>
 
-            <p style={{ margin: '10px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-              ℹ️ <strong>Phân định quyền hạn:</strong> Nhân viên tổ chức sự kiện có thẩm quyền ấn định ngày mở bán vé theo tiến độ kế hoạch. Việc thiết lập giá vé, đăng bài và kích hoạt cổng thanh toán bán vé trên sàn điện tử Lumina do <strong>Nhân viên Sales / Marketing</strong> thực hiện.
+            <p style={{ margin: '10px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)', fontStyle: 'italic' }}><strong>Phân định quyền hạn:</strong> Nhân viên tổ chức sự kiện có thẩm quyền ấn định ngày mở bán vé theo tiến độ kế hoạch. Việc thiết lập giá vé, đăng bài và kích hoạt cổng thanh toán bán vé trên sàn điện tử Lumina do <strong>Nhân viên Sales / Marketing</strong> thực hiện.
             </p>
           </div>
 
@@ -668,7 +660,7 @@ export default function EventWorkspaceView({
           <div className="panel" style={{ padding: 22 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Layers size={22} /> 2. Sơ Đồ Chỗ Ngồi Sân Khấu &amp; Bản Vẽ Bán Vé 2D Tương Tác
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -696,42 +688,39 @@ export default function EventWorkspaceView({
                 </button>
 
                 {/* 3 Chế độ xem: 2D Bán Vé | Ảnh Bản Vẽ Gốc | 3 Mẫu Tiêu Chuẩn */}
-                <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: 8, padding: 3, border: '1px solid var(--border-subtle)' }}>
+                <div style={{ display: 'flex', background: 'var(--canvas)', borderRadius: 8, padding: 3, border: '1px solid var(--border-subtle)' }}>
                   <button
                     className={`btn ${stageDiagramViewMode === '2D_INTERACTIVE' ? '' : 'outline'}`}
                     style={{
-                      padding: '5px 12px', fontSize: '0.75rem', fontWeight: 800,
-                      background: stageDiagramViewMode === '2D_INTERACTIVE' ? 'linear-gradient(135deg, #0284C7, #0369A1)' : 'transparent',
-                      color: stageDiagramViewMode === '2D_INTERACTIVE' ? '#000' : '#fff',
+                      padding: '5px 12px', fontSize: '0.75rem', fontWeight: 600,
+                      background: stageDiagramViewMode === '2D_INTERACTIVE' ? '#2563EB' : 'transparent',
+                      color: stageDiagramViewMode === '2D_INTERACTIVE' ? '#FFFFFF' : 'var(--text-secondary)',
                       border: 'none'
                     }}
                     onClick={() => setStageDiagramViewMode('2D_INTERACTIVE')}
-                  >
-                    🗺️ Sơ Đồ 2D Bán Vé
+                  >Sơ Đồ 2D Bán Vé
                   </button>
                   <button
                     className={`btn ${stageDiagramViewMode === 'ORIGINAL_IMAGE' ? '' : 'outline'}`}
                     style={{
-                      padding: '5px 12px', fontSize: '0.75rem', fontWeight: 800,
-                      background: stageDiagramViewMode === 'ORIGINAL_IMAGE' ? 'linear-gradient(135deg, #EF4444, #991B1B)' : 'transparent',
-                      color: '#fff',
+                      padding: '5px 12px', fontSize: '0.75rem', fontWeight: 600,
+                      background: stageDiagramViewMode === 'ORIGINAL_IMAGE' ? '#DC2626' : 'transparent',
+                      color: stageDiagramViewMode === 'ORIGINAL_IMAGE' ? '#FFFFFF' : 'var(--text-secondary)',
                       border: 'none'
                     }}
                     onClick={() => setStageDiagramViewMode('ORIGINAL_IMAGE')}
-                  >
-                    🖼️ Ảnh Bản Vẽ Gốc
+                  >Ảnh Bản Vẽ Gốc
                   </button>
                   <button
                     className={`btn ${stageDiagramViewMode === 'TEMPLATES' ? '' : 'outline'}`}
                     style={{
-                      padding: '5px 12px', fontSize: '0.75rem', fontWeight: 800,
-                      background: stageDiagramViewMode === 'TEMPLATES' ? 'rgba(255,255,255,0.2)' : 'transparent',
-                      color: '#fff',
+                      padding: '5px 12px', fontSize: '0.75rem', fontWeight: 600,
+                      background: stageDiagramViewMode === 'TEMPLATES' ? 'var(--raised)' : 'transparent',
+                      color: stageDiagramViewMode === 'TEMPLATES' ? 'var(--text-headline)' : 'var(--text-secondary)',
                       border: 'none'
                     }}
                     onClick={() => setStageDiagramViewMode('TEMPLATES')}
-                  >
-                    📐 3 Mẫu Khán Đài
+                  >3 Mẫu Khán Đài
                   </button>
                 </div>
               </div>
@@ -742,7 +731,7 @@ export default function EventWorkspaceView({
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Paperclip size={15} color="var(--daylight)" />
                 <span>File bản vẽ hiện tại: <strong style={{ color: 'var(--text-headline)' }}>{customStageFileName}</strong></span>
-                <span className="badge" style={{ background: '#10B981', color: '#000', fontSize: '0.68rem', fontWeight: 900 }}>
+                <span className="badge" style={{ background: '#10B981', color: '#000', fontSize: '0.68rem', fontWeight: 600 }}>
                   ✓ Đã Số Hóa AI 2D
                 </span>
               </div>
@@ -788,13 +777,13 @@ export default function EventWorkspaceView({
                 ) : (
                   <div style={{ padding: 40, border: '2px dashed #444', borderRadius: 10, color: '#aaa' }}>
                     <Layers size={48} color="#EF4444" style={{ margin: '0 auto 10px', opacity: 0.7 }} />
-                    <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '1rem' }}>SƠ ĐỒ KHÁN ĐÀI SÂN KHẤU (BẢN GỐC HÌNH 2)</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '1rem' }}>Sơ đồ khán đài sân khấu (Bản gốc hình 2)</div>
                     <div style={{ fontSize: '0.8rem', marginTop: 6, maxWidth: 500, margin: '6px auto 14px' }}>
                       Bản vẽ thiết kế Sân Khấu Catwalk và các phân khu Hỏa Lực, Hỏa Ca, Truyền Lửa, Gieo Hạt, Gai Con, Nam Thần, Liên Minh, Mùa Hè Rực Rỡ, Gia Tộc, Anh Tài...
                     </div>
                     <button 
                       className="btn" 
-                      style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, fontSize: '0.8rem', margin: '0 auto' }}
+                      style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600, fontSize: '0.8rem', margin: '0 auto' }}
                       onClick={() => stageFileInputRef.current?.click()}
                     >
                       <Upload size={16} /> Tải Lên File Ảnh Của Bạn
@@ -823,7 +812,7 @@ export default function EventWorkspaceView({
                           display: 'flex',
                           flexDirection: 'column',
                           justifyContent: 'space-between',
-                          transition: 'all 0.2s ease'
+                          transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                         }}
                       >
                         <div>
@@ -832,12 +821,12 @@ export default function EventWorkspaceView({
                               {tpl.tag}
                             </span>
                             {isSelected && (
-                              <span className="badge" style={{ background: '#10B981', color: '#000', fontWeight: 900, fontSize: '0.7rem' }}>
+                              <span className="badge" style={{ background: '#10B981', color: '#000', fontWeight: 600, fontSize: '0.7rem' }}>
                                 ✓ ĐANG CHỌN
                               </span>
                             )}
                           </div>
-                          <h4 style={{ margin: '0 0 4px', fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                          <h4 style={{ margin: '0 0 4px', fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                             {tpl.name}
                           </h4>
                           <p style={{ margin: '0 0 10px', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
@@ -855,7 +844,7 @@ export default function EventWorkspaceView({
                             justifyContent: 'center',
                             fontSize: '0.8rem',
                             padding: '8px',
-                            fontWeight: 800,
+                            fontWeight: 600,
                             background: isSelected ? 'rgba(16, 185, 129, 0.3)' : 'rgba(255,255,255,0.05)',
                             color: isSelected ? '#10B981' : '#fff',
                             border: isSelected ? '1px solid #10B981' : '1px solid rgba(255,255,255,0.1)'
@@ -871,24 +860,23 @@ export default function EventWorkspaceView({
 
                 {/* MÔ PHỎNG VISUAL SƠ ĐỒ KHÁN ĐÀI ĐANG CHỌN */}
                 <div style={{ background: 'rgba(0,0,0,0.4)', borderRadius: 12, padding: 18, border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <div style={{ fontWeight: 800, fontSize: '0.86rem', color: 'var(--text-headline)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.86rem', color: 'var(--text-headline)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <Eye size={16} color="var(--spotlight)" /> Mô Phỏng Bố Cục Sân Khấu &amp; Các Phân Khu Khán Đài:
                   </div>
 
                   {/* SÂN KHẤU CHÍNH */}
                   <div style={{
-                    background: 'linear-gradient(135deg, #A855F7, #6B21A8)',
+                    background: '#2563EB',
                     color: '#fff',
                     textAlign: 'center',
                     padding: '12px',
                     borderRadius: 8,
-                    fontWeight: 900,
+                    fontWeight: 600,
                     fontSize: '0.9rem',
-                    letterSpacing: '0.06em',
+                    letterSpacing: '0.01em',
                     marginBottom: 16,
-                    boxShadow: '0 0 20px rgba(168, 85, 247, 0.4)'
-                  }}>
-                    🎤 SÂN KHẤU BIỂU DIỄN CHÍNH (MAIN STAGE &amp; LED WALL P3)
+                    boxShadow: 'none'
+                  }}>SÂN KHẤU BIỂU DIỄN CHÍNH (MAIN STAGE &amp; LED WALL P3)
                   </div>
 
                   {/* CÁC PHÂN KHU KHÁN ĐÀI */}
@@ -903,7 +891,7 @@ export default function EventWorkspaceView({
                           borderRadius: 8
                         }}
                       >
-                        <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text-headline)' }}>{z.name}</div>
+                        <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>{z.name}</div>
                         <div style={{ fontSize: '0.75rem', color: '#aaa', marginTop: 2 }}>
                           Sức chứa: <strong style={{ color: z.color }}>{z.capacity} chỗ</strong>
                         </div>
@@ -920,7 +908,7 @@ export default function EventWorkspaceView({
 
           {/* ── KHỐI 3: MỤC TIÊU & KPI TỔ CHỨC ── */}
           <div className="panel" style={{ padding: 22 }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 800, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
               <Award size={20} /> 3. Mục Tiêu &amp; KPI Tổ Chức Sự Kiện
             </h3>
 
@@ -938,8 +926,8 @@ export default function EventWorkspaceView({
                 <tbody>
                   {kpis.map(k => (
                     <tr key={k.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <td style={{ padding: 10, fontWeight: 700, color: '#fff' }}>{k.name}</td>
-                      <td style={{ padding: 10, color: 'var(--spotlight)', fontWeight: 800 }}>{k.target}</td>
+                      <td style={{ padding: 10, fontWeight: 600, color: '#fff' }}>{k.name}</td>
+                      <td style={{ padding: 10, color: 'var(--spotlight)', fontWeight: 600 }}>{k.target}</td>
                       <td style={{ padding: 10, color: '#ccc' }}>{k.actual}</td>
                       <td style={{ padding: 10, color: 'var(--text-muted)' }}>{k.unit}</td>
                       <td style={{ padding: 10, textAlign: 'right' }}>
@@ -949,15 +937,15 @@ export default function EventWorkspaceView({
                             fontSize: '0.74rem',
                             padding: '4px 10px',
                             borderRadius: 6,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             background: k.status === 'PLANNED' ? 'rgba(2, 132, 199, 0.12)' : undefined,
-                            color: k.status === 'PLANNED' ? '#00F0FF' : undefined,
+                            color: k.status === 'PLANNED' ? '#5EA3E0' : undefined,
                             border: k.status === 'PLANNED' ? '1px solid rgba(2, 132, 199, 0.3)' : undefined
                           }}
                         >
                           {k.status === 'ACHIEVED' ? '✓ Đạt chỉ tiêu' : 
-                           k.status === 'ON_SALE' ? '🟢 Đang bán vé' : 
-                           k.status === 'PLANNED' ? '🎯 Chỉ tiêu kế hoạch (Chưa mở bán)' : 
+                           k.status === 'ON_SALE' ? 'Đang bán vé' : 
+                           k.status === 'PLANNED' ? 'Chỉ tiêu kế hoạch (Chưa mở bán)' : 
                            k.status === 'IN_PROGRESS' ? 'Đang chuẩn bị' : 'Chờ đo lường sau sự kiện'}
                         </span>
                       </td>
@@ -972,7 +960,7 @@ export default function EventWorkspaceView({
           <div className="panel" style={{ padding: 22 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Users size={20} /> 4. Phân Bổ Nhân Sự &amp; Điều Chỉnh Số Lượng
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -986,11 +974,11 @@ export default function EventWorkspaceView({
                 </div>
                 <button
                   className="btn"
-                  style={{ padding: '8px 16px', fontSize: '0.82rem', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }}
+                  style={{ padding: '8px 16px', fontSize: '0.82rem', background: '#059669', color: '#fff', fontWeight: 600 }}
                   onClick={handleSavePersonnel}
                   disabled={isSavingPersonnel}
                 >
-                  {isSavingPersonnel ? 'Đang lưu...' : '💾 Lưu Số Lượng Nhân Sự'}
+                  {isSavingPersonnel ? 'Đang lưu...' : 'Lưu Số Lượng Nhân Sự'}
                 </button>
               </div>
             </div>
@@ -1010,20 +998,20 @@ export default function EventWorkspaceView({
                 <tbody>
                   {personnelTeams.map(tm => (
                     <tr key={tm.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <td style={{ padding: 10, fontWeight: 700, color: '#fff' }}>{tm.teamName}</td>
+                      <td style={{ padding: 10, fontWeight: 600, color: '#fff' }}>{tm.teamName}</td>
                       <td style={{ padding: 10, color: 'var(--spotlight)' }}>{tm.leadName}</td>
                       <td style={{ padding: 10 }}>
                         <input
                           type="number"
                           className="form-control"
-                          style={{ width: 85, padding: '5px 8px', fontSize: '0.84rem', fontWeight: 800, textAlign: 'center' }}
+                          style={{ width: 85, padding: '5px 8px', fontSize: '0.84rem', fontWeight: 600, textAlign: 'center' }}
                           value={tm.count}
                           onChange={e => handleUpdatePersonnelCount(tm.id, e.target.value)}
                           min="0"
                         />
                       </td>
                       <td style={{ padding: 10, textAlign: 'right', color: 'var(--text-muted)' }}>{tm.unitCost.toLocaleString('vi-VN')} ₫</td>
-                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 800, color: '#10B981' }}>
+                      <td style={{ padding: 10, textAlign: 'right', fontWeight: 600, color: '#10B981' }}>
                         {(tm.count * tm.unitCost).toLocaleString('vi-VN')} ₫
                       </td>
                       <td style={{ padding: 10, color: '#aaa', fontSize: '0.78rem' }}>{tm.note}</td>
@@ -1038,7 +1026,7 @@ export default function EventWorkspaceView({
           <div className="panel" style={{ padding: 22 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <DollarSign size={20} /> 5. Ngân Sách Dự Toán &amp; Cam Kết Thực Tế
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -1068,10 +1056,10 @@ export default function EventWorkspaceView({
                     const diff = b.planCost - b.actualCost;
                     return (
                       <tr key={b.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: 10, fontWeight: 700, color: '#fff' }}>{b.category}</td>
+                        <td style={{ padding: 10, fontWeight: 600, color: '#fff' }}>{b.category}</td>
                         <td style={{ padding: 10, textAlign: 'right', color: '#ccc' }}>{b.planCost.toLocaleString('vi-VN')} ₫</td>
-                        <td style={{ padding: 10, textAlign: 'right', fontWeight: 800, color: '#10B981' }}>{b.actualCost.toLocaleString('vi-VN')} ₫</td>
-                        <td style={{ padding: 10, textAlign: 'right', color: diff >= 0 ? '#10B981' : '#EF4444', fontWeight: 700 }}>
+                        <td style={{ padding: 10, textAlign: 'right', fontWeight: 600, color: '#10B981' }}>{b.actualCost.toLocaleString('vi-VN')} ₫</td>
+                        <td style={{ padding: 10, textAlign: 'right', color: diff >= 0 ? '#10B981' : '#EF4444', fontWeight: 600 }}>
                           {diff >= 0 ? `+${diff.toLocaleString('vi-VN')} ₫` : `-${Math.abs(diff).toLocaleString('vi-VN')} ₫`}
                         </td>
                         <td style={{ padding: 10, color: '#aaa', fontSize: '0.78rem' }}>{b.vendor}</td>
@@ -1090,7 +1078,7 @@ export default function EventWorkspaceView({
 
           {/* ── KHỐI 6: QUẢN LÝ RỦI RO & PHƯƠNG ÁN B ── */}
           <div className="panel" style={{ padding: 22 }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 800, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
               <ShieldAlert size={20} /> 6. Quản Lý Rủi Ro Kỹ Thuật &amp; Kịch Bản Phương Án B
             </h3>
 
@@ -1118,16 +1106,14 @@ export default function EventWorkspaceView({
                       <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{r.id}</span>
                     </div>
 
-                    <h4 style={{ margin: '0 0 6px', fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                    <h4 style={{ margin: '0 0 6px', fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                       {r.title}
                     </h4>
 
-                    <div style={{ fontSize: '0.78rem', color: '#aaa', marginBottom: 8 }}>
-                      ⚠️ <strong>Dấu hiệu nhận biết:</strong> {r.warningSigns}
+                    <div style={{ fontSize: '0.78rem', color: '#aaa', marginBottom: 8 }}><strong>Dấu hiệu nhận biết:</strong> {r.warningSigns}
                     </div>
 
-                    <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: 8, padding: 10, fontSize: '0.8rem', color: '#A7F3D0', lineHeight: 1.45 }}>
-                      🛡️ <strong>Phương án B kích hoạt:</strong> {r.planB}
+                    <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: 8, padding: 10, fontSize: '0.8rem', color: '#A7F3D0', lineHeight: 1.45 }}><strong>Phương án B kích hoạt:</strong> {r.planB}
                     </div>
                   </div>
 
@@ -1141,7 +1127,7 @@ export default function EventWorkspaceView({
 
           {/* ── KHỐI 7: GIẤY PHÉP & PHÁP LÝ (ĐỔI / TẢI FILE) ── */}
           <div className="panel" style={{ padding: 22 }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 800, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
               <FileText size={20} /> 7. Hồ Sơ Giấy Phép &amp; Pháp Lý Sự Kiện (Tải / Đổi File)
             </h3>
 
@@ -1160,10 +1146,9 @@ export default function EventWorkspaceView({
                 <tbody>
                   {permits.map(p => (
                     <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <td style={{ padding: 10, fontWeight: 700, color: '#fff' }}>{p.type}</td>
+                      <td style={{ padding: 10, fontWeight: 600, color: '#fff' }}>{p.type}</td>
                       <td style={{ padding: 10, color: '#ccc' }}>{p.authority}</td>
-                      <td style={{ padding: 10, color: 'var(--spotlight)', fontFamily: 'monospace' }}>
-                        📄 {p.fileName} ({p.fileSize})
+                      <td style={{ padding: 10, color: 'var(--spotlight)', fontFamily: 'monospace' }}>{p.fileName} ({p.fileSize})
                       </td>
                       <td style={{ padding: 10, color: 'var(--text-muted)' }}>{p.updatedAt}</td>
                       <td style={{ padding: 10 }}>
@@ -1204,7 +1189,7 @@ export default function EventWorkspaceView({
         <div className="panel" style={{ padding: 22 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Clock size={20} color="var(--spotlight)" /> Bảng Các Sự Kiện Con &amp; Mốc Giai Đoạn (Milestones)
               </h3>
               <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1213,7 +1198,7 @@ export default function EventWorkspaceView({
             </div>
             <button
               className="btn"
-              style={{ padding: '8px 16px', fontSize: '0.82rem', background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+              style={{ padding: '8px 16px', fontSize: '0.82rem', background: '#D97706', color: '#000', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               onClick={() => {
                 const title = window.prompt('Nhập tên mốc sự kiện con mới:');
                 if (!title) return;
@@ -1255,13 +1240,13 @@ export default function EventWorkspaceView({
                         {m.phase}
                       </span>
                     </td>
-                    <td style={{ padding: 12, fontWeight: 700, color: '#fff' }}>{m.title}</td>
-                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 800, color: '#10B981' }}>
+                    <td style={{ padding: 12, fontWeight: 600, color: '#fff' }}>{m.title}</td>
+                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 600, color: '#10B981' }}>
                       {m.budget.toLocaleString('vi-VN')} ₫
                     </td>
                     <td style={{ padding: 12, color: '#ccc' }}>{m.location}</td>
                     <td style={{ padding: 12, color: 'var(--spotlight)' }}>{m.assignees}</td>
-                    <td style={{ padding: 12, color: '#fff', fontWeight: 700 }}>{m.targetDate}</td>
+                    <td style={{ padding: 12, color: '#fff', fontWeight: 600 }}>{m.targetDate}</td>
                     <td style={{ padding: 12, textAlign: 'right' }}>
                       <span className={`badge ${m.status === 'DONE' ? 'success' : m.status === 'READY' ? 'info' : 'warning'}`} style={{ fontSize: '0.72rem' }}>
                         {m.status === 'DONE' ? '✓ Đã xong' : m.status === 'READY' ? 'Sẵn sàng diễn' : 'Đã lên lịch'}
@@ -1282,7 +1267,7 @@ export default function EventWorkspaceView({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <CheckSquare size={20} color="var(--spotlight)" /> Bảng Công Việc WBS Theo Tiến Độ (Kanban Board)
               </h3>
               <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1292,7 +1277,7 @@ export default function EventWorkspaceView({
 
             <button
               className="btn"
-              style={{ padding: '8px 16px', fontSize: '0.82rem', background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+              style={{ padding: '8px 16px', fontSize: '0.82rem', background: '#D97706', color: '#000', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               onClick={() => {
                 const title = window.prompt('Nhập tên đầu việc cần làm:');
                 if (!title) return;
@@ -1318,7 +1303,7 @@ export default function EventWorkspaceView({
             {/* CỘT 1: CHƯA BẮT ĐẦU */}
             <div style={{ background: 'rgba(255,255,255,0.02)', borderRadius: 12, padding: 16, border: '1px solid rgba(255,255,255,0.06)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: '0.88rem', color: '#EF4444' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: '0.88rem', color: '#EF4444' }}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#EF4444' }}></span>
                   Chưa Bắt Đầu ({kanbanTasks.filter(t => t.column === 'TODO').length})
                 </div>
@@ -1334,11 +1319,11 @@ export default function EventWorkspaceView({
                       <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{task.dueDate}</span>
                     </div>
 
-                    <h5 style={{ margin: '0 0 6px', fontSize: '0.88rem', fontWeight: 800, color: 'var(--text-headline)' }}>{task.title}</h5>
+                    <h5 style={{ margin: '0 0 6px', fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-headline)' }}>{task.title}</h5>
                     <p style={{ margin: '0 0 10px', fontSize: '0.78rem', color: '#aaa', lineHeight: 1.4 }}>{task.desc}</p>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 8 }}>
-                      <span>👤 {task.assignee}</span>
+                      <span>{task.assignee}</span>
                       <button
                         className="btn outline"
                         style={{ padding: '3px 8px', fontSize: '0.72rem' }}
@@ -1355,7 +1340,7 @@ export default function EventWorkspaceView({
             {/* CỘT 2: ĐANG TIẾN HÀNH */}
             <div style={{ background: 'rgba(255,255,255,0.02)', borderRadius: 12, padding: 16, border: '1px solid rgba(255,255,255,0.06)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: '0.88rem', color: '#F59E0B' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: '0.88rem', color: '#F59E0B' }}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#F59E0B' }}></span>
                   Đang Tiến Hành ({kanbanTasks.filter(t => t.column === 'IN_PROGRESS').length})
                 </div>
@@ -1371,11 +1356,11 @@ export default function EventWorkspaceView({
                       <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{task.dueDate}</span>
                     </div>
 
-                    <h5 style={{ margin: '0 0 6px', fontSize: '0.88rem', fontWeight: 800, color: 'var(--text-headline)' }}>{task.title}</h5>
+                    <h5 style={{ margin: '0 0 6px', fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-headline)' }}>{task.title}</h5>
                     <p style={{ margin: '0 0 10px', fontSize: '0.78rem', color: '#aaa', lineHeight: 1.4 }}>{task.desc}</p>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 8 }}>
-                      <span>👤 {task.assignee}</span>
+                      <span>{task.assignee}</span>
                       <div style={{ display: 'flex', gap: 4 }}>
                         <button
                           className="btn outline"
@@ -1386,7 +1371,7 @@ export default function EventWorkspaceView({
                         </button>
                         <button
                           className="btn"
-                          style={{ padding: '3px 8px', fontSize: '0.72rem', background: '#10B981', color: '#000', fontWeight: 800 }}
+                          style={{ padding: '3px 8px', fontSize: '0.72rem', background: '#10B981', color: '#000', fontWeight: 600 }}
                           onClick={() => handleMoveKanban(task.id, 'DONE')}
                         >
                           ✓ Xong
@@ -1401,7 +1386,7 @@ export default function EventWorkspaceView({
             {/* CỘT 3: ĐÃ HOÀN THÀNH */}
             <div style={{ background: 'rgba(255,255,255,0.02)', borderRadius: 12, padding: 16, border: '1px solid rgba(255,255,255,0.06)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: '0.88rem', color: '#10B981' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: '0.88rem', color: '#10B981' }}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10B981' }}></span>
                   Hoàn Thành ({kanbanTasks.filter(t => t.column === 'DONE').length})
                 </div>
@@ -1415,11 +1400,11 @@ export default function EventWorkspaceView({
                       <span style={{ fontSize: '0.72rem', color: '#10B981' }}>{task.dueDate}</span>
                     </div>
 
-                    <h5 style={{ margin: '0 0 6px', fontSize: '0.88rem', fontWeight: 800, color: '#A7F3D0', textDecoration: 'line-through' }}>{task.title}</h5>
+                    <h5 style={{ margin: '0 0 6px', fontSize: '0.88rem', fontWeight: 600, color: '#A7F3D0', textDecoration: 'line-through' }}>{task.title}</h5>
                     <p style={{ margin: '0 0 10px', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>{task.desc}</p>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 8 }}>
-                      <span>👤 {task.assignee}</span>
+                      <span>{task.assignee}</span>
                       <button
                         className="btn outline"
                         style={{ padding: '3px 8px', fontSize: '0.72rem' }}

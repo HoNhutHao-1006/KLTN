@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { 
-  Send, X, AlertTriangle, Clock, Calendar, CheckCircle, 
-  FileText, ShieldAlert, Sparkles, MessageSquare, Flame, Check
-} from 'lucide-react';
+import { Send, X, AlertTriangle, Clock, Calendar, CheckCircle, FileText, ShieldAlert, Cpu, MessageSquare, Flame, Check } from 'lucide-react';
 
 // ══════════════════════════════════════════════════════════
 // REGISTRY CẤU HÌNH CÁC LOẠI HỒ SƠ PHÊ DUYỆT (FRONTEND FALLBACK)
@@ -41,7 +38,7 @@ export const APPROVAL_TYPE_REGISTRY = {
   },
   EVENT_BUDGET: {
     label: 'Ngân Sách & Dự Toán Sự Kiện',
-    badgeColor: '#8B5CF6',
+    badgeColor: '#64748B',
     quickNotes: [
       'Bảng tổng hợp dự toán ngân sách chi tiết từng hạng mục Sân khấu, F&B, Kỹ thuật và Lễ tân.',
       'Điều chỉnh phân bổ ngân sách dự phòng phát sinh cho công tác an ninh và PCCC.',
@@ -50,7 +47,7 @@ export const APPROVAL_TYPE_REGISTRY = {
   },
   SCHEDULE_CHANGE: {
     label: 'Thay Đổi Ngày / Lịch Mở Bán Vé',
-    badgeColor: '#EC4899',
+    badgeColor: '#D97706',
     quickNotes: [
       'Đối tác đề xuất dời ngày tổ chức thêm 3 ngày để trùng dịp lễ ra mắt sản phẩm mới.',
       'Điều chỉnh thời gian mở bán sớm hơn 48h để tận dụng làn sóng truyền thông họp báo.',
@@ -213,17 +210,17 @@ export default function UniversalSubmitApprovalModal({
     // 2. Validate mức độ khẩn cấp & Deadline
     if (urgency === 'URGENT' || urgency === 'CRITICAL') {
       if (!deadline) {
-        setErrorMessage(`⚠️ Vui lòng chọn "Cần duyệt trước" (Ngày & Giờ) khi đánh dấu mức độ ${urgency === 'CRITICAL' ? 'RẤT GẤP' : 'GẤP'}!`);
+        setErrorMessage(`Vui lòng chọn "Cần duyệt trước" (Ngày & Giờ) khi đánh dấu mức độ ${urgency === 'CRITICAL' ? 'RẤT GẤP' : 'GẤP'}!`);
         return;
       }
       const deadlineDate = new Date(deadline);
       const now = new Date();
       if (deadlineDate <= now) {
-        setErrorMessage('⚠️ Thời hạn cần duyệt không được ở trong quá khứ! Vui lòng chọn thời điểm sau hiện tại.');
+        setErrorMessage('Thời hạn cần duyệt không được ở trong quá khứ! Vui lòng chọn thời điểm sau hiện tại.');
         return;
       }
       if (!message || message.trim().length < 5) {
-        setErrorMessage(`⚠️ Vui lòng nhập lời nhắn giải trình cụ thể cho Quản lý khi chọn mức độ ${urgency === 'CRITICAL' ? 'RẤT GẤP' : 'GẤP'}!`);
+        setErrorMessage(`Vui lòng nhập lời nhắn giải trình cụ thể cho Quản lý khi chọn mức độ ${urgency === 'CRITICAL' ? 'RẤT GẤP' : 'GẤP'}!`);
         return;
       }
     } else if (deadline) {
@@ -231,7 +228,7 @@ export default function UniversalSubmitApprovalModal({
       const deadlineDate = new Date(deadline);
       const now = new Date();
       if (deadlineDate <= now) {
-        setErrorMessage('⚠️ Thời hạn cần duyệt không được ở trong quá khứ!');
+        setErrorMessage('Thời hạn cần duyệt không được ở trong quá khứ!');
         return;
       }
     }
@@ -328,7 +325,7 @@ export default function UniversalSubmitApprovalModal({
               width: 42,
               height: 42,
               borderRadius: 12,
-              background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(255,0,229,0.15))',
+              background: 'var(--raised)',
               border: '1px solid rgba(2, 132, 199, 0.3)',
               display: 'flex',
               alignItems: 'center',
@@ -338,7 +335,7 @@ export default function UniversalSubmitApprovalModal({
               <Send size={20} />
             </div>
             <div>
-              <h2 id="approval-modal-title" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em' }}>
+              <h2 id="approval-modal-title" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: '#FFFFFF', letterSpacing: '-0.02em' }}>
                 Gửi Hồ Sơ Phê Duyệt Cho Quản Lý
               </h2>
               <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -384,7 +381,7 @@ export default function UniversalSubmitApprovalModal({
               borderRadius: 12,
               marginBottom: 20
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 700, fontSize: '0.95rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#EF4444', fontWeight: 600, fontSize: '0.95rem' }}>
                 <ShieldAlert size={20} /> Hồ sơ chưa đủ điều kiện gửi duyệt!
               </div>
               <p style={{ margin: '8px 0 0', fontSize: '0.85rem', color: '#FCA5A5', lineHeight: 1.5 }}>
@@ -421,7 +418,7 @@ export default function UniversalSubmitApprovalModal({
 
           {/* 1. TÊN VÀ LOẠI HỒ SƠ ĐANG GỬI (HIỆN SẴN, KHÔNG SỬA ĐƯỢC) */}
           <div style={{ marginBottom: 20 }}>
-            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6, textTransform: 'none', letterSpacing: '0.05em' }}>
               1. Hồ Sơ Đang Gửi Duyệt (Chỉ Đọc)
             </label>
             <div style={{
@@ -435,7 +432,7 @@ export default function UniversalSubmitApprovalModal({
               gap: 12
             }}>
               <div style={{ overflow: 'hidden' }}>
-                <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: '0.98rem', fontWeight: 600, color: '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {targetTitle}
                 </div>
                 {targetSummary && (
@@ -448,9 +445,9 @@ export default function UniversalSubmitApprovalModal({
                 padding: '4px 10px',
                 borderRadius: 8,
                 fontSize: '0.78rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 whiteSpace: 'nowrap',
-                background: `rgba(${typeConfig.badgeColor === '#00F0FF' ? '0,240,255' : '16,185,129'}, 0.12)`,
+                background: `rgba(${typeConfig.badgeColor === '#5EA3E0' ? '0,240,255' : '16,185,129'}, 0.12)`,
                 border: `1px solid ${typeConfig.badgeColor}`,
                 color: typeConfig.badgeColor
               }}>
@@ -462,7 +459,7 @@ export default function UniversalSubmitApprovalModal({
           {/* 2. MỨC ĐỘ GẤP (BÌNH THƯỜNG / GẤP / RẤT GẤP) */}
           <div style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'none', letterSpacing: '0.05em' }}>
                 2. Mức Độ Gấp Của Hồ Sơ <span style={{ color: '#EF4444' }}>*</span>
               </label>
               <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
@@ -478,9 +475,9 @@ export default function UniversalSubmitApprovalModal({
                 style={{
                   padding: '12px 10px',
                   borderRadius: 12,
-                  border: urgency === 'NORMAL' ? '2px solid #00F0FF' : '1px solid rgba(255,255,255,0.08)',
+                  border: urgency === 'NORMAL' ? '2px solid #5EA3E0' : '1px solid rgba(255,255,255,0.08)',
                   background: urgency === 'NORMAL' ? 'rgba(2, 132, 199, 0.12)' : 'rgba(255,255,255,0.02)',
-                  color: urgency === 'NORMAL' ? '#00F0FF' : '#9CA3AF',
+                  color: urgency === 'NORMAL' ? '#5EA3E0' : '#9CA3AF',
                   fontWeight: urgency === 'NORMAL' ? 800 : 600,
                   fontSize: '0.88rem',
                   display: 'flex',
@@ -488,7 +485,7 @@ export default function UniversalSubmitApprovalModal({
                   alignItems: 'center',
                   gap: 4,
                   cursor: 'pointer',
-                  transition: 'all 0.2s'
+                  transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                 }}
               >
                 <Clock size={18} />
@@ -513,7 +510,7 @@ export default function UniversalSubmitApprovalModal({
                   alignItems: 'center',
                   gap: 4,
                   cursor: 'pointer',
-                  transition: 'all 0.2s'
+                  transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                 }}
               >
                 <AlertTriangle size={18} />
@@ -538,7 +535,7 @@ export default function UniversalSubmitApprovalModal({
                   alignItems: 'center',
                   gap: 4,
                   cursor: 'pointer',
-                  transition: 'all 0.2s'
+                  transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                 }}
               >
                 <Flame size={18} />
@@ -551,7 +548,7 @@ export default function UniversalSubmitApprovalModal({
           {/* 3. CẦN DUYỆT TRƯỚC (NGÀY GIỜ DEADLINE) */}
           <div style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-              <label htmlFor="approval-deadline-input" style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <label htmlFor="approval-deadline-input" style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'none', letterSpacing: '0.05em' }}>
                 3. Cần Duyệt Trước (Hạn Chót) {urgency !== 'NORMAL' && <span style={{ color: '#EF4444' }}>* (Bắt buộc)</span>}
               </label>
               <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>Múi giờ Asia/Ho_Chi_Minh</span>
@@ -589,11 +586,11 @@ export default function UniversalSubmitApprovalModal({
           {/* 4. LỜI NHẮN CHO QUẢN LÝ & GỢI Ý NHANH */}
           <div style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-              <label htmlFor="approval-message-input" style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <label htmlFor="approval-message-input" style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'none', letterSpacing: '0.05em' }}>
                 4. Lời Nhắn Cho Quản Lý {urgency !== 'NORMAL' && <span style={{ color: '#EF4444' }}>* (Bắt buộc khi Gấp)</span>}
               </label>
               <span style={{ fontSize: '0.76rem', color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                <Sparkles size={13} /> Gợi ý nhanh bên dưới
+                <Cpu size={13} /> Gợi ý nhanh bên dưới
               </span>
             </div>
 
@@ -643,7 +640,7 @@ export default function UniversalSubmitApprovalModal({
                         fontSize: '0.76rem',
                         cursor: 'pointer',
                         textAlign: 'left',
-                        transition: 'all 0.15s'
+                        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                       }}
                       onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--spotlight)'; e.currentTarget.style.color = '#fff'; }}
                       onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)'; e.currentTarget.style.color = '#D1D5DB'; }}
@@ -705,8 +702,8 @@ export default function UniversalSubmitApprovalModal({
                 padding: '10px 24px',
                 borderRadius: 10,
                 fontSize: '0.88rem',
-                fontWeight: 800,
-                background: (prereqResult && !prereqResult.eligible) ? 'rgba(255,255,255,0.1)' : urgency === 'CRITICAL' ? 'linear-gradient(135deg, #EF4444, #B91C1C)' : urgency === 'URGENT' ? 'linear-gradient(135deg, #F59E0B, #D97706)' : 'linear-gradient(135deg, #0284C7, #0369A1)',
+                fontWeight: 600,
+                background: (prereqResult && !prereqResult.eligible) ? 'rgba(255,255,255,0.1)' : urgency === 'CRITICAL' ? '#DC2626' : urgency === 'URGENT' ? '#D97706' : '#2563EB',
                 color: (urgency === 'CRITICAL' || urgency === 'NORMAL') ? '#000' : '#000',
                 display: 'flex',
                 alignItems: 'center',

@@ -2,15 +2,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import { normalizeRole } from '../../utils/roleUtils';
 import { fetchGraphQL } from '../../api/axiosClient';
 import { resolveFileUrl, UPLOAD_AVATAR_URL } from '../../api/config';
-import { Pencil, Camera, Trash2, Save, X, Sparkles, Menu } from 'lucide-react';
+import { Pencil, Camera, Trash2, Save, X, Menu } from 'lucide-react';
 import ThemeToggle from '../common/ThemeToggle';
 
-function AvatarDisplay({ user, size = 36 }) {
+function AvatarDisplay({ user, size = 32 }) {
   const [imgError, setImgError] = useState(false);
   const avatar = user?.avatar;
   const initials = (user?.fullname || user?.username || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const colors = ['#A78BFA', '#60A5FA', '#34D399', '#FBBF24', '#F87171', '#C4B5FD', '#818CF8', '#67E8F9', '#FB923C', '#E879F9'];
-  const color = colors[(user?.username || '').length % colors.length];
 
   useEffect(() => {
     setImgError(false);
@@ -18,10 +16,10 @@ function AvatarDisplay({ user, size = 36 }) {
 
   if (avatar && !imgError) {
     const src = resolveFileUrl(avatar);
-    return <img src={src} alt="" onError={() => setImgError(true)} style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--lumina-400)' }} />;
+    return <img src={src} alt="" onError={() => setImgError(true)} style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-default)' }} />;
   }
   return (
-    <div style={{ width: size, height: size, borderRadius: '50%', background: `linear-gradient(135deg, ${color}, ${color}88)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: size * 0.36, color: '#fff', flexShrink: 0, border: '2px solid var(--border-default)' }}>
+    <div style={{ width: size, height: size, borderRadius: '50%', background: 'var(--raised)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontWeight: 500, fontSize: Math.round(size * 0.38), color: 'var(--text-headline)', flexShrink: 0, border: '1px solid var(--border-default)' }}>
       {initials}
     </div>
   );
@@ -114,8 +112,8 @@ export default function Topbar({ currentUser, onUserUpdate, onToggleMobileSideba
 
   return (
     <div className="topbar" style={{ justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 10 }}>
-      {/* Brand & Cultural Touch */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      {/* Workspace context */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         {onToggleMobileSidebar && (
           <button
             type="button"
@@ -123,90 +121,61 @@ export default function Topbar({ currentUser, onUserUpdate, onToggleMobileSideba
             onClick={onToggleMobileSidebar}
             aria-label="Mở menu điều hướng"
           >
-            <Menu size={20} />
+            <Menu size={18} strokeWidth={1.5} />
           </button>
         )}
-        <div style={{
-          width: 32,
-          height: 32,
-          borderRadius: 8,
-          background: 'linear-gradient(135deg, var(--spotlight), var(--lacquer-red))',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: '#fff',
-          boxShadow: '0 2px 8px var(--spotlight-soft)',
-          flexShrink: 0
-        }}>
-          <Sparkles size={16} />
-        </div>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--text-headline)', fontFamily: 'var(--font-heading)', whiteSpace: 'nowrap' }}>
-              Lumina <span style={{ color: 'var(--spotlight)' }}>EMS</span>
-            </span>
-            <span className="heritage-seal topbar-brand-badge" style={{ fontSize: '0.65rem', padding: '2px 8px' }}>
-              ✦ Vietnam Edition
-            </span>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--limelight)', display: 'inline-block' }} />
+          <span style={{ fontWeight: 500, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+            Không gian làm việc · <span style={{ color: 'var(--text-headline)' }}>{roleMap[normalizeRole(currentUser?.role)] || currentUser?.role}</span>
+          </span>
         </div>
       </div>
 
       {/* Right Controls: Theme Toggle & User Profile */}
-      <div className="topbar-right-controls" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div className="topbar-right-controls" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <ThemeToggle variant="pill" showLabel={true} />
 
         <div style={{ position: 'relative' }}>
           <div className="topbar-user-pill" style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
+            gap: 8,
             cursor: 'pointer',
-            padding: '5px 12px',
-            borderRadius: 'var(--radius-sm)',
+            padding: '4px 12px 4px 6px',
+            borderRadius: 8,
             border: '1px solid var(--border-subtle)',
             background: 'var(--ground)',
-            transition: 'all 0.2s'
+            transition: 'border-color 140ms ease, background-color 140ms ease'
           }}
             onClick={() => setShowEditor(!showEditor)}
             onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--border-default)'}
             onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border-subtle)'}>
-            <AvatarDisplay user={currentUser} size={32} />
+            <AvatarDisplay user={currentUser} size={28} />
             <div className="topbar-user-info" style={{ textAlign: 'left' }}>
-              <div style={{ fontWeight: 600, fontSize: '0.86rem', color: 'var(--text-headline)' }}>{currentUser?.fullname || currentUser?.username}</div>
-              <span className="topbar-user-role" style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', fontWeight: 500 }}>{roleMap[normalizeRole(currentUser?.role)] || currentUser?.role}</span>
+              <div style={{ fontWeight: 500, fontSize: '0.84rem', color: 'var(--text-headline)', lineHeight: 1.2 }}>{currentUser?.fullname || currentUser?.username}</div>
             </div>
-            <Pencil className="topbar-user-pencil" size={12} style={{ color: 'var(--text-muted)' }} />
+            <Pencil className="topbar-user-pencil" size={13} strokeWidth={1.5} style={{ color: 'var(--text-muted)' }} />
           </div>
 
           {showEditor && (
             <div ref={editorRef} className="topbar-profile-dropdown" style={{
               position: 'absolute',
-              top: '115%',
+              top: 'calc(100% + 8px)',
               right: 0,
-              width: 340,
+              width: 320,
               maxWidth: 'calc(100vw - 24px)',
               background: 'var(--ground)',
-              borderRadius: 'var(--radius-lg)',
+              borderRadius: 12,
               border: '1px solid var(--border-default)',
               boxShadow: 'var(--shadow-elevated)',
-              padding: 24,
+              padding: 20,
               zIndex: 100,
               overflow: 'hidden'
             }}>
-              {/* Header border bar */}
-              <div style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 3,
-                background: 'linear-gradient(90deg, var(--spotlight), var(--lacquer-red), var(--celadon-jade))'
-              }} />
-
-              <div style={{ textAlign: 'center', marginBottom: 18, paddingBottom: 14, borderBottom: '1px solid var(--border-subtle)' }}>
-                <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-headline)', marginBottom: 4 }}>Chỉnh sửa hồ sơ</div>
-                <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>Thay đổi ảnh đại diện & tên hiển thị</div>
+              <div style={{ marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid var(--border-subtle)' }}>
+                <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-headline)', marginBottom: 2 }}>Chỉnh sửa hồ sơ</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Cập nhật ảnh đại diện và tên hiển thị</div>
               </div>
 
               {/* Avatar Upload */}

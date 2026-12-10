@@ -4,7 +4,7 @@ import { io } from 'socket.io-client';
  * Cấu hình địa chỉ kết nối Backend cho Frontend (Vercel / Chạy cục bộ)
  * Sử dụng biến Vite:
  * - VITE_GRAPHQL_URL (mặc định cục bộ khi dev: http://localhost:4000/graphql)
- * - VITE_SOCKET_URL  (mặc định cục bộ khi dev: http://localhost:4000)
+ * - VITE_SOCKET_URL (mặc định cục bộ khi dev: http://localhost:4000)
  */
 const DEFAULT_DEV_ORIGIN = import.meta.env.DEV ? 'http://localhost:4000' : '';
 

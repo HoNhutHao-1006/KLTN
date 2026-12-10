@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Sparkles, RefreshCw, X, CheckCircle2, AlertTriangle, AlertOctagon, 
-  CloudRain, Sun, Car, TrendingUp, Calendar, CalendarDays, ExternalLink,
-  ShieldAlert, Info, Database, MapPin, Check, Flag, Clock
-} from 'lucide-react';
+import { Cpu, RefreshCw, X, CheckCircle2, AlertTriangle, AlertOctagon, CloudRain, Sun, Car, TrendingUp, Calendar, CalendarDays, ExternalLink, ShieldAlert, Info, Database, MapPin, Check, Flag, Clock } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
 
 export default function EventFeasibilityModal({ event, onClose, onApproved, onNavigateToRisk }) {
@@ -107,7 +103,7 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
         setFeasibility(res.runEventFeasibilityCheck);
       }
     } catch (err) {
-      alert('❌ Lỗi cập nhật đánh giá khả thi: ' + err.message);
+      alert('Lỗi cập nhật đánh giá khả thi: ' + err.message);
     }
     setRecalculating(false);
   };
@@ -120,7 +116,7 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
       if (onApproved) onApproved();
       onClose();
     } catch (err) {
-      alert('❌ Lỗi duyệt sự kiện: ' + err.message);
+      alert('Lỗi duyệt sự kiện: ' + err.message);
     }
     setApproving(false);
   };
@@ -131,7 +127,7 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
       case 'traffic': return <Car size={20} color="#F59E0B" />;
       case 'salesPotential': return <TrendingUp size={20} color="#10B981" />;
       case 'scheduleConflict': return <AlertOctagon size={20} color="#EF4444" />;
-      case 'holiday': return <CalendarDays size={20} color="#C084FC" />;
+      case 'holiday': return <CalendarDays size={20} color="#64748B" />;
       case 'dayOfWeek': return <Calendar size={20} color="#3B82F6" />;
       default: return <Info size={20} />;
     }
@@ -148,15 +144,15 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
       return <span className="badge error">Lỗi lấy dữ liệu</span>;
     }
     if (!includedInScore || score === null) {
-      return <span className="badge info" style={{ background: 'rgba(192, 132, 252, 0.15)', color: '#C084FC' }}>Ghi chú tham chiếu</span>;
+      return <span className="badge info" style={{ background: 'rgba(192, 132, 252, 0.15)', color: '#64748B' }}>Ghi chú tham chiếu</span>;
     }
     if (score >= 80) {
-      return <span className="badge success" style={{ fontWeight: 800 }}>{score} / 100</span>;
+      return <span className="badge success" style={{ fontWeight: 600 }}>{score} / 100</span>;
     }
     if (score >= 50) {
-      return <span className="badge warning" style={{ fontWeight: 800 }}>{score} / 100</span>;
+      return <span className="badge warning" style={{ fontWeight: 600 }}>{score} / 100</span>;
     }
-    return <span className="badge error" style={{ fontWeight: 800 }}>{score} / 100</span>;
+    return <span className="badge error" style={{ fontWeight: 600 }}>{score} / 100</span>;
   };
 
   if (!event) return null;
@@ -180,14 +176,13 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
         {/* Header Modal */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
-              <Sparkles size={16} /> Lumina AI Assistant • Event Feasibility Check
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
+              <Cpu size={16} /> Lumina AI Assistant • Event Feasibility Check
             </div>
-            <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 900, color: '#fff' }}>
+            <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 600, color: '#fff' }}>
               Đánh Giá Tính Khả Thi Kế Hoạch Sự Kiện
             </h2>
-            <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-              🎪 <strong>{event.title}</strong> • Ngày: <strong>{event.date}</strong> • Địa điểm: <strong>{event.location}</strong>
+            <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: 4 }}><strong>{event.title}</strong> • Ngày: <strong>{event.date}</strong> • Địa điểm: <strong>{event.location}</strong>
             </div>
           </div>
 
@@ -223,10 +218,10 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
                 padding: '20px 24px', 
                 borderRadius: 14, 
                 background: feasibility.overallScore >= 75 
-                  ? 'linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(2, 132, 199, 0.08) 100%)'
+                  ? 'var(--raised)'
                   : feasibility.overallScore >= 50
-                  ? 'linear-gradient(135deg, rgba(245,158,11,0.15) 0%, rgba(139,92,246,0.08) 100%)'
-                  : 'linear-gradient(135deg, rgba(239,68,68,0.15) 0%, rgba(245,158,11,0.08) 100%)',
+                  ? 'var(--raised)'
+                  : 'var(--raised)',
                 border: `1px solid ${feasibility.overallScore >= 75 ? '#10B981' : feasibility.overallScore >= 50 ? '#F59E0B' : '#EF4444'}`,
                 display: 'flex', 
                 justifyContent: 'space-between', 
@@ -237,7 +232,7 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
             >
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ fontSize: '2.5rem', fontWeight: 900, color: feasibility.overallScore >= 75 ? '#10B981' : feasibility.overallScore >= 50 ? '#F59E0B' : '#EF4444', lineHeight: 1 }}>
+                  <span style={{ fontSize: '2.5rem', fontWeight: 600, color: feasibility.overallScore >= 75 ? '#10B981' : feasibility.overallScore >= 50 ? '#F59E0B' : '#EF4444', lineHeight: 1 }}>
                     {feasibility.overallScore}
                   </span>
                   <span style={{ fontSize: '1.2rem', color: '#888', fontWeight: 600 }}>/ 100 điểm</span>
@@ -249,15 +244,14 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
                       color: feasibility.overallScore >= 75 ? '#10B981' : '#000', 
                       fontSize: '0.85rem', 
                       padding: '4px 12px',
-                      fontWeight: 800
+                      fontWeight: 600
                     }}
                   >
-                    {feasibility.overallScore >= 75 ? '🟢 KHẢ THI CAO (ĐỦ ĐIỀU KIỆN DUYỆT)' : feasibility.overallScore >= 50 ? '🟡 KHẢ THI VỪA (CẦN LƯU Ý)' : '🔴 RỦI RO CAO / KHÓ THỰC THI'}
+                    {feasibility.overallScore >= 75 ? 'KHẢ THI CAO (ĐỦ ĐIỀU KIỆN DUYỆT)' : feasibility.overallScore >= 50 ? 'KHẢ THI VỪA (CẦN LƯU Ý)' : 'RỦI RO CAO / KHÓ THỰC THI'}
                   </span>
                 </div>
 
-                <div style={{ fontSize: '0.84rem', color: '#ccc', marginTop: 8 }}>
-                  📊 Điểm số được tính trên <strong>{feasibility.availableFactorsCount}/{feasibility.totalApplicableFactors} yếu tố có dữ liệu thật</strong> (yếu tố thiếu dữ liệu tự động loại khỏi trọng số).
+                <div style={{ fontSize: '0.84rem', color: '#ccc', marginTop: 8 }}>Điểm số được tính trên <strong>{feasibility.availableFactorsCount}/{feasibility.totalApplicableFactors} yếu tố có dữ liệu thật</strong> (yếu tố thiếu dữ liệu tự động loại khỏi trọng số).
                 </div>
               </div>
 
@@ -287,8 +281,8 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
                 boxShadow: '0 4px 16px rgba(0,0,0,0.2)'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#C084FC', fontWeight: 800, fontSize: '0.9rem', marginBottom: 8 }}>
-                <Sparkles size={18} /> Nhận Xét Khả Thi Từ Trợ Lý AI (Gemini Assistant):
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#64748B', fontWeight: 600, fontSize: '0.9rem', marginBottom: 8 }}>
+                <Cpu size={18} /> Nhận Xét Khả Thi Từ Trợ Lý AI (Gemini Assistant):
               </div>
               <p style={{ margin: 0, fontSize: '0.9rem', color: '#e2e8f0', lineHeight: 1.6 }}>
                 {feasibility.aiSummary}
@@ -300,7 +294,7 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
 
             {/* ══ CHI TIẾT 6 YẾU TỐ ĐÁNH GIÁ ══ */}
             <div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#fff', margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#fff', margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Database size={18} color="var(--spotlight)" /> Bảng Phân Rã Chi Tiết 6 Yếu Tố Khả Thi:
               </h3>
 
@@ -325,7 +319,7 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
                           {getFactorIcon(f.key)}
                         </div>
                         <div>
-                          <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#fff' }}>
+                          <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#fff' }}>
                             {f.name}
                             {f.includedInScore && (
                               <span style={{ fontSize: '0.72rem', color: '#888', marginLeft: 8, fontWeight: 500 }}>
@@ -351,7 +345,7 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
 
                     {/* Nhãn nguồn dữ liệu nhỏ bên dưới */}
                     <div style={{ fontSize: '0.73rem', color: '#777', paddingLeft: 46, display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                      <span style={{ color: 'var(--spotlight)' }}>📌</span>
+                      <span style={{ display: "none" }} />
                       <span style={{ fontStyle: 'italic' }}>{f.dataSource}</span>
                     </div>
                   </div>
@@ -379,15 +373,15 @@ export default function EventFeasibilityModal({ event, onClose, onApproved, onNa
                   disabled={approving || event.status === 'Approved'}
                   style={{ 
                     padding: '10px 22px', 
-                    fontWeight: 800, 
-                    background: event.status === 'Approved' ? '#333' : 'linear-gradient(135deg, #10B981, #059669)', 
+                    fontWeight: 600, 
+                    background: event.status === 'Approved' ? '#333' : '#059669', 
                     color: '#fff',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8
                   }}
                 >
-                  <CheckCircle2 size={16} /> {event.status === 'Approved' ? '✅ Sự Kiện Đã Được Duyệt' : (approving ? 'Đang duyệt...' : 'Phê Duyệt Sự Kiện Ngay')}
+                  <CheckCircle2 size={16} /> {event.status === 'Approved' ? 'Sự Kiện Đã Được Duyệt' : (approving ? 'Đang duyệt...' : 'Phê Duyệt Sự Kiện Ngay')}
                 </button>
               </div>
             </div>

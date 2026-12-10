@@ -17,9 +17,9 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
     const isAct = zi.z.id === activeZoneId, isH = hov === zi.z.id+suffix;
     return (
       <div onClick={() => onSelectZone(zi.z.id)} onMouseEnter={() => setHov(zi.z.id+suffix)} onMouseLeave={() => setHov(null)}
-        style={{ flex:1, minWidth:0, background: isAct?`${zi.z.zoneColor}35`:isH?`${zi.z.zoneColor}20`:'rgba(0,180,255,0.07)', border:`1.5px solid ${isAct?'#fff':isH?zi.z.zoneColor:'rgba(0,180,255,0.18)'}`, borderRadius:5, padding:'8px 4px', cursor:'pointer', transition:'all 0.2s', textAlign:'center', position:'relative' }}>
+        style={{ flex:1, minWidth:0, background: isAct?`${zi.z.zoneColor}35`:isH?`${zi.z.zoneColor}20`:'rgba(0,180,255,0.07)', border:`1.5px solid ${isAct?'#fff':isH?zi.z.zoneColor:'rgba(0,180,255,0.18)'}`, borderRadius:5, padding:'8px 4px', cursor:'pointer', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease', textAlign:'center', position:'relative' }}>
         <div style={{ position:'absolute', top:0, left:0, right:0, height:2, background:zi.z.zoneColor, borderRadius:'5px 5px 0 0' }}/>
-        <div style={{ fontFamily:'Outfit', fontWeight:700, fontSize:'0.58rem', color:'#ddd', whiteSpace:'nowrap' }}>{label}</div>
+        <div style={{ fontFamily:'Outfit', fontWeight: 600, fontSize:'0.58rem', color:'#ddd', whiteSpace:'nowrap' }}>{label}</div>
       </div>
     );
   };
@@ -31,7 +31,7 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
       <div onClick={() => onSelectZone(zi.z.id)} onMouseEnter={() => setHov(label)} onMouseLeave={() => setHov(null)}
         style={{ background: isAct?`${zi.z.zoneColor}30`:isH?`${zi.z.zoneColor}20`:'rgba(0,180,255,0.07)', border:`1.5px solid ${isAct?'#fff':'rgba(0,180,255,0.18)'}`, borderRadius:5, padding:'7px', textAlign:'center', cursor:'pointer', position:'relative' }}>
         <div style={{ position:'absolute', top:0, left:0, right:0, height:2, background:zi.z.zoneColor, borderRadius:'5px 5px 0 0' }}/>
-        <span style={{ fontFamily:'Outfit', fontWeight:700, fontSize:'0.6rem', color:'#ddd' }}>{label}</span>
+        <span style={{ fontFamily:'Outfit', fontWeight: 600, fontSize:'0.6rem', color:'#ddd' }}>{label}</span>
       </div>
     );
   };
@@ -41,14 +41,14 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
   return (
     <div style={{ textAlign:'center', marginBottom:20, padding:'0 10px' }}>
       <div style={{ background:'rgba(0,0,0,0.6)', borderRadius:'14px 14px 0 0', padding:'14px 24px', maxWidth:780, margin:'0 auto', border:'1px solid rgba(0,160,255,0.12)', borderBottom:'none' }}>
-        <h2 style={{ fontFamily:'Outfit', fontWeight:900, fontSize:'1.25rem', margin:0, color:'#fff', letterSpacing:4, textTransform:'uppercase' }}>SƠ ĐỒ KHU VỰC SÂN KHẤU</h2>
+        <h2 style={{ fontFamily:'Outfit', fontWeight: 600, fontSize:'1.25rem', margin:0, color:'#fff', letterSpacing:4, textTransform: 'none' }}>Sơ đồ khu vực sân khấu</h2>
       </div>
 
       <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
         <div style={{ minWidth: 520, maxWidth:780, margin:'0 auto', background:'#060610', borderRadius:'0 0 14px 14px', border:'1px solid rgba(0,160,255,0.12)', borderTop:'none', padding:'12px 14px 16px' }}>
         {/* F&B */}
         <div style={{ border:'1px solid rgba(0,160,255,0.15)', borderRadius:6, padding:'6px', textAlign:'center', marginBottom:10, background:'rgba(0,160,255,0.03)' }}>
-          <span style={{ ...cs, letterSpacing:2, fontSize:'0.5rem' }}>KHU VỰC F&B VÀ NHÀ TÀI TRỢ</span>
+          <span style={{ ...cs, letterSpacing:2, fontSize:'0.5rem' }}>Khu vực f&b và nhà tài trợ</span>
         </div>
 
         <div style={{ display:'flex', gap:8 }}>
@@ -71,8 +71,8 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
 
             {/* ══ STAGE ROW ══ */}
             <div style={{ display:'flex', gap:5, alignItems:'stretch' }}>
-              <div style={{ width:80, background:'linear-gradient(180deg, #9B59B6, #7D3C98, #6C3483, #4A235A)', borderRadius:6, display:'flex', alignItems:'center', justifyContent:'center', border:'2px solid #BB8FCE', boxShadow:'0 0 30px rgba(155,89,182,0.3)', flexShrink:0, padding:'14px 0', position:'relative' }}>
-                <div style={{ color:'#fff', fontFamily:'Outfit', fontWeight:900, fontSize:'1.05rem', letterSpacing:5, writingMode:'vertical-rl', textOrientation:'mixed', textShadow:'0 0 15px rgba(255,255,255,0.4)' }}>STAGE</div>
+              <div style={{ width:80, background:'linear-gradient(180deg, #9B59B6, #7D3C98, #6C3483, #4A235A)', borderRadius:6, display:'flex', alignItems:'center', justifyContent:'center', border:'2px solid #BB8FCE', boxShadow: 'none', flexShrink:0, padding:'14px 0', position:'relative' }}>
+                <div style={{ color:'#fff', fontFamily:'Outfit', fontWeight: 600, fontSize:'1.05rem', letterSpacing:5, writingMode:'vertical-rl', textOrientation:'mixed', textShadow:'0 0 15px rgba(255,255,255,0.4)' }}>STAGE</div>
               </div>
               <div style={{ flex:1, display:'flex', gap:5 }}>
                 <div style={{ flex:1, display:'flex', flexDirection:'column', gap:4 }}>
@@ -91,7 +91,7 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
                 <div style={{ width:12, background:'linear-gradient(180deg, #E74C3C, #C0392B)', borderRadius:3, flexShrink:0 }}/>
               </div>
               <div style={{ width:24, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                <span style={{ writingMode:'vertical-rl', textOrientation:'mixed', fontSize:'0.38rem', color:'rgba(100,180,255,0.4)', fontFamily:'Outfit', fontWeight:600, letterSpacing:1 }}>LỐI VÀO SÂN KHẤU</span>
+                <span style={{ writingMode:'vertical-rl', textOrientation:'mixed', fontSize:'0.38rem', color:'rgba(100,180,255,0.4)', fontFamily:'Outfit', fontWeight:600, letterSpacing:1 }}>Lối vào sân khấu</span>
               </div>
             </div>
 
@@ -109,7 +109,7 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
             </div>
             <div style={{ display:'flex', justifyContent:'space-between', padding:'0 6px' }}>
               <span style={cs}>▲ CỬA A1</span>
-              <span style={{ ...cs, color:'rgba(187,143,206,0.5)' }}>CỬA PRESIDENT / SKY LOUNGE</span>
+              <span style={{ ...cs, color:'rgba(187,143,206,0.5)' }}>Cửa president / Sky lounge</span>
               <span style={cs}>CỬA A2 ▲</span>
             </div>
           </div>
@@ -124,8 +124,8 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
         {/* Bottom row */}
         <div style={{ display:'flex', gap:6, marginTop:8, alignItems:'center' }}>
           <div style={{ flex:1, background:'rgba(0,160,255,0.04)', border:'1px dashed rgba(0,160,255,0.1)', borderRadius:6, padding:'8px', textAlign:'center', display:'flex', alignItems:'center', justifyContent:'center', gap:8 }}>
-            <span style={{ fontSize:'0.8rem' }}>🎫</span>
-            <span style={{ ...cs, fontSize:'0.5rem', letterSpacing:1 }}>KHU VỰC CHECK-IN KHU A</span>
+            <span style={{ display: "none" }} />
+            <span style={{ ...cs, fontSize:'0.5rem', letterSpacing:1 }}>Khu vực check-in khu a</span>
           </div>
           <div style={{ width:36, height:36, background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:5, display:'flex', alignItems:'center', justifyContent:'center' }}>
             <span style={{ fontSize:'0.9rem' }}>🅿</span>
@@ -140,7 +140,7 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
         {zones.map(z => {
           const av = (z.seats||[]).filter(s=>s.status==='available').length;
           return (
-            <div key={z.id} onClick={() => onSelectZone(z.id)} style={{ display:'flex', alignItems:'center', gap:6, cursor:'pointer', padding:'5px 12px', borderRadius:100, border:`2px solid ${z.id===activeZoneId?z.zoneColor:'transparent'}`, background:z.id===activeZoneId?`${z.zoneColor}15`:'transparent', transition:'all 0.2s' }}>
+            <div key={z.id} onClick={() => onSelectZone(z.id)} style={{ display:'flex', alignItems:'center', gap:6, cursor:'pointer', padding:'5px 12px', borderRadius:100, border:`2px solid ${z.id===activeZoneId?z.zoneColor:'transparent'}`, background:z.id===activeZoneId?`${z.zoneColor}15`:'transparent', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease' }}>
               <div style={{ width:10, height:10, borderRadius:3, background:z.zoneColor }}/>
               <span style={{ fontSize:'0.75rem', color:'#ccc', fontWeight:600 }}>{z.name}</span>
               <span style={{ fontSize:'0.65rem', color:'#666' }}>({av} trống)</span>
@@ -149,7 +149,7 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
         })}
       </div>
       <div style={{ color:'#555', fontSize:'0.75rem', marginTop:8 }}>Tổng: {total} ghế — Đã bán: {sold} — Còn: {total-sold}</div>
-      <p style={{ color:'#444', fontSize:'0.7rem', marginTop:4 }}>👆 Nhấn vào khu vực để chọn ghế chi tiết</p>
+      <p style={{ color:'#444', fontSize:'0.7rem', marginTop:4 }}>Nhấn vào khu vực để chọn ghế chi tiết</p>
     </div>
   );
 }
@@ -206,7 +206,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
   const handleDirectBookFrom2DMap = async (zoneObj, quantity = 1) => {
     const mem = getActiveMember();
     if (!mem) {
-      alert('⚠️ Vui lòng đăng nhập với tài khoản Khách hàng (MEMBER) để tiến hành giữ chỗ và xuất mã QR thanh toán!');
+      alert('Vui lòng đăng nhập với tài khoản Khách hàng (MEMBER) để tiến hành giữ chỗ và xuất mã QR thanh toán!');
       return;
     }
     const memberId = mem.id || mem._id;
@@ -243,7 +243,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
         throw new Error('Máy chủ không phản hồi phiên giữ chỗ.');
       }
     } catch (e) {
-      alert('❌ Lỗi đặt vé: ' + e.message);
+      alert('Lỗi đặt vé: ' + e.message);
     } finally {
       setHolding(false);
     }
@@ -299,12 +299,12 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
       const seatIdsStr = selectedSeats.map(s => `"${s.id}"`).join(',');
       const res = await fetchGraphQL(`mutation { holdMultipleSeats(memberId: "${memberId}", seatIds: [${seatIdsStr}]) { id status totalAmount seatLabel seatLabels zoneName zoneColor holdExpiresAt quantity } }`);
       setSelectedSeats([]); onSeatHeld(res.holdMultipleSeats);
-    } catch (e) { alert('❌ ' + e.message); }
+    } catch (e) { alert('' + e.message); }
     setHolding(false);
   };
 
-  if (loading) return <div style={{ textAlign:'center', padding:60 }}>⌛ Đang tải sơ đồ ghế...</div>;
-  if (!zones.length) return <div style={{ padding:'40px 60px' }}><div className="panel" style={{ textAlign:'center', padding:50 }}><div style={{ fontSize:'3rem', marginBottom:12 }}>🎭</div><h3>Chưa có sơ đồ ghế</h3></div></div>;
+  if (loading) return <div style={{ textAlign:'center', padding:60 }}>Đang tải sơ đồ ghế...</div>;
+  if (!zones.length) return <div style={{ padding:'40px 60px' }}><div className="panel" style={{ textAlign:'center', padding:50 }}><span style={{ display: "none" }} /><h3>Chưa có sơ đồ ghế</h3></div></div>;
 
   const activeZone = zones.find(z => z.id === activeZoneId) || zones[0];
   const seatsByRow = {};
@@ -317,19 +317,16 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
     <div className="seatmap-container" style={{ padding:'30px 40px' }}>
       {!getActiveMember() && (
         <div style={{ background:'rgba(245,158,11,0.1)', border:'1px solid var(--warning)', borderRadius:12, padding:'14px 24px', marginBottom:20, textAlign:'center' }}>
-          <span style={{ fontWeight:600, color:'var(--warning)' }}>⚠️ Đăng nhập MEMBER để đặt vé</span>
+          <span style={{ fontWeight:600, color:'var(--warning)' }}>Đăng nhập MEMBER để đặt vé</span>
         </div>
       )}
 
       <div style={{ display:'flex', justifyContent:'center', gap:12, marginBottom:24, flexWrap:'wrap' }}>
-        <button className={viewMode === '3D_VIEW' ? 'btn' : 'btn outline'} onClick={() => setViewMode('3D_VIEW')} style={{ fontSize:'0.9rem', padding:'10px 24px', borderRadius:100, background: viewMode === '3D_VIEW' ? 'linear-gradient(135deg, #F59E0B, #DC2626)' : 'var(--ground)', border: viewMode === '3D_VIEW' ? 'none' : '1.5px solid var(--spotlight)', color: viewMode === '3D_VIEW' ? '#fff' : 'var(--spotlight)', fontWeight: 800, boxShadow: viewMode === '3D_VIEW' ? '0 4px 20px rgba(245, 158, 11, 0.45)' : 'none' }}>
-          ✨ Sân Khấu 3D Mega Concert (Đỉnh Cao)
+        <button className={viewMode === '3D_VIEW' ? 'btn' : 'btn outline'} onClick={() => setViewMode('3D_VIEW')} style={{ fontSize:'0.9rem', padding:'10px 24px', borderRadius:100, background: viewMode === '3D_VIEW' ? '#D97706' : 'var(--ground)', border: viewMode === '3D_VIEW' ? 'none' : '1.5px solid var(--spotlight)', color: viewMode === '3D_VIEW' ? '#fff' : 'var(--spotlight)', fontWeight: 600, boxShadow: viewMode === '3D_VIEW' ? '0 4px 20px rgba(245, 158, 11, 0.45)' : 'none' }}>Sân Khấu 3D Mega Concert (Đỉnh Cao)
         </button>
-        <button className={viewMode === '2D_OVERVIEW' ? 'btn' : 'btn outline'} onClick={() => setViewMode('2D_OVERVIEW')} style={{ fontSize:'0.88rem', padding:'10px 22px', borderRadius:100 }}>
-          🏟️ Sơ Đồ Đấu Trường 2D
+        <button className={viewMode === '2D_OVERVIEW' ? 'btn' : 'btn outline'} onClick={() => setViewMode('2D_OVERVIEW')} style={{ fontSize:'0.88rem', padding:'10px 22px', borderRadius:100 }}>Sơ Đồ Đấu Trường 2D
         </button>
-        <button className={viewMode === '2D_GRID' ? 'btn' : 'btn outline'} onClick={() => setViewMode('2D_GRID')} style={{ fontSize:'0.88rem', padding:'10px 22px', borderRadius:100 }}>
-          💺 Chi Tiết Ghế Ngồi 2D
+        <button className={viewMode === '2D_GRID' ? 'btn' : 'btn outline'} onClick={() => setViewMode('2D_GRID')} style={{ fontSize:'0.88rem', padding:'10px 22px', borderRadius:100 }}>Chi Tiết Ghế Ngồi 2D
         </button>
       </div>
 
@@ -351,7 +348,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
       )}
 
       {viewMode === '3D_VIEW' && (
-        <React.Suspense fallback={<div style={{ textAlign:'center', padding:'60px 0', color:'#888', fontFamily:'Outfit' }}>⌛ Đang khởi tạo mô hình 3D Khán phòng...</div>}>
+        <React.Suspense fallback={<div style={{ textAlign:'center', padding:'60px 0', color:'#888', fontFamily:'Outfit' }}>Đang khởi tạo mô hình 3D Khán phòng...</div>}>
           <SeatMap3D
             zones={zones}
             selectedSeats={selectedSeats}
@@ -367,20 +364,20 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
           {/* Zone info header */}
           <div style={{ maxWidth:900, margin:'0 auto 20px', background:`linear-gradient(135deg, ${activeZone.zoneColor}12, rgba(0,0,0,0.4))`, borderRadius:16, border:`1px solid ${activeZone.zoneColor}30`, padding:'20px 28px', display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:16 }}>
             <div style={{ display:'flex', alignItems:'center', gap:16 }}>
-              <div style={{ width:48, height:48, borderRadius:12, background:`${activeZone.zoneColor}25`, border:`2px solid ${activeZone.zoneColor}`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'1.3rem' }}>🎭</div>
+              <span style={{ display: "none" }} />
               <div>
-                <div style={{ fontFamily:'Outfit', fontWeight:800, fontSize:'1.15rem', color:activeZone.zoneColor }}>{activeZone.name}</div>
+                <div style={{ fontFamily:'Outfit', fontWeight: 600, fontSize:'1.15rem', color:activeZone.zoneColor }}>{activeZone.name}</div>
                 <div style={{ color:'#888', fontSize:'0.85rem' }}>{activeZone.price.toLocaleString()}đ / vé</div>
               </div>
             </div>
             <div style={{ display:'flex', gap:20 }}>
               {[
-                { label:'Trống', val:availSeats, color:'#10B981', icon:'🟢' },
-                { label:'Đang giữ', val:heldSeats, color:'#F59E0B', icon:'🟡' },
-                { label:'Đã bán', val:bookedSeats, color:'#EF4444', icon:'🔴' },
+                { label:'Trống', val:availSeats, color:'#10B981', icon:'' },
+                { label:'Đang giữ', val:heldSeats, color:'#F59E0B', icon:'' },
+                { label:'Đã bán', val:bookedSeats, color:'#EF4444', icon:'' },
               ].map(s => (
                 <div key={s.label} style={{ textAlign:'center' }}>
-                  <div style={{ fontSize:'1.3rem', fontFamily:'Outfit', fontWeight:900, color:s.color }}>{s.val}</div>
+                  <div style={{ fontSize:'1.3rem', fontFamily:'Outfit', fontWeight: 600, color:s.color }}>{s.val}</div>
                   <div style={{ fontSize:'0.65rem', color:'#666' }}>{s.icon} {s.label}</div>
                 </div>
               ))}
@@ -391,7 +388,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
           <div style={{ display:'flex', gap:8, justifyContent:'center', marginBottom:20, flexWrap:'wrap' }}>
             {zones.map(z => (
               <button key={z.id} onClick={() => { setActiveZoneId(z.id); setSelectedSeats(prev => prev.filter(s => { const zoneSeats = (z.seats||[]).map(x=>x.id); return !zoneSeats.includes(s.id); })); }}
-                style={{ padding:'10px 24px', borderRadius:100, fontFamily:'Outfit', fontWeight:700, fontSize:'0.88rem', border:`2px solid ${z.zoneColor}`, cursor:'pointer', transition:'all 0.25s', background:activeZoneId===z.id?z.zoneColor:'transparent', color:activeZoneId===z.id?'#000':z.zoneColor, boxShadow:activeZoneId===z.id?`0 0 20px ${z.zoneColor}50`:'none', transform:activeZoneId===z.id?'scale(1.05)':'scale(1)' }}>
+                style={{ padding:'10px 24px', borderRadius:100, fontFamily:'Outfit', fontWeight: 600, fontSize:'0.88rem', border:`2px solid ${z.zoneColor}`, cursor:'pointer', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease', background:activeZoneId===z.id?z.zoneColor:'transparent', color:activeZoneId===z.id?'#000':z.zoneColor, boxShadow:activeZoneId===z.id?`0 0 20px ${z.zoneColor}50`:'none', transform:activeZoneId===z.id?'scale(1.05)':'scale(1)' }}>
                 {z.name} — {z.price.toLocaleString()}đ
               </button>
             ))}
@@ -403,7 +400,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
             <div style={{ position:'relative', marginBottom:30, textAlign:'center' }}>
               <div style={{ height:4, borderRadius:4, background:`linear-gradient(90deg, transparent 5%, ${activeZone.zoneColor} 30%, ${activeZone.zoneColor} 70%, transparent 95%)`, marginBottom:8 }} />
               <div style={{ background:`linear-gradient(90deg, transparent, ${activeZone.zoneColor}20, transparent)`, padding:'6px 0', borderRadius:6 }}>
-                <span style={{ fontFamily:'Outfit', fontWeight:700, fontSize:'0.8rem', letterSpacing:4, color:activeZone.zoneColor }}>🎭 SÂN KHẤU / MÀN HÌNH 🎭</span>
+                <span style={{ fontFamily:'Outfit', fontWeight: 600, fontSize:'0.8rem', letterSpacing:4, color:activeZone.zoneColor }}>Sân khấu / Màn hình </span>
               </div>
               {/* Light rays */}
               <div style={{ position:'absolute', top:-8, left:'20%', width:1, height:12, background:`${activeZone.zoneColor}40`, transform:'rotate(-20deg)' }}/>
@@ -422,7 +419,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
                 const gapPx = 4 + Math.min(rowIdx * 0.5, 3);
                 return (
                   <div key={row} style={{ display:'flex', alignItems:'center', gap:gapPx }}>
-                    <span style={{ width:22, textAlign:'right', color:activeZone.zoneColor, fontSize:'0.7rem', fontWeight:800, fontFamily:'Outfit', opacity:0.7, marginRight:4 }}>{row}</span>
+                    <span style={{ width:22, textAlign:'right', color:activeZone.zoneColor, fontSize:'0.7rem', fontWeight: 600, fontFamily:'Outfit', opacity:0.7, marginRight:4 }}>{row}</span>
                     <div style={{ display:'flex', gap:gapPx }}>
                       {seats.map(seat => {
                         const isSel = selectedSeats.some(s => s.id === seat.id);
@@ -443,16 +440,16 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
                         }
 
                         return (
-                          <div key={seat.id} onClick={() => isAvail && toggleSeat(seat)} title={`${seat.label} — ${isAvail ? 'Trống (nhấn để chọn)' : isHeld ? '🔒 Đang được giữ chỗ (khóa 10 phút)' : '✕ Đã bán'}`}
-                            style={{ width:32, height:32, borderRadius:6, background:bg, border:`1.5px solid ${bd}`, cursor:cur, display:'flex', alignItems:'center', justifyContent:'center', fontSize: isHeld ? '0.68rem' : '0.62rem', color:clr, transition:'all 0.2s', transform:isSel?'scale(1.18)':'scale(1)', fontWeight:isSel?800:600, boxShadow:shadow, position:'relative' }}>
-                            {isBooked ? '✕' : isHeld ? '🔒' : seat.number}
+                          <div key={seat.id} onClick={() => isAvail && toggleSeat(seat)} title={`${seat.label} — ${isAvail ? 'Trống (nhấn để chọn)' : isHeld ? 'Đang được giữ chỗ (khóa 10 phút)' : '✕ Đã bán'}`}
+                            style={{ width:32, height:32, borderRadius:6, background:bg, border:`1.5px solid ${bd}`, cursor:cur, display:'flex', alignItems:'center', justifyContent:'center', fontSize: isHeld ? '0.68rem' : '0.62rem', color:clr, transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease', transform:isSel?'scale(1.18)':'scale(1)', fontWeight:isSel?800:600, boxShadow:shadow, position:'relative' }}>
+                            {isBooked ? '✕' : isHeld ? '' : seat.number}
                             {/* Seat top decoration */}
                             {isAvail && !isSel && <div style={{ position:'absolute', top:0, left:'20%', right:'20%', height:2, borderRadius:'2px 2px 0 0', background:'rgba(255,255,255,0.08)' }}/>}
                           </div>
                         );
                       })}
                     </div>
-                    <span style={{ width:22, textAlign:'left', color:activeZone.zoneColor, fontSize:'0.7rem', fontWeight:800, fontFamily:'Outfit', opacity:0.7, marginLeft:4 }}>{row}</span>
+                    <span style={{ width:22, textAlign:'left', color:activeZone.zoneColor, fontSize:'0.7rem', fontWeight: 600, fontFamily:'Outfit', opacity:0.7, marginLeft:4 }}>{row}</span>
                   </div>
                 );
               })}
@@ -464,7 +461,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
               {[
                 { bg:'rgba(255,255,255,0.04)', bd:'rgba(255,255,255,0.12)', label:'Trống (chọn được)', text:'1', clr:'#cbd5e1' },
                 { bg:`${activeZone.zoneColor}30`, bd:activeZone.zoneColor, label:'Bạn đang chọn', text:'1', clr:activeZone.zoneColor },
-                { bg:'rgba(245,158,11,0.12)', bd:'#F59E0B', label:'Đang khóa giữ (10p)', text:'🔒', clr:'#F59E0B' },
+                { bg:'rgba(245,158,11,0.12)', bd:'#F59E0B', label:'Đang khóa giữ (10p)', text:'', clr:'#F59E0B' },
                 { bg:'rgba(0,0,0,0.3)', bd:'rgba(255,255,255,0.08)', label:'Đã bán', text:'✕', clr:'#64748B' },
               ].map(l => (
                 <div key={l.label} style={{ display:'flex', alignItems:'center', gap:8 }}>
@@ -476,7 +473,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
           </div>
 
           <div style={{ textAlign:'center', marginTop:18 }}>
-            <button className="btn outline" style={{ fontSize:'0.85rem', padding:'10px 24px', borderRadius:100 }} onClick={() => setViewMode('2D_OVERVIEW')}>🏟️ Quay lại Sơ Đồ Khán Đài</button>
+            <button className="btn outline" style={{ fontSize:'0.85rem', padding:'10px 24px', borderRadius:100 }} onClick={() => setViewMode('2D_OVERVIEW')}>Quay lại Sơ Đồ Khán Đài</button>
           </div>
         </>
       )}
@@ -484,20 +481,20 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
       {selectedSeats.length > 0 && (
         <div className="seatmap-sticky-bar" style={{ position:'sticky', bottom:14, maxWidth:900, margin:'20px auto 0', background:'rgba(10,10,15,0.97)', backdropFilter:'blur(20px)', border:`1px solid ${activeZone.zoneColor}`, borderRadius:16, padding:'14px 18px', display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', boxShadow:`0 0 30px ${activeZone.zoneColor}30`, gap: 12 }}>
           <div style={{ flex: 1 }}>
-            <div style={{ fontFamily:'Outfit', fontWeight:700, marginBottom: 4 }}>
+            <div style={{ fontFamily:'Outfit', fontWeight: 600, marginBottom: 4 }}>
               <span style={{ color: activeZone.zoneColor, fontSize:'1.1rem' }}>{selectedSeats.length}</span> ghế đã chọn — {activeZone.name}
             </div>
             <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
               {selectedSeats.map(s => (
-                <span key={s.id} style={{ background:`${activeZone.zoneColor}20`, border:`1px solid ${activeZone.zoneColor}50`, borderRadius:6, padding:'2px 8px', fontSize:'0.75rem', color:activeZone.zoneColor, fontWeight:700 }}>{s.label}</span>
+                <span key={s.id} style={{ background:`${activeZone.zoneColor}20`, border:`1px solid ${activeZone.zoneColor}50`, borderRadius:6, padding:'2px 8px', fontSize:'0.75rem', color:activeZone.zoneColor, fontWeight: 600 }}>{s.label}</span>
               ))}
             </div>
-            <div style={{ color:'var(--primary-color)', fontFamily:'Outfit', fontWeight:800, fontSize:'1.3rem', marginTop:4 }}>{(activeZone.price * selectedSeats.length).toLocaleString()} đ</div>
+            <div style={{ color:'var(--primary-color)', fontFamily:'Outfit', fontWeight: 600, fontSize:'1.3rem', marginTop:4 }}>{(activeZone.price * selectedSeats.length).toLocaleString()} đ</div>
           </div>
           <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
             <button className="btn outline" style={{ padding:'10px 16px', fontSize:'0.85rem', color:'#ff4444', borderColor:'#ff4444' }} onClick={() => setSelectedSeats([])}>Bỏ chọn</button>
             <button className="btn" style={{ padding:'12px 28px', fontSize:'0.95rem' }} onClick={handleHoldSeats} disabled={holding}>
-              {holding ? '⌛ Đang giữ...' : `🎟️ Giữ ${selectedSeats.length} ghế & Thanh toán`}
+              {holding ? 'Đang giữ...' : `Giữ ${selectedSeats.length} ghế & Thanh toán`}
             </button>
           </div>
         </div>

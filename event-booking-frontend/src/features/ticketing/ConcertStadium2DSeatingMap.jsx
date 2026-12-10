@@ -1,9 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { 
-  Ticket, CheckCircle, AlertCircle, ShoppingCart, Info, 
-  MapPin, Shield, Layers, Eye, Compass, ArrowRight, X, Sparkles, Check,
-  RotateCw, Disc, Users, Upload, ZoomIn, ZoomOut, Maximize2, Sliders, Edit3
-} from 'lucide-react';
+import { Ticket, CheckCircle, AlertCircle, ShoppingCart, Info, MapPin, Shield, Layers, Eye, Compass, ArrowRight, X, Cpu, Check, RotateCw, Disc, Users, Upload, ZoomIn, ZoomOut, Maximize2, Sliders, Edit3 } from 'lucide-react';
 
 // ══════════════════════════════════════════════════════════════════
 // 1. DỮ LIỆU CÁC PHÂN KHU SƠ ĐỒ SÂN KHẤU CONCERT (MẪU 1: END-STAGE HÌNH 2)
@@ -46,8 +42,8 @@ export const END_STAGE_ZONES = [
   { id: 'ANH_TAI_2', name: 'ANH TÀI 2', tier: 'Center Zone A', color: '#F43F5E', textColor: '#fff', price: 10000, totalTickets: 350, soldTickets: 315, gate: 'Cổng 2', entrance: 'Lối vào Cổng 2', x: 52, y: 72, w: 22, h: 5 },
   { id: 'TOAN_NANG_1', name: 'TOÀN NĂNG 1', tier: 'Center Zone B', color: '#C026D3', textColor: '#fff', price: 10000, totalTickets: 400, soldTickets: 350, gate: 'Cổng 1', entrance: 'Lối vào Cổng 1', x: 26, y: 78, w: 22, h: 5 },
   { id: 'TOAN_NANG_2', name: 'TOÀN NĂNG 2', tier: 'Center Zone B', color: '#C026D3', textColor: '#fff', price: 10000, totalTickets: 400, soldTickets: 360, gate: 'Cổng 2', entrance: 'Lối vào Cổng 2', x: 52, y: 78, w: 22, h: 5 },
-  { id: 'BEN_BI_1', name: 'BỀN BỈ 1', tier: 'Center Upper Deck 1', color: '#7C3AED', textColor: '#fff', price: 10000, totalTickets: 450, soldTickets: 395, gate: 'Cổng 1', entrance: 'Lối vào Cổng 1', x: 26, y: 84, w: 22, h: 5 },
-  { id: 'BEN_BI_2', name: 'BỀN BỈ 2', tier: 'Center Upper Deck 1', color: '#7C3AED', textColor: '#fff', price: 10000, totalTickets: 450, soldTickets: 400, gate: 'Cổng 2', entrance: 'Lối vào Cổng 2', x: 52, y: 84, w: 22, h: 5 },
+  { id: 'BEN_BI_1', name: 'BỀN BỈ 1', tier: 'Center Upper Deck 1', color: '#64748B', textColor: '#fff', price: 10000, totalTickets: 450, soldTickets: 395, gate: 'Cổng 1', entrance: 'Lối vào Cổng 1', x: 26, y: 84, w: 22, h: 5 },
+  { id: 'BEN_BI_2', name: 'BỀN BỈ 2', tier: 'Center Upper Deck 1', color: '#64748B', textColor: '#fff', price: 10000, totalTickets: 450, soldTickets: 400, gate: 'Cổng 2', entrance: 'Lối vào Cổng 2', x: 52, y: 84, w: 22, h: 5 },
   { id: 'VUOT_CHONG_GAI_1', name: 'VƯỢT CHÔNG GAI 1', tier: 'Center Upper Deck 2', color: '#4338CA', textColor: '#fff', price: 10000, totalTickets: 500, soldTickets: 460, gate: 'Cổng 1', entrance: 'Lối vào Cổng 1', x: 26, y: 90, w: 22, h: 5 },
   { id: 'VUOT_CHONG_GAI_2', name: 'VƯỢT CHÔNG GAI 2', tier: 'Center Upper Deck 2', color: '#4338CA', textColor: '#fff', price: 10000, totalTickets: 500, soldTickets: 470, gate: 'Cổng 2', entrance: 'Lối vào Cổng 2', x: 52, y: 90, w: 22, h: 5 }
 ];
@@ -60,7 +56,7 @@ export const CENTER_360_ZONES = [
   { id: 'NORTH_DECK_1', name: 'KHÁN ĐÀI BẮC (TẦNG 1)', tier: 'North Bleachers 1', color: 'var(--daylight)', textColor: '#000', price: 10000, totalTickets: 700, soldTickets: 580, gate: 'Cổng 1 (Bắc)', entrance: 'Cổng Bắc', x: 30, y: 15, w: 40, h: 18 },
   { id: 'SOUTH_DECK_1', name: 'KHÁN ĐÀI NAM (TẦNG 1)', tier: 'South Bleachers 1', color: '#10B981', textColor: '#fff', price: 10000, totalTickets: 700, soldTickets: 560, gate: 'Cổng 2 (Nam)', entrance: 'Cổng Nam', x: 30, y: 68, w: 40, h: 18 },
   { id: 'EAST_DECK_1', name: 'KHÁN ĐÀI ĐÔNG (TẦNG 1)', tier: 'East Bleachers 1', color: '#F59E0B', textColor: '#000', price: 10000, totalTickets: 750, soldTickets: 620, gate: 'Cổng 2 (Đông)', entrance: 'Cổng Đông', x: 68, y: 30, w: 24, h: 40 },
-  { id: 'WEST_DECK_1', name: 'KHÁN ĐÀI TÂY (TẦNG 1)', tier: 'West Bleachers 1', color: '#A855F7', textColor: '#fff', price: 10000, totalTickets: 750, soldTickets: 610, gate: 'Cổng 1 (Tây)', entrance: 'Cổng Tây', x: 8, y: 30, w: 24, h: 40 }
+  { id: 'WEST_DECK_1', name: 'KHÁN ĐÀI TÂY (TẦNG 1)', tier: 'West Bleachers 1', color: '#64748B', textColor: '#fff', price: 10000, totalTickets: 750, soldTickets: 610, gate: 'Cổng 1 (Tây)', entrance: 'Cổng Tây', x: 8, y: 30, w: 24, h: 40 }
 ];
 
 // ══════════════════════════════════════════════════════════════════
@@ -73,7 +69,7 @@ export const T_STAGE_ZONES = [
   { id: 'FANZONE_STAND_B', name: 'FANZONE ĐỨNG B', tier: 'Fanzone Ground Standing', color: '#F59E0B', textColor: '#000', price: 10000, totalTickets: 1200, soldTickets: 1010, gate: 'Cổng 2', entrance: 'Lối Fanzone B', x: 67, y: 35, w: 15, h: 25 },
   { id: 'STADIUM_STAND_A', name: 'KHÁN ĐÀI A (MẶT CỎ)', tier: 'Stadium Grandstand A', color: '#10B981', textColor: '#fff', price: 10000, totalTickets: 2500, soldTickets: 2100, gate: 'Cổng 1', entrance: 'Cửa Khán Đài A', x: 10, y: 65, w: 38, h: 14 },
   { id: 'STADIUM_STAND_B', name: 'KHÁN ĐÀI B (MẶT CỎ)', tier: 'Stadium Grandstand B', color: 'var(--daylight)', textColor: '#000', price: 10000, totalTickets: 2500, soldTickets: 2150, gate: 'Cổng 2', entrance: 'Cửa Khán Đài B', x: 52, y: 65, w: 38, h: 14 },
-  { id: 'STADIUM_STAND_C', name: 'KHÁN ĐÀI C (TẦNG 2)', tier: 'Stadium Upper Deck', color: '#8B5CF6', textColor: '#fff', price: 10000, totalTickets: 3800, soldTickets: 3200, gate: 'Cổng 1 & 2', entrance: 'Cầu Thang Tầng 2', x: 10, y: 82, w: 80, h: 12 }
+  { id: 'STADIUM_STAND_C', name: 'KHÁN ĐÀI C (TẦNG 2)', tier: 'Stadium Upper Deck', color: '#64748B', textColor: '#fff', price: 10000, totalTickets: 3800, soldTickets: 3200, gate: 'Cổng 1 & 2', entrance: 'Cầu Thang Tầng 2', x: 10, y: 82, w: 80, h: 12 }
 ];
 
 export default function ConcertStadium2DSeatingMap({ 
@@ -226,7 +222,7 @@ export default function ConcertStadium2DSeatingMap({
       return z;
     }));
 
-    setBookingSuccessMsg(`🎉 Đã giữ chỗ thành công ${ticketQuantity} vé khu vực "${selectedZone.name}"! Tổng tiền: ${(selectedZone.price * ticketQuantity).toLocaleString('vi-VN')} ₫`);
+    setBookingSuccessMsg(`Đã giữ chỗ thành công ${ticketQuantity} vé khu vực "${selectedZone.name}"! Tổng tiền: ${(selectedZone.price * ticketQuantity).toLocaleString('vi-VN')} ₫`);
     setTimeout(() => {
       setBookingSuccessMsg('');
       setSelectedZone(null);
@@ -244,17 +240,17 @@ export default function ConcertStadium2DSeatingMap({
       {/* ══ TOP BANNER CHÍNH: SƠ ĐỒ KHÁN ĐÀI SÂN KHẤU ══ */}
       <div style={{ background: 'linear-gradient(180deg, #2D0A14, #120204)', padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '2px', color: '#EF4444', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Sparkles size={14} color="#EF4444" /> {isOrganizerMode ? 'LUMINA EMS • THIẾT LẬP SƠ ĐỒ KHÁN ĐÀI KỸ THUẬT' : 'LUMINA TICKETING • SƠ ĐỒ KHÁN ĐÀI CHÍNH THỨC'}
+          <div style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.01em', color: '#EF4444', textTransform: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Cpu size={14} color="#EF4444" /> {isOrganizerMode ? 'LUMINA EMS • THIẾT LẬP SƠ ĐỒ KHÁN ĐÀI KỸ THUẬT' : 'LUMINA TICKETING • SƠ ĐỒ KHÁN ĐÀI CHÍNH THỨC'}
           </div>
-          <h2 style={{ margin: '2px 0 0', fontSize: '1.45rem', fontWeight: 900, letterSpacing: '3px', color: '#fff', textTransform: 'uppercase' }}>
+          <h2 style={{ margin: '2px 0 0', fontSize: '1.45rem', fontWeight: 600, letterSpacing: '0.01em', color: '#fff', textTransform: 'none' }}>
             SƠ ĐỒ KHÁN ĐÀI SÂN KHẤU
           </h2>
           <div style={{ fontSize: '0.8rem', color: '#CBD5E1', marginTop: 2 }}>
             Sự kiện: <strong style={{ color: 'var(--daylight)' }}>{eventTitle}</strong>
             {isOrganizerMode && (
-              <span style={{ marginLeft: 12, color: '#10B981', fontWeight: 700 }}>
-                • 📁 Sơ đồ: {customStageFileName || 'Bản vẽ sơ đồ thực tế (Mega Concert Sân Vận Động)'}
+              <span style={{ marginLeft: 12, color: '#10B981', fontWeight: 600 }}>
+                • Sơ đồ: {customStageFileName || 'Bản vẽ sơ đồ thực tế (Mega Concert Sân Vận Động)'}
               </span>
             )}
           </div>
@@ -264,7 +260,7 @@ export default function ConcertStadium2DSeatingMap({
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           {isOrganizerMode ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.08)', padding: '5px 12px', borderRadius: 8, border: '1px solid rgba(2, 132, 199, 0.3)' }}>
-              <span style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: 700 }}>Mẫu Khán Đài:</span>
+              <span style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: 600 }}>Mẫu Khán Đài:</span>
               <select
                 style={{
                   background: '#120204',
@@ -272,7 +268,7 @@ export default function ConcertStadium2DSeatingMap({
                   borderRadius: 6,
                   color: 'var(--daylight)',
                   fontSize: '0.76rem',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   padding: '3px 8px',
                   cursor: 'pointer',
                   outline: 'none'
@@ -284,18 +280,18 @@ export default function ConcertStadium2DSeatingMap({
                   if (onTemplateChange) onTemplateChange(val);
                 }}
               >
-                <option value="END_STAGE">🏟️ Mẫu 1: End-Stage Ca Nhạc (Sân Khấu Lan Anh)</option>
-                <option value="T_STAGE_STADIUM">🏟️ Mẫu 2: Sân Vận Động Catwalk Chữ T (SVĐ Quân Khu 7 / Mỹ Đình)</option>
-                <option value="CENTER_360">🏟️ Mẫu 3: Center-Stage Tròn 360° (Đại Nhạc Hội KOSMIK)</option>
+                <option value="END_STAGE">Mẫu 1: End-Stage Ca Nhạc (Sân Khấu Lan Anh)</option>
+                <option value="T_STAGE_STADIUM">Mẫu 2: Sân Vận Động Catwalk Chữ T (SVĐ Quân Khu 7 / Mỹ Đình)</option>
+                <option value="CENTER_360">Mẫu 3: Center-Stage Tròn 360° (Đại Nhạc Hội KOSMIK)</option>
               </select>
             </div>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.08)', padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(255, 255, 255, 0.15)' }}>
               <span style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: 600 }}>Cấu trúc sân khấu:</span>
-              <span style={{ color: 'var(--daylight)', fontSize: '0.78rem', fontWeight: 800 }}>
-                {currentTemplate === 'CENTER_360' ? '🏟️ Center-Stage Tròn 360°' :
-                 currentTemplate === 'T_STAGE_STADIUM' ? '🏟️ Sân Vận Động Catwalk Chữ T' :
-                 '🏟️ End-Stage Ca Nhạc'}
+              <span style={{ color: 'var(--daylight)', fontSize: '0.78rem', fontWeight: 600 }}>
+                {currentTemplate === 'CENTER_360' ? 'Center-Stage Tròn 360°' :
+                 currentTemplate === 'T_STAGE_STADIUM' ? 'Sân Vận Động Catwalk Chữ T' :
+                 'End-Stage Ca Nhạc'}
               </span>
             </div>
           )}
@@ -311,7 +307,7 @@ export default function ConcertStadium2DSeatingMap({
               type="button"
               className="btn outline"
               onClick={onUploadNewDiagram}
-              style={{ padding: '7px 12px', fontSize: '0.75rem', bordercolor: 'var(--daylight)', color: 'var(--daylight)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}
+              style={{ padding: '7px 12px', fontSize: '0.75rem', bordercolor: 'var(--daylight)', color: 'var(--daylight)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               title="Tải lên một sơ đồ sân khấu bất kỳ khác để AI tự động dựng bản vẽ 2D bán vé tương ứng"
             >
               <Upload size={14} /> Tải Sơ Đồ Khác ➔
@@ -332,7 +328,7 @@ export default function ConcertStadium2DSeatingMap({
         gap: 10
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: '0.82rem', fontWeight: 900, color: 'var(--daylight)', display: 'flex', alignItems: 'center', gap: 5 }}>
+          <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--daylight)', display: 'flex', alignItems: 'center', gap: 5 }}>
             <Layers size={15} /> CHẾ ĐỘ HIỂN THỊ SƠ ĐỒ 2D:
           </span>
           <span style={{ fontSize: '0.74rem', color: '#CBD5E1' }}>
@@ -347,39 +343,37 @@ export default function ConcertStadium2DSeatingMap({
             type="button"
             className="btn"
             style={{
-              padding: '6px 14px', fontSize: '0.76rem', fontWeight: 800,
-              background: displayMode === 'BLUEPRINT_INTERACTIVE' ? 'linear-gradient(135deg, #EF4444, #B91C1C)' : 'rgba(255,255,255,0.06)',
-              color: '#fff',
-              border: displayMode === 'BLUEPRINT_INTERACTIVE' ? '1px solid #EF4444' : '1px solid rgba(255,255,255,0.1)',
-              boxShadow: displayMode === 'BLUEPRINT_INTERACTIVE' ? '0 0 14px rgba(239,68,68,0.5)' : 'none',
+              padding: '6px 14px', fontSize: '0.76rem', fontWeight: 600,
+              background: displayMode === 'BLUEPRINT_INTERACTIVE' ? '#DC2626' : 'var(--raised)',
+              color: displayMode === 'BLUEPRINT_INTERACTIVE' ? '#FFFFFF' : 'var(--text-headline)',
+              border: displayMode === 'BLUEPRINT_INTERACTIVE' ? '1px solid #EF4444' : '1px solid var(--border-default)',
+              boxShadow: 'none',
               cursor: 'pointer'
             }}
             onClick={() => setDisplayMode('BLUEPRINT_INTERACTIVE')}
-          >
-            🖼️ Sơ Đồ 2D Trực Tiếp Trên Bản Vẽ Tải Lên (Live Hotspots)
+          >Sơ Đồ 2D Trực Tiếp Trên Bản Vẽ Tải Lên (Live Hotspots)
           </button>
 
           <button
             type="button"
             className="btn"
             style={{
-              padding: '6px 14px', fontSize: '0.76rem', fontWeight: 800,
-              background: displayMode === 'VECTOR_2D' ? 'linear-gradient(135deg, #00F0FF, #0284C7)' : 'rgba(255,255,255,0.06)',
-              color: displayMode === 'VECTOR_2D' ? '#000' : '#fff',
-              border: displayMode === 'VECTOR_2D' ? '1px solid #00F0FF' : '1px solid rgba(255,255,255,0.1)',
-              boxShadow: displayMode === 'VECTOR_2D' ? '0 0 14px rgba(2, 132, 199, 0.5)' : 'none',
+              padding: '6px 14px', fontSize: '0.76rem', fontWeight: 600,
+              background: displayMode === 'VECTOR_2D' ? '#2563EB' : 'var(--raised)',
+              color: displayMode === 'VECTOR_2D' ? '#FFFFFF' : 'var(--text-headline)',
+              border: displayMode === 'VECTOR_2D' ? '1px solid #3B82F6' : '1px solid var(--border-default)',
+              boxShadow: 'none',
               cursor: 'pointer'
             }}
             onClick={() => setDisplayMode('VECTOR_2D')}
-          >
-            🗺️ Sơ Đồ 2D Vector Chuẩn Hóa (Bóc Tách Số Hóa AI)
+          >Sơ Đồ 2D Vector Chuẩn Hóa (Bóc Tách Số Hóa AI)
           </button>
         </div>
       </div>
 
       {/* ══ TOAST THÔNG BÁO BÁN VÉ ══ */}
       {bookingSuccessMsg && (
-        <div style={{ background: '#10B981', color: '#000', padding: '12px 18px', fontWeight: 800, fontSize: '0.88rem', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        <div style={{ background: '#10B981', color: '#000', padding: '12px 18px', fontWeight: 600, fontSize: '0.88rem', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           <CheckCircle size={18} /> {bookingSuccessMsg}
         </div>
       )}
@@ -389,10 +383,10 @@ export default function ConcertStadium2DSeatingMap({
 
         {/* ── CỘT TRÁI: CỔNG VÀO 1 & BẢNG GIÁ VÉ ── */}
         <div className="stadium-col-left" style={{ background: 'rgba(255,255,255,0.02)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)', padding: 14, fontSize: '0.75rem', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ background: '#7F1D1D', color: '#fff', padding: '6px 10px', borderRadius: 6, fontWeight: 900, textAlign: 'center', textTransform: 'uppercase', letterSpacing: '1px' }}>
+          <div style={{ background: '#7F1D1D', color: '#fff', padding: '6px 10px', borderRadius: 6, fontWeight: 600, textAlign: 'center', textTransform: 'none', letterSpacing: '0.01em' }}>
             CỔNG VÀO 1 (NORTH/WEST)
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--daylight)', fontWeight: 800 }}>HẠNG VÉ ÁP DỤNG:</div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--daylight)', fontWeight: 600 }}>Hạng vé áp dụng:</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 440, overflowY: 'auto' }}>
             {backendZones && backendZones.length > 0 ? (
               backendZones.map((bz, idx) => {
@@ -408,16 +402,16 @@ export default function ConcertStadium2DSeatingMap({
                     style={{ 
                       display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 10px', borderRadius: 8, 
                       cursor: 'pointer', background: isSelected ? 'rgba(2, 132, 199, 0.22)' : 'rgba(255,255,255,0.03)',
-                      border: isSelected ? '1.5px solid #00F0FF' : '1px solid rgba(255,255,255,0.08)',
-                      transition: 'all 0.15s ease'
+                      border: isSelected ? '1.5px solid #5EA3E0' : '1px solid rgba(255,255,255,0.08)',
+                      transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ width: 10, height: 10, borderRadius: 3, background: bz.zoneColor || '#00F0FF', flexShrink: 0 }} />
-                      <span style={{ flex: 1, color: '#fff', fontWeight: 800, fontSize: '0.75rem' }}>{bz.name}</span>
+                      <span style={{ width: 10, height: 10, borderRadius: 3, background: bz.zoneColor || '#5EA3E0', flexShrink: 0 }} />
+                      <span style={{ flex: 1, color: '#fff', fontWeight: 600, fontSize: '0.75rem' }}>{bz.name}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem' }}>
-                      <span style={{ color: '#10B981', fontWeight: 900 }}>{Number(bz.price || 0).toLocaleString('vi-VN')} ₫</span>
+                      <span style={{ color: '#10B981', fontWeight: 600 }}>{Number(bz.price || 0).toLocaleString('vi-VN')} ₫</span>
                       <span style={{ color: '#94A3B8' }}>{avail > 0 ? `${avail} vé trống` : 'Đang mở bán'}</span>
                     </div>
                   </div>
@@ -431,21 +425,21 @@ export default function ConcertStadium2DSeatingMap({
                   style={{ 
                     display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px', borderRadius: 4, 
                     cursor: 'pointer', background: selectedZone?.id === z.id ? 'rgba(2, 132, 199, 0.18)' : 'transparent',
-                    border: selectedZone?.id === z.id ? '1px solid #00F0FF' : 'none'
+                    border: selectedZone?.id === z.id ? '1px solid #5EA3E0' : 'none'
                   }}
                 >
                   <span style={{ width: 8, height: 8, borderRadius: 2, background: z.color, flexShrink: 0 }} />
                   <span style={{ flex: 1, color: '#eee', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{z.name}</span>
-                  <span style={{ color: '#10B981', fontWeight: 700, fontSize: '0.68rem' }}>{(z.price / 1000).toLocaleString('vi-VN')}k</span>
+                  <span style={{ color: '#10B981', fontWeight: 600, fontSize: '0.68rem' }}>{(z.price / 1000).toLocaleString('vi-VN')}k</span>
                 </div>
               ))
             )}
           </div>
 
           <div style={{ marginTop: 'auto', borderTop: '1px dashed rgba(255,255,255,0.1)', paddingTop: 10, fontSize: '0.7rem', color: '#94A3B8' }}>
-            <div>🚻 Dãy nhà vệ sinh Cổng 1</div>
-            <div>🍔 Khu vực F&amp;B / Nước uống</div>
-            <div>🚑 Khu vực Y tế sơ cứu</div>
+            <div>Dãy nhà vệ sinh Cổng 1</div>
+            <div>Khu vực F&amp;B / Nước uống</div>
+            <div>Khu vực Y tế sơ cứu</div>
           </div>
         </div>
 
@@ -474,11 +468,10 @@ export default function ConcertStadium2DSeatingMap({
                 flexWrap: 'wrap',
                 gap: 8
               }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}>
-                  <Sparkles size={14} /> AI Vision Engine: Đã nhận diện bản vẽ sơ đồ &amp; ánh xạ {zones.length} phân khu vé tương tác bán vé
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
+                  <Cpu size={14} /> AI Vision Engine: Đã nhận diện bản vẽ sơ đồ &amp; ánh xạ {zones.length} phân khu vé tương tác bán vé
                 </span>
-                <span style={{ color: '#CBD5E1', fontSize: '0.72rem' }}>
-                  💡 Click bất kỳ khán đài trên bản vẽ để chọn vé ➔
+                <span style={{ color: '#CBD5E1', fontSize: '0.72rem' }}>Click bất kỳ khán đài trên bản vẽ để chọn vé ➔
                 </span>
               </div>
 
@@ -528,12 +521,12 @@ export default function ConcertStadium2DSeatingMap({
                             ? 'rgba(2, 132, 199, 0.5)' 
                             : (isHovered ? `${z.color}66` : 'rgba(255,255,255,0.02)'),
                           border: isSelected 
-                            ? '2px solid #00F0FF' 
+                            ? '2px solid #5EA3E0' 
                             : (isHovered ? `2px solid ${z.color}` : '1px dashed rgba(255,255,255,0.2)'),
                           borderRadius: 4,
                           cursor: 'pointer',
-                          transition: 'all 0.15s ease',
-                          boxShadow: isSelected ? '0 0 16px #00F0FF' : (isHovered ? `0 0 10px ${z.color}` : 'none'),
+                          transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
+                          boxShadow: isSelected ? '0 0 16px #5EA3E0' : (isHovered ? `0 0 10px ${z.color}` : 'none'),
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -545,7 +538,7 @@ export default function ConcertStadium2DSeatingMap({
                             background: 'rgba(0,0,0,0.85)',
                             color: '#fff',
                             fontSize: '0.58rem',
-                            fontWeight: 900,
+                            fontWeight: 600,
                             padding: '1px 4px',
                             borderRadius: 3,
                             whiteSpace: 'nowrap',
@@ -585,10 +578,10 @@ export default function ConcertStadium2DSeatingMap({
                     {/* VÒNG TRÒN TRUNG TÂM SÂN KHẤU 360 */}
                     <div style={{
                       width: 150, height: 150, borderRadius: '50%',
-                      background: 'radial-gradient(circle, #EF4444 0%, #7F1D1D 60%, #1E1B4B 100%)',
-                      border: '3px solid #00F0FF',
+                      background: '#111827',
+                      border: '3px solid #5EA3E0',
                       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                      boxShadow: '0 0 25px rgba(2, 132, 199, 0.4)', textAlign: 'center', padding: 8, cursor: 'pointer'
+                      boxShadow: 'none', textAlign: 'center', padding: 8, cursor: 'pointer'
                     }}
                     onClick={() => {
                       const rz = zones.find(z => z.id === 'VIP_RING_360');
@@ -600,8 +593,8 @@ export default function ConcertStadium2DSeatingMap({
                     }}
                     title="Nhấp 1 lần để xem giá • Nhấp đúp 2 lần để chọn từng ghế chi tiết"
                     >
-                      <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#fff' }}>SÂN KHẤU 360°</div>
-                      <div style={{ fontSize: '0.62rem', color: 'var(--daylight)', fontWeight: 700, marginTop: 2 }}>VIP RING</div>
+                      <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#fff' }}>Sân khấu 360°</div>
+                      <div style={{ fontSize: '0.62rem', color: 'var(--daylight)', fontWeight: 600, marginTop: 2 }}>VIP RING</div>
                     </div>
                     <div style={{ width: '28%' }}>
                       {renderClickableBlock(zones.find(z => z.id === 'EAST_DECK_1'), selectedZone, hoveredZone, setSelectedZone, setHoveredZone, 110, null, onPickSpecificSeats)}
@@ -615,9 +608,9 @@ export default function ConcertStadium2DSeatingMap({
                 /* NẾU LÀ MẪU 3: SÂN VẬN ĐỘNG SÂN KHẤU CHỮ T EXTENDED RUNWAY */
                 <div style={{ width: '100%', maxWidth: 540, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
                   <div style={{
-                    width: '85%', background: 'linear-gradient(180deg, #475569, #1E293B)',
+                    width: '85%', background: '#111827',
                     border: '2px solid #64748B', borderRadius: 8, padding: '12px', textAlign: 'center',
-                    fontWeight: 900, fontSize: '0.88rem', color: '#fff'
+                    fontWeight: 600, fontSize: '0.88rem', color: '#fff'
                   }}>
                     SÂN KHẤU CHÍNH EXTENDED RUNWAY (MAIN STAGE)
                   </div>
@@ -627,7 +620,7 @@ export default function ConcertStadium2DSeatingMap({
                       {renderClickableBlock(zones.find(z => z.id === 'FANZONE_STAND_A'), selectedZone, hoveredZone, setSelectedZone, setHoveredZone, 90, null, onPickSpecificSeats)}
                     </div>
                     <div style={{ width: 80, height: 110, background: '#1E293B', border: '2px solid #EF4444', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                      <span style={{ fontSize: '0.65rem', fontWeight: 900, color: '#EF4444' }}>RUNWAY CHỮ T</span>
+                      <span style={{ fontSize: '0.65rem', fontWeight: 600, color: '#EF4444' }}>Runway chữ t</span>
                       {renderClickableBlock(zones.find(z => z.id === 'RUNWAY_VVIP_L'), selectedZone, hoveredZone, setSelectedZone, setHoveredZone, 32, null, onPickSpecificSeats)}
                       {renderClickableBlock(zones.find(z => z.id === 'RUNWAY_VVIP_R'), selectedZone, hoveredZone, setSelectedZone, setHoveredZone, 32, null, onPickSpecificSeats)}
                     </div>
@@ -654,15 +647,15 @@ export default function ConcertStadium2DSeatingMap({
                   {/* SÂN KHẤU CHÍNH & CATWALK */}
                   <div style={{ width: '100%', maxWidth: 360, position: 'relative', textAlign: 'center' }}>
                     <div style={{
-                      background: 'linear-gradient(180deg, #475569, #1E293B)',
+                      background: '#111827',
                       border: '2px solid #64748B',
                       borderRadius: '10px 10px 0 0',
                       padding: '12px 16px',
-                      boxShadow: '0 0 20px rgba(100,116,139,0.3)',
+                      boxShadow: 'none',
                       color: '#fff',
-                      fontWeight: 900,
+                      fontWeight: 600,
                       fontSize: '0.9rem',
-                      letterSpacing: '2px'
+                      letterSpacing: '0.01em'
                     }}>
                       MAIN STAGE (SÂN KHẤU CHÍNH)
                       <div style={{ fontSize: '0.65rem', color: '#94A3B8', fontWeight: 600, letterSpacing: '0.5px', marginTop: 2 }}>
@@ -674,7 +667,7 @@ export default function ConcertStadium2DSeatingMap({
                     <div style={{
                       width: 52,
                       height: 110,
-                      background: 'linear-gradient(180deg, #334155, #1E293B)',
+                      background: '#111827',
                       border: '2px solid var(--daylight)',
                       borderTop: 'none',
                       margin: '0 auto',
@@ -683,11 +676,11 @@ export default function ConcertStadium2DSeatingMap({
                       justifyContent: 'center',
                       color: 'var(--daylight)',
                       fontSize: '0.62rem',
-                      fontWeight: 900,
-                      letterSpacing: '1px',
+                      fontWeight: 600,
+                      letterSpacing: '0.01em',
                       writingMode: 'vertical-rl',
                       textOrientation: 'upright',
-                      boxShadow: '0 0 15px rgba(2, 132, 199, 0.4)',
+                      boxShadow: 'none',
                       position: 'relative',
                       zIndex: 2
                     }}>
@@ -752,7 +745,7 @@ export default function ConcertStadium2DSeatingMap({
                     </div>
 
                     {/* FOH CONSOLE (TRẠM ĐIỀU KHIỂN ÂM THANH ÁNH SÁNG) */}
-                    <div style={{ width: 68, height: 26, background: '#334155', border: '1px solid #94A3B8', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', fontWeight: 900, color: '#fff', margin: '4px auto' }}>
+                    <div style={{ width: 68, height: 26, background: '#334155', border: '1px solid #94A3B8', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', fontWeight: 600, color: '#fff', margin: '4px auto' }}>
                       FOH
                     </div>
 
@@ -787,8 +780,7 @@ export default function ConcertStadium2DSeatingMap({
             </div>
           )}
 
-          <div style={{ fontSize: '0.74rem', color: '#CBD5E1', marginTop: 14, textAlign: 'center', background: 'rgba(2,132,199,0.1)', border: '1px solid rgba(56,189,248,0.25)', borderRadius: 8, padding: '8px 12px' }}>
-            💡 <strong>Cách chọn ghế:</strong> Nhấp <strong>1 lần</strong> để xem giá &amp; đặt nhanh • Nhấp <strong>2 lần (nháy đúp)</strong> vào phân khu để mở sơ đồ chọn từng ghế (A1, A2...) &amp; xem ghế đang khóa 🔒 theo thời gian thực.
+          <div style={{ fontSize: '0.74rem', color: '#CBD5E1', marginTop: 14, textAlign: 'center', background: 'rgba(2,132,199,0.1)', border: '1px solid rgba(56,189,248,0.25)', borderRadius: 8, padding: '8px 12px' }}><strong>Cách chọn ghế:</strong> Nhấp <strong>1 lần</strong> để xem giá &amp; đặt nhanh • Nhấp <strong>2 lần (nháy đúp)</strong> vào phân khu để mở sơ đồ chọn từng ghế (A1, A2...) &amp; xem ghế đang khóa theo thời gian thực.
           </div>
         </div>
 
@@ -796,10 +788,10 @@ export default function ConcertStadium2DSeatingMap({
         <div className="stadium-col-right" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* CỔNG VÀO 2 */}
           <div className="stadium-gate2-box" style={{ background: 'rgba(255,255,255,0.02)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)', padding: 14, fontSize: '0.75rem', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ background: '#7F1D1D', color: '#fff', padding: '6px 10px', borderRadius: 6, fontWeight: 900, textAlign: 'center', textTransform: 'uppercase', letterSpacing: '1px' }}>
+            <div style={{ background: '#7F1D1D', color: '#fff', padding: '6px 10px', borderRadius: 6, fontWeight: 600, textAlign: 'center', textTransform: 'none', letterSpacing: '0.01em' }}>
               CỔNG VÀO 2 (SOUTH/EAST)
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#aaa', fontWeight: 700 }}>HẠNG VÉ ÁP DỤNG:</div>
+            <div style={{ fontSize: '0.72rem', color: '#aaa', fontWeight: 600 }}>Hạng vé áp dụng:</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 150, overflowY: 'auto' }}>
               {(backendZones && backendZones.length > 0 ? backendZones : zones.filter(z => z.gate?.includes('2'))).map((z, idx) => {
                 const matchZone = zones.find(zn => zn.backendZoneId === z.id || zn.name.toLowerCase().includes(z.name.toLowerCase()) || z.name.toLowerCase().includes(zn.name.toLowerCase())) || zones[0];
@@ -813,19 +805,19 @@ export default function ConcertStadium2DSeatingMap({
                     style={{ 
                       display: 'flex', alignItems: 'center', gap: 6, padding: '4px 6px', borderRadius: 4, 
                       cursor: 'pointer', background: isSelected ? 'rgba(2, 132, 199, 0.18)' : 'transparent',
-                      border: isSelected ? '1px solid #00F0FF' : 'none'
+                      border: isSelected ? '1px solid #5EA3E0' : 'none'
                     }}
                   >
-                    <span style={{ width: 8, height: 8, borderRadius: 2, background: z.color || z.zoneColor || '#00F0FF', flexShrink: 0 }} />
+                    <span style={{ width: 8, height: 8, borderRadius: 2, background: z.color || z.zoneColor || '#5EA3E0', flexShrink: 0 }} />
                     <span style={{ flex: 1, color: '#eee', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{z.name}</span>
-                    <span style={{ color: '#10B981', fontWeight: 700, fontSize: '0.68rem' }}>{(z.price / 1000).toLocaleString('vi-VN')}k</span>
+                    <span style={{ color: '#10B981', fontWeight: 600, fontSize: '0.68rem' }}>{(z.price / 1000).toLocaleString('vi-VN')}k</span>
                   </div>
                 );
               })}
             </div>
 
             <div style={{ border: '1px dashed #EF4444', padding: 6, borderRadius: 6, textAlign: 'center', background: 'rgba(239,68,68,0.06)' }}>
-              <div style={{ fontWeight: 800, color: '#EF4444', fontSize: '0.72rem' }}>LỐI VÀO SIÊU SAO 2 ➔</div>
+              <div style={{ fontWeight: 600, color: '#EF4444', fontSize: '0.72rem' }}>Lối vào siêu sao 2 ➔</div>
               <div style={{ fontSize: '0.65rem', color: '#ccc', marginTop: 1 }}>Dành riêng vé VIP &amp; Fanzone</div>
             </div>
           </div>
@@ -836,10 +828,10 @@ export default function ConcertStadium2DSeatingMap({
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                   <div>
-                    <span style={{ fontSize: '0.68rem', padding: '2px 6px', borderRadius: 4, background: selectedZone.color, color: selectedZone.textColor, fontWeight: 900 }}>
+                    <span style={{ fontSize: '0.68rem', padding: '2px 6px', borderRadius: 4, background: selectedZone.color, color: selectedZone.textColor, fontWeight: 600 }}>
                       {selectedZone.tier}
                     </span>
-                    <h3 style={{ margin: '4px 0 0', fontSize: '1rem', fontWeight: 900, color: '#fff' }}>
+                    <h3 style={{ margin: '4px 0 0', fontSize: '1rem', fontWeight: 600, color: '#fff' }}>
                       {selectedZone.name}
                     </h3>
                   </div>
@@ -867,8 +859,7 @@ export default function ConcertStadium2DSeatingMap({
                   {(selectedZone.heldTickets > 0 || selectedZone.soldTickets > 0) && (
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', marginBottom: 3 }}>
                       <span style={{ color: '#aaa' }}>Đang khóa giữ / Đã bán:</span>
-                      <strong style={{ color: '#F59E0B' }}>
-                        🔒 {selectedZone.heldTickets || 0} giữ • {selectedZone.soldTickets || 0} bán
+                      <strong style={{ color: '#F59E0B' }}>{selectedZone.heldTickets || 0} giữ • {selectedZone.soldTickets || 0} bán
                       </strong>
                     </div>
                   )}
@@ -890,9 +881,9 @@ export default function ConcertStadium2DSeatingMap({
                         onClick={() => setTicketQuantity(num)}
                         style={{
                           flex: 1, padding: '4px', borderRadius: 4,
-                          background: ticketQuantity === num ? '#00F0FF' : 'rgba(255,255,255,0.06)',
+                          background: ticketQuantity === num ? '#5EA3E0' : 'rgba(255,255,255,0.06)',
                           color: ticketQuantity === num ? '#000' : '#fff',
-                          border: 'none', fontWeight: 800, fontSize: '0.76rem', cursor: 'pointer'
+                          border: 'none', fontWeight: 600, fontSize: '0.76rem', cursor: 'pointer'
                         }}
                       >
                         {num}
@@ -910,7 +901,7 @@ export default function ConcertStadium2DSeatingMap({
 
                 <button
                   className="btn"
-                  style={{ width: '100%', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 900, padding: '10px 8px', fontSize: '0.85rem', justifyContent: 'center', boxShadow: '0 4px 15px rgba(16,185,129,0.35)' }}
+                  style={{ width: '100%', background: '#059669', color: '#fff', fontWeight: 600, padding: '10px 8px', fontSize: '0.85rem', justifyContent: 'center', boxShadow: 'none' }}
                   onClick={handleConfirmBooking}
                 >
                   <ShoppingCart size={16} /> Đặt Nhanh &amp; Khóa Chỗ 10 Phút ➔
@@ -919,19 +910,18 @@ export default function ConcertStadium2DSeatingMap({
                 <button
                   type="button"
                   className="btn outline"
-                  style={{ width: '100%', marginTop: 8, fontSize: '0.76rem', padding: '8px', justifyContent: 'center', borderColor: '#00F0FF', background: 'rgba(0,240,255,0.08)', color: '#00F0FF', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                  style={{ width: '100%', marginTop: 8, fontSize: '0.76rem', padding: '8px', justifyContent: 'center', borderColor: '#5EA3E0', background: 'rgba(0,240,255,0.08)', color: '#5EA3E0', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
                   onClick={() => {
                     if (onPickSpecificSeats) onPickSpecificSeats(selectedZone);
                     else if (onSelectZoneForBooking) onSelectZoneForBooking(selectedZone, ticketQuantity);
                   }}
-                >
-                  💺 Chọn Từng Ghế Chi Tiết (A1, A2...) ➔
+                >Chọn Từng Ghế Chi Tiết (A1, A2...) ➔
                 </button>
               </div>
             ) : (
               <div style={{ textAlign: 'center', padding: '20px 0', color: '#888', fontSize: '0.78rem' }}>
                 <Ticket size={28} color="var(--daylight)" style={{ margin: '0 auto 6px', opacity: 0.6 }} />
-                <div style={{ fontWeight: 700, color: '#fff' }}>Chọn Phân Khu Để Bán Vé</div>
+                <div style={{ fontWeight: 600, color: '#fff' }}>Chọn Phân Khu Để Bán Vé</div>
                 <div style={{ marginTop: 4, lineHeight: 1.3 }}>Nhấp vào một phân khu bất kỳ trên sơ đồ 2D để xem giá vé và mở cổng đặt chỗ.</div>
               </div>
             )}
@@ -961,7 +951,7 @@ function renderClickableBlock(zone, selectedZone, hoveredZone, onSelect, onHover
       style={{
         height: height,
         width: width ? width : '100%',
-        background: isSelected ? '#00F0FF' : (isHovered ? `${zone.color}E6` : zone.color),
+        background: isSelected ? '#5EA3E0' : (isHovered ? `${zone.color}E6` : zone.color),
         color: isSelected ? '#000' : zone.textColor,
         borderRadius: 4,
         display: 'flex',
@@ -970,17 +960,17 @@ function renderClickableBlock(zone, selectedZone, hoveredZone, onSelect, onHover
         justifyContent: 'center',
         padding: '2px 4px',
         cursor: 'pointer',
-        transition: 'all 0.15s ease',
+        transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
         border: isSelected ? '2px solid #fff' : '1px solid rgba(0,0,0,0.3)',
-        boxShadow: isSelected ? '0 0 14px #00F0FF' : (isHovered ? `0 0 10px ${zone.color}` : 'none'),
+        boxShadow: isSelected ? '0 0 14px #5EA3E0' : (isHovered ? `0 0 10px ${zone.color}` : 'none'),
         userSelect: 'none',
         position: 'relative'
       }}
     >
-      <div style={{ fontSize: '0.62rem', fontWeight: 900, textAlign: 'center', lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%' }}>
+      <div style={{ fontSize: '0.62rem', fontWeight: 600, textAlign: 'center', lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%' }}>
         {zone.name}
       </div>
-      <div style={{ fontSize: '0.55rem', opacity: 0.85, fontWeight: 700, marginTop: 1 }}>
+      <div style={{ fontSize: '0.55rem', opacity: 0.85, fontWeight: 600, marginTop: 1 }}>
         {(zone.price / 1000).toLocaleString('vi-VN')}k
       </div>
     </div>

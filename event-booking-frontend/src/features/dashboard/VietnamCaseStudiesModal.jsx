@@ -60,7 +60,7 @@ export default function VietnamCaseStudiesModal({ isOpen, onClose, onRunMonteCar
           border: '1px solid rgba(2, 132, 199, 0.3)',
           width: '95%', maxWidth: '920px', maxHeight: '90vh',
           overflow: 'hidden', display: 'flex', flexDirection: 'column',
-          boxShadow: '0 25px 60px rgba(0,0,0,0.9), 0 0 40px rgba(2, 132, 199, 0.1)'
+          boxShadow: 'var(--shadow-elevated)'
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -68,7 +68,7 @@ export default function VietnamCaseStudiesModal({ isOpen, onClose, onRunMonteCar
         <div style={{
           padding: '18px 24px', borderBottom: '1px solid rgba(255,255,255,0.08)',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          background: 'linear-gradient(90deg, rgba(2, 132, 199, 0.12), rgba(167,139,250,0.08))'
+          background: 'var(--raised)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
@@ -115,7 +115,7 @@ export default function VietnamCaseStudiesModal({ isOpen, onClose, onRunMonteCar
                 <div>
                   <span style={{
                     fontSize: '0.65rem', padding: '2px 8px', borderRadius: '4px',
-                    background: `${c.color}20`, color: c.color, fontWeight: 800, border: `1px solid ${c.color}40`
+                    background: `${c.color}20`, color: c.color, fontWeight: 600, border: `1px solid ${c.color}40`
                   }}>
                     {c.tag}
                   </span>
@@ -129,7 +129,7 @@ export default function VietnamCaseStudiesModal({ isOpen, onClose, onRunMonteCar
                     style={{
                       padding: '6px 12px', borderRadius: '6px',
                       background: 'rgba(2, 132, 199, 0.12)', border: '1px solid rgba(2, 132, 199, 0.3)',
-                      color: 'var(--daylight)', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer',
+                      color: 'var(--daylight)', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer',
                       display: 'flex', alignItems: 'center', gap: '4px'
                     }}
                   >
@@ -140,7 +140,7 @@ export default function VietnamCaseStudiesModal({ isOpen, onClose, onRunMonteCar
                     style={{
                       padding: '6px 12px', borderRadius: '6px',
                       background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)',
-                      color: '#EF4444', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer',
+                      color: '#EF4444', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer',
                       display: 'flex', alignItems: 'center', gap: '4px'
                     }}
                   >
@@ -154,16 +154,16 @@ export default function VietnamCaseStudiesModal({ isOpen, onClose, onRunMonteCar
                 display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '0.75rem', color: '#aaa',
                 padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: '14px'
               }}>
-                <span>👥 Quy mô: <strong style={{ color: '#fff' }}>{c.scale}</strong></span>
-                <span>🏛️ Địa điểm: <strong style={{ color: '#fff' }}>{c.location}</strong></span>
-                <span>💰 Ngân sách: <strong style={{ color: '#10B981' }}>{c.budget}</strong></span>
-                <span>🎟️ Giá vé: <strong style={{ color: '#FBBF24' }}>{c.ticketPrice}</strong></span>
+                <span>Quy mô: <strong style={{ color: '#fff' }}>{c.scale}</strong></span>
+                <span>Địa điểm: <strong style={{ color: '#fff' }}>{c.location}</strong></span>
+                <span>Ngân sách: <strong style={{ color: '#10B981' }}>{c.budget}</strong></span>
+                <span>Giá vé: <strong style={{ color: '#FBBF24' }}>{c.ticketPrice}</strong></span>
               </div>
 
               {/* Problem & Solution Grid */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
                 <div style={{ background: 'rgba(239,68,68,0.04)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '10px', padding: '12px' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#EF4444', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '0.72rem', color: '#EF4444', fontWeight: 600, textTransform: 'none', marginBottom: '4px' }}>
                     Bài toán & Thách thức thực tế:
                   </div>
                   <p style={{ margin: 0, fontSize: '0.75rem', color: '#ccc', lineHeight: '1.5' }}>
@@ -172,7 +172,7 @@ export default function VietnamCaseStudiesModal({ isOpen, onClose, onRunMonteCar
                 </div>
 
                 <div style={{ background: 'rgba(16,185,129,0.04)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: '10px', padding: '12px' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 600, textTransform: 'none', marginBottom: '4px' }}>
                     Giải pháp AI & Thuật toán giải quyết:
                   </div>
                   <p style={{ margin: 0, fontSize: '0.75rem', color: '#ccc', lineHeight: '1.5' }}>
@@ -186,7 +186,7 @@ export default function VietnamCaseStudiesModal({ isOpen, onClose, onRunMonteCar
                 {c.metrics.map((m, i) => (
                   <div key={i} style={{ background: 'rgba(255,255,255,0.02)', borderRadius: '8px', padding: '8px 12px', border: '1px solid rgba(255,255,255,0.04)', textAlign: 'center' }}>
                     <div style={{ fontSize: '0.68rem', color: '#888' }}>{m.label}</div>
-                    <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: 'Outfit', color: m.color, marginTop: '2px' }}>{m.val}</div>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 600, fontFamily: 'Outfit', color: m.color, marginTop: '2px' }}>{m.val}</div>
                   </div>
                 ))}
               </div>

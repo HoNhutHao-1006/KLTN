@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { fetchGraphQL } from '../api/axiosClient';
-import { Send, Sparkles, User, AlertCircle, Briefcase, Zap, Crown, UserCheck, ShieldCheck, DollarSign, Activity, CheckCircle } from 'lucide-react';
+import { Send, MessageSquare, User, Briefcase, Zap, Crown, UserCheck } from 'lucide-react';
 
 export default function AIChatWidget() {
-  const [role, setRole] = useState('SALES'); // 'SALES' | 'ORGANIZER' | 'EXECUTIVE' | 'MEMBER'
+  const [role, setRole] = useState('SALES');
   const [messages, setMessages] = useState([
     {
       role: 'model',
-      content: '👋 Xin chào! Tôi là Lumina AI Smart Copilot v2.\nTôi được trang bị năng lực suy luận RAG-grounding để giải quyết các bài toán thực tế cho từng phòng ban (Sales B2B, Event Staff, Executive, Member).',
+      content: 'Trợ lý tra cứu & phân tích vận hành Lumina EMS. Chọn phân hệ cần hỗ trợ hoặc nhập yêu cầu bên dưới.',
       cardType: null,
       cardData: null
     }
@@ -41,7 +41,7 @@ export default function AIChatWidget() {
         const pricingData = res?.generateB2BPricingProposal;
         setMessages(prev => [...prev, {
           role: 'model',
-          content: `📊 **ĐỀ XUẤT BÁO GIÁ B2B TỐI ƯU BỞI AI COPILOT**\nNgân sách đối tác: **${(pricingData.clientBudget || 250000000).toLocaleString('vi-VN')} VNĐ**\nChiến lược đàm phán: ${pricingData.strategyNote}`,
+          content: `Đề xuất 3 phương án báo giá B2B\nNgân sách đối tác: ${(pricingData.clientBudget || 250000000).toLocaleString('vi-VN')} VNĐ\nGhi chú đàm phán: ${pricingData.strategyNote}`,
           cardType: 'PRICING',
           cardData: pricingData
         }]);
@@ -54,7 +54,7 @@ export default function AIChatWidget() {
         const incData = res?.diagnoseFieldIncident;
         setMessages(prev => [...prev, {
           role: 'model',
-          content: `⚡ **CHẨN ĐOÁN & PHƯƠNG ÁN XỬ LÝ SỰ CỐ HIỆN TRƯỜNG**\nMức độ: **${incData.severity}** | Thời gian khắc phục dự kiến: **${incData.estimatedResolutionTimeMinutes} phút**`,
+          content: `Chẩn đoán & phương án xử lý sự cố hiện trường\nMức độ: ${incData.severity} · Thời gian khắc phục dự kiến: ${incData.estimatedResolutionTimeMinutes} phút`,
           cardType: 'INCIDENT',
           cardData: incData
         }]);
@@ -67,7 +67,7 @@ export default function AIChatWidget() {
         const auditData = res?.auditSupplierPerformance;
         setMessages(prev => [...prev, {
           role: 'model',
-          content: `⭐ **BÁO CÁO ĐÁNH GIÁ CHẤT LƯỢNG NHÀ CUNG CẤP (AI SUPPLIER AUDIT)**\nĐiểm uy tín: **${auditData.reliabilityScore}/100 (${auditData.ratingTier})**`,
+          content: `Đánh giá chất lượng nhà cung cấp\nĐiểm tin cậy: ${auditData.reliabilityScore}/100 (${auditData.ratingTier})`,
           cardType: 'AUDIT',
           cardData: auditData
         }]);
@@ -99,7 +99,7 @@ export default function AIChatWidget() {
       console.error('AI Chat Error:', err);
       setMessages(prev => [...prev, {
         role: 'model',
-        content: '⚠️ AI tạm thời không phản hồi. Vui lòng kiểm tra lại cấu hình hệ thống hoặc thử lại sau.'
+        content: 'Dịch vụ trợ lý tạm thời không phản hồi. Vui lòng thử lại sau.'
       }]);
     } finally {
       setLoading(false);
@@ -107,7 +107,7 @@ export default function AIChatWidget() {
   };
 
   const executeCardAction = (msgIndex, actionName) => {
-    alert(`✅ Đã thực thi hành động: "${actionName}" thành công! Dữ liệu đã đồng bộ về hệ thống.`);
+    alert(`Đã thực thi thao tác "${actionName}". Dữ liệu đã cập nhật về hệ thống.`);
   };
 
   return (
@@ -130,89 +130,89 @@ export default function AIChatWidget() {
         alignItems: 'center',
         justifyContent: 'space-between'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: 'var(--radius-sm)',
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(255,0,229,0.2))',
+            width: '32px',
+            height: '32px',
+            borderRadius: '8px',
+            background: 'var(--raised)',
+            border: '1px solid var(--border-default)',
             display: 'flex',
             alignItems: 'center',
-            justify: 'center',
-            color: 'var(--spotlight)'
+            justifyContent: 'center',
+            color: 'var(--text-secondary)'
           }}>
-            <Sparkles size={20} />
+            <MessageSquare size={16} strokeWidth={1.5} />
           </div>
           <div>
-            <div style={{ color: 'var(--text-luminous)', fontWeight: 800, fontSize: '1.02rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span>Lumina AI Smart Copilot v2</span>
-              <span className="pulse-dot" />
+            <div style={{ color: 'var(--text-luminous)', fontWeight: 600, fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span>Trợ lý điều hành Lumina</span>
             </div>
-            <div style={{ color: 'var(--text-tertiary)', fontSize: '0.74rem' }}>
-              Trợ lý giải quyết bài toán thực tế • Decision Grounding Engine
+            <div style={{ color: 'var(--text-tertiary)', fontSize: '0.75rem' }}>
+              Tra cứu báo giá, sự cố hiện trường & đánh giá nhà cung cấp
             </div>
           </div>
         </div>
 
         {/* Role Switcher */}
-        <div style={{ display: 'flex', gap: 6, background: 'rgba(0,0,0,0.4)', padding: 4, borderRadius: 8 }}>
-          <button className={`btn ${role === 'SALES' ? '' : 'outline'}`} style={{ padding: '3px 8px', fontSize: '0.72rem' }} onClick={() => setRole('SALES')}>
-            <Briefcase size={12} /> Sales
+        <div style={{ display: 'flex', gap: 4, background: 'var(--raised)', padding: 4, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+          <button className={`btn ${role === 'SALES' ? '' : 'outline'}`} style={{ padding: '4px 8px', minHeight: 28, fontSize: '0.74rem' }} onClick={() => setRole('SALES')}>
+            <Briefcase size={12} /> Kinh doanh
           </button>
-          <button className={`btn ${role === 'ORGANIZER' ? '' : 'outline'}`} style={{ padding: '3px 8px', fontSize: '0.72rem' }} onClick={() => setRole('ORGANIZER')}>
-            <Zap size={12} /> Event Staff
+          <button className={`btn ${role === 'ORGANIZER' ? '' : 'outline'}`} style={{ padding: '4px 8px', minHeight: 28, fontSize: '0.74rem' }} onClick={() => setRole('ORGANIZER')}>
+            <Zap size={12} /> Tổ chức
           </button>
-          <button className={`btn ${role === 'EXECUTIVE' ? '' : 'outline'}`} style={{ padding: '3px 8px', fontSize: '0.72rem' }} onClick={() => setRole('EXECUTIVE')}>
-            <Crown size={12} /> Exec
+          <button className={`btn ${role === 'EXECUTIVE' ? '' : 'outline'}`} style={{ padding: '4px 8px', minHeight: 28, fontSize: '0.74rem' }} onClick={() => setRole('EXECUTIVE')}>
+            <Crown size={12} /> Quản lý
           </button>
-          <button className={`btn ${role === 'MEMBER' ? '' : 'outline'}`} style={{ padding: '3px 8px', fontSize: '0.72rem' }} onClick={() => setRole('MEMBER')}>
-            <UserCheck size={12} /> Member
+          <button className={`btn ${role === 'MEMBER' ? '' : 'outline'}`} style={{ padding: '4px 8px', minHeight: 28, fontSize: '0.74rem' }} onClick={() => setRole('MEMBER')}>
+            <UserCheck size={12} /> Khán giả
           </button>
         </div>
       </div>
 
       {/* Quick Action Pills Banner */}
-      <div style={{ padding: '8px 16px', background: 'rgba(2, 132, 199, 0.04)', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 8, overflowX: 'auto' }}>
+      <div style={{ padding: '8px 16px', background: 'var(--ground)', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 8, overflowX: 'auto' }}>
         {role === 'SALES' && (
           <>
-            <button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.75rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)' }} onClick={() => send('AI hãy sinh 3 kịch bản báo giá B2B tối ưu biên lợi nhuận cho khách hàng ngân sách 250tr', 'PRICING')}>
-              🔥 Sinh Báo Giá B2B Tối Ưu
+            <button className="btn outline" style={{ padding: '4px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => send('Sinh 3 kịch bản báo giá B2B tối ưu biên lợi nhuận cho khách hàng ngân sách 250tr', 'PRICING')}>
+              Sinh 3 phương án báo giá B2B
             </button>
-            <button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => send('Gợi ý chiến lược đàm phán hợp đồng B2B sắp hết hạn')}>
-              🤝 Gợi Ý Đàm Phán
+            <button className="btn outline" style={{ padding: '4px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => send('Gợi ý chiến lược đàm phán hợp đồng B2B sắp hết hạn')}>
+              Gợi ý đàm phán hợp đồng
             </button>
           </>
         )}
 
         {role === 'ORGANIZER' && (
           <>
-            <button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.75rem', borderColor: '#EF4444', color: '#EF4444' }} onClick={() => send('Chẩn đoán sự cố âm thanh sân khấu chính và lập phiếu xin giải ngân quỹ khẩn cấp', 'INCIDENT')}>
-              ⚡ Chẩn Đoán Sự Cố Hiện Trường
+            <button className="btn outline" style={{ padding: '4px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => send('Chẩn đoán sự cố âm thanh sân khấu chính và lập phiếu xin giải ngân quỹ khẩn cấp', 'INCIDENT')}>
+              Chẩn đoán sự cố hiện trường
             </button>
-            <button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => send('Kiểm tra xếp chỗ VIP & luồng di chuyển check-in')}>
-              🎫 Xếp Chỗ Smart Seating
+            <button className="btn outline" style={{ padding: '4px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => send('Kiểm tra xếp chỗ VIP & luồng di chuyển check-in')}>
+              Kiểm tra luồng soát vé
             </button>
           </>
         )}
 
         {role === 'EXECUTIVE' && (
           <>
-            <button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.75rem', borderColor: 'var(--limelight)', color: 'var(--limelight)' }} onClick={() => send('Đánh giá chất lượng và điểm uy tín Nhà Cung Cấp thiết bị âm thanh Ánh Sáng Việt', 'AUDIT')}>
-              ⭐ Audit Uy Tín Nhà Cung Cấp
+            <button className="btn outline" style={{ padding: '4px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => send('Đánh giá chất lượng và điểm uy tín Nhà Cung Cấp thiết bị âm thanh Ánh Sáng Việt', 'AUDIT')}>
+              Đánh giá nhà cung cấp
             </button>
-            <button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => send('Tóm tắt sức khỏe P&L và dự báo doanh thu 3 tháng tới')}>
-              📊 Forecast P&L Real-time
+            <button className="btn outline" style={{ padding: '4px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => send('Tóm tắt sức khỏe P&L và dự báo doanh thu 3 tháng tới')}>
+              Dự báo dòng tiền P&L
             </button>
           </>
         )}
 
         {role === 'MEMBER' && (
           <>
-            <button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => send('Tư vấn sự kiện công nghệ & âm nhạc phù hợp sở thích')}>
-              🎯 Tư Vấn Sự Kiện Phù Hợp
+            <button className="btn outline" style={{ padding: '4px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => send('Tư vấn sự kiện công nghệ & âm nhạc phù hợp sở thích')}>
+              Tư vấn chọn sự kiện
             </button>
-            <button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => send('Hướng dẫn nhận vé điện tử QR & check-in nhanh')}>
-              🎟️ Hướng Dẫn Vé E-Ticket QR
+            <button className="btn outline" style={{ padding: '4px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => send('Hướng dẫn nhận vé điện tử QR & check-in nhanh')}>
+              Hướng dẫn vé E-Ticket QR
             </button>
           </>
         )}
@@ -242,15 +242,16 @@ export default function AIChatWidget() {
               <div style={{
                 width: '32px',
                 height: '32px',
-                borderRadius: '50%',
-                background: isUser ? 'var(--lumina-glow-soft)' : 'linear-gradient(135deg, var(--spotlight), var(--spotlight-dark))',
+                borderRadius: '8px',
+                background: 'var(--raised)',
+                border: '1px solid var(--border-subtle)',
                 display: 'flex',
                 alignItems: 'center',
-                justify: 'center',
+                justifyContent: 'center',
                 flexShrink: 0,
-                color: isUser ? 'var(--lumina-400)' : '#fff'
+                color: 'var(--text-secondary)'
               }}>
-                {isUser ? <User size={16} /> : <Sparkles size={16} />}
+                {isUser ? <User size={15} strokeWidth={1.5} /> : <MessageSquare size={15} strokeWidth={1.5} />}
               </div>
 
               <div style={{ maxWidth: '85%' }}>
@@ -273,8 +274,8 @@ export default function AIChatWidget() {
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginBottom: 10 }}>
                       {m.cardData.options?.map((opt, oIdx) => (
                         <div key={oIdx} style={{ padding: 10, background: 'rgba(255,255,255,0.04)', borderRadius: 8, border: opt.tier === 'STANDARD' ? '1px solid #10B981' : '1px solid rgba(255,255,255,0.1)' }}>
-                          <div style={{ fontWeight: 800, fontSize: '0.8rem', color: opt.tier === 'STANDARD' ? '#10B981' : '#fff' }}>{opt.name}</div>
-                          <div style={{ fontSize: '1rem', fontWeight: 900, color: 'var(--spotlight)', margin: '4px 0' }}>
+                          <div style={{ fontWeight: 600, fontSize: '0.8rem', color: opt.tier === 'STANDARD' ? '#10B981' : '#fff' }}>{opt.name}</div>
+                          <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--spotlight)', margin: '4px 0' }}>
                             {(opt.totalPrice / 1000000).toFixed(0)} Triệu ₫
                           </div>
                           <div style={{ fontSize: '0.72rem', color: '#aaa' }}>Margin: <strong style={{ color: '#10B981' }}>{opt.marginPercent}%</strong> | Win: {opt.winProbability}%</div>
@@ -288,18 +289,18 @@ export default function AIChatWidget() {
                 )}
 
                 {!isUser && m.cardType === 'INCIDENT' && m.cardData && (
-                  <div style={{ marginTop: 10, padding: 14, background: 'rgba(239,68,68,0.08)', borderRadius: 10, border: '1px solid #EF4444' }}>
-                    <div style={{ color: '#EF4444', fontWeight: 800, fontSize: '0.85rem', marginBottom: 6 }}>
-                      🚨 {m.cardData.title} ({m.cardData.severity})
+                  <div style={{ marginTop: 10, padding: 14, background: 'var(--redlight-soft)', borderRadius: 10, border: '1px solid var(--border-default)' }}>
+                    <div style={{ color: 'var(--redlight)', fontWeight: 600, fontSize: '0.85rem', marginBottom: 6 }}>
+                      {m.cardData.title} ({m.cardData.severity})
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: '#ccc', marginBottom: 8 }}>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-body)', marginBottom: 8 }}>
                       <strong>Nguyên nhân:</strong> {m.cardData.rootCause}
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: '#aaa', marginBottom: 10 }}>
-                      • Yêu cầu Quỹ Khẩn Cấp: <strong style={{ color: '#EF4444', fontSize: '0.9rem' }}>{(m.cardData.emergencyFundRequested || 15000000).toLocaleString('vi-VN')} VNĐ</strong>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 10 }}>
+                      Yêu cầu quỹ khẩn cấp: <strong style={{ color: 'var(--redlight)', fontFamily: 'var(--font-mono)' }}>{(m.cardData.emergencyFundRequested || 15000000).toLocaleString('vi-VN')} VNĐ</strong>
                     </div>
-                    <button className="btn" style={{ background: '#EF4444', padding: '6px 14px', fontSize: '0.78rem' }} onClick={() => executeCardAction(idx, 'Phê duyệt Quỹ Khẩn Cấp 15.000.000 VNĐ')}>
-                      ⚡ Executive 1-Click Phê Duyệt Quỹ Khẩn Cấp
+                    <button className="btn" style={{ background: 'var(--redlight)', color: '#fff', padding: '6px 14px', fontSize: '0.78rem' }} onClick={() => executeCardAction(idx, 'Phê duyệt quỹ khẩn cấp 15.000.000 VNĐ')}>
+                      Phê duyệt quỹ khẩn cấp
                     </button>
                   </div>
                 )}
@@ -328,18 +329,18 @@ export default function AIChatWidget() {
             <div style={{
               width: '32px',
               height: '32px',
-              borderRadius: '50%',
-              background: 'var(--surface-elevated)',
+              borderRadius: '8px',
+              background: 'var(--raised)',
               display: 'flex',
               alignItems: 'center',
-              justify: 'center',
+              justifyContent: 'center',
               border: '1px solid var(--border-subtle)',
-              color: 'var(--spotlight)'
+              color: 'var(--text-secondary)'
             }}>
-              <Sparkles size={16} />
+              <MessageSquare size={15} strokeWidth={1.5} />
             </div>
-            <div className="shimmer-loading" style={{ padding: '12px 20px', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-              ✦ Lumina AI Smart Copilot v2 đang tính toán suy luận...
+            <div style={{ padding: '10px 14px', color: 'var(--text-secondary)', fontSize: '0.84rem' }}>
+              Đang tổng hợp dữ liệu...
             </div>
           </div>
         )}

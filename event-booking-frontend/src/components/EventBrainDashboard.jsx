@@ -58,7 +58,7 @@ const AuditLogsModal = ({ eventId, onClose }) => {
       <div style={{ background: 'var(--surface)', padding: 24, borderRadius: 16, width: '90%', maxWidth: 900, maxHeight: '80vh', overflowY: 'auto', border: '1px solid var(--border)' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
           <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-primary)' }}><FileSearch /> Nhật Ký Kiểm Toán (Audit Trail)</h3>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '1.2rem', fontWeight: 'bold' }}>✕</button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '1.2rem', fontWeight: 600 }}>✕</button>
         </div>
         
         {loading ? <div style={{ textAlign: 'center', padding: 20 }}><Activity className="spinner" size={24} /> Đang tải nhật ký...</div> : 
@@ -296,8 +296,7 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
             <button 
               style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--canvas)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.85rem' }}
               onClick={() => setShowAuditLogs(true)}
-            >
-              📜 Nhật Ký Kiểm Toán
+            >Nhật Ký Kiểm Toán
             </button>
             {event.lifecycleStatus !== 'CLOSED' && nextStage && (
               <button 
@@ -313,7 +312,7 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
           <div style={{ width: 200, marginTop: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 4 }}>
               <span>Tiến độ tổng thể</span>
-              <span style={{ fontWeight: 'bold', color: 'var(--spotlight)' }}>{db.completionPercent}%</span>
+              <span style={{ fontWeight: 600, color: 'var(--spotlight)' }}>{db.completionPercent}%</span>
             </div>
             <div style={{ height: 8, background: 'var(--canvas)', borderRadius: 4, overflow: 'hidden' }}>
               <div style={{ height: '100%', background: 'var(--spotlight)', width: `${db.completionPercent}%`, transition: 'width 0.5s ease' }} />
@@ -340,13 +339,13 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
             <FileText size={18} color="var(--spotlight)" /> Giá trị Hợp đồng
           </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 700 }}>{formatMoney(event.contractValue)}</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600 }}>{formatMoney(event.contractValue)}</div>
         </div>
         <div style={cardStyle}>
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
             <PieChart size={18} color="#f59e0b" /> Mức dùng Ngân sách
           </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 700 }}>{formatPercent(budget?.utilizationRate)}</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600 }}>{formatPercent(budget?.utilizationRate)}</div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
             {formatMoney(budget?.totalActual)} / {formatMoney(budget?.totalEstimated)}
           </div>
@@ -355,7 +354,7 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
             <TrendingUp size={18} color="#10b981" /> Lợi nhuận gộp
           </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 700, color: '#10b981' }}>{formatMoney(settlement?.grossProfit)}</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#10b981' }}>{formatMoney(settlement?.grossProfit)}</div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
             Biên lợi nhuận: <strong style={{ color: '#10b981' }}>{formatPercent(settlement?.grossMargin)}</strong>
           </div>
@@ -364,7 +363,7 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
             <Users size={18} color="#3b82f6" /> Tỉ lệ tham dự
           </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 700 }}>{formatPercent(db.attendanceRate)}</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600 }}>{formatPercent(db.attendanceRate)}</div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
             {db.guestCheckedIn} / {db.totalGuests} khách đã check-in
           </div>
@@ -387,7 +386,7 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 12, borderBottom: '1px solid var(--border)' }}>
               <span style={{ color: 'var(--text-secondary)' }}>Lợi nhuận gộp</span>
-              <span style={{ fontWeight: 700, color: '#10b981', fontSize: '1.2rem' }}>{formatMoney(settlement?.grossProfit)}</span>
+              <span style={{ fontWeight: 600, color: '#10b981', fontSize: '1.2rem' }}>{formatMoney(settlement?.grossProfit)}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 12, borderBottom: '1px solid var(--border)' }}>
               <span style={{ color: 'var(--text-secondary)' }}>Công nợ phải thu còn lại</span>
@@ -406,15 +405,15 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 24 }}>
             <div style={{ background: 'rgba(16, 185, 129, 0.1)', padding: 16, borderRadius: 12 }}>
               <div style={{ color: '#10b981', fontSize: '0.8rem', marginBottom: 4 }}>Tổng Tiền Vào (In)</div>
-              <div style={{ color: '#10b981', fontWeight: 700, fontSize: '1.2rem' }}>{formatMoney(cashflow?.totalCashIn)}</div>
+              <div style={{ color: '#10b981', fontWeight: 600, fontSize: '1.2rem' }}>{formatMoney(cashflow?.totalCashIn)}</div>
             </div>
             <div style={{ background: 'rgba(239, 68, 68, 0.1)', padding: 16, borderRadius: 12 }}>
               <div style={{ color: '#ef4444', fontSize: '0.8rem', marginBottom: 4 }}>Tổng Tiền Ra (Out)</div>
-              <div style={{ color: '#ef4444', fontWeight: 700, fontSize: '1.2rem' }}>{formatMoney(cashflow?.totalCashOut)}</div>
+              <div style={{ color: '#ef4444', fontWeight: 600, fontSize: '1.2rem' }}>{formatMoney(cashflow?.totalCashOut)}</div>
             </div>
             <div style={{ background: 'var(--canvas)', padding: 16, borderRadius: 12 }}>
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginBottom: 4 }}>Dòng Tiền Thuần</div>
-              <div style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.2rem' }}>{formatMoney(cashflow?.netCashflow)}</div>
+              <div style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: '1.2rem' }}>{formatMoney(cashflow?.netCashflow)}</div>
             </div>
           </div>
           
@@ -425,7 +424,7 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
                 {db.payments.map((p, idx) => (
                   <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'var(--canvas)', borderRadius: 8 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: '1.2rem' }}>{p.direction === 'IN' ? '📥' : '📤'}</span>
+                      <span style={{ fontSize: '1.2rem' }}>{p.direction === 'IN' ? '' : ''}</span>
                       <div>
                         <div style={{ fontSize: '0.9rem', fontWeight: 600 }}>{p.type}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Hạn: {formatDate(p.dueDate)}</div>
@@ -451,16 +450,16 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.5fr', gap: 24, marginBottom: 24 }}>
         {/* Task Progress */}
         <div style={cardStyle}>
-          <SectionTitle icon={<CheckCircle size={20} color="#8b5cf6" />} title="Tiến độ Công việc" />
+          <SectionTitle icon={<CheckCircle size={20} color="#64748B" />} title="Tiến độ Công việc" />
           <div style={{ textAlign: 'center', margin: 'auto 0' }}>
-            <div style={{ fontSize: '3rem', fontWeight: 700, color: '#8b5cf6' }}>
+            <div style={{ fontSize: '3rem', fontWeight: 600, color: '#64748B' }}>
               {db.totalTasks > 0 ? Math.round((db.completedTasks / db.totalTasks) * 100) : 0}%
             </div>
             <div style={{ color: 'var(--text-secondary)', marginTop: 8 }}>
               Hoàn thành {db.completedTasks} / {db.totalTasks} công việc
             </div>
             <div style={{ height: 8, background: 'var(--canvas)', borderRadius: 4, marginTop: 16, overflow: 'hidden' }}>
-              <div style={{ height: '100%', background: '#8b5cf6', width: `${db.totalTasks > 0 ? (db.completedTasks / db.totalTasks) * 100 : 0}%` }} />
+              <div style={{ height: '100%', background: '#64748B', width: `${db.totalTasks > 0 ? (db.completedTasks / db.totalTasks) * 100 : 0}%` }} />
             </div>
             <div style={{ marginTop: 16, fontSize: '0.9rem', color: '#f59e0b', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
               <Clock size={14} /> {db.pendingTasks} việc đang chờ xử lý
@@ -470,7 +469,7 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
 
         {/* Staffing */}
         <div style={cardStyle}>
-          <SectionTitle icon={<Users size={20} color="#ec4899" />} title="Nhân sự (Staffing)" />
+          <SectionTitle icon={<Users size={20} color="#D97706" />} title="Nhân sự (Staffing)" />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 8, borderBottom: '1px solid var(--border)' }}>
               <span style={{ color: 'var(--text-secondary)' }}>Yêu cầu / Xác nhận</span>
@@ -490,7 +489,7 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
               <span style={{ color: 'var(--text-secondary)' }}>Tổng quỹ lương</span>
-              <span style={{ fontWeight: 700, color: 'var(--spotlight)' }}>{formatMoney(staffing?.totalPayroll)}</span>
+              <span style={{ fontWeight: 600, color: 'var(--spotlight)' }}>{formatMoney(staffing?.totalPayroll)}</span>
             </div>
           </div>
         </div>
@@ -613,20 +612,20 @@ export default function EventBrainDashboard({ eventId, currentUser, onBack }) {
             <div style={{ display: 'flex', gap: 24, height: '100%', alignItems: 'center' }}>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: 4 }}>Chỉ số NPS</div>
-                <div style={{ fontSize: '3rem', fontWeight: 700, color: surveySummary.avgNPS > 0 ? '#10b981' : '#f59e0b' }}>
+                <div style={{ fontSize: '3rem', fontWeight: 600, color: surveySummary.avgNPS > 0 ? '#10b981' : '#f59e0b' }}>
                   {surveySummary.avgNPS}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: 12, fontSize: '0.8rem', marginTop: 8 }}>
-                  <span style={{ color: '#10b981' }}>{surveySummary.npsBreakdown?.promoters} 😍</span>
-                  <span style={{ color: '#f59e0b' }}>{surveySummary.npsBreakdown?.passives} 😐</span>
-                  <span style={{ color: '#ef4444' }}>{surveySummary.npsBreakdown?.detractors} 😠</span>
+                  <span style={{ color: '#10b981' }}>{surveySummary.npsBreakdown?.promoters} </span>
+                  <span style={{ color: '#f59e0b' }}>{surveySummary.npsBreakdown?.passives} </span>
+                  <span style={{ color: '#ef4444' }}>{surveySummary.npsBreakdown?.detractors} </span>
                 </div>
               </div>
               <div style={{ flex: 1, borderLeft: '1px solid var(--border)', paddingLeft: 24 }}>
                 <div style={{ marginBottom: 16 }}>
                   <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: 4 }}>Đánh giá chung</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: '1.8rem', fontWeight: 700 }}>{surveySummary.avgOverallRating?.toFixed(1)}</span>
+                    <span style={{ fontSize: '1.8rem', fontWeight: 600 }}>{surveySummary.avgOverallRating?.toFixed(1)}</span>
                     <div style={{ display: 'flex', color: '#f59e0b' }}>
                       {[1,2,3,4,5].map(star => <Star key={star} size={16} fill={star <= surveySummary.avgOverallRating ? '#f59e0b' : 'none'} />)}
                     </div>

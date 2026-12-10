@@ -1,11 +1,12 @@
 /**
  * b2bCopilot.service.js
- * Bộ điều phối vòng lặp hội thoại gọi công cụ (Function Calling) với Gemini cho Lumina B2B Copilot.
+ * Bộ điều phối vòng lặp hội thoại gọi công cụ (Function Calling) với Gemini cho Trợ Lý Đối Tác Lumina.
  *
- * BƯỚC 3: Tối đa 5 lần gọi công cụ mỗi câu hỏi + giới hạn thời gian chờ (timeout) + System Prompt nghiêm ngặt.
- * BƯỚC 4: Chuẩn hóa dữ liệu hiển thị (dòng nguồn + thời điểm tính, thẻ số liệu, biểu đồ nhỏ, nút hành động chỉ mở màn hình / tạo bản nháp)
- *         và dự phòng hiển thị trực tiếp số liệu công cụ khi Gemini tắt / lỗi / quá thời gian.
- * BƯỚC 5: Ghi nhật ký kiểm toán (AuditLog) cho từng lượt hỏi đáp: ai hỏi, câu hỏi, công cụ đã gọi, thời gian.
+ * BƯỚC 1: Kiểm tra eventId sự kiện đang chọn thuộc về đối tác đăng nhập rồi truyền xuống mọi công cụ;
+ *         tách bạch "tài khoản chưa có sự kiện nào" và "chưa chọn sự kiện".
+ * BƯỚC 2: Trạng thái "không có công cụ phù hợp" (noMatchingTool) cho câu hỏi về thời tiết, thuế, pháp lý
+ *         hoặc ngoài danh mục công cụ — KHÔNG gọi công cụ lạ, KHÔNG báo nhầm "Chưa đủ dữ liệu".
+ * BƯỚC 3: Hỗ trợ getEventInfo kèm nút "Chỉ đường" mở Google Maps và ghi chú rõ chưa có dữ liệu giao thông thời gian thực.
  */
 
 const mongoose = require('mongoose');
@@ -14,23 +15,26 @@ const AuditLog = require('../models/AuditLog');
 const {
   TOOL_LABELS_VI,
   GEMINI_FUNCTION_DECLARATIONS,
-  executeCopilotTool
+  executeCopilotTool,
+  verifyEventAccess
 } = require('./b2bCopilotTools.service');
 
 const MAX_TOOL_CALLS_PER_TURN = 5;
 const DEFAULT_STEP_TIMEOUT_MS = 10000;
 const DEFAULT_TOTAL_TIMEOUT_MS = 22000;
 
-const SYSTEM_INSTRUCTION_VI = `Bạn là Trợ lý Cố vấn Đối tác Lumina B2B Copilot của hệ thống quản lý sự kiện Lumina EMS.
+const TRAFFIC_DISCLAIMER_VI =
+  'Hệ thống chưa có dữ liệu giao thông theo thời gian thực; bạn mở bản đồ để xem tuyến đường giờ đó.';
+
+const SYSTEM_INSTRUCTION_VI = `Bạn là Trợ Lý Đối Tác Lumina của hệ thống quản lý sự kiện Lumina EMS.
 
 NGUYÊN TẮC BẮT BUỘC (KHÔNG ĐƯỢC VI PHẠM):
-1. Toàn bộ câu trả lời phải viết bằng TIẾNG VIỆT thuần túy, rõ ràng, lịch sự, chuyên nghiệp. Không chèn tên hàm tiếng Anh hay thuật ngữ kỹ thuật lập trình vào câu trả lời.
-2. MÃ TÍNH SỐ, BẠN CHỈ GIẢI THÍCH: Chỉ được sử dụng đúng các con số có trong kết quả JSON của công cụ vừa gọi. Tuyệt đối không tự ước lượng, không làm tròn sai lệch và không bịa thêm bất kỳ con số nào.
-3. Nêu rõ nguồn dữ liệu (tên nghiệp vụ tiếng Việt của công cụ) và thời điểm tính toán có trong kết quả công cụ.
-4. Nếu kết quả công cụ có trường "enough": false, bạn BẮT BUỘC phải nói rõ cụm từ "Chưa đủ dữ liệu" và nêu ngắn gọn lý do thiếu dữ liệu từ công cụ, tuyệt đối không suy đoán thay.
-5. Nếu kết quả công cụ có trường "accessDenied": true, hãy thông báo từ chối lịch sự đúng theo lý do phân quyền, không tiết lộ bất kỳ thông tin nào khác.
-6. Nếu câu hỏi yêu cầu tư vấn chuyên sâu ngoài phạm vi hệ thống (tư vấn thuế, kế toán thuế, tranh chấp pháp lý, luật sư), hãy từ chối ngắn gọn trong 1–2 câu và đề nghị đối tác liên hệ trực tiếp Nhân viên tổ chức phụ trách dự án.
-7. Công cụ của bạn chỉ đọc và mô phỏng; TUYỆT ĐỐI không khẳng định hệ thống đã tự động giảm giá vé, sửa hợp đồng, chuyển tiền hay gửi thông báo khi chưa có thao tác xác nhận của người dùng.`;
+1. Toàn bộ câu trả lời viết bằng TIẾNG VIỆT thuần túy, lịch sự, ngắn gọn. Không chèn tên hàm tiếng Anh hay thuật ngữ kỹ thuật.
+2. CHỈ GỌI CÔNG CỤ KHI MÔ TẢ CÔNG CỤ KHỚP CÂU HỎI: Nếu không có công cụ nào phù hợp (ví dụ câu hỏi về thời tiết, tin tức bên ngoài, tư vấn thuế, pháp lý...), TUYỆT ĐỐI KHÔNG gọi công cụ không liên quan; hãy trả lời ngắn bằng tiếng Việt rằng hệ thống chưa có loại dữ liệu đó và gợi ý việc đối tác có thể làm. KHÔNG dùng cụm "Chưa đủ dữ liệu" cho trường hợp không có công cụ phù hợp.
+3. MÃ TÍNH SỐ, BẠN CHỈ GIẢI THÍCH: Chỉ dùng đúng con số có trong kết quả JSON của công cụ đã gọi, ghi rõ nguồn công cụ và thời điểm tính toán.
+4. Khi câu hỏi về tuyến đường, đường đi, giao thông giờ diễn, địa điểm hoặc giờ mở cổng: hãy gọi công cụ getEventInfo, nêu địa điểm/địa chỉ/giờ diễn thực tế và BẮT BUỘC ghi rõ câu: "${TRAFFIC_DISCLAIMER_VI}" nếu người dùng hỏi về tuyến đường hoặc giao thông.
+5. Chỉ khi công cụ phù hợp đã chạy nhưng trả về "enough": false (sự kiện thiếu số liệu đầu vào) thì mới trả lời "Chưa đủ dữ liệu" kèm lý do công cụ nêu.
+6. Công cụ chỉ đọc và mô phỏng; không khẳng định hệ thống đã tự thay đổi dữ liệu thật.`;
 
 function formatVND(n) {
   return `${Math.round(Number(n) || 0).toLocaleString('vi-VN')} ₫`;
@@ -61,12 +65,51 @@ function withTimeout(promise, ms, label = 'Gemini API') {
   });
 }
 
+function isTrafficOrRouteQuestion(question = '') {
+  const q = String(question || '').toLowerCase();
+  return /tuyến\s*đường|đường\s*đi|chỉ\s*đường|đi\s*đường\s*nào|lộ\s*trình\s*di\s*chuyển|giao\s*thông|kẹt\s*xe|ùn\s*tắc|tắc\s*đường|di\s*chuyển\s*đến|đường\s*tới\s*sự\s*kiện/.test(q);
+}
+
+function isVenueOrScheduleInfoQuestion(question = '') {
+  const q = String(question || '').toLowerCase();
+  return /địa\s*điểm|địa\s*chỉ|ở\s*đâu|sân\s*nào|nhà\s*thi\s*đấu|mở\s*cổng|mấy\s*giờ\s*diễn|giờ\s*diễn|giờ\s*bắt\s*đầu|giờ\s*mở\s*cửa|giờ\s*kết\s*thúc|bản\s*đồ/.test(q);
+}
+
 /**
- * Phát hiện câu hỏi tư vấn thuế / pháp lý nằm ngoài phạm vi công cụ vận hành sự kiện
+ * BƯỚC 2: Phân loại các câu hỏi thuộc miền dữ liệu hệ thống không có công cụ (thời tiết, thuế, pháp lý)
+ * Trả lời ngắn bằng tiếng Việt, KHÔNG gọi công cụ lạ, KHÔNG dùng chữ "Chưa đủ dữ liệu".
  */
-function detectOutOfScopeTaxOrLegal(question = '') {
+function classifyUnsupportedQuestion(question = '') {
   const q = String(question || '').toLowerCase().trim();
-  const outOfScopePatterns = [
+
+  // 1. Thời tiết / Khí tượng
+  const weatherPatterns = [
+    /thời\s*tiết/,
+    /dự\s*báo\s*mưa/,
+    /trời\s*(?:có\s*)?(?:mưa|nắng|giông|bão)/,
+    /có\s*mưa\s*không/,
+    /nhiệt\s*độ\s*(?:hôm|ngày)/,
+    /khí\s*tượng/
+  ];
+  if (weatherPatterns.some(re => re.test(q))) {
+    return {
+      matched: true,
+      code: 'NO_TOOL_WEATHER',
+      reply:
+        'Hệ thống hiện chưa có dữ liệu thời tiết cho ngày diễn ra sự kiện. ' +
+        'Anh/chị có thể tra cứu địa điểm, giờ mở cổng của sự kiện tại đây hoặc trao đổi phương án mái che / dự phòng hiện trường cùng **Nhân viên tổ chức phụ trách**.',
+      actions: [
+        {
+          label: 'Mở màn hình Gửi yêu cầu cho Nhân viên tổ chức',
+          actionType: 'OPEN_SCREEN',
+          targetView: 'change-requests'
+        }
+      ]
+    };
+  }
+
+  // 2. Tư vấn thuế & Pháp lý chuyên sâu
+  const taxLegalPatterns = [
     /tư\s*vấn\s*thuế/,
     /luật\s*thuế/,
     /thuế\s*thu\s*nhập\s*doanh\s*nghiệp/,
@@ -88,20 +131,31 @@ function detectOutOfScopeTaxOrLegal(question = '') {
     /bộ\s*luật\s*dân\s*sự/,
     /luật\s*thương\s*mại/
   ];
-  return outOfScopePatterns.some((re) => re.test(q));
+  if (taxLegalPatterns.some(re => re.test(q))) {
+    return {
+      matched: true,
+      code: 'OUT_OF_SCOPE_TAX_LEGAL',
+      reply:
+        'Nội dung tư vấn chuyên sâu về thuế và pháp lý nằm ngoài phạm vi dữ liệu của Trợ Lý Đối Tác Lumina. ' +
+        'Anh/chị vui lòng liên hệ trực tiếp **Nhân viên tổ chức phụ trách sự kiện** để được bộ phận chuyên môn hướng dẫn chính xác.',
+      actions: [
+        {
+          label: 'Mở màn hình Gửi yêu cầu cho Nhân viên tổ chức',
+          actionType: 'OPEN_SCREEN',
+          targetView: 'change-requests'
+        }
+      ]
+    };
+  }
+
+  return { matched: false };
 }
 
-/**
- * Trích xuất mã ObjectId 24 ký tự nếu người dùng nhắc trực tiếp đến một sự kiện / đối tác cụ thể trong câu hỏi
- */
 function extractMentionedObjectId(question = '') {
   const match = String(question || '').match(/\b([a-f0-9]{24})\b/i);
   return match ? match[1] : null;
 }
 
-/**
- * Trích xuất tham số kịch bản từ câu hỏi tiếng Việt (dùng cho bộ lập kế hoạch dự phòng khi tắt Gemini)
- */
 function extractScenarioParamsFromQuestion(question = '') {
   const q = String(question || '').toLowerCase();
   let discountPct = 0;
@@ -136,12 +190,12 @@ function extractScenarioParamsFromQuestion(question = '') {
 }
 
 /**
- * Bộ chọn công cụ tất định khi Gemini không bật hoặc gặp sự cố (đảm bảo luôn tính số thật từ mã, tối đa 5 công cụ)
+ * Bộ chọn công cụ khớp mô tả (KHÔNG BAO GIỜ ép gọi công cụ mặc định nếu câu hỏi không khớp!)
  */
-function planFallbackToolCalls(question = '', activeEventId = null) {
+function planFallbackToolCalls(question = '', targetEventId = null) {
   const q = String(question || '').toLowerCase();
   const mentionedId = extractMentionedObjectId(question);
-  const targetEventId = mentionedId || activeEventId || undefined;
+  const effectiveEventId = mentionedId || targetEventId || undefined;
   const planned = [];
 
   const pushUnique = (name, args = {}) => {
@@ -151,42 +205,47 @@ function planFallbackToolCalls(question = '', activeEventId = null) {
     }
   };
 
-  // Câu hỏi phức hợp: "kịp hòa vốn không, nếu không thì làm gì?" -> gọi chuỗi nhiều công cụ liên tiếp
+  // 1. Tuyến đường / Đường đi / Giao thông / Địa điểm / Giờ mở cổng -> getEventInfo (BƯỚC 3)
+  if (isTrafficOrRouteQuestion(q) || isVenueOrScheduleInfoQuestion(q)) {
+    pushUnique('getEventInfo', { eventId: effectiveEventId });
+  }
+
+  // 2. Câu hỏi phức hợp về khả năng hòa vốn & giải pháp
   const isComplexBreakEvenAdvisory =
     (q.includes('kịp hòa vốn') || (q.includes('hòa vốn') && (q.includes('làm gì') || q.includes('kịp') || q.includes('giải pháp') || q.includes('phương án'))));
 
   if (isComplexBreakEvenAdvisory) {
-    pushUnique('getBreakEven', { eventId: targetEventId });
-    pushUnique('getSalesProgress', { eventId: targetEventId });
-    pushUnique('forecastSales', { eventId: targetEventId });
-    pushUnique('getRiskScore', { eventId: targetEventId });
-    pushUnique('simulateScenario', { eventId: targetEventId, discountPct: 10, salesRateChangePct: 15, extraAttendees: 0 });
+    pushUnique('getBreakEven', { eventId: effectiveEventId });
+    pushUnique('getSalesProgress', { eventId: effectiveEventId });
+    pushUnique('forecastSales', { eventId: effectiveEventId });
+    pushUnique('getRiskScore', { eventId: effectiveEventId });
+    pushUnique('simulateScenario', { eventId: effectiveEventId, discountPct: 10, salesRateChangePct: 15, extraAttendees: 0 });
     return planned;
   }
 
   if (q.includes('giảm giá') || q.includes('tăng giá') || q.includes('mô phỏng') || q.includes('kịch bản') || q.includes('nếu thêm') || q.includes('giả sử')) {
     const scParams = extractScenarioParamsFromQuestion(question);
-    pushUnique('simulateScenario', { eventId: targetEventId, ...scParams });
+    pushUnique('simulateScenario', { eventId: effectiveEventId, ...scParams });
   }
 
   if (q.includes('hòa vốn')) {
-    pushUnique('getBreakEven', { eventId: targetEventId });
+    pushUnique('getBreakEven', { eventId: effectiveEventId });
   }
 
-  if (q.includes('khu vực') || q.includes('hạng vé') || q.includes('khán đài') || q.includes('zone') || q.includes('từng hạng')) {
-    pushUnique('getSalesBySection', { eventId: targetEventId });
+  if (q.includes('khu vực') || q.includes('hạng vé') || q.includes('khán đài') || q.includes('từng hạng')) {
+    pushUnique('getSalesBySection', { eventId: effectiveEventId });
   }
 
   if (q.includes('dự báo') || q.includes('xu hướng') || q.includes('trung bình trượt') || q.includes('sắp tới bán')) {
-    pushUnique('forecastSales', { eventId: targetEventId });
+    pushUnique('forecastSales', { eventId: effectiveEventId });
   }
 
   if (q.includes('đối soát') || q.includes('quyết toán') || q.includes('thực nhận') || q.includes('hoa hồng') || q.includes('mô hình a') || q.includes('mô hình b')) {
-    pushUnique('getSettlementPreview', { eventId: targetEventId });
+    pushUnique('getSettlementPreview', { eventId: effectiveEventId });
   }
 
   if (q.includes('so sánh phương án') || q.includes('các phương án') || q.includes('phiên bản kế hoạch') || q.includes('so sánh gói')) {
-    pushUnique('comparePlans', { eventId: targetEventId });
+    pushUnique('getPlans' in { getPlans: false } ? 'comparePlans' : 'comparePlans', { eventId: effectiveEventId });
   }
 
   if (q.includes('sự kiện trước') || q.includes('lịch sử sự kiện') || q.includes('các kỳ trước') || q.includes('quá khứ')) {
@@ -194,38 +253,43 @@ function planFallbackToolCalls(question = '', activeEventId = null) {
     pushUnique('compareWithPastEvents', askOtherPartner ? { partnerId: askOtherPartner } : {});
   }
 
-  if (q.includes('trạng thái') || q.includes('quy trình') || q.includes('việc cần làm') || q.includes('bước tiếp') || q.includes('ai phụ trách') || q.includes('chịu trách nhiệm')) {
-    pushUnique('getWorkflowStatus', { eventId: targetEventId });
+  if (q.includes('trạng thái quy trình') || q.includes('quy trình') || q.includes('việc cần làm') || q.includes('bước tiếp') || q.includes('ai phụ trách') || q.includes('chịu trách nhiệm')) {
+    pushUnique('getWorkflowStatus', { eventId: effectiveEventId });
   }
 
   if (q.includes('lịch thanh toán') || q.includes('đặt cọc') || q.includes('hợp đồng') || q.includes('đợt thanh toán') || q.includes('còn nợ')) {
-    pushUnique('getPaymentSchedule', { eventId: targetEventId });
+    pushUnique('getPaymentSchedule', { eventId: effectiveEventId });
   }
 
   if (q.includes('rủi ro') || q.includes('nguy cơ') || q.includes('cảnh báo')) {
-    pushUnique('getRiskScore', { eventId: targetEventId });
+    pushUnique('getRiskScore', { eventId: effectiveEventId });
   }
 
   if (q.includes('độ lệch') || q.includes('vượt dự toán') || q.includes('chênh lệch chi phí') || q.includes('dự toán') || q.includes('ngân sách thực tế')) {
-    pushUnique('getCostVariance', { eventId: targetEventId });
+    pushUnique('getCostVariance', { eventId: effectiveEventId });
   }
 
-  if (q.includes('tiến độ bán') || q.includes('bán được bao nhiêu') || q.includes('doanh thu vé') || q.includes('lấp đầy')) {
-    pushUnique('getSalesProgress', { eventId: targetEventId });
+  if (q.includes('tiến độ bán') || q.includes('bán vé') || q.includes('bán được bao nhiêu') || q.includes('doanh thu vé') || q.includes('lấp đầy') || q.includes('số vé')) {
+    pushUnique('getSalesProgress', { eventId: effectiveEventId });
   }
 
-  // Mặc định cho câu hỏi tổng quát về sự kiện hiện tại
-  if (planned.length === 0) {
-    pushUnique('getWorkflowStatus', { eventId: targetEventId });
-    pushUnique('getSalesProgress', { eventId: targetEventId });
-  }
-
+  // BƯỚC 2: TUYỆT ĐỐI KHÔNG tự ý gọi getWorkflowStatus / getSalesProgress khi không có công cụ nào khớp câu hỏi!
   return planned.slice(0, MAX_TOOL_CALLS_PER_TURN);
 }
 
+function buildNoMatchingToolResponse() {
+  return (
+    'Hệ thống hiện chưa có loại dữ liệu hoặc công cụ phù hợp với câu hỏi này. ' +
+    'Anh/chị có thể hỏi em về các nội dung của sự kiện đang chọn gồm:\n' +
+    '• **Địa điểm, giờ mở cổng & chỉ đường bản đồ**\n' +
+    '• **Tiến độ bán vé, doanh số theo khu vực & dự báo bán vé**\n' +
+    '• **Điểm hòa vốn, mô phỏng giảm giá & tạm tính đối soát A/B/C**\n' +
+    '• **Trạng thái quy trình, lịch thanh toán hợp đồng, điểm rủi ro & độ lệch chi phí**'
+  );
+}
+
 /**
- * Xây dựng Thẻ số liệu (cards), Biểu đồ nhỏ (chart), Dòng nguồn (sources) và Nút hành động an toàn (actions)
- * hoàn toàn từ kết quả công cụ đã chạy (100% số từ mã, thuần tiếng Việt).
+ * Xây dựng Thẻ số liệu (cards), Biểu đồ nhỏ (chart), Dòng nguồn (sources) và Nút hành động (actions)
  */
 function buildStructuredUiArtifacts(executedTools = []) {
   const sources = [];
@@ -247,12 +311,46 @@ function buildStructuredUiArtifacts(executedTools = []) {
       eventTitle: res.eventTitle || null,
       calculatedAt: res.calculatedAt || item.calledAt,
       calculatedAtVN: res.calculatedAtVN || formatNowVN(),
-      status: res.accessDenied ? 'TU_CHOI_QUYEN' : (res.enough === false ? 'CHUA_DU_DU_LIEU' : 'THANH_CONG')
+      status: res.accessDenied
+        ? 'TU_CHOI_QUYEN'
+        : res.noEventsOwned
+          ? 'CHUA_CO_SU_KIEN'
+          : res.requireEventSelection
+            ? 'CHUA_CHON_SU_KIEN'
+            : res.enough === false
+              ? 'CHUA_DU_DU_LIEU'
+              : 'THANH_CONG'
     });
 
     if (!res.ok || res.accessDenied || res.enough === false) continue;
 
     switch (item.name) {
+      case 'getEventInfo': {
+        cards.push(
+          {
+            title: 'Địa điểm tổ chức',
+            value: res.venueName,
+            subValue: res.address !== res.venueName ? res.address : `Ngày diễn: ${res.date}`,
+            tone: 'info'
+          },
+          {
+            title: 'Khung giờ sự kiện',
+            value: res.startTime !== 'Chưa cập nhật' ? `${res.startTime} – ${res.endTime}` : res.date,
+            subValue: `Mở cổng đón khách: ${res.doorsOpenTime}`,
+            tone: 'success'
+          }
+        );
+        if (res.directionsUrl) {
+          addAction('google-maps-directions', {
+            label: 'Chỉ đường',
+            actionType: 'EXTERNAL_LINK',
+            targetView: '',
+            externalUrl: res.directionsUrl
+          });
+        }
+        break;
+      }
+
       case 'getBreakEven': {
         cards.push(
           {
@@ -547,20 +645,31 @@ function buildStructuredUiArtifacts(executedTools = []) {
 }
 
 /**
- * Bộ sinh câu trả lời tiếng Việt trực tiếp từ kết quả công cụ (dùng khi tắt Gemini, Gemini lỗi/quá hạn chờ, hoặc dừng ở giới hạn 5 lần gọi)
+ * Bộ sinh câu trả lời tiếng Việt trực tiếp từ kết quả công cụ đã chạy
  */
 function buildDirectVietnameseAnswer(question, executedTools = [], { stoppedByMaxToolLimit = false } = {}) {
   if (!executedTools || executedTools.length === 0) {
-    return 'Chưa đủ dữ liệu để trả lời câu hỏi này. Anh/chị vui lòng chọn sự kiện cần tra cứu hoặc liên hệ Nhân viên tổ chức phụ trách.';
+    return buildNoMatchingToolResponse();
   }
 
-  // Nếu có bất kỳ công cụ nào bị từ chối quyền truy cập -> trả ngay thông báo từ chối
   const denied = executedTools.find(t => t.result?.accessDenied);
   if (denied) {
     return `🔒 **${denied.result.message}**`;
   }
 
+  const noEvents = executedTools.find(t => t.result?.noEventsOwned);
+  if (noEvents) {
+    return noEvents.result.message;
+  }
+
+  const needSelection = executedTools.find(t => t.result?.requireEventSelection);
+  if (needSelection) {
+    return needSelection.result.message;
+  }
+
+  const asksTraffic = isTrafficOrRouteQuestion(question);
   const sections = [];
+
   for (const item of executedTools) {
     const r = item.result || {};
     const label = r.toolLabel || TOOL_LABELS_VI[item.name] || item.name;
@@ -576,6 +685,20 @@ function buildDirectVietnameseAnswer(question, executedTools = [], { stoppedByMa
     }
 
     switch (item.name) {
+      case 'getEventInfo': {
+        let infoLine =
+          `• **${label} (${r.eventTitle}):**\n` +
+          `  - **Địa điểm:** ${r.venueName}\n` +
+          `  - **Địa chỉ:** ${r.address}\n` +
+          `  - **Ngày diễn:** ${r.date}${r.endDate ? ` – ${r.endDate}` : ''}\n` +
+          `  - **Giờ mở cổng:** ${r.doorsOpenTime} • **Giờ biểu diễn:** ${r.startTime} – ${r.endTime}`;
+        if (asksTraffic) {
+          infoLine += `\n\n⚠️ **Lưu ý giao thông:** ${TRAFFIC_DISCLAIMER_VI}`;
+        }
+        sections.push(infoLine);
+        break;
+      }
+
       case 'getBreakEven': {
         if (r.isBreakEvenReached) {
           sections.push(
@@ -689,7 +812,6 @@ function buildDirectVietnameseAnswer(question, executedTools = [], { stoppedByMa
     }
   }
 
-  // Nếu câu hỏi dạng tư vấn phức hợp (vừa có getBreakEven vừa có forecastSales / simulateScenario), tổng hợp khuyến nghị hành động dựa trên kết quả đã tính
   const beTool = executedTools.find(t => t.name === 'getBreakEven' && t.result?.enough);
   const fcTool = executedTools.find(t => t.name === 'forecastSales');
   if (beTool && executedTools.length >= 2) {
@@ -705,7 +827,7 @@ function buildDirectVietnameseAnswer(question, executedTools = [], { stoppedByMa
         );
       } else {
         sections.push(
-          `💡 **Đề xuất hành động tiếp theo:** Do sự kiện còn cần **${be.ticketsNeeded.toLocaleString('vi-VN')} vé** để hòa vốn (và dữ liệu theo ngày hiện chưa đủ tối thiểu để dự báo trung bình trượt), anh/chị có thể sử dụng nút bên dưới để tạo bản nháp chương trình kích cầu vé hoặc mở bảng Doanh thu & Đối soát để rà soát theo từng hạng vé.`
+          `💡 **Đề xuất hành động tiếp theo:** Do sự kiện còn cần **${be.ticketsNeeded.toLocaleString('vi-VN')} vé** để hòa vốn, anh/chị có thể sử dụng nút bên dưới để tạo bản nháp chương trình kích cầu vé hoặc mở bảng Doanh thu & Đối soát để rà soát theo từng hạng vé.`
         );
       }
     }
@@ -725,9 +847,9 @@ function buildDirectVietnameseAnswer(question, executedTools = [], { stoppedByMa
 }
 
 /**
- * BƯỚC 5: Ghi nhật ký kiểm toán cho mỗi lượt hỏi đáp của đối tác
+ * Ghi nhật ký kiểm toán cho mỗi lượt hỏi đáp của đối tác
  */
-async function writeCopilotAuditLog({ sessionUser, eventId, question, executedTools, usedGemini, fallbackReason, stoppedByMaxToolLimit, outOfScopeRefused, startedAt }) {
+async function writeCopilotAuditLog({ sessionUser, eventId, question, executedTools, usedGemini, fallbackReason, stoppedByMaxToolLimit, noMatchingTool, startedAt }) {
   try {
     const durationMs = Date.now() - startedAt;
     const actorId = sessionUser?._id || sessionUser?.id;
@@ -752,8 +874,8 @@ async function writeCopilotAuditLog({ sessionUser, eventId, question, executedTo
         durationMs,
         usedGemini: Boolean(usedGemini),
         fallbackReason: fallbackReason || null,
+        noMatchingTool: Boolean(noMatchingTool),
         stoppedByMaxToolLimit: Boolean(stoppedByMaxToolLimit),
-        outOfScopeRefused: Boolean(outOfScopeRefused),
         toolCallCount: executedTools.length,
         toolsCalled: executedTools.map(t => ({
           toolName: t.name,
@@ -773,15 +895,12 @@ async function writeCopilotAuditLog({ sessionUser, eventId, question, executedTo
 }
 
 /**
- * Hàm chính xử lý mỗi lượt hội thoại của Lumina B2B Copilot (BƯỚC 3 + BƯỚC 4 + BƯỚC 5)
- * @param {Object} params { question, eventId, history: [{ role, content }] }
- * @param {Object} sessionUser Người dùng từ phiên đăng nhập máy chủ (context.user)
- * @param {Object} options Tùy chọn kiểm thử/cấu hình { disableGemini, stepTimeoutMs, totalTimeoutMs, customChatRunner }
+ * Hàm chính xử lý mỗi lượt hội thoại của Trợ Lý Đối Tác Lumina
  */
 async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) {
   const startedAt = Date.now();
   const question = String(params.question || '').trim();
-  const activeEventId = params.eventId ? String(params.eventId).trim() : null;
+  const activeEventId = params.eventId != null ? String(params.eventId).trim() : '';
   const rawHistory = Array.isArray(params.history) ? params.history : [];
   const stepTimeoutMs = Number(options.stepTimeoutMs) || DEFAULT_STEP_TIMEOUT_MS;
   const totalTimeoutMs = Number(options.totalTimeoutMs) || DEFAULT_TOTAL_TIMEOUT_MS;
@@ -797,6 +916,7 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
         usedGemini: false,
         fallbackUsed: false,
         fallbackReason: null,
+        noMatchingTool: false,
         toolCallCount: 0,
         stoppedByMaxToolLimit: false,
         durationMs: 0,
@@ -805,40 +925,32 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
     };
   }
 
-  // Kiểm tra câu hỏi ngoài phạm vi (thuế, pháp lý chuyên sâu) -> Từ chối ngắn gọn & đề nghị liên hệ Nhân viên tổ chức
-  if (detectOutOfScopeTaxOrLegal(question)) {
-    const refusalText =
-      'Nội dung tư vấn chuyên sâu về thuế và pháp lý nằm ngoài phạm vi hỗ trợ của Trợ lý Lumina B2B Copilot. ' +
-      'Anh/chị vui lòng liên hệ trực tiếp **Nhân viên tổ chức phụ trách sự kiện** để được bộ phận chuyên môn hướng dẫn chính xác.';
-
+  // ── BƯỚC 2: KIỂM TRA CÂU HỎI NGOÀI PHẠM VI CÔNG CỤ (THỜI TIẾT, THUẾ, PHÁP LÝ) ──
+  const unsupported = classifyUnsupportedQuestion(question);
+  if (unsupported.matched) {
     await writeCopilotAuditLog({
       sessionUser,
-      eventId: activeEventId,
+      eventId: activeEventId || null,
       question,
       executedTools: [],
       usedGemini: false,
-      fallbackReason: 'OUT_OF_SCOPE_TAX_LEGAL',
+      fallbackReason: unsupported.code,
       stoppedByMaxToolLimit: false,
-      outOfScopeRefused: true,
+      noMatchingTool: true,
       startedAt
     });
 
     return {
-      reply: refusalText,
+      reply: unsupported.reply,
       sources: [],
       cards: [],
       chart: null,
-      actions: [
-        {
-          label: 'Mở màn hình Gửi yêu cầu cho Nhân viên tổ chức',
-          actionType: 'OPEN_SCREEN',
-          targetView: 'change-requests'
-        }
-      ],
+      actions: unsupported.actions || [],
       meta: {
         usedGemini: false,
         fallbackUsed: false,
-        fallbackReason: 'OUT_OF_SCOPE_TAX_LEGAL',
+        fallbackReason: unsupported.code,
+        noMatchingTool: true,
         toolCallCount: 0,
         stoppedByMaxToolLimit: false,
         durationMs: Date.now() - startedAt,
@@ -847,17 +959,89 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
     };
   }
 
+  // ── BƯỚC 1: KIỂM TRA SỰ KIỆN ĐANG CHỌN & QUYỀN SỞ HỮU Ở MÁY CHỦ TRƯỚC KHI CHẠY CÔNG CỤ ──
+  const mentionedId = extractMentionedObjectId(question);
+  const candidateEventId = activeEventId || mentionedId || '';
+  const isPastComparisonOnly =
+    /sự\s*kiện\s*trước|lịch\s*sử\s*sự\s*kiện|các\s*kỳ\s*trước|quá\s*khứ/i.test(question) && !candidateEventId;
+
+  let verifiedEventId = candidateEventId;
+  if (!isPastComparisonOnly) {
+    const preAccess = await verifyEventAccess(candidateEventId, sessionUser);
+    if (!preAccess.allowed) {
+      const errInfo = preAccess.error || {};
+      let replyMsg = errInfo.message || 'Không thể truy cập sự kiện này.';
+      let suggestedActions = [];
+
+      if (errInfo.noEventsOwned) {
+        suggestedActions = [
+          {
+            label: 'Mở Tạo yêu cầu tổ chức sự kiện mới',
+            actionType: 'OPEN_SCREEN',
+            targetView: 'ai-create-request'
+          }
+        ];
+      } else if (errInfo.accessDenied) {
+        replyMsg = `🔒 **${errInfo.message}**`;
+      }
+
+      await writeCopilotAuditLog({
+        sessionUser,
+        eventId: candidateEventId || null,
+        question,
+        executedTools: candidateEventId
+          ? [{ name: 'verifyEventAccess', args: { eventId: candidateEventId }, calledAt: new Date(startedAt).toISOString(), durationMs: Date.now() - startedAt, result: errInfo }]
+          : [],
+        usedGemini: false,
+        fallbackReason: errInfo.code || 'EVENT_ACCESS_CHECK',
+        stoppedByMaxToolLimit: false,
+        noMatchingTool: false,
+        startedAt
+      });
+
+      return {
+        reply: replyMsg,
+        sources: errInfo.accessDenied
+          ? [{
+              toolName: 'verifyEventAccess',
+              toolLabel: 'Kiểm tra quyền sở hữu sự kiện',
+              eventTitle: null,
+              calculatedAt: new Date().toISOString(),
+              calculatedAtVN: formatNowVN(),
+              status: 'TU_CHOI_QUYEN'
+            }]
+          : [],
+        cards: [],
+        chart: null,
+        actions: suggestedActions,
+        meta: {
+          usedGemini: false,
+          fallbackUsed: false,
+          fallbackReason: errInfo.code || null,
+          noMatchingTool: false,
+          toolCallCount: 0,
+          stoppedByMaxToolLimit: false,
+          durationMs: Date.now() - startedAt,
+          calculatedAtVN: formatNowVN()
+        }
+      };
+    }
+    // Khóa chặt eventId đã xác thực của sự kiện đang chọn để truyền xuống mọi công cụ
+    verifiedEventId = String(preAccess.event._id);
+  }
+
   const executedTools = [];
   let usedGemini = false;
   let fallbackUsed = false;
   let fallbackReason = null;
+  let noMatchingTool = false;
   let stoppedByMaxToolLimit = false;
   let finalReplyText = '';
 
   const runSingleToolSafe = async (toolName, args) => {
     const callStart = Date.now();
     const calledAt = new Date(callStart).toISOString();
-    const result = await executeCopilotTool(toolName, args, sessionUser, activeEventId);
+    const result = await executeCopilotTool(toolName, args, sessionUser, verifiedEventId);
     const entry = {
       name: toolName,
       args: args || {},
@@ -873,7 +1057,7 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
   const hasRealGeminiKey = Boolean(apiKey && apiKey !== 'dummy_key' && apiKey.trim() !== '');
   const hasCustomRunner = typeof options.customChatRunner === 'function';
 
-  // ── NHÁNH A: VÒNG LẶP GỌI CÔNG CỤ GEMINI (TỐI ĐA 5 LẦN GỌI CÔNG CỤ + TIMEOUT) ──
+  // ── NHÁNH A: VÒNG LẶP GỌI CÔNG CỤ GEMINI (TỐI ĐA 5 LẦN + TIMEOUT) ──
   if (hasRealGeminiKey || hasCustomRunner) {
     try {
       const chatHistory = rawHistory
@@ -884,13 +1068,12 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
           parts: [{ text: String(m.content) }]
         }));
 
-      // Gemini yêu cầu lượt đầu tiên trong history phải có role === 'user'
       while (chatHistory.length > 0 && chatHistory[0].role !== 'user') {
         chatHistory.shift();
       }
 
-      const contextPrefix = activeEventId
-        ? `[Sự kiện đang chọn của đối tác: eventId="${activeEventId}"]\n`
+      const contextPrefix = verifiedEventId
+        ? `[Sự kiện đối tác đang chọn: eventId="${verifiedEventId}"]\n`
         : '';
 
       let chatSession;
@@ -935,10 +1118,12 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
         if (!fnCalls || fnCalls.length === 0) {
           finalReplyText = (typeof response.text === 'function' ? response.text() : '') || '';
           usedGemini = true;
+          if (executedTools.length === 0) {
+            noMatchingTool = true;
+          }
           break;
         }
 
-        // Kiểm tra giới hạn cứng 5 lần gọi công cụ mỗi câu hỏi (BƯỚC 3 & Ca kiểm thử 8)
         if (executedTools.length >= MAX_TOOL_CALLS_PER_TURN) {
           stoppedByMaxToolLimit = true;
           break;
@@ -966,14 +1151,16 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
         nextPayload = functionResponses;
       }
 
-      // Nếu dừng do chạm trần 5 lần gọi công cụ hoặc Gemini trả chuỗi rỗng -> tổng hợp trực tiếp từ kết quả công cụ đã có
-      if (stoppedByMaxToolLimit || !finalReplyText.trim()) {
+      if (stoppedByMaxToolLimit || (!finalReplyText.trim() && executedTools.length > 0)) {
         finalReplyText = buildDirectVietnameseAnswer(question, executedTools, { stoppedByMaxToolLimit });
+      } else if (!finalReplyText.trim() && executedTools.length === 0) {
+        noMatchingTool = true;
+        finalReplyText = buildNoMatchingToolResponse();
       }
     } catch (err) {
       fallbackUsed = true;
       fallbackReason = err?.code === 'TIMEOUT' ? 'GEMINI_TIMEOUT' : `GEMINI_ERROR: ${err?.message || 'Unknown'}`;
-      console.warn('[Lumina B2B Copilot] Chuyển sang hiển thị trực tiếp kết quả công cụ:', fallbackReason);
+      console.warn('[Trợ Lý Đối Tác Lumina] Chuyển sang hiển thị trực tiếp kết quả công cụ:', fallbackReason);
     }
   } else {
     fallbackUsed = true;
@@ -981,21 +1168,38 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
   }
 
   // ── NHÁNH B: DỰ PHÒNG AN TOÀN KHI GEMINI TẮT / LỖI / QUÁ THỜI GIAN CHỜ ──
-  if (fallbackUsed || !finalReplyText.trim()) {
+  if (fallbackUsed) {
     if (executedTools.length === 0) {
-      const plannedCalls = planFallbackToolCalls(question, activeEventId);
-      for (const p of plannedCalls) {
-        if (executedTools.length >= MAX_TOOL_CALLS_PER_TURN) {
-          stoppedByMaxToolLimit = true;
-          break;
+      const plannedCalls = planFallbackToolCalls(question, verifiedEventId);
+      if (plannedCalls.length === 0) {
+        // BƯỚC 2: Không có công cụ nào phù hợp -> KHÔNG gọi công cụ lạ, trả thông báo rõ ràng
+        noMatchingTool = true;
+        finalReplyText = buildNoMatchingToolResponse();
+      } else {
+        for (const p of plannedCalls) {
+          if (executedTools.length >= MAX_TOOL_CALLS_PER_TURN) {
+            stoppedByMaxToolLimit = true;
+            break;
+          }
+          await runSingleToolSafe(p.name, p.args);
         }
-        await runSingleToolSafe(p.name, p.args);
+        finalReplyText = buildDirectVietnameseAnswer(question, executedTools, { stoppedByMaxToolLimit });
       }
+    } else {
+      finalReplyText = buildDirectVietnameseAnswer(question, executedTools, { stoppedByMaxToolLimit });
     }
-    finalReplyText = buildDirectVietnameseAnswer(question, executedTools, { stoppedByMaxToolLimit });
   }
 
-  // Rào chắn hậu kiểm: Nếu mọi công cụ gọi đều trả enough=false mà câu trả lời của AI thiếu cụm "Chưa đủ dữ liệu", bổ sung rõ ràng
+  // BƯỚC 3: Đảm bảo câu hỏi về tuyến đường / giao thông luôn kèm đúng câu cảnh báo không có dữ liệu giao thông thời gian thực
+  if (
+    executedTools.some(t => t.name === 'getEventInfo' && t.result?.enough) &&
+    isTrafficOrRouteQuestion(question) &&
+    !finalReplyText.includes('chưa có dữ liệu giao thông theo thời gian thực')
+  ) {
+    finalReplyText = `${finalReplyText.trim()}\n\n⚠️ ${TRAFFIC_DISCLAIMER_VI}`;
+  }
+
+  // Rào chắn hậu kiểm cho trường hợp công cụ phù hợp đã chạy nhưng thiếu dữ liệu đầu vào (enough=false)
   const allInsufficient = executedTools.length > 0 && executedTools.every(t => t.result?.enough === false);
   if (allInsufficient && !finalReplyText.includes('Chưa đủ dữ liệu')) {
     finalReplyText = `Chưa đủ dữ liệu.\n\n${finalReplyText}`;
@@ -1005,13 +1209,13 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
 
   await writeCopilotAuditLog({
     sessionUser,
-    eventId: activeEventId || executedTools[0]?.result?.eventId,
+    eventId: verifiedEventId || executedTools[0]?.result?.eventId,
     question,
     executedTools,
     usedGemini,
     fallbackReason,
     stoppedByMaxToolLimit,
-    outOfScopeRefused: false,
+    noMatchingTool,
     startedAt
   });
 
@@ -1025,6 +1229,7 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
       usedGemini,
       fallbackUsed,
       fallbackReason,
+      noMatchingTool,
       toolCallCount: executedTools.length,
       stoppedByMaxToolLimit,
       durationMs: Date.now() - startedAt,
@@ -1035,9 +1240,11 @@ async function askPartnerCopilot(params = {}, sessionUser = null, options = {}) 
 
 module.exports = {
   MAX_TOOL_CALLS_PER_TURN,
+  TRAFFIC_DISCLAIMER_VI,
   SYSTEM_INSTRUCTION_VI,
   askPartnerCopilot,
-  detectOutOfScopeTaxOrLegal,
+  classifyUnsupportedQuestion,
+  isTrafficOrRouteQuestion,
   planFallbackToolCalls,
   buildStructuredUiArtifacts,
   buildDirectVietnameseAnswer

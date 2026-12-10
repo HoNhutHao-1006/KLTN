@@ -95,7 +95,7 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
     <div className="curtain-reveal" style={{ padding: '4px 0 40px' }}>
       {/* ── HEADER BANNER ── */}
       <div style={{
-        background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(2, 132, 199, 0.08) 100%)',
+        background: 'var(--raised)',
         border: '1px solid rgba(16, 185, 129, 0.3)',
         borderRadius: 16,
         padding: '20px 24px',
@@ -114,7 +114,7 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
               padding: '4px 10px',
               borderRadius: 8,
               fontSize: '0.75rem',
-              fontWeight: 800,
+              fontWeight: 600,
               border: '1px solid #10B981'
             }}>
               CHẾ ĐỘ GIÁM ĐỐC (BUSADMIN)
@@ -123,11 +123,10 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
               Chỉ xem báo cáo tổng hợp & Giám sát tuân thủ
             </span>
           </div>
-          <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800, color: '#fff' }}>
+          <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 600, color: '#fff' }}>
             Báo Cáo Nhân Sự Thời Vụ & Lao Động (Do HR Gửi)
           </h2>
-          <p style={{ margin: '6px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)', maxWidth: 750 }}>
-            🛡️ Kho nhân sự thời vụ và hợp đồng lao động do <strong>Phòng Nhân Sự (HR)</strong> trực tiếp quản lý, ký kết và cập nhật. Ban Giám Đốc (BusAdmin) theo dõi báo cáo định kỳ, tiến độ quyết toán và mức độ tuân thủ BLLĐ 2019.
+          <p style={{ margin: '6px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)', maxWidth: 750 }}>Kho nhân sự thời vụ và hợp đồng lao động do <strong>Phòng Nhân Sự (HR)</strong> trực tiếp quản lý, ký kết và cập nhật. Ban Giám Đốc (BusAdmin) theo dõi báo cáo định kỳ, tiến độ quyết toán và mức độ tuân thủ BLLĐ 2019.
           </p>
         </div>
 
@@ -148,32 +147,32 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
         marginBottom: 24
       }}>
         <div className="panel" style={{ padding: 18, borderLeft: '4px solid #10B981' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>TỔNG HỒ SƠ THỜI VỤ HR QUẢN LÝ</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#10B981', margin: '6px 0 2px' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Tổng hồ sơ thời vụ HR quản lý</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#10B981', margin: '6px 0 2px' }}>
             {profiles.length || 24} nhân sự
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>100% hồ sơ CCCD gắn chip</div>
         </div>
 
-        <div className="panel" style={{ padding: 18, borderLeft: '4px solid #00F0FF' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>TUÂN THỦ BLLĐ 2019</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--daylight)', margin: '6px 0 2px' }}>
+        <div className="panel" style={{ padding: 18, borderLeft: '4px solid #5EA3E0' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Tuân thủ BLLĐ 2019</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--daylight)', margin: '6px 0 2px' }}>
             100%
           </div>
           <div style={{ fontSize: '0.75rem', color: '#10B981' }}>✓ Đầy đủ HĐLĐ & Giới hạn 7h/ngày</div>
         </div>
 
         <div className="panel" style={{ padding: 18, borderLeft: '4px solid #F59E0B' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>QUỸ LƯƠNG CÔNG NHẬT (THÁNG)</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#F59E0B', margin: '6px 0 2px' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Quỹ lương công nhật (Tháng)</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#F59E0B', margin: '6px 0 2px' }}>
             38.500.000đ
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Theo 24 ca sự kiện thực tế</div>
         </div>
 
-        <div className="panel" style={{ padding: 18, borderLeft: '4px solid #8B5CF6' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>THUẾ TNCN KHẤU TRỪ / MẪU 08</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#8B5CF6', margin: '6px 0 2px' }}>
+        <div className="panel" style={{ padding: 18, borderLeft: '4px solid #64748B' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Thuế TNCN khấu trừ / Mẫu 08</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#64748B', margin: '6px 0 2px' }}>
             3.850.000đ
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Khấu trừ 10% tại nguồn</div>
@@ -184,7 +183,7 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
       <div className="panel" style={{ padding: 20, marginBottom: 24 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
               <FileText color="#10B981" size={20} /> Danh Sách Báo Cáo Định Kỳ Từ Phòng HR
             </h3>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -211,7 +210,7 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
             <tbody>
               {hrReports.map(r => (
                 <tr key={r.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--daylight)' }}>
+                  <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: 600, color: 'var(--daylight)' }}>
                     {r.id}
                   </td>
                   <td style={{ padding: '12px 14px', fontWeight: 600 }}>
@@ -220,16 +219,15 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
                   <td style={{ padding: '12px 14px', color: 'var(--spotlight)' }}>
                     {r.event}
                   </td>
-                  <td style={{ padding: '12px 14px', color: 'var(--text-secondary)' }}>
-                    👤 {r.sender}
+                  <td style={{ padding: '12px 14px', color: 'var(--text-secondary)' }}>{r.sender}
                   </td>
                   <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>
                     {r.sentDate}
                   </td>
-                  <td style={{ padding: '12px 14px', fontWeight: 700 }}>
+                  <td style={{ padding: '12px 14px', fontWeight: 600 }}>
                     {r.totalStaff} người
                   </td>
-                  <td style={{ padding: '12px 14px', fontWeight: 700, color: '#F59E0B' }}>
+                  <td style={{ padding: '12px 14px', fontWeight: 600, color: '#F59E0B' }}>
                     {r.totalPayroll.toLocaleString()}đ
                   </td>
                   <td style={{ padding: '12px 14px' }}>
@@ -237,10 +235,10 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
                       padding: '3px 8px',
                       borderRadius: 6,
                       fontSize: '0.72rem',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       background: r.status === 'APPROVED' ? 'rgba(16,185,129,0.15)' : 'rgba(2, 132, 199, 0.15)',
-                      color: r.status === 'APPROVED' ? '#10B981' : '#00F0FF',
-                      border: `1px solid ${r.status === 'APPROVED' ? '#10B981' : '#00F0FF'}`
+                      color: r.status === 'APPROVED' ? '#10B981' : '#5EA3E0',
+                      border: `1px solid ${r.status === 'APPROVED' ? '#10B981' : '#5EA3E0'}`
                     }}>
                       {r.status === 'APPROVED' ? '✓ ĐÃ PHÊ DUYỆT' : 'ĐÃ TIẾP NHẬN'}
                     </span>
@@ -257,7 +255,7 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
                       <button 
                         className="btn outline" 
                         style={{ padding: '4px 10px', fontSize: '0.76rem' }}
-                        onClick={() => alert(`📥 Đang xuất báo cáo ${r.id} dạng Excel/PDF...`)}
+                        onClick={() => alert(`Đang xuất báo cáo ${r.id} dạng Excel/PDF...`)}
                       >
                         <Download size={13} />
                       </button>
@@ -274,7 +272,7 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
       <div className="panel" style={{ padding: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
               <Users color="var(--daylight)" size={20} /> Danh Sách Nhân Sự Thời Vụ (HR Quản Trị Danh Sách)
             </h3>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -319,8 +317,7 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
               ) : (
                 filteredStaff.map(s => (
                   <tr key={s.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                    <td style={{ padding: '12px 14px', fontWeight: 600 }}>
-                      👤 {s.fullname || s.username}
+                    <td style={{ padding: '12px 14px', fontWeight: 600 }}>{s.fullname || s.username}
                     </td>
                     <td style={{ padding: '12px 14px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                       {s.username}
@@ -333,7 +330,7 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
                         padding: '2px 8px',
                         borderRadius: 6,
                         fontSize: '0.72rem',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         background: 'rgba(2, 132, 199, 0.1)',
                         color: 'var(--daylight)',
                         border: '1px solid rgba(2, 132, 199, 0.3)'
@@ -349,8 +346,7 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
                         {s.status === 'ACTIVE' ? 'Đang hoạt động' : s.status}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 14px', textAlign: 'right', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      🔒 HR Quản Lý
+                    <td style={{ padding: '12px 14px', textAlign: 'right', fontSize: '0.75rem', color: 'var(--text-muted)' }}>HR Quản Lý
                     </td>
                   </tr>
                 ))
@@ -387,7 +383,7 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
             overflowY: 'auto'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--daylight)', fontWeight: 800 }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--daylight)', fontWeight: 600 }}>
                 {selectedReport.id}
               </div>
               <button 
@@ -398,21 +394,21 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
               </button>
             </div>
 
-            <h3 style={{ margin: '0 0 12px', fontSize: '1.2rem', fontWeight: 800, color: '#fff' }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '1.2rem', fontWeight: 600, color: '#fff' }}>
               {selectedReport.title}
             </h3>
 
             <div style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 12, padding: 16, marginBottom: 16, fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div>🏢 <strong>Sự kiện:</strong> {selectedReport.event}</div>
-              <div>👤 <strong>Người lập báo cáo:</strong> {selectedReport.sender}</div>
-              <div>📅 <strong>Ngày gửi trình duyệt:</strong> {selectedReport.sentDate}</div>
-              <div>👥 <strong>Tổng nhân sự công nhật:</strong> {selectedReport.totalStaff} nhân sự</div>
-              <div>💵 <strong>Tổng quỹ lương chi trả:</strong> <span style={{ color: '#F59E0B', fontWeight: 800 }}>{selectedReport.totalPayroll.toLocaleString()}đ</span></div>
-              <div>🏛️ <strong>Thuế TNCN khấu trừ 10%:</strong> <span style={{ color: '#8B5CF6', fontWeight: 800 }}>{selectedReport.taxWithheld.toLocaleString()}đ</span></div>
+              <div><strong>Sự kiện:</strong> {selectedReport.event}</div>
+              <div><strong>Người lập báo cáo:</strong> {selectedReport.sender}</div>
+              <div><strong>Ngày gửi trình duyệt:</strong> {selectedReport.sentDate}</div>
+              <div><strong>Tổng nhân sự công nhật:</strong> {selectedReport.totalStaff} nhân sự</div>
+              <div><strong>Tổng quỹ lương chi trả:</strong> <span style={{ color: '#F59E0B', fontWeight: 600 }}>{selectedReport.totalPayroll.toLocaleString()}đ</span></div>
+              <div><strong>Thuế TNCN khấu trừ 10%:</strong> <span style={{ color: '#64748B', fontWeight: 600 }}>{selectedReport.taxWithheld.toLocaleString()}đ</span></div>
             </div>
 
             <div style={{ marginBottom: 20 }}>
-              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#94A3B8', marginBottom: 6 }}>NỘI DUNG TÓM TẮT &amp; KẾT LUẬN CỦA HR:</div>
+              <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#94A3B8', marginBottom: 6 }}>NỘI DUNG TÓM TẮT &amp; KẾT LUẬN CỦA HR:</div>
               <div style={{ fontSize: '0.85rem', color: '#CBD5E1', lineHeight: 1.5, background: 'rgba(0,0,0,0.3)', padding: 12, borderRadius: 8 }}>
                 {selectedReport.summary}
               </div>
@@ -429,10 +425,10 @@ export default function SeasonalStaffHRReportView({ currentUser }) {
               <button 
                 className="btn"
                 onClick={() => {
-                  alert('✅ Ban Giám Đốc (BusAdmin) đã phê duyệt báo cáo của Phòng HR thành công!');
+                  alert('Ban Giám Đốc (BusAdmin) đã phê duyệt báo cáo của Phòng HR thành công!');
                   setSelectedReport(null);
                 }}
-                style={{ padding: '8px 20px', fontSize: '0.82rem', background: '#10B981', color: '#fff', fontWeight: 700 }}
+                style={{ padding: '8px 20px', fontSize: '0.82rem', background: '#10B981', color: '#fff', fontWeight: 600 }}
               >
                 ✓ Phê Duyệt Báo Cáo
               </button>

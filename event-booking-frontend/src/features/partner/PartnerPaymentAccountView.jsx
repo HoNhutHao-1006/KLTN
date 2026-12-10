@@ -181,28 +181,28 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
   const renderStatusBadge = (status) => {
     switch (status) {
       case 'DA_XAC_MINH':
-        return <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', border: '1px solid #10B981', fontWeight: 700 }}>✓ Đã xác minh</span>;
+        return <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', border: '1px solid #10B981', fontWeight: 600 }}>✓ Đã xác minh</span>;
       case 'CHO_DUYET':
-        return <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B', border: '1px solid #F59E0B', fontWeight: 700 }}>⏳ Chờ duyệt</span>;
+        return <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B', border: '1px solid #F59E0B', fontWeight: 600 }}>Chờ duyệt</span>;
       case 'TU_CHOI':
-        return <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', border: '1px solid #EF4444', fontWeight: 700 }}>✕ Từ chối</span>;
+        return <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', border: '1px solid #EF4444', fontWeight: 600 }}>✕ Từ chối</span>;
       case 'TAM_NGUNG':
-        return <span className="badge" style={{ background: 'rgba(148, 163, 184, 0.15)', color: '#94A3B8', border: '1px solid #94A3B8', fontWeight: 700 }}>⏸ Tạm ngưng</span>;
+        return <span className="badge" style={{ background: 'rgba(148, 163, 184, 0.15)', color: '#94A3B8', border: '1px solid #94A3B8', fontWeight: 600 }}>⏸ Tạm ngưng</span>;
       case 'DA_THAY_THE':
         return <span className="badge" style={{ background: 'rgba(100, 116, 139, 0.15)', color: '#64748B', border: '1px solid #64748B' }}>Đã thay thế</span>;
       default:
-        return <span className="badge" style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#38BDF8', border: '1px solid #38BDF8', fontWeight: 700 }}>📝 Nháp</span>;
+        return <span className="badge" style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#38BDF8', border: '1px solid #38BDF8', fontWeight: 600 }}>Nháp</span>;
     }
   };
 
   const renderConnectionBadge = (status) => {
     switch (status) {
       case 'DAT':
-        return <span style={{ color: '#10B981', fontWeight: 700, fontSize: '0.82rem' }}>● Kết nối SePay: Đạt</span>;
+        return <span style={{ color: '#10B981', fontWeight: 600, fontSize: '0.82rem' }}>● Kết nối SePay: Đạt</span>;
       case 'DANG_CHO_GIAO_DICH_THU':
-        return <span style={{ color: '#F59E0B', fontWeight: 700, fontSize: '0.82rem' }}>● Đang chờ giao dịch thử...</span>;
+        return <span style={{ color: '#F59E0B', fontWeight: 600, fontSize: '0.82rem' }}>● Đang chờ giao dịch thử...</span>;
       case 'THAT_BAI':
-        return <span style={{ color: '#EF4444', fontWeight: 700, fontSize: '0.82rem' }}>● Thất bại (Cần thử lại)</span>;
+        return <span style={{ color: '#EF4444', fontWeight: 600, fontSize: '0.82rem' }}>● Thất bại (Cần thử lại)</span>;
       default:
         return <span style={{ color: '#94A3B8', fontSize: '0.82rem' }}>○ Chưa kiểm tra kết nối</span>;
     }
@@ -234,7 +234,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
         <button
           className="btn btn-primary"
           onClick={() => setShowAddModal(true)}
-          style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', fontWeight: 700 }}
+          style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', fontWeight: 600 }}
         >
           <Plus size={18} /> Khai Báo Tài Khoản Mới
         </button>
@@ -359,7 +359,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
             <div key={acc.id} className="panel" style={{ padding: 22, borderRadius: 14, border: '1px solid var(--border-color)', position: 'relative' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
                 <div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                     {acc.nganHang} • {acc.soTaiKhoanChe}
                   </div>
                   <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 2 }}>
@@ -412,8 +412,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
 
               {/* Thông báo lý do nếu bị Từ chối hoặc Tạm ngưng */}
               {acc.trangThai === 'TU_CHOI' && acc.lyDoTuChoi && (
-                <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #EF4444', borderRadius: 6, padding: '8px 12px', color: '#FCA5A5', fontSize: '0.8rem', marginBottom: 12 }}>
-                  ⚠️ Lý do từ chối: {acc.lyDoTuChoi}
+                <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #EF4444', borderRadius: 6, padding: '8px 12px', color: '#FCA5A5', fontSize: '0.8rem', marginBottom: 12 }}>Lý do từ chối: {acc.lyDoTuChoi}
                 </div>
               )}
               {acc.trangThai === 'TAM_NGUNG' && acc.lyDoTamNgung && (
@@ -428,7 +427,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
                   <button
                     className="btn btn-sm"
                     onClick={() => handleStartTestConnection(acc)}
-                    style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#38BDF8', fontWeight: 700 }}
+                    style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#38BDF8', fontWeight: 600 }}
                   >
                     <RefreshCw size={14} /> Tạo Giao Dịch Thử
                   </button>
@@ -467,7 +466,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
 
             <form onSubmit={handleCreateAccount} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
                   Ngân hàng thụ hưởng *
                 </label>
                 <select
@@ -487,7 +486,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
                   Số tài khoản nhận tiền *
                 </label>
                 <input
@@ -501,7 +500,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
                   Tên chủ tài khoản (In hoa không dấu) *
                 </label>
                 <input
@@ -515,7 +514,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
                   Mã số thuế doanh nghiệp (Tùy chọn)
                 </label>
                 <input
@@ -528,7 +527,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
                   Môi trường hoạt động
                 </label>
                 <select
@@ -545,7 +544,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
                 <button type="button" className="btn btn-ghost" onClick={() => setShowAddModal(false)}>
                   Hủy bỏ
                 </button>
-                <button type="submit" className="btn btn-primary" style={{ fontWeight: 700 }}>
+                <button type="submit" className="btn btn-primary" style={{ fontWeight: 600 }}>
                   Lưu &amp; Nhận Khóa Tích Hợp
                 </button>
               </div>

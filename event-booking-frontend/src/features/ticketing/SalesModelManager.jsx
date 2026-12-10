@@ -1,10 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Shield, CheckCircle2, AlertTriangle, FileText, Lock, Unlock, DollarSign,
-  RefreshCw, Send, Upload, ExternalLink, HelpCircle, CreditCard,
-  ChevronRight, AlertCircle, Info, Landmark, Layers, Eye, Clock, Check, X,
-  ArrowRight, ShieldCheck, FileCheck, Ban, Settings, Plus, Sparkles
-} from 'lucide-react';
+import { Shield, CheckCircle2, AlertTriangle, FileText, Lock, Unlock, DollarSign, RefreshCw, Send, Upload, ExternalLink, HelpCircle, CreditCard, ChevronRight, AlertCircle, Info, Landmark, Layers, Eye, Clock, Check, X, ArrowRight, ShieldCheck, FileCheck, Ban, Settings, Plus, Cpu } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import { resolveFileUrl } from '../../api/config';
 
@@ -681,7 +676,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
   // Hủy show
   const handleCancelShow = async () => {
     if (!cancelReason || cancelReason.trim().length < 10) return alert('Vui lòng nêu rõ lý do hủy show (tối thiểu 10 ký tự)');
-    if (!confirm('⚠️ CẢNH BÁO: Kích hoạt quy trình Hủy Show sẽ hoàn 100% tiền vé từ khoản đang giữ, đảo hoa hồng, bù phần thiếu từ quỹ hoàn vé hoặc ghi công nợ phải thu từ khách theo hợp đồng. Bạn có chắc chắn muốn thực hiện?')) return;
+    if (!confirm('CẢNH BÁO: Kích hoạt quy trình Hủy Show sẽ hoàn 100% tiền vé từ khoản đang giữ, đảo hoa hồng, bù phần thiếu từ quỹ hoàn vé hoặc ghi công nợ phải thu từ khách theo hợp đồng. Bạn có chắc chắn muốn thực hiện?')) return;
     try {
       const m = `
         mutation M($eventId: ID!, $reason: String!, $keepCommission: Boolean) {
@@ -730,7 +725,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
   if (error || !data) {
     return (
       <div className="panel" style={{ padding: 24, border: '1px solid #EF4444' }}>
-        <div style={{ color: '#EF4444', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ color: '#EF4444', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertTriangle size={20} /> Không thể tải dữ liệu mô hình bán vé
         </div>
         <div style={{ marginTop: 8, fontSize: '0.85rem' }}>{error}</div>
@@ -741,7 +736,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
     );
   }
 
-  const modelColor = data.model === 'A' ? '#3B82F6' : data.model === 'B' ? '#10B981' : data.model === 'C' ? '#8B5CF6' : '#6B7280';
+  const modelColor = data.model === 'A' ? '#3B82F6' : data.model === 'B' ? '#10B981' : data.model === 'C' ? '#64748B' : '#6B7280';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -754,26 +749,26 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
               background: data.model ? `${modelColor}22` : 'rgba(255,255,255,0.05)',
               border: `1px solid ${data.model ? modelColor : 'var(--border-color)'}`,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 900, fontSize: '1.2rem', color: modelColor
+              fontWeight: 600, fontSize: '1.2rem', color: modelColor
             }}>
               {data.model || '?'}
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>
                   {data.modelLabel || 'Chưa chọn mô hình bán vé'}
                 </h3>
                 {data.locked ? (
-                  <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: 'rgba(239,68,68,0.15)', color: '#EF4444', border: '1px solid #EF444455', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: 'rgba(239,68,68,0.15)', color: '#EF4444', border: '1px solid #EF444455', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
                     <Lock size={12} /> ĐÃ KHÓA SAU HỢP ĐỒNG
                   </span>
                 ) : data.model ? (
-                  <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: 'rgba(245,158,11,0.15)', color: '#F59E0B', border: '1px solid #F59E0B55', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: 'rgba(245,158,11,0.15)', color: '#F59E0B', border: '1px solid #F59E0B55', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
                     <Unlock size={12} /> CHƯA KHÓA HỢP ĐỒNG
                   </span>
                 ) : null}
                 {data.cancellation?.cancelled && (
-                  <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#EF4444', color: '#fff', fontWeight: 800 }}>
+                  <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#EF4444', color: '#fff', fontWeight: 600 }}>
                     ĐÃ HỦY SHOW
                   </span>
                 )}
@@ -798,7 +793,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                 }}
                 style={{ fontSize: '0.84rem', padding: '8px 16px' }}
               >
-                {data.model ? '🔄 Đổi Mô Hình' : '👉 Chọn Mô Hình Bán Vé'}
+                {data.model ? 'Đổi Mô Hình' : 'Chọn Mô Hình Bán Vé'}
               </button>
             )}
 
@@ -853,8 +848,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
         {/* Thông báo khóa / pending change */}
         {data.locked && (
           <div style={{ marginTop: 12, padding: '8px 12px', borderRadius: 6, background: 'rgba(255,255,255,0.03)', fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div>
-              🔒 <strong>Cơ chế khóa:</strong> Khóa lúc {data.lockedAt ? new Date(data.lockedAt).toLocaleString('vi-VN') : ''} bởi {data.lockedByName || 'Hệ thống'}. Lý do: <em>"{data.lockReason || 'Hợp đồng đã ký'}"</em>
+            <div><strong>Cơ chế khóa:</strong> Khóa lúc {data.lockedAt ? new Date(data.lockedAt).toLocaleString('vi-VN') : ''} bởi {data.lockedByName || 'Hệ thống'}. Lý do: <em>"{data.lockReason || 'Hợp đồng đã ký'}"</em>
             </div>
             {data.contractSignedEvidence && (
               <span style={{ color: '#10B981', fontWeight: 600 }}>✓ {data.contractSignedEvidence}</span>
@@ -864,8 +858,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
 
         {data.pendingChange && (
           <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 6, background: 'rgba(245,158,11,0.12)', border: '1px solid #F59E0B', fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div>
-              ⏳ <strong>Đang có yêu cầu đổi sang Mô hình {data.pendingChange.toModel}:</strong> do {data.pendingChange.requestedByName} gửi ngày {data.pendingChange.requestedAt ? new Date(data.pendingChange.requestedAt).toLocaleDateString('vi-VN') : ''}. Lý do: <em>"{data.pendingChange.reason}"</em>
+            <div><strong>Đang có yêu cầu đổi sang Mô hình {data.pendingChange.toModel}:</strong> do {data.pendingChange.requestedByName} gửi ngày {data.pendingChange.requestedAt ? new Date(data.pendingChange.requestedAt).toLocaleDateString('vi-VN') : ''}. Lý do: <em>"{data.pendingChange.reason}"</em>
             </div>
             {isManager && (
               <button 
@@ -887,12 +880,11 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
             <Landmark size={18} color="var(--spotlight)" />
             <strong style={{ fontSize: '0.95rem' }}>Hồ Sơ Người Bán Vé (Khách Hàng)</strong>
             {data.seller?.valid ? (
-              <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700 }}>
+              <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600 }}>
                 ✓ ĐỦ ĐIỀU KIỆN PHÁP NHÂN / MST
               </span>
             ) : (
-              <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 700 }}>
-                ⚠️ CHƯA ĐỦ ĐIỀU KIỆN NGƯỜI BÁN
+              <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 600 }}>CHƯA ĐỦ ĐIỀU KIỆN NGƯỜI BÁN
               </span>
             )}
           </div>
@@ -914,7 +906,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
           <div>
             <span style={{ color: 'var(--text-muted)' }}>Tên pháp nhân (in hóa đơn):</span>
             <div style={{ fontWeight: 600, color: data.seller?.companyName ? 'inherit' : '#EF4444' }}>
-              {data.seller?.companyName || '⚠️ Chưa có tên đơn vị'}
+              {data.seller?.companyName || 'Chưa có tên đơn vị'}
             </div>
           </div>
           <div>
@@ -925,8 +917,8 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
           </div>
           <div>
             <span style={{ color: 'var(--text-muted)' }}>Mã số thuế (MST):</span>
-            <div style={{ fontWeight: 700, letterSpacing: '0.05em', color: data.seller?.taxCode ? '#00F0FF' : '#EF4444' }}>
-              {data.seller?.taxCode || '⚠️ Chưa có MST'}
+            <div style={{ fontWeight: 600, letterSpacing: '0.05em', color: data.seller?.taxCode ? '#5EA3E0' : '#EF4444' }}>
+              {data.seller?.taxCode || 'Chưa có MST'}
             </div>
           </div>
           <div>
@@ -935,7 +927,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
           </div>
           <div>
             <span style={{ color: 'var(--text-muted)' }}>Địa chỉ in hóa đơn:</span>
-            <div style={{ fontWeight: 500, color: data.seller?.address ? 'inherit' : '#EF4444' }}>{data.seller?.address || '⚠️ Chưa có địa chỉ'}</div>
+            <div style={{ fontWeight: 500, color: data.seller?.address ? 'inherit' : '#EF4444' }}>{data.seller?.address || 'Chưa có địa chỉ'}</div>
           </div>
         </div>
 
@@ -956,16 +948,14 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
           className={`btn ${activeSubTab === 'model' ? 'primary' : 'outline'}`}
           onClick={() => setActiveSubTab('model')}
           style={{ fontSize: '0.82rem', padding: '6px 14px' }}
-        >
-          🔍 Luồng Dòng Tiền & Quy Tắc
+        >Luồng Dòng Tiền & Quy Tắc
         </button>
 
         <button
           className={`btn ${activeSubTab === 'conditions' ? 'primary' : 'outline'}`}
           onClick={() => setActiveSubTab('conditions')}
           style={{ fontSize: '0.82rem', padding: '6px 14px' }}
-        >
-          📋 6 Điều Kiện Bật B ({data.bConditions?.filter(c => c.met).length || 0}/6)
+        >6 Điều Kiện Bật B ({data.bConditions?.filter(c => c.met).length || 0}/6)
         </button>
 
         {data.model === 'B' && (
@@ -973,8 +963,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
             className={`btn ${activeSubTab === 'operations' ? 'primary' : 'outline'}`}
             onClick={() => setActiveSubTab('operations')}
             style={{ fontSize: '0.82rem', padding: '6px 14px' }}
-          >
-            💰 Vận Hành: Đối Soát & Chuyển Tiền
+          >Vận Hành: Đối Soát & Chuyển Tiền
           </button>
         )}
 
@@ -983,8 +972,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
             className={`btn ${activeSubTab === 'ledger' ? 'primary' : 'outline'}`}
             onClick={() => setActiveSubTab('ledger')}
             style={{ fontSize: '0.82rem', padding: '6px 14px' }}
-          >
-            🛡️ Sổ Dòng Tiền Bất Biến ({data.ledger?.length || 0})
+          >Sổ Dòng Tiền Bất Biến ({data.ledger?.length || 0})
           </button>
         )}
 
@@ -992,8 +980,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
           className={`btn ${activeSubTab === 'audit' ? 'primary' : 'outline'}`}
           onClick={() => setActiveSubTab('audit')}
           style={{ fontSize: '0.82rem', padding: '6px 14px' }}
-        >
-          📜 Nhật Ký Thay Đổi ({data.auditLogs?.length || 0})
+        >Nhật Ký Thay Đổi ({data.auditLogs?.length || 0})
         </button>
       </div>
 
@@ -1008,11 +995,11 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#3B82F6' }}>MÔ HÌNH A</span>
+                <span style={{ fontSize: '1.2rem', fontWeight: 600, color: '#3B82F6' }}>MÔ HÌNH A</span>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>(Khách tự bán)</span>
               </div>
               {data.model === 'A' && (
-                <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#3B82F6', color: '#fff', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#3B82F6', color: '#fff', fontWeight: 600 }}>
                   ĐANG ÁP DỤNG
                 </span>
               )}
@@ -1052,11 +1039,11 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#10B981' }}>MÔ HÌNH B</span>
+                <span style={{ fontSize: '1.2rem', fontWeight: 600, color: '#10B981' }}>MÔ HÌNH B</span>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>(Lumina bán hộ)</span>
               </div>
               {data.model === 'B' && (
-                <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#10B981', color: '#fff', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#10B981', color: '#fff', fontWeight: 600 }}>
                   ĐANG ÁP DỤNG
                 </span>
               )}
@@ -1108,16 +1095,16 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
           {data.modelCAvailable && (
             <div className="panel" style={{
               padding: 20,
-              border: data.model === 'C' ? '2px solid #8B5CF6' : '1px solid var(--border-color)',
+              border: data.model === 'C' ? '2px solid #64748B' : '1px solid var(--border-color)',
               background: data.model === 'C' ? 'rgba(139,92,246,0.04)' : 'transparent'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#8B5CF6' }}>MÔ HÌNH C</span>
+                  <span style={{ fontSize: '1.2rem', fontWeight: 600, color: '#64748B' }}>MÔ HÌNH C</span>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>(Lumina tự bán)</span>
                 </div>
                 {data.model === 'C' && (
-                  <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#8B5CF6', color: '#fff', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, background: '#64748B', color: '#fff', fontWeight: 600 }}>
                     ĐANG ÁP DỤNG
                   </span>
                 )}
@@ -1148,7 +1135,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
         <div className="panel" style={{ padding: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <div>
-              <h3 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 700 }}>
+              <h3 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 600 }}>
                 Điều Kiện Để Bật B Cho Sự Kiện Này (Phải Đủ Hết)
               </h3>
               <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1156,7 +1143,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
               </p>
             </div>
             {data.bConditionsMet && (
-              <span style={{ fontSize: '0.8rem', padding: '4px 10px', borderRadius: 6, background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700 }}>
+              <span style={{ fontSize: '0.8rem', padding: '4px 10px', borderRadius: 6, background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600 }}>
                 ✓ ĐỦ 6 ĐIỀU KIỆN
               </span>
             )}
@@ -1189,7 +1176,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                       <span style={{
                         width: 24, height: 24, borderRadius: 12,
                         background: isVerified ? '#10B981' : isRejected ? '#EF4444' : 'rgba(255,255,255,0.1)',
-                        color: '#fff', fontSize: '0.75rem', fontWeight: 800,
+                        color: '#fff', fontSize: '0.75rem', fontWeight: 600,
                         display: 'flex', alignItems: 'center', justifyContent: 'center'
                       }}>
                         {isVerified ? '✓' : idx + 1}
@@ -1199,7 +1186,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                         fontSize: '0.7rem', padding: '1px 6px', borderRadius: 4,
                         background: isVerified ? 'rgba(16,185,129,0.2)' : isSubmitted ? 'rgba(245,158,11,0.2)' : isRejected ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.08)',
                         color: isVerified ? '#10B981' : isSubmitted ? '#F59E0B' : isRejected ? '#EF4444' : 'var(--text-muted)',
-                        fontWeight: 700
+                        fontWeight: 600
                       }}>
                         {isVerified ? 'HỢP LỆ' : isSubmitted ? 'CHỜ DUYỆT' : isRejected ? 'BỊ TỪ CHỐI' : 'CHƯA NỘP'}
                       </span>
@@ -1227,8 +1214,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
 
                     {/* Lý do thiếu / từ chối */}
                     {cond.missing?.length > 0 && !isVerified && (
-                      <div style={{ marginLeft: 32, marginTop: 4, fontSize: '0.78rem', color: '#EF4444' }}>
-                        ⚠️ {cond.missing.join('; ')}
+                      <div style={{ marginLeft: 32, marginTop: 4, fontSize: '0.78rem', color: '#EF4444' }}>{cond.missing.join('; ')}
                       </div>
                     )}
                   </div>
@@ -1277,7 +1263,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
 
           {/* ── HAI PHÊ DUYỆT BẮT BUỘC: QUẢN LÝ & TÀI CHÍNH KÈM LÝ DO ── */}
           <div style={{ marginTop: 24, padding: 18, borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)' }}>
-            <h4 style={{ margin: '0 0 12px', fontSize: '0.92rem', fontWeight: 700 }}>
+            <h4 style={{ margin: '0 0 12px', fontSize: '0.92rem', fontWeight: 600 }}>
               Phê Duyệt Điều Kiện B Cho Sự Kiện (Quản Lý & Tài Chính Duyệt Kèm Lý Do)
             </h4>
             
@@ -1286,7 +1272,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
               <div style={{ padding: 12, borderRadius: 6, background: data.managerApproval?.approved ? 'rgba(16,185,129,0.08)' : 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                   <strong>1. Quản Lý Duyệt</strong>
-                  <span style={{ fontSize: '0.72rem', color: data.managerApproval?.approved ? '#10B981' : '#F59E0B', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.72rem', color: data.managerApproval?.approved ? '#10B981' : '#F59E0B', fontWeight: 600 }}>
                     {data.managerApproval?.approved ? '✓ ĐÃ DUYỆT' : 'CHƯA DUYỆT'}
                   </span>
                 </div>
@@ -1318,7 +1304,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
               <div style={{ padding: 12, borderRadius: 6, background: data.financeApproval?.approved ? 'rgba(16,185,129,0.08)' : 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                   <strong>2. Tài Chính / Kế Toán Duyệt</strong>
-                  <span style={{ fontSize: '0.72rem', color: data.financeApproval?.approved ? '#10B981' : '#F59E0B', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.72rem', color: data.financeApproval?.approved ? '#10B981' : '#F59E0B', fontWeight: 600 }}>
                     {data.financeApproval?.approved ? '✓ ĐÃ DUYỆT' : 'CHƯA DUYỆT'}
                   </span>
                 </div>
@@ -1357,7 +1343,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
           <div className="grid-cards" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
             <div className="placard">
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Tổng Thu Hộ Vé Bán</div>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, margin: '4px 0', color: 'var(--daylight)' }}>
+              <div style={{ fontSize: '1.3rem', fontWeight: 600, margin: '4px 0', color: 'var(--daylight)' }}>
                 {formatVND(data.balances?.sales)}
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
@@ -1367,7 +1353,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
 
             <div className="placard">
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Hoa Hồng Lumina ({data.commissionRate || 10}%)</div>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, margin: '4px 0', color: '#10B981' }}>
+              <div style={{ fontSize: '1.3rem', fontWeight: 600, margin: '4px 0', color: '#10B981' }}>
                 {formatVND(data.balances?.commission)}
               </div>
               <div style={{ fontSize: '0.72rem', color: '#10B981' }}>
@@ -1377,7 +1363,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
 
             <div className="placard">
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Đã Chuyển Cho Khách</div>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, margin: '4px 0', color: '#F59E0B' }}>
+              <div style={{ fontSize: '1.3rem', fontWeight: 600, margin: '4px 0', color: '#F59E0B' }}>
                 {formatVND(data.balances?.transferred)}
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
@@ -1387,7 +1373,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
 
             <div className="placard" style={{ border: '1px solid #00F0FF55' }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Tiền Đang Giữ (Bảo Đảm Hoàn)</div>
-              <div style={{ fontSize: '1.3rem', fontWeight: 900, margin: '4px 0', color: data.balances?.held >= 0 ? '#00F0FF' : '#EF4444' }}>
+              <div style={{ fontSize: '1.3rem', fontWeight: 600, margin: '4px 0', color: data.balances?.held >= 0 ? '#5EA3E0' : '#EF4444' }}>
                 {formatVND(data.balances?.held)}
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
@@ -1397,7 +1383,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
 
             <div className="placard">
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Quỹ Hoàn Vé / Bảo Đảm</div>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, margin: '4px 0', color: '#8B5CF6' }}>
+              <div style={{ fontSize: '1.3rem', fontWeight: 600, margin: '4px 0', color: '#64748B' }}>
                 {formatVND(data.balances?.reserveBalance)}
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
@@ -1408,7 +1394,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
             {data.balances?.receivableBalance > 0 && (
               <div className="placard" style={{ border: '1px solid #EF4444' }}>
                 <div style={{ fontSize: '0.75rem', color: '#EF4444' }}>Công Nợ Phải Thu Khách</div>
-                <div style={{ fontSize: '1.3rem', fontWeight: 900, margin: '4px 0', color: '#EF4444' }}>
+                <div style={{ fontSize: '1.3rem', fontWeight: 600, margin: '4px 0', color: '#EF4444' }}>
                   {formatVND(data.balances?.receivableBalance)}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: '#EF4444' }}>
@@ -1462,7 +1448,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
               </div>
               <div>
                 <span style={{ color: 'var(--text-muted)' }}>Còn có thể ứng trước:</span>
-                <div style={{ fontWeight: 700, color: '#10B981' }}>{formatVND(data.payoutLimits?.advanceAvailable)}</div>
+                <div style={{ fontWeight: 600, color: '#10B981' }}>{formatVND(data.payoutLimits?.advanceAvailable)}</div>
               </div>
             </div>
 
@@ -1490,19 +1476,18 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                   ) : (
                     data.payouts?.map(p => (
                       <tr key={p.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                        <td style={{ padding: 8, fontWeight: 700 }}>
+                        <td style={{ padding: 8, fontWeight: 600 }}>
                           {p.type === 'ADVANCE' ? (
                             <span style={{ color: '#F59E0B' }}>Ứng Trước</span>
                           ) : (
                             <span style={{ color: '#10B981' }}>Chuyển Sau Show</span>
                           )}
                         </td>
-                        <td style={{ padding: 8, fontWeight: 700 }}>{formatVND(p.amount)}</td>
+                        <td style={{ padding: 8, fontWeight: 600 }}>{formatVND(p.amount)}</td>
                         <td style={{ padding: 8 }}>
                           <div>{p.reason}</div>
                           {p.guaranteeType && (
-                            <div style={{ fontSize: '0.72rem', color: 'var(--daylight)', marginTop: 2 }}>
-                              🛡️ {p.guaranteeDescription} ({formatVND(p.guaranteeValue)})
+                            <div style={{ fontSize: '0.72rem', color: 'var(--daylight)', marginTop: 2 }}>{p.guaranteeDescription} ({formatVND(p.guaranteeValue)})
                             </div>
                           )}
                         </td>
@@ -1510,8 +1495,8 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                           <span style={{
                             fontSize: '0.72rem', padding: '2px 6px', borderRadius: 4,
                             background: p.status === 'PAID' ? 'rgba(16,185,129,0.2)' : p.status === 'APPROVED' ? 'rgba(2, 132, 199, 0.2)' : p.status === 'REJECTED' ? 'rgba(239,68,68,0.2)' : 'rgba(245,158,11,0.2)',
-                            color: p.status === 'PAID' ? '#10B981' : p.status === 'APPROVED' ? '#00F0FF' : p.status === 'REJECTED' ? '#EF4444' : '#F59E0B',
-                            fontWeight: 700
+                            color: p.status === 'PAID' ? '#10B981' : p.status === 'APPROVED' ? '#5EA3E0' : p.status === 'REJECTED' ? '#EF4444' : '#F59E0B',
+                            fontWeight: 600
                           }}>
                             {p.status}
                           </span>
@@ -1588,19 +1573,19 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                   ) : (
                     data.reconciliations?.map(r => (
                       <tr key={r.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                        <td style={{ padding: 8, fontWeight: 700 }}>Kỳ {r.periodNo}</td>
+                        <td style={{ padding: 8, fontWeight: 600 }}>Kỳ {r.periodNo}</td>
                         <td style={{ padding: 8 }}>{new Date(r.periodStart).toLocaleDateString('vi-VN')} → {new Date(r.periodEnd).toLocaleDateString('vi-VN')}</td>
                         <td style={{ padding: 8, fontWeight: 600, color: 'var(--daylight)' }}>{formatVND(r.ticketsSoldAmount)} ({r.ticketsSoldCount} vé)</td>
                         <td style={{ padding: 8, color: '#EF4444' }}>{formatVND(r.refundAmount)}</td>
                         <td style={{ padding: 8, color: '#10B981' }}>{formatVND(r.commissionAmount)}</td>
                         <td style={{ padding: 8 }}>{formatVND(r.transferredAmount)}</td>
-                        <td style={{ padding: 8, fontWeight: 700 }}>{formatVND(r.heldBalance)}</td>
+                        <td style={{ padding: 8, fontWeight: 600 }}>{formatVND(r.heldBalance)}</td>
                         <td style={{ padding: 8 }}>
                           <span style={{
                             fontSize: '0.72rem', padding: '2px 6px', borderRadius: 4,
                             background: r.status === 'SENT_TO_CUSTOMER' ? 'rgba(16,185,129,0.2)' : r.status === 'APPROVED' ? 'rgba(2, 132, 199, 0.2)' : 'rgba(245,158,11,0.2)',
-                            color: r.status === 'SENT_TO_CUSTOMER' ? '#10B981' : r.status === 'APPROVED' ? '#00F0FF' : '#F59E0B',
-                            fontWeight: 700
+                            color: r.status === 'SENT_TO_CUSTOMER' ? '#10B981' : r.status === 'APPROVED' ? '#5EA3E0' : '#F59E0B',
+                            fontWeight: 600
                           }}>
                             {r.status === 'SENT_TO_CUSTOMER' ? 'ĐÃ GỬI KHÁCH' : r.status === 'APPROVED' ? 'ĐÃ DUYỆT' : 'DỰ THẢO'}
                           </span>
@@ -1627,7 +1612,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
           <div className="panel" style={{ padding: 18, border: '1px solid #EF444444', background: 'rgba(239,68,68,0.02)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <strong style={{ fontSize: '0.95rem', color: '#EF4444' }}>⚠️ Quy Trình Hủy Show An Toàn (Quản Trị Rủi Ro)</strong>
+                <strong style={{ fontSize: '0.95rem', color: '#EF4444' }}>Quy Trình Hủy Show An Toàn (Quản Trị Rủi Ro)</strong>
                 <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                   Khi show bị hủy: hoàn 100% vé từ khoản đang giữ, phần thiếu do khách bù từ quỹ hoàn vé hoặc ghi công nợ phải thu từ khách theo hợp đồng.
                 </p>
@@ -1645,7 +1630,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
 
             {data.cancellation?.cancelled && (
               <div style={{ marginTop: 12, padding: 12, borderRadius: 6, background: 'rgba(239,68,68,0.1)', fontSize: '0.82rem' }}>
-                <div style={{ color: '#EF4444', fontWeight: 700 }}>Sự kiện đã hủy show lúc {data.cancellation.at ? new Date(data.cancellation.at).toLocaleString('vi-VN') : ''} bởi {data.cancellation.byName}</div>
+                <div style={{ color: '#EF4444', fontWeight: 600 }}>Sự kiện đã hủy show lúc {data.cancellation.at ? new Date(data.cancellation.at).toLocaleString('vi-VN') : ''} bởi {data.cancellation.byName}</div>
                 <div>Lý do: <em>"{data.cancellation.reason}"</em></div>
                 <div style={{ marginTop: 6, display: 'flex', gap: 16 }}>
                   <span>Tiền hoàn vé: <strong>{formatVND(data.cancellation.refundedAmount)}</strong></span>
@@ -1663,7 +1648,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
         <div className="panel" style={{ padding: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <div>
-              <h3 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Shield size={18} color="#10B981" /> Sổ Dòng Tiền Bán Vé Bất Biến (Chỉ Thêm Không Sửa)
               </h3>
               <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1671,12 +1656,10 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
               </p>
             </div>
             {data.ledgerChainValid ? (
-              <span style={{ fontSize: '0.8rem', padding: '4px 10px', borderRadius: 6, background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700 }}>
-                🛡️ CHUỖI BĂM TOÀN VẸN 100%
+              <span style={{ fontSize: '0.8rem', padding: '4px 10px', borderRadius: 6, background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600 }}>CHUỖI BĂM TOÀN VẸN 100%
               </span>
             ) : (
-              <span style={{ fontSize: '0.8rem', padding: '4px 10px', borderRadius: 6, background: 'rgba(239,68,68,0.2)', color: '#EF4444', fontWeight: 700 }}>
-                ⚠️ CẢNH BÁO: CHUỖI BĂM BỊ ĐỨT TẠI DÒNG #{data.ledgerChainBrokenAt}
+              <span style={{ fontSize: '0.8rem', padding: '4px 10px', borderRadius: 6, background: 'rgba(239,68,68,0.2)', color: '#EF4444', fontWeight: 600 }}>CẢNH BÁO: CHUỖI BĂM BỊ ĐỨT TẠI DÒNG #{data.ledgerChainBrokenAt}
               </span>
             )}
           </div>
@@ -1705,19 +1688,19 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                 ) : (
                   data.ledger?.map(e => (
                     <tr key={e.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <td style={{ padding: 8, fontWeight: 700, color: 'var(--spotlight)' }}>#{e.seq}</td>
+                      <td style={{ padding: 8, fontWeight: 600, color: 'var(--spotlight)' }}>#{e.seq}</td>
                       <td style={{ padding: 8 }}>{new Date(e.recordedAt).toLocaleString('vi-VN')}</td>
                       <td style={{ padding: 8 }}>
                         <span style={{
                           fontSize: '0.72rem', padding: '2px 6px', borderRadius: 4,
                           background: e.entryType.includes('SALE') ? 'rgba(2, 132, 199, 0.15)' : e.entryType.includes('REFUND') ? 'rgba(239,68,68,0.15)' : e.entryType.includes('COMMISSION') ? 'rgba(16,185,129,0.15)' : 'rgba(255,255,255,0.08)',
-                          color: e.entryType.includes('SALE') ? '#00F0FF' : e.entryType.includes('REFUND') ? '#EF4444' : e.entryType.includes('COMMISSION') ? '#10B981' : 'inherit',
-                          fontWeight: 700
+                          color: e.entryType.includes('SALE') ? '#5EA3E0' : e.entryType.includes('REFUND') ? '#EF4444' : e.entryType.includes('COMMISSION') ? '#10B981' : 'inherit',
+                          fontWeight: 600
                         }}>
                           {e.entryType}
                         </span>
                       </td>
-                      <td style={{ padding: 8, fontWeight: 700 }}>{formatVND(e.amount)}</td>
+                      <td style={{ padding: 8, fontWeight: 600 }}>{formatVND(e.amount)}</td>
                       <td style={{ padding: 8 }}>
                         <span style={{ fontSize: '0.7rem', padding: '1px 5px', borderRadius: 3, background: 'rgba(255,255,255,0.05)' }}>
                           {e.account}
@@ -1741,7 +1724,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {activeSubTab === 'audit' && (
         <div className="panel" style={{ padding: 20 }}>
           <div style={{ marginBottom: 16 }}>
-            <h3 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 700 }}>
+            <h3 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 600 }}>
               Nhật Ký Thay Đổi Toàn Bộ Nghiệp Vụ Bán Vé (Audit Trail)
             </h3>
             <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -1774,7 +1757,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                       <td style={{ padding: 8 }}>{new Date(log.createdAt).toLocaleString('vi-VN')}</td>
                       <td style={{ padding: 8, fontWeight: 600 }}>{log.entityType}</td>
                       <td style={{ padding: 8 }}>
-                        <span style={{ fontSize: '0.72rem', padding: '2px 6px', borderRadius: 4, background: 'rgba(255,255,255,0.06)', fontWeight: 700 }}>
+                        <span style={{ fontSize: '0.72rem', padding: '2px 6px', borderRadius: 4, background: 'rgba(255,255,255,0.06)', fontWeight: 600 }}>
                           {log.action}
                         </span>
                       </td>
@@ -1802,7 +1785,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showSelectModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 520 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800 }}>Chọn Mô Hình Bán Vé Cho Sự Kiện</h3>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600 }}>Chọn Mô Hình Bán Vé Cho Sự Kiện</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
               <label style={{
                 padding: 12, borderRadius: 8, border: selectedModelCandidate === 'A' ? '2px solid #3B82F6' : '1px solid var(--border-color)',
@@ -1825,7 +1808,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <strong style={{ color: '#10B981' }}>Mô Hình B: Lumina Bán Hộ</strong>
-                    {!data.canSelectB && <span style={{ fontSize: '0.7rem', color: '#EF4444' }}>⚠️ Chưa đủ điều kiện B</span>}
+                    {!data.canSelectB && <span style={{ fontSize: '0.7rem', color: '#EF4444' }}>Chưa đủ điều kiện B</span>}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Tiền vào tài khoản thu hộ riêng, Lumina hưởng hoa hồng trên vé bán được.</div>
                 </div>
@@ -1833,12 +1816,12 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
 
               {data.modelCAvailable && (
                 <label style={{
-                  padding: 12, borderRadius: 8, border: selectedModelCandidate === 'C' ? '2px solid #8B5CF6' : '1px solid var(--border-color)',
+                  padding: 12, borderRadius: 8, border: selectedModelCandidate === 'C' ? '2px solid #64748B' : '1px solid var(--border-color)',
                   display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', background: selectedModelCandidate === 'C' ? 'rgba(139,92,246,0.08)' : 'transparent'
                 }}>
                   <input type="radio" name="model" checked={selectedModelCandidate === 'C'} onChange={() => setSelectedModelCandidate('C')} />
                   <div>
-                    <strong style={{ color: '#8B5CF6' }}>Mô Hình C: Lumina Tự Bán</strong>
+                    <strong style={{ color: '#64748B' }}>Mô Hình C: Lumina Tự Bán</strong>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Chỉ hiện khi cờ "Lumina tự sản xuất" được bật.</div>
                   </div>
                 </label>
@@ -1869,7 +1852,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showLockModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 480 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800, color: '#EF4444' }}>Khóa Mô Hình Bán Vé Sau Hợp Đồng</h3>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600, color: '#EF4444' }}>Khóa Mô Hình Bán Vé Sau Hợp Đồng</h3>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
               Sau khi khóa, mọi thay đổi mô hình bắt buộc phải gửi yêu cầu kèm lý do và được Quản lý duyệt.
             </p>
@@ -1898,7 +1881,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showChangeModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 480 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800 }}>Yêu Cầu Thay Đổi Mô Hình Đã Khóa</h3>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600 }}>Yêu Cầu Thay Đổi Mô Hình Đã Khóa</h3>
             <div style={{ marginBottom: 12 }}>
               <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 4 }}>Mô hình muốn chuyển sang:</label>
               <select 
@@ -1935,7 +1918,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showReviewChangeModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 480 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800 }}>Phê Duyệt Yêu Cầu Đổi Mô Hình Bán Vé</h3>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600 }}>Phê Duyệt Yêu Cầu Đổi Mô Hình Bán Vé</h3>
             <div style={{ fontSize: '0.82rem', marginBottom: 12, padding: 10, borderRadius: 6, background: 'rgba(255,255,255,0.03)' }}>
               <div>Chuyển từ: <strong>{data.model}</strong> → <strong>{data.pendingChange?.toModel}</strong></div>
               <div>Người yêu cầu: <strong>{data.pendingChange?.requestedByName}</strong></div>
@@ -1944,11 +1927,11 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
             <div style={{ marginBottom: 12, display: 'flex', gap: 14 }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                 <input type="radio" checked={reviewChangeApprove} onChange={() => setReviewChangeApprove(true)} />
-                <span style={{ color: '#10B981', fontWeight: 700 }}>Đồng ý chuyển đổi</span>
+                <span style={{ color: '#10B981', fontWeight: 600 }}>Đồng ý chuyển đổi</span>
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                 <input type="radio" checked={!reviewChangeApprove} onChange={() => setReviewChangeApprove(false)} />
-                <span style={{ color: '#EF4444', fontWeight: 700 }}>Từ chối yêu cầu</span>
+                <span style={{ color: '#EF4444', fontWeight: 600 }}>Từ chối yêu cầu</span>
               </label>
             </div>
             <div style={{ marginBottom: 16 }}>
@@ -1974,7 +1957,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showSellerModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 560 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800 }}>Cập Nhật Hồ Sơ Người Bán Vé</h3>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600 }}>Cập Nhật Hồ Sơ Người Bán Vé</h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
               <div style={{ gridColumn: '1 / -1' }}>
                 <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 2 }}>Loại hình người bán (bắt buộc):</label>
@@ -2049,7 +2032,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showConditionModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 520 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600 }}>
               Khai Báo Điều Kiện: {data.bConditions?.find(c => c.key === activeConditionKey)?.label}
             </h3>
 
@@ -2106,7 +2089,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', cursor: 'pointer' }}>
                   <input 
                     type="checkbox" 
-                    checked={!!conditionForm.data.ticketOwnershipConfirmed}
+                    checked={.conditionForm.data.ticketOwnershipConfirmed}
                     onChange={e => setConditionForm({ ...conditionForm, data: { ...conditionForm.data, ticketOwnershipConfirmed: e.target.checked } })}
                   />
                   <span>Xác nhận hợp đồng ghi rõ <strong>vé thuộc quyền sở hữu của khách</strong></span>
@@ -2194,7 +2177,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', cursor: 'pointer' }}>
                   <input 
                     type="checkbox" 
-                    checked={!!conditionForm.data.segregated}
+                    checked={.conditionForm.data.segregated}
                     onChange={e => setConditionForm({ ...conditionForm, data: { ...conditionForm.data, segregated: e.target.checked } })}
                   />
                   <span>Xác nhận tài khoản thu hộ này <strong>tách biệt hoàn toàn với tài khoản tiền hoạt động của Lumina</strong></span>
@@ -2269,17 +2252,17 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showApprovalModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 480 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600 }}>
               {approvalSide === 'MANAGER' ? 'Quản Lý Duyệt Mô Hình B' : 'Tài Chính Duyệt Mô Hình B'}
             </h3>
             <div style={{ marginBottom: 12, display: 'flex', gap: 14 }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                 <input type="radio" checked={approvalApprove} onChange={() => setApprovalApprove(true)} />
-                <span style={{ color: '#10B981', fontWeight: 700 }}>Đồng ý phê duyệt</span>
+                <span style={{ color: '#10B981', fontWeight: 600 }}>Đồng ý phê duyệt</span>
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                 <input type="radio" checked={!approvalApprove} onChange={() => setApprovalApprove(false)} />
-                <span style={{ color: '#EF4444', fontWeight: 700 }}>Hủy / Từ chối duyệt</span>
+                <span style={{ color: '#EF4444', fontWeight: 600 }}>Hủy / Từ chối duyệt</span>
               </label>
             </div>
             <div style={{ marginBottom: 16 }}>
@@ -2307,7 +2290,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showPayoutModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 520 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800 }}>Lập Lệnh Chuyển Tiền Cho Khách</h3>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600 }}>Lập Lệnh Chuyển Tiền Cho Khách</h3>
 
             <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
               <label style={{
@@ -2363,7 +2346,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
 
             {payoutForm.type === 'ADVANCE' && (
               <div style={{ padding: 10, borderRadius: 6, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', marginBottom: 14 }}>
-                <strong style={{ fontSize: '0.82rem', color: 'var(--daylight)' }}>🛡️ Biện Pháp Bảo Đảm Rủi Ro Cho Khoản Ứng:</strong>
+                <strong style={{ fontSize: '0.82rem', color: 'var(--daylight)' }}>Biện Pháp Bảo Đảm Rủi Ro Cho Khoản Ứng:</strong>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)' }}>Loại bảo đảm:</label>
@@ -2417,7 +2400,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showReconModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 460 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800 }}>Lập Bảng Đối Soát Kỳ Mới</h3>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600 }}>Lập Bảng Đối Soát Kỳ Mới</h3>
             <div style={{ marginBottom: 12 }}>
               <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 2 }}>Ngày kết thúc kỳ đối soát:</label>
               <input 
@@ -2451,7 +2434,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showCancelModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 480 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800, color: '#EF4444' }}>Xác Nhận Hủy Show Sự Kiện</h3>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600, color: '#EF4444' }}>Xác Nhận Hủy Show Sự Kiện</h3>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.5 }}>
               Quy trình sẽ tự động:
               <br />1. Chuyển trạng thái sự kiện sang <strong>CANCELLED</strong>.
@@ -2482,7 +2465,7 @@ export default function SalesModelManager({ eventId, currentUser, onModelChanged
       {showConfigModal && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: 540 }}>
-            <h3 style={{ margin: '0 0 12px', fontWeight: 800 }}>Tham Số Cấu Hình Mô Hình Bán Vé</h3>
+            <h3 style={{ margin: '0 0 12px', fontWeight: 600 }}>Tham Số Cấu Hình Mô Hình Bán Vé</h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
               <div style={{ gridColumn: '1 / -1', padding: 10, borderRadius: 6, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontWeight: 600 }}>

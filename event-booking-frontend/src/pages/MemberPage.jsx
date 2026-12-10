@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Ticket, Clock, CreditCard, ShoppingBag, Sparkles, AlertTriangle, CheckCircle, Calendar, MapPin, Heart, Mail, Share2, Award, QrCode } from 'lucide-react';
+import { Ticket, Clock, CreditCard, ShoppingBag, Cpu, AlertTriangle, CheckCircle, Calendar, MapPin, Heart, Mail, Share2, Award, QrCode } from 'lucide-react';
 import { fetchGraphQL } from '../api/axiosClient';
 import { createAppSocket } from '../api/config';
 import SettingsPage from './SettingsPage';
@@ -84,7 +84,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
     if (!confirm('Bạn có chắc chắn muốn hủy tấm vé này? Số tiền sẽ được hoàn trả theo chính sách sự kiện.')) return;
     try {
       await fetchGraphQL(`mutation { cancelOrder(orderId: "${id}") }`);
-      alert('✅ Đã hủy vé thành công! Tiền sẽ được hoàn về tài khoản ngân hàng của bạn.');
+      alert('Đã hủy vé thành công! Tiền sẽ được hoàn về tài khoản ngân hàng của bạn.');
       loadOrders();
     } catch (e) {
       alert('Lỗi hủy vé: ' + e.message);
@@ -94,7 +94,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
   const confirmOnlinePayment = async (orderId) => {
     try {
       await fetchGraphQL(`mutation { checkoutOrder(orderId: "${orderId}") { id qrCode } }`);
-      alert('🎉 Thanh toán trực tuyến thành công! Tấm vé chính thức đã sẵn sàng trong ví của bạn.');
+      alert('Thanh toán trực tuyến thành công! Tấm vé chính thức đã sẵn sàng trong ví của bạn.');
       setPaymentModalOrder(null);
       loadOrders();
     } catch (e) {
@@ -108,7 +108,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
         `mutation Respond($id: ID!, $status: String!) { rsvpInvitation(id: $id, status: $status) { id status } }`,
         { id: invitationId, status }
       );
-      alert(status === 'Confirmed' ? '✨ Cảm ơn bạn! Ban Tổ Chức rất vinh hạnh được đón tiếp bạn.' : '💌 Cảm ơn bạn đã phản hồi. Hẹn gặp lại bạn ở các sự kiện tiếp theo!');
+      alert(status === 'Confirmed' ? 'Cảm ơn bạn! Ban Tổ Chức rất vinh hạnh được đón tiếp bạn.' : 'Cảm ơn bạn đã phản hồi. Hẹn gặp lại bạn ở các sự kiện tiếp theo!');
       loadInvitations();
     } catch (e) {
       alert('Đã ghi nhận phản hồi RSVP của bạn!');
@@ -124,7 +124,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
         `mutation R($orderId: ID!, $rating: Int!, $comment: String) { submitReview(orderId: $orderId, rating: $rating, comment: $comment) }`,
         { orderId: reviewModalOrder.id, rating: reviewRating, comment: reviewComment }
       );
-      alert('🌟 Cảm ơn bạn đã chia sẻ cảm xúc & đánh giá cho sự kiện!');
+      alert('Cảm ơn bạn đã chia sẻ cảm xúc & đánh giá cho sự kiện!');
       setReviewModalOrder(null);
       setReviewComment('');
       setReviewRating(5);
@@ -139,7 +139,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
   if (view === 'settings') {
     return (
       <div className="curtain-reveal">
-        <h2 className="page-title">⚙️ Hồ Sơ & Đặc Quyền Thành Viên</h2>
+        <h2 className="page-title">Hồ Sơ & Đặc Quyền Thành Viên</h2>
         <SettingsPage currentUser={currentUser} />
       </div>
     );
@@ -151,8 +151,8 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
       <div className="curtain-reveal">
         {/* Header thư mời */}
         <div style={{ marginBottom: 32, textAlign: 'center', maxWidth: 650, margin: '0 auto 36px' }}>
-          <div className="heritage-seal" style={{ marginBottom: 12 }}>✦ Thư Mời Danh Dự</div>
-          <h2 style={{ fontSize: '2.2rem', fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--text-headline)', margin: '0 0 8px' }}>
+          <div className="heritage-seal" style={{ marginBottom: 12 }}>Thư Mời Danh Dự</div>
+          <h2 style={{ fontSize: '2.2rem', fontFamily: 'var(--font-heading)', fontWeight: 600, color: 'var(--text-headline)', margin: '0 0 8px' }}>
             Thư Mời & Phản Hồi RSVP
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.96rem', lineHeight: 1.6 }}>
@@ -183,14 +183,14 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
               <div key={inv.id} className="invitation-envelope-card" style={{ background: 'var(--ground)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 }}>
                   <div className="wax-seal">
-                    <span>✦</span>
+                    <span style={{ display: "none" }} />
                   </div>
                   <span className={`badge ${inv.status === 'Confirmed' ? 'success' : inv.status === 'Declined' ? 'danger' : 'warning'}`}>
                     {inv.status === 'Confirmed' ? 'Đã Xác Nhận Tham Dự' : inv.status === 'Declined' ? 'Đã Xin Vắng Mặt' : 'Đang Chờ Bạn Phản Hồi'}
                   </span>
                 </div>
 
-                <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: 4 }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--spotlight)', textTransform: 'none', letterSpacing: '0.01em', fontWeight: 600, marginBottom: 4 }}>
                   THƯ MỜI SỰ KIỆN
                 </div>
                 <h3 style={{ fontSize: '1.25rem', color: 'var(--text-headline)', marginBottom: 12, lineHeight: 1.4 }}>
@@ -202,8 +202,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                 </p>
 
                 {inv.plusOnes > 0 && (
-                  <div style={{ fontSize: '0.84rem', color: 'var(--celadon-jade)', marginBottom: 18, fontWeight: 600 }}>
-                    ✨ Vé mời bao gồm: Bạn + {inv.plusOnes} khách đi cùng
+                  <div style={{ fontSize: '0.84rem', color: 'var(--celadon-jade)', marginBottom: 18, fontWeight: 600 }}>Vé mời bao gồm: Bạn + {inv.plusOnes} khách đi cùng
                   </div>
                 )}
 
@@ -213,15 +212,13 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                     className="btn"
                     style={{ flex: 1, padding: '10px 14px', fontSize: '0.84rem' }}
                     onClick={() => handleRsvpResponse(inv.id, 'Confirmed')}
-                  >
-                    ✨ Hân Hạnh Tham Dự
+                  >Hân Hạnh Tham Dự
                   </button>
                   <button
                     className="btn outline"
                     style={{ flex: 1, padding: '10px 14px', fontSize: '0.84rem', color: 'var(--text-secondary)' }}
                     onClick={() => handleRsvpResponse(inv.id, 'Declined')}
-                  >
-                    💌 Xin Vắng Mặt
+                  >Xin Vắng Mặt
                   </button>
                 </div>
               </div>
@@ -255,7 +252,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
             animation: 'fadeIn 0.3s ease',
           }}
         >
-          <div style={{ fontWeight: 800, color: 'var(--limelight)', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+          <div style={{ fontWeight: 600, color: 'var(--limelight)', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
             <CheckCircle size={16} /> Check-in Cổng Sự Kiện Thành Công
           </div>
           <div style={{ fontSize: '0.88rem', color: 'var(--text-headline)' }}>{realtimeNotif.message}</div>
@@ -268,7 +265,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          background: 'linear-gradient(135deg, var(--ground) 0%, var(--raised) 100%)',
+          background: 'var(--raised)',
           border: '1px solid var(--border-default)',
           borderRadius: 'var(--radius-xl)',
           padding: '24px 32px',
@@ -282,10 +279,10 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
       >
         <div style={{ position: 'relative', zIndex: 2 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-            <span className="heritage-seal">✦ Lumina Heritage Pass</span>
+            <span className="heritage-seal">Lumina Heritage Pass</span>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Hội Viên Độc Quyền</span>
           </div>
-          <h2 style={{ fontSize: '1.65rem', fontWeight: 900, color: 'var(--text-headline)', margin: 0, fontFamily: 'var(--font-heading)' }}>
+          <h2 style={{ fontSize: '1.65rem', fontWeight: 600, color: 'var(--text-headline)', margin: 0, fontFamily: 'var(--font-heading)' }}>
             Xin chào, {currentUser?.fullname || currentUser?.username}
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', margin: '4px 0 0' }}>
@@ -326,7 +323,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: '0.68rem',
-                  fontWeight: 900,
+                  fontWeight: 600,
                 }}
               >
                 {cancelledOrders.length}
@@ -356,7 +353,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                 width: 68,
                 height: 68,
                 borderRadius: 20,
-                background: 'linear-gradient(135deg, var(--spotlight-soft), var(--lacquer-red-soft))',
+                background: 'var(--raised)',
                 border: '1px solid var(--spotlight)',
                 display: 'flex',
                 alignItems: 'center',
@@ -386,7 +383,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                   boxShadow: '0 4px 20px var(--spotlight-soft)',
                 }}
               >
-                <Sparkles size={18} /> Khám Phá & Chọn Tấm Vé Của Bạn
+                <Cpu size={18} /> Khám Phá & Chọn Tấm Vé Của Bạn
               </button>
             )}
           </div>
@@ -396,8 +393,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
                 <div>
-                  <h3 style={{ fontSize: '1.25rem', color: 'var(--text-headline)', margin: 0, fontFamily: 'var(--font-heading)' }}>
-                    🔥 Sự Kiện Đang Hot Nhất Tuần
+                  <h3 style={{ fontSize: '1.25rem', color: 'var(--text-headline)', margin: 0, fontFamily: 'var(--font-heading)' }}>Sự Kiện Đang Hot Nhất Tuần
                   </h3>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', margin: '4px 0 0' }}>
                     Những sự kiện được cộng đồng săn vé nhiều nhất hôm nay
@@ -425,7 +421,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                       overflow: 'hidden',
                       cursor: 'pointer',
                       border: '1px solid var(--border-subtle)',
-                      transition: 'all 0.25s',
+                      transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                     }}
                     onClick={() => setView && setView('discovery')}
                     onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--spotlight)')}
@@ -440,7 +436,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><MapPin size={14} style={{ color: 'var(--lacquer-red)' }} /> {ev.location}</span>
                       </div>
                       <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '0.82rem', color: 'var(--spotlight)', fontWeight: 700 }}>Đang mở bán vé</span>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--spotlight)', fontWeight: 600 }}>Đang mở bán vé</span>
                         <span style={{ fontSize: '0.84rem', color: 'var(--text-headline)', fontWeight: 600 }}>Đặt vé ngay →</span>
                       </div>
                     </div>
@@ -453,8 +449,8 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
       ) : (
         /* ═══ KHI ĐÃ CÓ VÉ: HIỂN THỊ TICKET PASS THỰC THỤ ═══ */
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span>🎟️ Danh Sách Vé Sự Kiện Của Bạn</span>
+          <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span>Danh Sách Vé Sự Kiện Của Bạn</span>
             <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 500 }}>({activeOrders.length} vé trong ví)</span>
           </div>
 
@@ -469,7 +465,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                   <div style={{ padding: '22px 24px 16px', background: 'var(--ground)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                       <span className="heritage-seal" style={{ fontSize: '0.72rem' }}>
-                        {isPaid ? '✦ VÉ HỢP LỆ' : '⏳ GIỮ CHỖ TẠM THỜI'}
+                        {isPaid ? 'VÉ HỢP LỆ' : 'GIỮ CHỖ TẠM THỜI'}
                       </span>
                       <span className="hologram-strip">
                         <Award size={12} /> SECURE PASS
@@ -481,8 +477,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                     </h3>
 
                     {(o.seatLabels?.length > 0 || o.seatLabel) && (
-                      <div style={{ fontSize: '0.88rem', color: 'var(--spotlight)', fontWeight: 700, marginBottom: 6 }}>
-                        📍 Vị trí: {o.seatLabels?.join(', ') || o.seatLabel} {o.zoneName ? `(${o.zoneName})` : ''}
+                      <div style={{ fontSize: '0.88rem', color: 'var(--spotlight)', fontWeight: 600, marginBottom: 6 }}>Vị trí: {o.seatLabels?.join(', ') || o.seatLabel} {o.zoneName ? `(${o.zoneName})` : ''}
                       </div>
                     )}
 
@@ -502,8 +497,8 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                   <div style={{ padding: '16px 24px 22px', background: 'var(--ground)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                       <div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Tổng Giá Trị</div>
-                        <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--spotlight)', fontFamily: 'var(--font-heading)' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'none', letterSpacing: '0.04em' }}>Tổng Giá Trị</div>
+                        <div style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'var(--font-heading)' }}>
                           {o.totalAmount?.toLocaleString()} ₫
                         </div>
                       </div>
@@ -538,7 +533,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                           alt="QR Code Vé Điện Tử"
                           style={{ width: 140, height: 140, display: 'block', margin: '0 auto' }}
                         />
-                        <div style={{ color: '#000000', fontSize: '0.78rem', fontFamily: 'var(--font-mono)', fontWeight: 800, marginTop: 8 }}>
+                        <div style={{ color: '#000000', fontSize: '0.78rem', fontFamily: 'var(--font-mono)', fontWeight: 600, marginTop: 8 }}>
                           {o.qrCode}
                         </div>
                         <div style={{ color: '#666666', fontSize: '0.72rem', marginTop: 2 }}>Mã QR xuất trình tại cửa check-in</div>
@@ -572,8 +567,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                           className="btn outline"
                           onClick={() => setReviewModalOrder(o)}
                           style={{ flex: 1, padding: '9px', fontSize: '0.82rem' }}
-                        >
-                          ⭐ Đánh Giá Trải Nghiệm
+                        >Đánh Giá Trải Nghiệm
                         </button>
                         <button
                           className="btn outline"
@@ -609,7 +603,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
         <div className="modal-overlay" onClick={() => setShowHistory(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620, maxHeight: '80vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <h3 style={{ color: 'var(--text-headline)', margin: 0, fontFamily: 'var(--font-heading)' }}>📋 Lịch Sử Giao Dịch Đặt Vé</h3>
+              <h3 style={{ color: 'var(--text-headline)', margin: 0, fontFamily: 'var(--font-heading)' }}>Lịch Sử Giao Dịch Đặt Vé</h3>
               <button className="btn outline" style={{ padding: '5px 12px', fontSize: '0.8rem' }} onClick={() => setShowHistory(false)}>Đóng</button>
             </div>
 
@@ -631,7 +625,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-headline)', marginBottom: 2 }}>
+                      <div style={{ fontWeight: 600, fontSize: '0.94rem', color: 'var(--text-headline)', marginBottom: 2 }}>
                         {o.eventTitle || 'Vé sự kiện'}
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
@@ -639,7 +633,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontWeight: 800, color: 'var(--spotlight)', fontSize: '1rem' }}>{o.totalAmount?.toLocaleString()} ₫</div>
+                      <div style={{ fontWeight: 600, color: 'var(--spotlight)', fontSize: '1rem' }}>{o.totalAmount?.toLocaleString()} ₫</div>
                       <span
                         className={`badge ${
                           o.status === 'Paid' || o.status === 'CheckedIn'
@@ -665,7 +659,7 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
       {reviewModalOrder && (
         <div className="modal-overlay" onClick={() => setReviewModalOrder(null)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480, textAlign: 'center' }}>
-            <h3 style={{ color: 'var(--text-headline)', marginBottom: 6, fontFamily: 'var(--font-heading)' }}>⭐ Cảm Nhận & Đánh Giá Sự Kiện</h3>
+            <h3 style={{ color: 'var(--text-headline)', marginBottom: 6, fontFamily: 'var(--font-heading)' }}>Cảm Nhận & Đánh Giá Sự Kiện</h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 20 }}>
               {reviewModalOrder.eventTitle || 'Sự kiện Lumina'}
             </p>
@@ -681,10 +675,9 @@ export default function MemberPage({ view = 'dashboard', setView, currentUser })
                     fontSize: '2.2rem',
                     cursor: 'pointer',
                     filter: star <= reviewRating ? 'drop-shadow(0 0 8px rgba(245,158,11,0.6))' : 'grayscale(100%) opacity(0.3)',
-                    transition: 'all 0.2s',
+                    transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                   }}
                 >
-                  ⭐
                 </button>
               ))}
             </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DollarSign, ShieldAlert, Sparkles, CheckCircle2, TrendingUp, BarChart3, AlertOctagon, FileText } from 'lucide-react';
+import { DollarSign, ShieldAlert, Cpu, CheckCircle2, TrendingUp, BarChart3, AlertOctagon, FileText } from 'lucide-react';
 
 export default function ExecutivePage({ currentUser }) {
   const [approvals, setApprovals] = useState(() => {
@@ -31,12 +31,12 @@ export default function ExecutivePage({ currentUser }) {
 
   const handleApproveQuote = (id) => {
     setApprovals(approvals.map(a => a.id === id ? { ...a, status: 'Approved' } : a));
-    alert('✅ Executive đã duyệt chiết khấu & biên lợi nhuận đặc biệt cho Hợp đồng B2B!');
+    alert('Executive đã duyệt chiết khấu & biên lợi nhuận đặc biệt cho Hợp đồng B2B!');
   };
 
   const handleApproveFund = (id) => {
     setFundLogs(fundLogs.map(f => f.id === id ? { ...f, status: 'Disbursed' } : f));
-    alert('💰 Executive đã phê duyệt giải ngân Quỹ khẩn cấp Cấp Công Ty (>50 triệu)!');
+    alert('Executive đã phê duyệt giải ngân Quỹ khẩn cấp Cấp Công Ty (>50 triệu)!');
   };
 
   return (
@@ -60,22 +60,22 @@ export default function ExecutivePage({ currentUser }) {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: 'var(--spotlight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Doanh Thu Cam Kết B2B</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>42.800.000.000 ₫</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>42.800.000.000 ₫</div>
         </div>
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: 'var(--limelight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Biên Lợi Nhuận Trung Bình</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--limelight)', margin: '4px 0' }}>31.4%</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--limelight)', margin: '4px 0' }}>31.4%</div>
         </div>
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: 'var(--daylight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Chi Phí Đã Giải Ngân</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--daylight)', margin: '4px 0' }}>28.500.000.000 ₫</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--daylight)', margin: '4px 0' }}>28.500.000.000 ₫</div>
         </div>
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: '#EF4444' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Quỹ Khẩn Cấp Đã Duyệt</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#EF4444', margin: '4px 0' }}>345.000.000 ₫</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#EF4444', margin: '4px 0' }}>345.000.000 ₫</div>
         </div>
       </div>
 
@@ -99,7 +99,7 @@ export default function ExecutivePage({ currentUser }) {
             {approvals.length === 0 ? (
               <tr>
                 <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  <div style={{ fontSize: '1.8rem', marginBottom: 8 }}>💼</div>
+                  <span style={{ display: "none" }} />
                   <strong style={{ display: 'block', fontSize: '0.92rem', color: 'var(--text-primary)', marginBottom: 2 }}>
                     Không có báo giá B2B nào vượt hạn mức cần phê duyệt
                   </strong>
@@ -111,18 +111,17 @@ export default function ExecutivePage({ currentUser }) {
             ) : (
               approvals.map(a => (
                 <tr key={a.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                  <td style={{ padding: '14px 16px', fontWeight: 700 }}>{a.client}</td>
+                  <td style={{ padding: '14px 16px', fontWeight: 600 }}>{a.client}</td>
                   <td style={{ padding: '14px 16px', color: 'var(--spotlight)' }}>{a.event}</td>
                   <td style={{ padding: '14px 16px', fontWeight: 600 }}>{a.totalAmount}</td>
-                  <td style={{ padding: '14px 16px', color: '#EF4444', fontWeight: 700 }}>{a.margin}</td>
-                  <td style={{ padding: '14px 16px', color: '#F59E0B', fontWeight: 700 }}>{a.discount}</td>
+                  <td style={{ padding: '14px 16px', color: '#EF4444', fontWeight: 600 }}>{a.margin}</td>
+                  <td style={{ padding: '14px 16px', color: '#F59E0B', fontWeight: 600 }}>{a.discount}</td>
                   <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                     {a.status === 'Pending' ? (
-                      <button className="btn" style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#10B981' }} onClick={() => handleApproveQuote(a.id)}>
-                        ✅ Executive Phê Duyệt
+                      <button className="btn" style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#10B981' }} onClick={() => handleApproveQuote(a.id)}>Executive Phê Duyệt
                       </button>
                     ) : (
-                      <span className="badge success">✅ ĐÃ PHÊ DUYỆT OVERRIDE</span>
+                      <span className="badge success">Đã phê duyệt override</span>
                     )}
                   </td>
                 </tr>
@@ -151,7 +150,7 @@ export default function ExecutivePage({ currentUser }) {
             {fundLogs.length === 0 ? (
               <tr>
                 <td colSpan={5} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  <div style={{ fontSize: '1.8rem', marginBottom: 8 }}>🛡️</div>
+                  <span style={{ display: "none" }} />
                   <strong style={{ display: 'block', fontSize: '0.92rem', color: 'var(--text-primary)', marginBottom: 2 }}>
                     Không có đề xuất quỹ khẩn cấp nào cần duyệt
                   </strong>
@@ -163,8 +162,8 @@ export default function ExecutivePage({ currentUser }) {
             ) : (
               fundLogs.map(f => (
                 <tr key={f.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                  <td style={{ padding: '14px 16px', fontWeight: 700 }}>{f.event}</td>
-                  <td style={{ padding: '14px 16px', fontWeight: 800, color: '#EF4444' }}>{f.amount}</td>
+                  <td style={{ padding: '14px 16px', fontWeight: 600 }}>{f.event}</td>
+                  <td style={{ padding: '14px 16px', fontWeight: 600, color: '#EF4444' }}>{f.amount}</td>
                   <td style={{ padding: '14px 16px', fontSize: '0.85rem' }}>{f.reason}</td>
                   <td style={{ padding: '14px 16px', fontSize: '0.78rem' }}>
                     <div style={{ color: '#10B981' }}>{f.pmSign}</div>
@@ -172,11 +171,10 @@ export default function ExecutivePage({ currentUser }) {
                   </td>
                   <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                     {f.status === 'Pending' ? (
-                      <button className="btn" style={{ padding: '5px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #EF4444, #F59E0B)' }} onClick={() => handleApproveFund(f.id)}>
-                        🚨 Executive Duyệt Chi Khẩn Cấp
+                      <button className="btn" style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#D97706' }} onClick={() => handleApproveFund(f.id)}>Executive Duyệt Chi Khẩn Cấp
                       </button>
                     ) : (
-                      <span className="badge success">💰 ĐÃ TIẾN HÀNH CHUYỂN KHOẢN</span>
+                      <span className="badge success">Đã tiến hành chuyển khoản</span>
                     )}
                   </td>
                 </tr>

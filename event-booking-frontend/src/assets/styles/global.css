@@ -1,310 +1,260 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Cinzel:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 /* ═══════════════════════════════════════════════════════════════════
-   ✦ LUMINA EMS — DESIGN SYSTEM: HERITAGE & MODERNITY (TINH HOA ĐƯƠNG ĐẠI)
-   Kết hợp chuẩn quốc tế hiện đại với sắc màu bản sắc văn hóa Việt Nam
-   Hỗ trợ chế độ Sáng (Bạch Ngọc Giấy Dó) & Tối (Dạ Khúc Sơn Mài)
+   LUMINA EMS — DESIGN TOKENS (STAGE CONSOLE & TICKET PAPER)
    ═══════════════════════════════════════════════════════════════════ */
 
 :root,
 [data-theme="dark"] {
-  /* ── DẠ KHÚC SƠN MÀI (Dark Mode - Lacquer Night) ── */
-  --canvas: #090A0F;
-  /* Sơn Mài Huyền Bí / Obsidian Lacquer */
-  --ground: #11131B;
-  /* Nền Panel / Deep Indigo Charcoal */
-  --raised: #181B26;
-  /* Thẻ Nâng & Card Thượng Hạng */
-  --overlay: #222636;
-  /* Khung viền & Container Nổi */
-  --hover-surface: #2B3045;
-  /* Bề mặt tương tác di chuột */
+  --canvas: #141517;
+  --ground: #191A1D;
+  --raised: #222428;
+  --overlay: #282A2F;
+  --hover-surface: #26282D;
 
-  /* Text Luminance - Tăng tương phản cao để chống mờ chữ */
-  --text-headline: #FFFFFF;
-  /* Tiêu đề trắng sáng rõ nét */
-  --text-body: #F8FAFC;
-  /* Chữ nội dung sắc sảo, chống mờ */
-  --text-secondary: #CBD5E1;
-  /* Nhãn phụ & ghi chú tương phản cao */
-  --text-muted: #94A3B8;
-  /* Gợi ý & chú thích dễ đọc */
-  --text-disabled: #64748B;
-  /* Trạng thái khóa rõ ràng */
+  /* Ba cấp chữ chuẩn tương phản */
+  --text-headline: #EDEDEE;
+  --text-body: #D8D8DC;
+  --text-secondary: #A1A1AA;
+  --text-muted: #85858D;
+  --text-disabled: #5E5E66;
 
-  /* ── BẢNG MÀU BẢN SẮC VIỆT (Heritage Palette) ── */
-  --spotlight: #F59E0B;
-  /* Hoàng Kim Đông Sơn (Imperial Bronze Gold) */
-  --spotlight-soft: rgba(245, 158, 11, 0.15);
-  --spotlight-glow: rgba(245, 158, 11, 0.35);
+  /* Một màu nhấn duy nhất (Cam hổ phách đèn sân khấu) & nhóm màu ngữ nghĩa trầm */
+  --spotlight: #E08A1E;
+  --spotlight-soft: rgba(224, 138, 30, 0.12);
+  --spotlight-glow: transparent;
 
-  --lacquer-red: #DC2626;
-  /* Đỏ Chu Sa / Sơn Mài (Vermilion) */
-  --lacquer-red-soft: rgba(220, 38, 38, 0.18);
+  --lacquer-red: #DC4C46;
+  --lacquer-red-soft: rgba(220, 76, 70, 0.12);
 
-  --celadon-jade: #0D9488;
-  /* Ngọc Bích Men Lam (Celadon Jade) */
-  --celadon-soft: rgba(13, 148, 136, 0.18);
+  --celadon-jade: #3BA389;
+  --celadon-soft: rgba(59, 163, 137, 0.12);
 
-  --daylight: #38BDF8;
-  /* Ánh Xanh Công Nghệ AI */
-  --daylight-soft: rgba(56, 189, 248, 0.15);
+  --daylight: #5EA3E0;
+  --daylight-soft: rgba(94, 163, 224, 0.12);
 
-  --limelight: #10B981;
-  /* Thành công & Hoạt động */
-  --limelight-soft: rgba(16, 185, 129, 0.16);
+  --limelight: #4CC38A;
+  --limelight-soft: rgba(76, 195, 138, 0.12);
 
-  --warmlight: #F97316;
-  /* Cảnh báo & Đang chờ */
-  --warmlight-soft: rgba(249, 115, 22, 0.16);
+  --warmlight: #E08A1E;
+  --warmlight-soft: rgba(224, 138, 30, 0.12);
 
-  --redlight: #EF4444;
-  /* Nguy hiểm / Cấp bách */
-  --redlight-soft: rgba(239, 68, 68, 0.18);
+  --redlight: #E5484D;
+  --redlight-soft: rgba(229, 72, 77, 0.12);
 
-  /* Đường Viền dát kim loại */
-  --border-subtle: rgba(245, 158, 11, 0.1);
-  --border-default: rgba(245, 158, 11, 0.22);
-  --border-strong: rgba(245, 158, 11, 0.45);
-  --border-glass: rgba(255, 255, 255, 0.08);
+  /* Viền mảnh trung tính 8% - 14% (không nhuộm vàng/cam) */
+  --border-subtle: rgba(237, 237, 238, 0.08);
+  --border-default: rgba(237, 237, 238, 0.12);
+  --border-strong: rgba(237, 237, 238, 0.20);
+  --border-glass: rgba(237, 237, 238, 0.08);
 
-  /* Bóng Đổ Chiều Sâu */
-  --shadow-ambient: 0 4px 20px rgba(0, 0, 0, 0.5);
-  --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.7);
-  --shadow-spotlight: 0 0 25px rgba(245, 158, 11, 0.3);
+  /* Độ sâu từ bước chuyển nền & viền mảnh, không phát sáng màu */
+  --shadow-ambient: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --shadow-spotlight: none;
 
-  /* Backdrop Glass */
-  --glass-bg: rgba(17, 19, 27, 0.78);
-  --glass-border: rgba(245, 158, 11, 0.15);
+  --glass-bg: rgba(20, 21, 23, 0.90);
+  --glass-border: rgba(237, 237, 238, 0.08);
+  --motif-color: rgba(237, 237, 238, 0.03);
 
-  /* Dong Son motif color */
-  --motif-color: rgba(245, 158, 11, 0.06);
-
-
-  /* Semantic variables for Universal High-Contrast */
-  --surface-card: #181B26;
-  --surface-panel: #11131B;
-  --surface-subtle: #222636;
-  --surface-hover: #2B3045;
-  --surface-ground: #11131B;
-  --surface-primary: #181B26;
-  --surface-elevated: #222636;
-  --surface-color: #181B26;
-  --surface: #181B26;
-  --panel: #181B26;
-  --panel-bg: #181B26;
-  --bg-panel: #11131B;
-  --bg-card: #181B26;
-  --card-bg: #181B26;
-  --bg-main: #090A0F;
-  --bg-canvas: #090A0F;
-  --bg-color: #090A0F;
-  --bg-form: #181B26;
-  --bg-secondary: rgba(255, 255, 255, 0.04);
-  --bg-subtle: rgba(255, 255, 255, 0.03);
-  --hover-bg: #2B3045;
-  --border: rgba(245, 158, 11, 0.18);
-  --border-color: rgba(245, 158, 11, 0.22);
-  --border-active: rgba(245, 158, 11, 0.45);
-  --text-primary: #FFFFFF;
-  --text-color: #F8FAFC;
-  --text-main: #F8FAFC;
-  --text-body-color: #F8FAFC;
-  --text-luminous: #FFFFFF;
-  --text-tertiary: #94A3B8;
-  --primary-color: #F59E0B;
-  --spotlight-dark: #D97706;
-  --lumina-400: #FBBF24;
-  --lumina-glow-soft: rgba(245, 158, 11, 0.16);
-  --signal-warning: #F59E0B;
-  --signal-success: #10B981;
-  --signal-danger: #EF4444;
-  --void: #090A0F;
-  --accent-color: #38BDF8;
-  --accent: #38BDF8;
-  --warning: #F59E0B;
-  --success-text: #34D399;
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
-  --shadow-modal: 0 25px 60px rgba(0, 0, 0, 0.75);
-  --input-bg: #181B26;
-  --input-border: rgba(245, 158, 11, 0.28);
-  --input-text: #FFFFFF;
-  --table-header-bg: #1E2333;
-  --table-header-text: #FFFFFF;
-  --table-row-even: #11131B;
-  --table-row-odd: #161924;
-  --table-row-hover: #222636;
-  --badge-neutral-bg: rgba(255, 255, 255, 0.08);
-  --badge-neutral-text: #CBD5E1;
-  --status-pending-bg: rgba(245, 158, 11, 0.16);
-  --status-pending-text: #FBBF24;
-  --status-success-bg: rgba(16, 185, 129, 0.16);
-  --status-success-text: #34D399;
-  --status-danger-bg: rgba(239, 68, 68, 0.18);
-  --status-danger-text: #F87171;
-  --status-info-bg: rgba(56, 189, 248, 0.16);
-  --status-info-text: #38BDF8;
+  /* Biến tương thích toàn hệ thống */
+  --surface-card: #191A1D;
+  --surface-panel: #141517;
+  --surface-subtle: #222428;
+  --surface-hover: #26282D;
+  --surface-ground: #0F1012;
+  --surface-primary: #191A1D;
+  --surface-elevated: #222428;
+  --surface-color: #191A1D;
+  --surface: #191A1D;
+  --panel: #191A1D;
+  --panel-bg: #191A1D;
+  --bg-panel: #0F1012;
+  --bg-card: #191A1D;
+  --card-bg: #191A1D;
+  --bg-main: #141517;
+  --bg-canvas: #141517;
+  --bg-color: #141517;
+  --bg-form: #191A1D;
+  --bg-secondary: rgba(255, 255, 255, 0.03);
+  --bg-subtle: rgba(255, 255, 255, 0.02);
+  --hover-bg: #26282D;
+  --border: rgba(237, 237, 238, 0.10);
+  --border-color: rgba(237, 237, 238, 0.12);
+  --border-active: rgba(237, 237, 238, 0.22);
+  --text-primary: #EDEDEE;
+  --text-color: #D8D8DC;
+  --text-main: #D8D8DC;
+  --text-body-color: #D8D8DC;
+  --text-luminous: #EDEDEE;
+  --text-tertiary: #85858D;
+  --primary-color: #E08A1E;
+  --spotlight-dark: #C27112;
+  --lumina-400: #E08A1E;
+  --lumina-glow-soft: rgba(224, 138, 30, 0.12);
+  --signal-warning: #E08A1E;
+  --signal-success: #4CC38A;
+  --signal-danger: #E5484D;
+  --void: #141517;
+  --accent-color: #5EA3E0;
+  --accent: #5EA3E0;
+  --warning: #E08A1E;
+  --success-text: #4CC38A;
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.48);
+  --input-bg: #191A1D;
+  --input-border: rgba(237, 237, 238, 0.14);
+  --input-text: #EDEDEE;
+  --table-header-bg: #1E2024;
+  --table-header-text: #A1A1AA;
+  --table-row-even: #191A1D;
+  --table-row-odd: #17181B;
+  --table-row-hover: #222428;
+  --badge-neutral-bg: rgba(237, 237, 238, 0.07);
+  --badge-neutral-text: #A1A1AA;
+  --status-pending-bg: rgba(224, 138, 30, 0.14);
+  --status-pending-text: #E9A246;
+  --status-success-bg: rgba(76, 195, 138, 0.14);
+  --status-success-text: #4CC38A;
+  --status-danger-bg: rgba(229, 72, 77, 0.14);
+  --status-danger-text: #EC6A6E;
+  --status-info-bg: rgba(94, 163, 224, 0.14);
+  --status-info-text: #74B3E8;
 }
 
 [data-theme="light"] {
-  /* ── BẠCH NGỌC GIẤY DÓ (Light Mode - Dó Silk Ivory) ── */
-  --canvas: #FAF7F0;
-  /* Giấy Dó Tơ Tằm Cổ Truyền / Warm Ivory Silk */
+  --canvas: #F7F6F3;
   --ground: #FFFFFF;
-  /* Nền Sứ Trắng Tinh Khiết / Pure Porcelain */
-  --raised: #F4EFE6;
-  /* Khối Nâng Thẻ Lụa Ngà / Cream Sand */
-  --overlay: #EAE3D2;
-  /* Khung Viền & Hộp Nổi / Oat Silk */
-  --hover-surface: #E2DAC4;
-  /* Bề mặt tương tác di chuột */
+  --raised: #F1F0EC;
+  --overlay: #E7E5DF;
+  --hover-surface: #ECEAE3;
 
-  /* Text Luminance */
-  --text-headline: #090A0F;
-  /* Mực nho sâu lắng, độ nét tuyệt đối */
-  --text-body: #1E293B;
-  /* Chữ than chì đậm rõ ràng, không mờ */
-  --text-secondary: #334155;
-  /* Nhãn phụ đậm nét */
-  --text-muted: #475569;
-  /* Chú thích dễ đọc */
-  --text-disabled: #64748B;
-  /* Trạng thái khóa */
+  --text-headline: #171717;
+  --text-body: #262626;
+  --text-secondary: #525252;
+  --text-muted: #737373;
+  --text-disabled: #9CA3AF;
 
-  /* ── BẢNG MÀU BẢN SẮC VIỆT (Heritage Palette - Light) ── */
-  --spotlight: #D97706;
-  /* Hoàng Kim Đồng Cổ (Imperial Heritage Bronze) */
-  --spotlight-soft: rgba(217, 119, 6, 0.12);
-  --spotlight-glow: rgba(217, 119, 6, 0.25);
+  --spotlight: #B45309;
+  --spotlight-soft: rgba(180, 83, 9, 0.09);
+  --spotlight-glow: transparent;
 
   --lacquer-red: #B91C1C;
-  /* Đỏ Chu Sa Tinh Tế (Lacquer Red) */
-  --lacquer-red-soft: rgba(185, 28, 28, 0.12);
+  --lacquer-red-soft: rgba(185, 28, 28, 0.09);
 
   --celadon-jade: #0F766E;
-  /* Men Ngọc Bích Bát Tràng (Celadon) */
-  --celadon-soft: rgba(15, 118, 110, 0.12);
+  --celadon-soft: rgba(15, 118, 110, 0.09);
 
-  --daylight: #0284C7;
-  /* Ánh Xanh Hải Dương */
-  --daylight-soft: rgba(2, 132, 199, 0.12);
+  --daylight: #0369A1;
+  --daylight-soft: rgba(3, 105, 161, 0.09);
 
-  --limelight: #059669;
-  /* Thành công & Hoạt động */
-  --limelight-soft: rgba(5, 150, 105, 0.14);
+  --limelight: #16A34A;
+  --limelight-soft: rgba(22, 163, 74, 0.10);
 
-  --warmlight: #EA580C;
-  /* Cảnh báo & Đang chờ */
-  --warmlight-soft: rgba(234, 88, 12, 0.14);
+  --warmlight: #C2410C;
+  --warmlight-soft: rgba(194, 65, 12, 0.10);
 
   --redlight: #DC2626;
-  /* Nguy hiểm / Cấp bách */
-  --redlight-soft: rgba(220, 38, 38, 0.14);
+  --redlight-soft: rgba(220, 38, 38, 0.10);
 
-  /* Đường Viền dát kim loại */
-  --border-subtle: rgba(217, 119, 6, 0.14);
-  --border-default: rgba(217, 119, 6, 0.28);
-  --border-strong: rgba(217, 119, 6, 0.5);
-  --border-glass: rgba(0, 0, 0, 0.08);
+  /* Viền mảnh trung tính 8% - 14% */
+  --border-subtle: rgba(23, 23, 23, 0.07);
+  --border-default: rgba(23, 23, 23, 0.12);
+  --border-strong: rgba(23, 23, 23, 0.22);
+  --border-glass: rgba(23, 23, 23, 0.08);
 
-  /* Bóng Đổ Chiều Sâu */
-  --shadow-ambient: 0 4px 20px rgba(50, 35, 15, 0.06);
-  --shadow-elevated: 0 16px 36px rgba(50, 35, 15, 0.12);
-  --shadow-spotlight: 0 0 20px rgba(217, 119, 6, 0.2);
+  --shadow-ambient: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-spotlight: none;
 
-  /* Backdrop Glass */
-  --glass-bg: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(217, 119, 6, 0.2);
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(23, 23, 23, 0.08);
+  --motif-color: rgba(23, 23, 23, 0.03);
 
-  /* Dong Son motif color */
-  --motif-color: rgba(180, 83, 9, 0.04);
-
-
-  /* Semantic variables for Universal High-Contrast */
   --surface-card: #FFFFFF;
-  --surface-panel: #F8FAFC;
-  --surface-subtle: #F1F5F9;
-  --surface-hover: #E2E8F0;
-  --surface-ground: #F8FAFC;
+  --surface-panel: #F7F6F3;
+  --surface-subtle: #F1F0EC;
+  --surface-hover: #ECEAE3;
+  --surface-ground: #F4F3EF;
   --surface-primary: #FFFFFF;
-  --surface-elevated: #F8FAFC;
+  --surface-elevated: #F7F6F3;
   --surface-color: #FFFFFF;
   --surface: #FFFFFF;
   --panel: #FFFFFF;
   --panel-bg: #FFFFFF;
-  --bg-panel: #F8FAFC;
+  --bg-panel: #F7F6F3;
   --bg-card: #FFFFFF;
   --card-bg: #FFFFFF;
-  --bg-main: #FAF7F0;
-  --bg-canvas: #FAF7F0;
-  --bg-color: #FAF7F0;
+  --bg-main: #F7F6F3;
+  --bg-canvas: #F7F6F3;
+  --bg-color: #F7F6F3;
   --bg-form: #FFFFFF;
-  --bg-secondary: #F8FAFC;
-  --bg-subtle: #F1F5F9;
-  --hover-bg: #F1F5F9;
-  --border: #CBD5E1;
-  --border-color: #CBD5E1;
-  --border-active: #94A3B8;
-  --text-primary: #090A0F;
-  --text-color: #1E293B;
-  --text-main: #1E293B;
-  --text-body-color: #1E293B;
-  --text-luminous: #090A0F;
-  --text-tertiary: #475569;
-  --primary-color: #D97706;
-  --spotlight-dark: #B45309;
-  --lumina-400: #D97706;
-  --lumina-glow-soft: rgba(217, 119, 6, 0.14);
-  --signal-warning: #D97706;
-  --signal-success: #059669;
+  --bg-secondary: #F7F6F3;
+  --bg-subtle: #F1F0EC;
+  --hover-bg: #ECEAE3;
+  --border: rgba(23, 23, 23, 0.10);
+  --border-color: rgba(23, 23, 23, 0.12);
+  --border-active: rgba(23, 23, 23, 0.24);
+  --text-primary: #171717;
+  --text-color: #262626;
+  --text-main: #262626;
+  --text-body-color: #262626;
+  --text-luminous: #171717;
+  --text-tertiary: #737373;
+  --primary-color: #B45309;
+  --spotlight-dark: #92400E;
+  --lumina-400: #B45309;
+  --lumina-glow-soft: rgba(180, 83, 9, 0.09);
+  --signal-warning: #B45309;
+  --signal-success: #16A34A;
   --signal-danger: #DC2626;
-  --void: #FAF7F0;
-  --accent-color: #0284C7;
-  --accent: #0284C7;
-  --warning: #D97706;
-  --success-text: #059669;
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.1);
-  --shadow-modal: 0 24px 56px rgba(15, 23, 42, 0.18);
+  --void: #F7F6F3;
+  --accent-color: #0369A1;
+  --accent: #0369A1;
+  --warning: #B45309;
+  --success-text: #16A34A;
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.07);
+  --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.12);
   --input-bg: #FFFFFF;
-  --input-border: #CBD5E1;
-  --input-text: #090A0F;
-  --table-header-bg: #F1F5F9;
-  --table-header-text: #090A0F;
+  --input-border: rgba(23, 23, 23, 0.15);
+  --input-text: #171717;
+  --table-header-bg: #F4F3EF;
+  --table-header-text: #525252;
   --table-row-even: #FFFFFF;
-  --table-row-odd: #F8FAFC;
-  --table-row-hover: #F1F5F9;
-  --badge-neutral-bg: #E2E8F0;
-  --badge-neutral-text: #334155;
+  --table-row-odd: #FAFAF8;
+  --table-row-hover: #F1F0EC;
+  --badge-neutral-bg: #ECEAE3;
+  --badge-neutral-text: #525252;
   --status-pending-bg: #FEF3C7;
-  --status-pending-text: #B45309;
+  --status-pending-text: #92400E;
   --status-success-bg: #ECFDF5;
-  --status-success-text: #065F46;
+  --status-success-text: #166534;
   --status-danger-bg: #FEE2E2;
   --status-danger-text: #991B1B;
   --status-info-bg: #E0F2FE;
-  --status-info-text: #0369A1;
+  --status-info-text: #075985;
 }
 
 :root {
-  /* Radii */
+  /* Nested radius scale: 6 / 8 / 12 / 16 */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-lg: 16px;
+  --radius-xl: 16px;
   --radius-full: 9999px;
 
-  /* Typography Fonts - Ưu tiên Be Vietnam Pro chuẩn mực tiếng Việt */
-  --font-heading: 'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* 2-Font System: Be Vietnam Pro + JetBrains Mono */
+  --font-heading: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heritage: 'Cinzel', 'Playfair Display', serif;
+  --font-heritage: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* Transitions */
-  --ease-lumina: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 120ms;
-  --duration-base: 240ms;
-  --duration-normal: 240ms;
-  --duration-slow: 400ms;
+  /* Một đường cong chuyển động duy nhất */
+  --ease-lumina: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-base: 180ms;
+  --duration-normal: 180ms;
+  --duration-slow: 320ms;
 }
 
 /* ── Fallback Alias: Tự động ánh xạ Outfit sang Be Vietnam Pro để không bao giờ lỗi font tiếng Việt ── */
@@ -375,49 +325,43 @@ h5,
 h6 {
   font-family: var(--font-heading);
   color: var(--text-headline);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
-  line-height: 1.38;
-  /* Đủ độ cao cho dấu hỏi, ngã, mũ tiếng Việt không bao giờ bị cắt */
+  line-height: 1.32;
 }
 
 .font-heritage {
-  font-family: var(--font-heritage);
-  letter-spacing: 0.04em;
+  font-family: var(--font-heading);
+  letter-spacing: 0;
 }
 
 .mono-amount {
   font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--spotlight);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-headline);
 }
 
-/* ═══ VIETNAMESE HERITAGE MOTIFS & ACCENTS ═══ */
-/* Hoa văn trống đồng Đông Sơn cách điệu tối giản */
+/* ═══ SUBTLE MARKERS & TICKET PASS ═══ */
 .dong-son-watermark {
-  background-image: radial-gradient(circle at 50% 50%, var(--motif-color) 0%, transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' width='400' height='400' opacity='0.05'%3E%3Ccircle cx='200' cy='200' r='180' fill='none' stroke='%23F59E0B' stroke-width='2'/%3E%3Ccircle cx='200' cy='200' r='150' fill='none' stroke='%23F59E0B' stroke-width='1.5' stroke-dasharray='4,4'/%3E%3Ccircle cx='200' cy='200' r='110' fill='none' stroke='%23F59E0B' stroke-width='1'/%3E%3Ccircle cx='200' cy='200' r='70' fill='none' stroke='%23F59E0B' stroke-width='1.5'/%3E%3Ccircle cx='200' cy='200' r='30' fill='none' stroke='%23F59E0B' stroke-width='2'/%3E%3Cpolygon points='200,170 205,190 225,190 209,202 215,222 200,210 185,222 191,202 175,190 195,190' fill='%23F59E0B'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
+  background-image: none;
 }
 
 .heritage-seal {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  background: var(--spotlight-soft);
-  border: 1px solid var(--border-default);
-  color: var(--spotlight);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--raised);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-/* ── THIẾT KẾ VÉ THỰC THỤ: TICKET STUB WITH NOTCHES ── */
 .ticket-pass {
   background: var(--ground);
   border: 1px solid var(--border-default);
@@ -425,13 +369,11 @@ h6 {
   box-shadow: var(--shadow-ambient);
   position: relative;
   overflow: hidden;
-  transition: all var(--duration-base) var(--ease-lumina);
+  transition: border-color var(--duration-base) var(--ease-lumina);
 }
 
 .ticket-pass:hover {
-  border-color: var(--spotlight);
-  box-shadow: var(--shadow-elevated), 0 0 20px var(--spotlight-soft);
-  transform: translateY(-3px);
+  border-color: var(--border-strong);
 }
 
 .ticket-divider-line {
@@ -445,7 +387,7 @@ h6 {
 
 .ticket-divider-dashed {
   width: 100%;
-  border-bottom: 2px dashed var(--border-default);
+  border-bottom: 1px dashed var(--border-default);
 }
 
 .ticket-notch-left {
@@ -455,7 +397,6 @@ h6 {
   height: 24px;
   background: var(--canvas);
   border-radius: 50%;
-  box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.15);
   border: 1px solid var(--border-default);
 }
 
@@ -466,83 +407,57 @@ h6 {
   height: 24px;
   background: var(--canvas);
   border-radius: 50%;
-  box-shadow: inset 2px 0 4px rgba(0, 0, 0, 0.15);
   border: 1px solid var(--border-default);
 }
 
-/* Dải phản quang Hologram bảo mật */
 .hologram-strip {
-  background: linear-gradient(135deg,
-      rgba(255, 0, 128, 0.25) 0%,
-      rgba(0, 255, 255, 0.25) 25%,
-      rgba(255, 215, 0, 0.25) 50%,
-      rgba(0, 255, 128, 0.25) 75%,
-      rgba(128, 0, 255, 0.25) 100%);
-  background-size: 200% 200%;
-  animation: hologramShift 6s ease infinite;
-  border-radius: var(--radius-sm);
-  padding: 4px 10px;
+  background: var(--raised);
+  border-radius: 6px;
+  padding: 4px 8px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--text-headline);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
 }
 
-@keyframes hologramShift {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-/* Dấu Sáp Niêm Phong Đỏ Chu Sa (Royal Wax Seal) */
 .wax-seal {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #EF4444 0%, #991B1B 65%, #7F1D1D 100%);
-  box-shadow: 0 4px 14px rgba(153, 27, 27, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.4), inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--raised);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FFF;
-  border: 2px solid rgba(255, 215, 0, 0.4);
+  color: var(--text-headline);
+  border: 1px solid var(--border-default);
   cursor: pointer;
-  transition: transform var(--duration-base) var(--ease-lumina);
+  transition: background-color var(--duration-fast) var(--ease-lumina);
 }
 
 .wax-seal:hover {
-  transform: scale(1.08) rotate(5deg);
+  background: var(--hover-surface);
 }
 
-/* Thẻ Phong Bì Thiệp Mời Nghệ Thuật */
 .invitation-envelope-card {
   background: var(--ground);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
-  padding: 28px;
+  border-radius: var(--radius-lg);
+  padding: 24px;
   position: relative;
   box-shadow: var(--shadow-ambient);
-  transition: all var(--duration-base) var(--ease-lumina);
+  transition: border-color var(--duration-base) var(--ease-lumina);
 }
 
 .invitation-envelope-card:hover {
-  border-color: var(--spotlight);
-  box-shadow: var(--shadow-elevated);
+  border-color: var(--border-strong);
 }
 
-/* ═══ LAYOUT ARCHITECTURE ═══ */
+/* ═══ LAYOUT ARCHITECTURE (4px GRID) ═══ */
 .app-container {
   display: flex;
   flex-direction: column;
@@ -561,47 +476,48 @@ h6 {
 .sidebar {
   width: 256px;
   min-width: 256px;
-  background: var(--ground) !important;
+  background: var(--surface-ground) !important;
   border-right: 1px solid var(--border-subtle) !important;
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow-y: auto;
-  box-shadow: 2px 0 16px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
 }
 
 .topbar {
   background: var(--ground);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 12px 28px;
+  padding: 0 24px;
+  min-height: 56px;
   display: flex;
   align-items: center;
-  backdrop-filter: blur(16px);
 }
 
 .page-wrapper {
   padding: 24px 32px;
-  max-width: 1440px;
+  max-width: 1480px;
   margin: 0 auto;
 }
 
-/* ── NAV ITEM HOVER & ACTIVE ── */
+/* ── NAV ITEM HOVER & ACTIVE (QUIET SURFACE STEP) ── */
 .nav-item {
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   margin: 2px 8px !important;
-  transition: all var(--duration-fast) var(--ease-lumina) !important;
+  transition: background-color var(--duration-fast) var(--ease-lumina),
+    color var(--duration-fast) var(--ease-lumina) !important;
 }
 
 .nav-item:hover {
   background: var(--raised) !important;
-  color: var(--spotlight) !important;
+  color: var(--text-headline) !important;
 }
 
 .nav-item.active {
-  background: var(--spotlight-soft) !important;
-  color: var(--spotlight) !important;
-  border-left: 3px solid var(--spotlight) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  background: var(--raised) !important;
+  color: var(--text-headline) !important;
+  border-left: none !important;
+  box-shadow: inset 0 0 0 1px var(--border-default), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 /* ═══ CARDS & CONTAINERS ═══ */
@@ -612,15 +528,12 @@ h6 {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-ambient);
-  transition: transform var(--duration-base) var(--ease-lumina),
-    border-color var(--duration-base) var(--ease-lumina),
-    box-shadow var(--duration-base) var(--ease-lumina);
+  transition: border-color var(--duration-base) var(--ease-lumina);
 }
 
 .panel:hover,
 .placard:hover {
   border-color: var(--border-default);
-  box-shadow: var(--shadow-elevated);
 }
 
 .placard {
@@ -628,17 +541,21 @@ h6 {
   position: relative;
 }
 
+.placard-phase-bar {
+  display: none;
+}
+
 .cue-card {
-  padding: 18px 22px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   position: relative;
 }
 
 .cue-card.ai-cue {
-  border-left: 3px solid var(--celadon-jade);
-  background: linear-gradient(135deg, var(--ground), var(--raised));
+  border-left: 2px solid var(--spotlight);
+  background: var(--ground);
 }
 
 /* ═══ BUTTONS ═══ */
@@ -648,24 +565,29 @@ h6 {
   justify-content: center;
   gap: 8px;
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 0.88rem;
-  padding: 9px 20px;
+  padding: 8px 16px;
+  min-height: 36px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all var(--duration-base) var(--ease-lumina);
+  transition: background-color var(--duration-fast) var(--ease-lumina),
+    border-color var(--duration-fast) var(--ease-lumina),
+    transform var(--duration-fast) var(--ease-lumina);
   white-space: nowrap;
-  background: linear-gradient(135deg, var(--spotlight), #D97706);
+  background: var(--spotlight);
+  color: #141517;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="light"] .btn {
   color: #FFFFFF;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);
 }
 
 .btn:hover {
-  background: linear-gradient(135deg, #FBBF24, #B45309);
-  box-shadow: var(--shadow-spotlight);
-  transform: translateY(-1px);
+  background: var(--spotlight-dark);
+  color: #FFFFFF;
 }
 
 .btn:active {
@@ -673,16 +595,15 @@ h6 {
 }
 
 .btn.outline {
-  background: transparent;
-  color: var(--spotlight);
-  border: 1px solid var(--border-strong);
+  background: var(--raised);
+  color: var(--text-headline);
+  border: 1px solid var(--border-default);
   box-shadow: none;
-  text-shadow: none;
 }
 
 .btn.outline:hover {
-  background: var(--spotlight-soft);
-  border-color: var(--spotlight);
+  background: var(--hover-surface);
+  border-color: var(--border-strong);
 }
 
 /* ── BADGES & TAGS ── */
@@ -690,12 +611,12 @@ h6 {
 .tag {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .badge.success,
@@ -725,7 +646,8 @@ h6 {
 /* ── FORM CONTROLS ── */
 .form-control {
   width: 100%;
-  padding: 10px 15px;
+  padding: 8px 12px;
+  min-height: 36px;
   background: var(--ground);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
@@ -733,12 +655,12 @@ h6 {
   font-size: 0.92rem;
   font-family: var(--font-body);
   outline: none;
-  transition: all var(--duration-base) var(--ease-lumina);
+  transition: border-color var(--duration-fast) var(--ease-lumina);
 }
 
 .form-control:focus {
   border-color: var(--spotlight);
-  box-shadow: 0 0 0 3px var(--spotlight-soft);
+  box-shadow: 0 0 0 2px var(--spotlight-soft);
 }
 
 .form-control::placeholder {
@@ -749,9 +671,9 @@ h6 {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(8, 10, 15, 0.78);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(10, 11, 13, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -765,7 +687,7 @@ h6 {
   background: var(--ground);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  padding: 28px 30px;
+  padding: 24px 28px;
   width: 100%;
   max-width: 780px;
   position: relative;
@@ -778,24 +700,18 @@ h6 {
 }
 
 @keyframes modalFadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes modalScaleIn {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(8px);
+    transform: translateY(6px);
   }
-
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateY(0);
   }
 }
 
@@ -804,18 +720,19 @@ table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 th {
   background: var(--raised);
-  color: var(--text-headline);
-  font-weight: 700;
+  color: var(--text-secondary);
+  font-weight: 500;
   text-align: left;
   padding: 12px 16px;
   border-bottom: 1px solid var(--border-default);
   font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 td {
@@ -823,6 +740,7 @@ td {
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-body);
   font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
 }
 
 tr:hover td {
@@ -908,28 +826,28 @@ tr:hover td {
 .customer-nav-tabs {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   background: var(--ground);
-  border: 1px solid var(--border-default);
-  border-radius: 100px;
-  padding: 4px 6px;
-  box-shadow: var(--shadow-ambient);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 4px;
 }
 
 .customer-nav-tab {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 18px;
-  border-radius: 100px;
+  padding: 6px 14px;
+  border-radius: 6px;
   border: none;
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-lumina);
+  transition: background-color var(--duration-fast) var(--ease-lumina),
+    color var(--duration-fast) var(--ease-lumina);
 }
 
 .customer-nav-tab:hover {
@@ -938,28 +856,30 @@ tr:hover td {
 }
 
 .customer-nav-tab.active {
-  background: linear-gradient(135deg, var(--spotlight), #D97706);
-  color: #000000;
-  font-weight: 700;
-  box-shadow: 0 4px 14px var(--spotlight-glow);
+  background: var(--raised);
+  color: var(--text-headline);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--border-default);
 }
 
 .customer-nav-badge {
-  background: var(--lacquer-red);
-  color: #FFFFFF;
+  background: var(--raised);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 100px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 4px;
   line-height: 1;
 }
 
 .customer-vip-card {
-  background: linear-gradient(135deg, var(--ground), var(--raised));
+  background: var(--ground);
   border: 1px solid var(--border-default);
-  border-radius: 28px;
-  padding: 32px;
-  box-shadow: var(--shadow-elevated);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow-ambient);
   position: relative;
   overflow: hidden;
 }
@@ -967,290 +887,115 @@ tr:hover td {
 .pass-card-luxury {
   background: var(--ground);
   border: 1px solid var(--border-default);
-  border-radius: 24px;
+  border-radius: 16px;
   display: grid;
   grid-template-columns: 280px 1fr 240px;
   box-shadow: var(--shadow-ambient);
   position: relative;
   overflow: hidden;
-  transition: transform var(--duration-normal) var(--ease-lumina), box-shadow var(--duration-normal) var(--ease-lumina);
+  transition: border-color var(--duration-normal) var(--ease-lumina);
 }
 
 .pass-card-luxury:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-elevated);
   border-color: var(--border-strong);
 }
 
 .pass-scanner-laser {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #EF4444, #F59E0B, #EF4444, transparent);
-  box-shadow: 0 0 12px #EF4444;
-  animation: scanLaser 2.2s infinite ease-in-out;
-  pointer-events: none;
+  display: none;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   ✦ HIỆU ỨNG THỊ GIÁC ĐỈNH CAO — SPECTACULAR VISUAL EXPLOSION
-   ═══════════════════════════════════════════════════════════════════ */
-
-@keyframes auroraFloat {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-    opacity: 0.55;
-  }
-
-  33% {
-    transform: translate(30px, -40px) scale(1.12);
-    opacity: 0.8;
-  }
-
-  66% {
-    transform: translate(-25px, 20px) scale(0.95);
-    opacity: 0.65;
-  }
-
-  100% {
-    transform: translate(0px, 0px) scale(1);
-    opacity: 0.55;
-  }
+/* ── LOẠI BỎ CÁC KHỐI BLOB PHÁT SÁNG, HOLOGRAM & SHIMMER THỪA ── */
+.aurora-container,
+.aurora-orb-gold,
+.aurora-orb-red,
+.aurora-orb-cyan,
+.stage-spotlight-top {
+  display: none !important;
 }
 
-@keyframes holoSweep {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes shimmerSweep {
-  0% {
-    transform: translateX(-100%) rotate(25deg);
-  }
-
-  100% {
-    transform: translateX(250%) rotate(25deg);
-  }
-}
-
-@keyframes floatGentle {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes neonBorderPulse {
-
-  0%,
-  100% {
-    border-color: rgba(245, 158, 11, 0.4);
-    box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
-  }
-
-  50% {
-    border-color: rgba(239, 68, 68, 0.6);
-    box-shadow: 0 0 35px rgba(239, 68, 68, 0.35);
-  }
-}
-
-/* ── AURORA BACKGROUND ORBS ── */
-.aurora-container {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.aurora-orb-gold {
-  position: absolute;
-  top: -10%;
-  left: 20%;
-  width: 550px;
-  height: 550px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0) 70%);
-  filter: blur(80px);
-  animation: auroraFloat 12s infinite ease-in-out;
-}
-
-.aurora-orb-red {
-  position: absolute;
-  top: 10%;
-  right: 15%;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0) 70%);
-  filter: blur(90px);
-  animation: auroraFloat 16s infinite ease-in-out reverse;
-}
-
-.aurora-orb-cyan {
-  position: absolute;
-  top: 40%;
-  left: 40%;
-  width: 450px;
-  height: 450px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, rgba(56, 189, 248, 0) 70%);
-  filter: blur(85px);
-  animation: auroraFloat 14s infinite ease-in-out;
-}
-
-/* ── THẺ KIM LOẠI VIP TITANIUM ĐỈNH CAO ── */
 .vip-titanium-card {
   position: relative;
-  background: linear-gradient(135deg, #141721 0%, #1c202e 50%, #0d0f17 100%);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  border-radius: 28px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 35px rgba(245, 158, 11, 0.2);
+  background: var(--ground);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  box-shadow: var(--shadow-ambient);
   overflow: hidden;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+  transition: border-color var(--duration-base) var(--ease-lumina);
 }
 
 .vip-titanium-card:hover {
-  transform: translateY(-6px) scale(1.01);
-  box-shadow: 0 35px 60px -12px rgba(0, 0, 0, 0.85), 0 0 50px rgba(245, 158, 11, 0.35);
-  border-color: rgba(245, 158, 11, 0.6);
+  border-color: var(--border-strong);
 }
 
-.vip-titanium-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.08) 45%, rgba(245, 158, 11, 0.18) 50%, rgba(255, 255, 255, 0.08) 55%, transparent 60%);
-  background-size: 200% 200%;
-  pointer-events: none;
-}
-
-.vip-titanium-card:hover::before {
-  animation: holoSweep 2.5s infinite linear;
-}
-
-/* ── EMV GOLD CHIP ── */
 .emv-chip {
-  width: 46px;
-  height: 36px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #FFE5A3 0%, #D4AF37 50%, #997A15 100%);
+  width: 44px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--raised);
+  border: 1px solid var(--border-default);
   position: relative;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4), 0 2px 8px rgba(0, 0, 0, 0.5);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 2px;
-  padding: 3px;
 }
 
-.emv-chip::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border: 1px solid rgba(0, 0, 0, 0.25);
-  border-radius: 4px;
-}
-
-/* ── HOLOGRAPHIC FOIL STRIP ── */
 .holographic-ribbon {
-  background: linear-gradient(90deg, #F59E0B, #EF4444, #8B5CF6, #38BDF8, #10B981, #F59E0B);
-  background-size: 300% 100%;
-  animation: holoSweep 4s infinite linear;
-  color: #000000;
-  font-weight: 900;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  padding: 4px 14px;
-  border-radius: 100px;
-  box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
-  text-transform: uppercase;
+  background: var(--raised);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-/* ── NÚT BẤM SANG TRỌNG PHÁT QUANG (FIRE GOLD BUTTON) ── */
 .btn-gold-fire {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%);
-  color: #000000 !important;
+  background: var(--spotlight);
+  color: #141517 !important;
   font-family: var(--font-heading);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  border: none;
-  border-radius: 100px;
-  padding: 12px 32px;
-  box-shadow: 0 6px 25px rgba(245, 158, 11, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  font-weight: 500;
+  letter-spacing: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 10px 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--duration-fast) var(--ease-lumina),
+    transform var(--duration-fast) var(--ease-lumina);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
 
+[data-theme="light"] .btn-gold-fire {
+  color: #FFFFFF !important;
+}
+
 .btn-gold-fire:hover {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 10px 35px rgba(245, 158, 11, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  background: var(--spotlight-dark);
+  color: #FFFFFF !important;
 }
 
-.btn-gold-fire::after {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-  transform: rotate(25deg);
-  animation: shimmerSweep 3s infinite;
+.btn-gold-fire:active {
+  transform: scale(0.98);
 }
 
-/* ── STAGE SPOTLIGHT OVERLAY ── */
-.stage-spotlight-top {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 70%;
-  height: 380px;
-  background: radial-gradient(ellipse at top, rgba(245, 158, 11, 0.18) 0%, rgba(220, 38, 38, 0.08) 40%, transparent 80%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* ── 3D WAX SEAL ── */
 .wax-seal-3d {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #EF4444 0%, #B91C1C 60%, #7F1D1D 100%);
-  box-shadow: 0 6px 18px rgba(185, 28, 28, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.3), inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--raised);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FFE4E6;
-  font-size: 1.4rem;
+  color: var(--text-headline);
+  font-size: 1.1rem;
   font-family: var(--font-heading);
   position: relative;
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--border-default);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1694,30 +1439,30 @@ tr:hover td {
 .auth-heritage-panel {
   width: 42%;
   position: relative;
-  background: linear-gradient(145deg, rgba(20, 15, 8, 0.98) 0%, rgba(38, 28, 12, 0.96) 50%, rgba(15, 12, 6, 0.99) 100%);
-  padding: 44px 36px;
+  background: #141517;
+  padding: 40px 36px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  border-right: 1px solid rgba(245, 158, 11, 0.25);
-  color: #FFFFFF;
+  border-right: 1px solid var(--border-subtle);
+  color: #EDEDEE;
 }
 
 [data-theme="light"] .auth-heritage-panel {
-  background: linear-gradient(145deg, #1C1917 0%, #292524 50%, #0C0A09 100%);
-  border-right: 1px solid rgba(217, 119, 6, 0.35);
+  background: #171717;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .auth-heritage-bg-art {
   position: absolute;
   top: -20px;
   right: -50px;
-  width: 380px;
-  height: 380px;
-  opacity: 0.16;
+  width: 340px;
+  height: 340px;
+  opacity: 0.05;
   pointer-events: none;
-  animation: heritageRotate 180s linear infinite;
+  animation: none;
 }
 
 /* Cột phải: Form tương tác */
@@ -1777,13 +1522,13 @@ tr:hover td {
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: all 0.25s ease;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .auth-tab-btn.active {
@@ -1863,15 +1608,15 @@ tr:hover td {
   width: 48px;
   height: 56px;
   text-align: center;
-  font-size: 1.5rem;
-  font-weight: 800;
-  font-family: monospace;
+  font-size: 1.4rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
   background: var(--raised);
-  border: 2px solid var(--border-default);
-  border-radius: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
   color: var(--text-headline);
   outline: none;
-  transition: all 0.2s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .auth-otp-box:focus {
@@ -1920,7 +1665,7 @@ tr:hover td {
   border: none;
   color: var(--text-secondary);
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2011,22 +1756,22 @@ h5,
 h6,
 .page-title {
   color: var(--text-headline) !important;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 label,
 .form-label,
 dt {
   color: var(--text-headline) !important;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* 3. Bảng dữ liệu chuẩn nét */
 table:not(.paper-document table) th:not([style*="background: #1d4ed8" i]):not([style*="background: rgb(29, 78, 216)"]):not([style*="background: #2563eb" i]):not([style*="background: rgb(37, 99, 235)"]) {
   background-color: var(--table-header-bg) !important;
   color: var(--table-header-text) !important;
-  font-weight: 800 !important;
-  border-bottom: 2px solid var(--border-default) !important;
+  font-weight: 500 !important;
+  border-bottom: 1px solid var(--border-default) !important;
 }
 
 table:not(.paper-document table) td {
@@ -2094,29 +1839,51 @@ table:not(.paper-document table) td {
   [style*="color: #00f0ff" i],
   [style*="color: #38bdf8" i],
   [style*="color: #7dd3fc" i],
+  [style*="color: #bae6fd" i],
   [style*="color: rgb(0, 240, 255)"],
   [style*="color: rgb(56, 189, 248)"],
   [style*="color: rgb(125, 211, 252)"],
+  [style*="color: rgb(186, 230, 253)"],
   [style*="color: rgba(0, 240, 255"] {
-    color: #0284C7 !important;
-    font-weight: 700 !important;
+    color: #0369A1 !important;
+    font-weight: 500 !important;
+  }
+
+  [style*="color: #fef08a" i],
+  [style*="color: #fde047" i],
+  [style*="color: #fde68a" i],
+  [style*="color: #fcd34d" i],
+  [style*="color: #fbbf24" i],
+  [style*="color: #facc15" i],
+  [style*="color: rgb(254, 240, 138)"],
+  [style*="color: rgb(253, 224, 71)"],
+  [style*="color: rgb(253, 230, 138)"],
+  [style*="color: rgb(252, 211, 77)"],
+  [style*="color: rgb(251, 191, 36)"],
+  [style*="color: rgb(250, 204, 21)"] {
+    color: #92400E !important;
   }
 
   :is(p, div, span, strong, b, em, small, label, li, td, th, a, h1, h2, h3, h4, h5, h6):not(button):not(.btn):not(.badge):not(.supplier-header-card):not(.supplier-header-card *):not(.vip-titanium-card):not(.vip-titanium-card *):is([style*="color: #fff" i],
     [style*="color: white" i],
     [style*="color: rgb(255, 255, 255)"],
     [style*="color: rgb(255,255,255)"],
+    [style*="color: rgba(255, 255, 255"],
+    [style*="color: rgba(255,255,255"],
     [style*="color: #f8fafc" i], [style*="color: rgb(248, 250, 252)"],
     [style*="color: #f1f5f9" i], [style*="color: rgb(241, 245, 249)"],
     [style*="color: #f3f4f6" i], [style*="color: rgb(243, 244, 246)"],
     [style*="color: #e2e8f0" i], [style*="color: rgb(226, 232, 240)"],
-    [style*="color: #e5e7eb" i], [style*="color: rgb(229, 231, 235)"]) {
+    [style*="color: #e5e7eb" i], [style*="color: rgb(229, 231, 235)"],
+    [style*="color: #fffbeb" i], [style*="color: rgb(255, 251, 235)"],
+    [style*="color: #fff8e7" i], [style*="color: rgb(255, 248, 231)"]) {
     color: #0F172A !important;
   }
 
   /* Khắc phục các chữ màu xám nhạt bị chìm vào nền sáng */
   :is(p, div, span, strong, b, em, small, label, li, td, th, a):not(button):not(.btn):not(.badge):not(.supplier-header-card *):not(.vip-titanium-card *):is([style*="color: #94a3b8" i], [style*="color: rgb(148, 163, 184)"],
     [style*="color: #cbd5e1" i], [style*="color: rgb(203, 213, 225)"],
+    [style*="color: #d1d5db" i], [style*="color: rgb(209, 213, 219)"],
     [style*="color: #9ca3af" i], [style*="color: rgb(156, 163, 175)"],
     [style*="color: #64748b" i], [style*="color: rgb(100, 116, 139)"],
     [style*="color: #aaa" i], [style*="color: rgb(170, 170, 170)"],
@@ -2140,13 +1907,13 @@ table:not(.paper-document table) td {
     color: #0F172A !important;
   }
 
-  /* ── C. BẢO VỆ CHỮ TRẮNG TRÊN NÚT BẤM & KHỐI NỀN MÀU ĐẬM (CẢ HEX LẪN RGB) ── */
+  /* ── C. BẢO VỆ CHỮ TRẮNG TRÊN NÚT BẤM & KHỐI NỀN MÀU ĐẬM (CẢ HEX, RGB LẪN CSS VARIABLES) ── */
   button:is([style*="color: #fff" i], [style*="color: white" i], [style*="color: rgb(255, 255, 255)"]),
   button:is([style*="color: #fff" i], [style*="color: white" i], [style*="color: rgb(255, 255, 255)"]) *,
   .btn:is([style*="color: #fff" i], [style*="color: white" i], [style*="color: rgb(255, 255, 255)"]),
   .btn:is([style*="color: #fff" i], [style*="color: white" i], [style*="color: rgb(255, 255, 255)"]) *,
-  button:is([style*="background: #0f172a" i], [style*="background: rgb(15, 23, 42)"], [style*="background: #111827" i], [style*="background: rgb(17, 24, 39)"], [style*="background: #1e293b" i], [style*="background: rgb(30, 41, 59)"]),
-  button:is([style*="background: #0f172a" i], [style*="background: rgb(15, 23, 42)"], [style*="background: #111827" i], [style*="background: rgb(17, 24, 39)"], [style*="background: #1e293b" i], [style*="background: rgb(30, 41, 59)"]) *,
+  button:is([style*="background: #0f172a" i], [style*="background: rgb(15, 23, 42)"], [style*="background: #111827" i], [style*="background: rgb(17, 24, 39)"], [style*="background: #1e293b" i], [style*="background: rgb(30, 41, 59)"], [style*="background: var(--spotlight)" i], [style*="background: var(--limelight)" i], [style*="background: var(--daylight)" i], [style*="background: var(--warmlight)" i], [style*="background: var(--redlight)" i], [style*="background: #d97706" i], [style*="background: rgb(217, 119, 6)"], [style*="background: #059669" i], [style*="background: rgb(5, 150, 105)"], [style*="background: #2563eb" i], [style*="background: rgb(37, 99, 235)"]),
+  button:is([style*="background: #0f172a" i], [style*="background: rgb(15, 23, 42)"], [style*="background: #111827" i], [style*="background: rgb(17, 24, 39)"], [style*="background: #1e293b" i], [style*="background: rgb(30, 41, 59)"], [style*="background: var(--spotlight)" i], [style*="background: var(--limelight)" i], [style*="background: var(--daylight)" i], [style*="background: var(--warmlight)" i], [style*="background: var(--redlight)" i], [style*="background: #d97706" i], [style*="background: rgb(217, 119, 6)"], [style*="background: #059669" i], [style*="background: rgb(5, 150, 105)"], [style*="background: #2563eb" i], [style*="background: rgb(37, 99, 235)"]) *,
   button[style*="background: linear-gradient"]:not([style*="color: #000" i]):not([style*="color: rgb(0, 0, 0)"]),
   button[style*="background: linear-gradient"]:not([style*="color: #000" i]):not([style*="color: rgb(0, 0, 0)"]) *,
   .btn[style*="background: linear-gradient"]:not([style*="color: #000" i]):not([style*="color: rgb(0, 0, 0)"]),
@@ -2157,46 +1924,105 @@ table:not(.paper-document table) td {
   [class*="supplier-header-card"] *,
   .vip-titanium-card,
   .vip-titanium-card *,
-  :is(div, section, header, span, th, td, a):not(.paper-document *):is([style*="background: #1d4ed8" i], [style*="background: rgb(29, 78, 216)"],
+  :is(div, section, header, span, label, strong, small, th, td, a):not(.paper-document *):is(
+    [style*="background: var(--spotlight)" i], [style*="background: var(--spotlight-dark)" i],
+    [style*="background: var(--limelight)" i], [style*="background: var(--daylight)" i],
+    [style*="background: var(--warmlight)" i], [style*="background: var(--redlight)" i],
+    [style*="background: var(--lacquer-red)" i], [style*="background: var(--celadon-jade)" i],
+    [style*="background: var(--primary-color)" i],
+    [style*="background: #1d4ed8" i], [style*="background: rgb(29, 78, 216)"],
     [style*="background: #2563eb" i], [style*="background: rgb(37, 99, 235)"],
+    [style*="background: #3b82f6" i], [style*="background: rgb(59, 130, 246)"],
     [style*="background: #0284c7" i], [style*="background: rgb(2, 132, 199)"],
     [style*="background: #0369a1" i], [style*="background: rgb(3, 105, 161)"],
+    [style*="background: #1e3c72" i], [style*="background: rgb(30, 60, 114)"],
+    [style*="background: #4f46e5" i], [style*="background: rgb(79, 70, 229)"],
+    [style*="background: #6366f1" i], [style*="background: rgb(99, 102, 241)"],
+    [style*="background: #7c3aed" i], [style*="background: rgb(124, 58, 237)"],
+    [style*="background: #8b5cf6" i], [style*="background: rgb(139, 92, 246)"],
+    [style*="background: #9333ea" i], [style*="background: rgb(147, 51, 234)"],
     [style*="background: #dc2626" i], [style*="background: rgb(220, 38, 38)"],
     [style*="background: #ef4444" i], [style*="background: rgb(239, 68, 68)"],
     [style*="background: #b91c1c" i], [style*="background: rgb(185, 28, 28)"],
+    [style*="background: #7f1d1d" i], [style*="background: rgb(127, 29, 29)"],
+    [style*="background: #120204" i], [style*="background: rgb(18, 2, 4)"],
+    [style*="background: #f43f5e" i], [style*="background: rgb(244, 63, 94)"],
+    [style*="background: #ec4899" i], [style*="background: rgb(236, 72, 153)"],
     [style*="background: #ea580c" i], [style*="background: rgb(234, 88, 12)"],
     [style*="background: #d97706" i], [style*="background: rgb(217, 119, 6)"],
     [style*="background: #b45309" i], [style*="background: rgb(180, 83, 9)"],
-    [style*="background: #7c3aed" i], [style*="background: rgb(124, 58, 237)"],
-    [style*="background: #8b5cf6" i], [style*="background: rgb(139, 92, 246)"],
+    [style*="background: #ca8a04" i], [style*="background: rgb(202, 138, 4)"],
     [style*="background: #059669" i], [style*="background: rgb(5, 150, 105)"],
     [style*="background: #10b981" i], [style*="background: rgb(16, 185, 129)"],
     [style*="background: #166534" i], [style*="background: rgb(22, 101, 52)"],
+    [style*="background: #065f46" i], [style*="background: rgb(6, 95, 70)"],
+    [style*="background: #064e3b" i], [style*="background: rgb(6, 78, 59)"],
+    [style*="background: #22c55e" i], [style*="background: rgb(34, 197, 94)"],
+    [style*="background: #64748b" i], [style*="background: rgb(100, 116, 139)"],
+    [style*="background: #475569" i], [style*="background: rgb(71, 85, 105)"],
+    [style*="background: #334155" i], [style*="background: rgb(51, 65, 85)"],
     [style*="background-color: #1d4ed8" i], [style*="background-color: rgb(29, 78, 216)"],
     [style*="background-color: #2563eb" i], [style*="background-color: rgb(37, 99, 235)"],
+    [style*="background-color: #3b82f6" i], [style*="background-color: rgb(59, 130, 246)"],
     [style*="background-color: #dc2626" i], [style*="background-color: rgb(220, 38, 38)"],
+    [style*="background-color: #ef4444" i], [style*="background-color: rgb(239, 68, 68)"],
     [style*="background-color: #059669" i], [style*="background-color: rgb(5, 150, 105)"],
-    [style*="background-color: #10b981" i], [style*="background-color: rgb(16, 185, 129)"]),
-  :is(div, section, header, span, th, td, a):not(.paper-document *):is([style*="background: #1d4ed8" i], [style*="background: rgb(29, 78, 216)"],
+    [style*="background-color: #10b981" i], [style*="background-color: rgb(16, 185, 129)"],
+    [style*="background-color: #64748b" i], [style*="background-color: rgb(100, 116, 139)"],
+    [style*="background-color: #475569" i], [style*="background-color: rgb(71, 85, 105)"],
+    [style*="background-color: #334155" i], [style*="background-color: rgb(51, 65, 85)"]),
+  :is(div, section, header, span, label, strong, small, th, td, a):not(.paper-document *):is(
+    [style*="background: var(--spotlight)" i], [style*="background: var(--spotlight-dark)" i],
+    [style*="background: var(--limelight)" i], [style*="background: var(--daylight)" i],
+    [style*="background: var(--warmlight)" i], [style*="background: var(--redlight)" i],
+    [style*="background: var(--lacquer-red)" i], [style*="background: var(--celadon-jade)" i],
+    [style*="background: var(--primary-color)" i],
+    [style*="background: #1d4ed8" i], [style*="background: rgb(29, 78, 216)"],
     [style*="background: #2563eb" i], [style*="background: rgb(37, 99, 235)"],
+    [style*="background: #3b82f6" i], [style*="background: rgb(59, 130, 246)"],
     [style*="background: #0284c7" i], [style*="background: rgb(2, 132, 199)"],
     [style*="background: #0369a1" i], [style*="background: rgb(3, 105, 161)"],
+    [style*="background: #1e3c72" i], [style*="background: rgb(30, 60, 114)"],
+    [style*="background: #4f46e5" i], [style*="background: rgb(79, 70, 229)"],
+    [style*="background: #6366f1" i], [style*="background: rgb(99, 102, 241)"],
+    [style*="background: #7c3aed" i], [style*="background: rgb(124, 58, 237)"],
+    [style*="background: #8b5cf6" i], [style*="background: rgb(139, 92, 246)"],
+    [style*="background: #9333ea" i], [style*="background: rgb(147, 51, 234)"],
     [style*="background: #dc2626" i], [style*="background: rgb(220, 38, 38)"],
     [style*="background: #ef4444" i], [style*="background: rgb(239, 68, 68)"],
     [style*="background: #b91c1c" i], [style*="background: rgb(185, 28, 28)"],
+    [style*="background: #7f1d1d" i], [style*="background: rgb(127, 29, 29)"],
+    [style*="background: #120204" i], [style*="background: rgb(18, 2, 4)"],
+    [style*="background: #f43f5e" i], [style*="background: rgb(244, 63, 94)"],
+    [style*="background: #ec4899" i], [style*="background: rgb(236, 72, 153)"],
     [style*="background: #ea580c" i], [style*="background: rgb(234, 88, 12)"],
     [style*="background: #d97706" i], [style*="background: rgb(217, 119, 6)"],
     [style*="background: #b45309" i], [style*="background: rgb(180, 83, 9)"],
-    [style*="background: #7c3aed" i], [style*="background: rgb(124, 58, 237)"],
-    [style*="background: #8b5cf6" i], [style*="background: rgb(139, 92, 246)"],
+    [style*="background: #ca8a04" i], [style*="background: rgb(202, 138, 4)"],
     [style*="background: #059669" i], [style*="background: rgb(5, 150, 105)"],
     [style*="background: #10b981" i], [style*="background: rgb(16, 185, 129)"],
     [style*="background: #166534" i], [style*="background: rgb(22, 101, 52)"],
+    [style*="background: #065f46" i], [style*="background: rgb(6, 95, 70)"],
+    [style*="background: #064e3b" i], [style*="background: rgb(6, 78, 59)"],
+    [style*="background: #22c55e" i], [style*="background: rgb(34, 197, 94)"],
+    [style*="background: #64748b" i], [style*="background: rgb(100, 116, 139)"],
+    [style*="background: #475569" i], [style*="background: rgb(71, 85, 105)"],
+    [style*="background: #334155" i], [style*="background: rgb(51, 65, 85)"],
     [style*="background-color: #1d4ed8" i], [style*="background-color: rgb(29, 78, 216)"],
     [style*="background-color: #2563eb" i], [style*="background-color: rgb(37, 99, 235)"],
+    [style*="background-color: #3b82f6" i], [style*="background-color: rgb(59, 130, 246)"],
     [style*="background-color: #dc2626" i], [style*="background-color: rgb(220, 38, 38)"],
+    [style*="background-color: #ef4444" i], [style*="background-color: rgb(239, 68, 68)"],
     [style*="background-color: #059669" i], [style*="background-color: rgb(5, 150, 105)"],
-    [style*="background-color: #10b981" i], [style*="background-color: rgb(16, 185, 129)"]) *:not([style*="color: #000" i]):not([style*="color: rgb(0, 0, 0)"]),
+    [style*="background-color: #10b981" i], [style*="background-color: rgb(16, 185, 129)"],
+    [style*="background-color: #64748b" i], [style*="background-color: rgb(100, 116, 139)"],
+    [style*="background-color: #475569" i], [style*="background-color: rgb(71, 85, 105)"],
+    [style*="background-color: #334155" i], [style*="background-color: rgb(51, 65, 85)"]) *:not([style*="color: #000" i]):not([style*="color: rgb(0, 0, 0)"]),
+  :is(span, a, label):not(.paper-document *):is(
+    [style*="background: #000" i], [style*="background: rgb(0, 0, 0)"],
+    [style*="background: #111827" i], [style*="background: rgb(17, 24, 39)"],
+    [style*="background: #0f172a" i], [style*="background: rgb(15, 23, 42)"],
+    [style*="background: #1e293b" i], [style*="background: rgb(30, 41, 59)"]),
   .hero-banner [style*="background: linear-gradient"] h1,
   .hero-banner [style*="background: linear-gradient"] h2,
   .hero-banner [style*="background: linear-gradient"] h3,
@@ -2205,9 +2031,9 @@ table:not(.paper-document table) td {
     color: #FFFFFF !important;
   }
 
-  /* Giữ chữ đen sắc nét trên các nút nền vàng kim / cyan sáng */
-  button:is([style*="color: #000" i], [style*="color: rgb(0, 0, 0)"]),
-  .btn:is([style*="color: #000" i], [style*="color: rgb(0, 0, 0)"]) {
+  /* Giữ chữ đen sắc nét trên các nút nền vàng sáng (#F59E0B, #FACC15, #5EA3E0, #38BDF8) */
+  button:is([style*="background: #f59e0b" i], [style*="background: rgb(245, 158, 11)"], [style*="background: #facc15" i], [style*="background: rgb(250, 204, 21)"], [style*="background: #5ea3e0" i], [style*="background: rgb(94, 163, 224)"], [style*="background: #38bdf8" i], [style*="background: rgb(56, 189, 248)"]):is([style*="color: #000" i], [style*="color: rgb(0, 0, 0)"]),
+  .btn:is([style*="background: #f59e0b" i], [style*="background: rgb(245, 158, 11)"], [style*="background: #facc15" i], [style*="background: rgb(250, 204, 21)"], [style*="background: #5ea3e0" i], [style*="background: rgb(94, 163, 224)"], [style*="background: #38bdf8" i], [style*="background: rgb(56, 189, 248)"]):is([style*="color: #000" i], [style*="color: rgb(0, 0, 0)"]) {
     color: #090A0F !important;
   }
 
@@ -2231,10 +2057,10 @@ table:not(.paper-document table) td {
 
   /* Thẻ bảng dữ liệu hệ thống (trừ trang giấy A4 in ấn) */
   table:not(.paper-document table) th:not([style*="background: #1d4ed8" i]):not([style*="background: rgb(29, 78, 216)"]):not([style*="background: #2563eb" i]):not([style*="background: rgb(37, 99, 235)"]) {
-    background-color: #F1F5F9 !important;
-    color: #0F172A !important;
-    border-bottom: 2px solid #CBD5E1 !important;
-    font-weight: 800 !important;
+    background-color: var(--table-header-bg) !important;
+    color: var(--table-header-text) !important;
+    border-bottom: 1px solid var(--border-default) !important;
+    font-weight: 500 !important;
   }
 
   table:not(.paper-document table) td {
@@ -2266,19 +2092,19 @@ table:not(.paper-document table) td {
   }
 
   .nav-item {
-    color: #334155 !important;
-    font-weight: 600 !important;
+    color: var(--text-secondary) !important;
+    font-weight: 400 !important;
   }
 
   .nav-item:hover {
-    background: #F1F5F9 !important;
-    color: #D97706 !important;
+    background: var(--raised) !important;
+    color: var(--text-headline) !important;
   }
 
   .nav-item.active {
-    background: rgba(217, 119, 6, 0.12) !important;
-    color: #D97706 !important;
-    font-weight: 800 !important;
+    background: var(--raised) !important;
+    color: var(--text-headline) !important;
+    font-weight: 500 !important;
   }
 }
 
@@ -2341,8 +2167,8 @@ table:not(.paper-document table) td {
     background-color: #F3F4F6 !important;
   }
 
-  /* ── A. NỀN TRẮNG / XÁM NHẠT INLINE TRONG MODAL, CARD, BẢNG -> NỀN TỐI CHUẨN SƠN MÀI ── */
-  :is(div, section, article, aside, header, footer, main, nav, ul, li, form, fieldset, table, thead, tbody, tr, th, td):not(.qr-white-box):not(.qr-white-box *):not(.paper-document):not(.paper-document *):not(#printable-event-plan-doc):not(#printable-event-plan-doc *):not(#b2b-contract-print-content):not(#b2b-contract-print-content *):not([style*="Times New Roman" i]):not([style*="Times New Roman" i] *):not(.btn):not(.badge):is([style*="background: #fff" i],
+  /* ── A. NỀN TRẮNG / XÁM NHẠT INLINE TRONG MODAL, CARD, BẢNG, BADGE, BUTTON -> NỀN TỐI CHUẨN CONSOLE ── */
+  :is(div, section, article, aside, header, footer, main, nav, ul, li, form, fieldset, table, thead, tbody, tr, th, td, p):not(.qr-white-box):not(.qr-white-box *):not(.paper-document):not(.paper-document *):not(#printable-event-plan-doc):not(#printable-event-plan-doc *):not(#b2b-contract-print-content):not(#b2b-contract-print-content *):not([style*="Times New Roman" i]):not([style*="Times New Roman" i] *):is([style*="background: #fff" i],
     [style*="background: white" i],
     [style*="background: rgb(255, 255, 255)"],
     [style*="background-color: #fff" i],
@@ -2354,26 +2180,34 @@ table:not(.paper-document table) td {
     [style*="linear-gradient"][style*="#f8fafc" i]) {
     background: var(--surface-card) !important;
     background-color: var(--surface-card) !important;
+    border-color: var(--border-default) !important;
     color: var(--text-body) !important;
   }
 
-  /* Nút bấm trắng/xám sáng thuần túy trong Dark Mode -> nút tối rõ chữ */
-  button:not(.btn):not(.qr-white-box *):not(.paper-document *):is([style*="background: #fff" i],
-    [style*="background: white" i],
-    [style*="background: rgb(255, 255, 255)"],
-    [style*="background: #f8fafc" i],
-    [style*="background: rgb(248, 250, 252)"],
-    [style*="background: #f1f5f9" i],
-    [style*="background: rgb(241, 245, 249)"],
-    [style*="background-color: #fff" i],
-    [style*="background-color: rgb(255, 255, 255)"]) {
-    background: #1E2433 !important;
-    background-color: #1E2433 !important;
-    border-color: rgba(255, 255, 255, 0.16) !important;
-    color: #F8FAFC !important;
+  /* Mọi thẻ inline / nút bấm / badge nền trắng hoặc xám sáng trong Dark Mode -> nền raised tối + chữ sáng rõ */
+  :is(button, a, span, label, strong, small, code):not(.qr-white-box):not(.qr-white-box *):not(.paper-document):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is(
+    [style*="background: #fff" i], [style*="background: white" i], [style*="background: rgb(255, 255, 255)"],
+    [style*="background-color: #fff" i], [style*="background-color: white" i], [style*="background-color: rgb(255, 255, 255)"],
+    [style*="background: #f8fafc" i], [style*="background: rgb(248, 250, 252)"],
+    [style*="background: #f9fafb" i], [style*="background: rgb(249, 250, 251)"],
+    [style*="background: #fafafa" i], [style*="background: rgb(250, 250, 250)"],
+    [style*="background: #f1f5f9" i], [style*="background: rgb(241, 245, 249)"],
+    [style*="background: #f3f4f6" i], [style*="background: rgb(243, 244, 246)"],
+    [style*="background: #e2e8f0" i], [style*="background: rgb(226, 232, 240)"],
+    [style*="background: #e5e7eb" i], [style*="background: rgb(229, 231, 235)"],
+    [style*="background: #cbd5e1" i], [style*="background: rgb(203, 213, 225)"],
+    [style*="background-color: #f8fafc" i], [style*="background-color: rgb(248, 250, 252)"],
+    [style*="background-color: #f1f5f9" i], [style*="background-color: rgb(241, 245, 249)"],
+    [style*="background-color: #f3f4f6" i], [style*="background-color: rgb(243, 244, 246)"],
+    [style*="background-color: #e2e8f0" i], [style*="background-color: rgb(226, 232, 240)"],
+    [style*="background-color: #e5e7eb" i], [style*="background-color: rgb(229, 231, 235)"]) {
+    background: var(--raised) !important;
+    background-color: var(--raised) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--text-headline) !important;
   }
 
-  :is(div, section, article, aside, header, footer, main, nav, ul, li, table, thead, tbody, tr, th, td):not(.qr-white-box):not(.qr-white-box *):not(.paper-document):not(.paper-document *):not(#printable-event-plan-doc):not(#printable-event-plan-doc *):not(#b2b-contract-print-content):not(#b2b-contract-print-content *):not([style*="Times New Roman" i]):not([style*="Times New Roman" i] *):not(.btn):not(.badge):is([style*="background: #f8fafc" i],
+  :is(div, section, article, aside, header, footer, main, nav, ul, li, form, fieldset, table, thead, tbody, tr, th, td, p):not(.qr-white-box):not(.qr-white-box *):not(.paper-document):not(.paper-document *):not(#printable-event-plan-doc):not(#printable-event-plan-doc *):not(#b2b-contract-print-content):not(#b2b-contract-print-content *):not([style*="Times New Roman" i]):not([style*="Times New Roman" i] *):is([style*="background: #f8fafc" i],
     [style*="background: #f9fafb" i],
     [style*="background: #f9f9f9" i],
     [style*="background: #fafafa" i],
@@ -2394,10 +2228,11 @@ table:not(.paper-document table) td {
     [style*="background-color: rgb(240, 240, 240)"]) {
     background: var(--surface-panel) !important;
     background-color: var(--surface-panel) !important;
+    border-color: var(--border-default) !important;
     color: var(--text-body) !important;
   }
 
-  :is(div, section, article, aside, header, footer, ul, li, table, thead, tbody, tr, th, td):not(.qr-white-box):not(.qr-white-box *):not(.paper-document):not(.paper-document *):not(#printable-event-plan-doc):not(#printable-event-plan-doc *):not(#b2b-contract-print-content):not(#b2b-contract-print-content *):not([style*="Times New Roman" i]):not([style*="Times New Roman" i] *):not(.btn):not(.badge):is([style*="background: #f1f5f9" i],
+  :is(div, section, article, aside, header, footer, main, nav, ul, li, form, fieldset, table, thead, tbody, tr, th, td, p):not(.qr-white-box):not(.qr-white-box *):not(.paper-document):not(.paper-document *):not(#printable-event-plan-doc):not(#printable-event-plan-doc *):not(#b2b-contract-print-content):not(#b2b-contract-print-content *):not([style*="Times New Roman" i]):not([style*="Times New Roman" i] *):is([style*="background: #f1f5f9" i],
     [style*="background: #f3f4f6" i],
     [style*="background: #e2e8f0" i],
     [style*="background: #e5e7eb" i],
@@ -2413,69 +2248,101 @@ table:not(.paper-document table) td {
     [style*="background-color: rgb(241, 245, 249)"],
     [style*="background-color: rgb(243, 244, 246)"],
     [style*="background-color: rgb(226, 232, 240)"]) {
-    background: #1E2433 !important;
-    background-color: #1E2433 !important;
-    color: #F8FAFC !important;
+    background: var(--raised) !important;
+    background-color: var(--raised) !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-headline) !important;
   }
 
-  /* ── B. HỘP PASTEL SÁNG (XANH, LÁ, VÀNG, ĐỎ, TÍM) -> NỀN KÍNH TỐI DỊU MẮT ── */
-  :is(div, span, p, section, tr, td):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="background: #eff6ff" i], [style*="background: #e0f2fe" i], [style*="background: #dbeafe" i],
+  /* ── B. HỘP / BADGE / NÚT PASTEL SÁNG (XANH, LÁ, VÀNG, ĐỎ, TÍM) -> NỀN TỐI DỊU MẮT ĐỦ MỌI THẺ ── */
+  :is(div, span, p, section, article, aside, header, footer, li, tr, td, th, button, a, label, strong, small):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is(
+    [style*="background: #eff6ff" i], [style*="background: #e0f2fe" i], [style*="background: #dbeafe" i],
+    [style*="background: #f0f9ff" i], [style*="background: #eef2ff" i], [style*="background: #e0e7ff" i],
+    [style*="background: #c7d2fe" i], [style*="background: #bfdbfe" i], [style*="background: #93c5fd" i],
+    [style*="background: #ecfeff" i], [style*="background: #cffafe" i],
     [style*="background: rgb(239, 246, 255)"], [style*="background: rgb(224, 242, 254)"], [style*="background: rgb(219, 234, 254)"],
+    [style*="background: rgb(240, 249, 255)"], [style*="background: rgb(238, 242, 255)"], [style*="background: rgb(224, 231, 255)"],
+    [style*="background: rgb(199, 210, 254)"], [style*="background: rgb(191, 219, 254)"], [style*="background: rgb(147, 197, 253)"],
+    [style*="background: rgb(236, 254, 255)"], [style*="background: rgb(207, 250, 254)"],
     [style*="background-color: #eff6ff" i], [style*="background-color: #e0f2fe" i], [style*="background-color: #dbeafe" i],
-    [style*="background-color: rgb(239, 246, 255)"], [style*="background-color: rgb(224, 242, 254)"], [style*="background-color: rgb(219, 234, 254)"]) {
-    background: rgba(56, 189, 248, 0.14) !important;
-    background-color: rgba(56, 189, 248, 0.14) !important;
+    [style*="background-color: #f0f9ff" i], [style*="background-color: #eef2ff" i], [style*="background-color: #e0e7ff" i],
+    [style*="background-color: rgb(239, 246, 255)"], [style*="background-color: rgb(224, 242, 254)"], [style*="background-color: rgb(219, 234, 254)"],
+    [style*="background-color: rgb(238, 242, 255)"]) {
+    background: rgba(94, 163, 224, 0.16) !important;
+    background-color: rgba(94, 163, 224, 0.16) !important;
+    border-color: rgba(94, 163, 224, 0.36) !important;
     color: #BAE6FD !important;
   }
 
-  :is(div, span, p, section, tr, td):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="background: #ecfdf5" i], [style*="background: #f0fdf4" i], [style*="background: #dcfce7" i], [style*="background: #d1fae5" i],
-    [style*="background: rgb(236, 253, 245)"], [style*="background: rgb(240, 253, 244)"], [style*="background: rgb(220, 252, 231)"], [style*="background: rgb(209, 250, 229)"],
+  :is(div, span, p, section, article, aside, header, footer, li, tr, td, th, button, a, label, strong, small):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is(
+    [style*="background: #ecfdf5" i], [style*="background: #f0fdf4" i], [style*="background: #dcfce7" i],
+    [style*="background: #d1fae5" i], [style*="background: #def7ec" i], [style*="background: #a7f3d0" i],
+    [style*="background: rgb(236, 253, 245)"], [style*="background: rgb(240, 253, 244)"], [style*="background: rgb(220, 252, 231)"],
+    [style*="background: rgb(209, 250, 229)"], [style*="background: rgb(222, 247, 236)"], [style*="background: rgb(167, 243, 208)"],
     [style*="background-color: #ecfdf5" i], [style*="background-color: #f0fdf4" i], [style*="background-color: #dcfce7" i],
-    [style*="background-color: rgb(236, 253, 245)"], [style*="background-color: rgb(240, 253, 244)"], [style*="background-color: rgb(220, 252, 231)"]) {
-    background: rgba(16, 185, 129, 0.14) !important;
-    background-color: rgba(16, 185, 129, 0.14) !important;
+    [style*="background-color: #d1fae5" i], [style*="background-color: #def7ec" i],
+    [style*="background-color: rgb(236, 253, 245)"], [style*="background-color: rgb(240, 253, 244)"],
+    [style*="background-color: rgb(220, 252, 231)"], [style*="background-color: rgb(222, 247, 236)"]) {
+    background: rgba(76, 195, 138, 0.16) !important;
+    background-color: rgba(76, 195, 138, 0.16) !important;
+    border-color: rgba(76, 195, 138, 0.36) !important;
     color: #A7F3D0 !important;
   }
 
-  :is(div, span, p, section, tr, td):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="background: #fffbeb" i], [style*="background: #fef3c7" i], [style*="background: #fef9c3" i], [style*="background: #fde68a" i],
-    [style*="background: rgb(255, 251, 235)"], [style*="background: rgb(254, 243, 199)"], [style*="background: rgb(254, 249, 195)"], [style*="background: rgb(253, 230, 138)"],
+  :is(div, span, p, section, article, aside, header, footer, li, tr, td, th, button, a, label, strong, small):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is(
+    [style*="background: #fffbeb" i], [style*="background: #fef3c7" i], [style*="background: #fef9c3" i],
+    [style*="background: #fde68a" i], [style*="background: #fef08a" i],
+    [style*="background: #fff7ed" i], [style*="background: #ffedd5" i], [style*="background: #fed7aa" i],
+    [style*="background: rgb(255, 251, 235)"], [style*="background: rgb(254, 243, 199)"], [style*="background: rgb(254, 249, 195)"],
+    [style*="background: rgb(253, 230, 138)"], [style*="background: rgb(254, 240, 138)"],
+    [style*="background: rgb(255, 247, 237)"], [style*="background: rgb(255, 237, 213)"], [style*="background: rgb(254, 215, 170)"],
     [style*="background-color: #fffbeb" i], [style*="background-color: #fef3c7" i], [style*="background-color: #fde68a" i],
-    [style*="background-color: rgb(255, 251, 235)"], [style*="background-color: rgb(254, 243, 199)"], [style*="background-color: rgb(253, 230, 138)"]) {
-    background: rgba(245, 158, 11, 0.16) !important;
-    background-color: rgba(245, 158, 11, 0.16) !important;
+    [style*="background-color: #fff7ed" i], [style*="background-color: #ffedd5" i],
+    [style*="background-color: rgb(255, 251, 235)"], [style*="background-color: rgb(254, 243, 199)"],
+    [style*="background-color: rgb(253, 230, 138)"], [style*="background-color: rgb(255, 247, 237)"],
+    [style*="background-color: rgb(255, 237, 213)"]) {
+    background: rgba(224, 138, 30, 0.16) !important;
+    background-color: rgba(224, 138, 30, 0.16) !important;
+    border-color: rgba(224, 138, 30, 0.36) !important;
     color: #FDE68A !important;
   }
 
-  :is(div, span, p, section, tr, td):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="background: #fef2f2" i], [style*="background: #fff1f2" i], [style*="background: #fee2e2" i],
+  :is(div, span, p, section, article, aside, header, footer, li, tr, td, th, button, a, label, strong, small):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is(
+    [style*="background: #fef2f2" i], [style*="background: #fff1f2" i], [style*="background: #fee2e2" i],
+    [style*="background: #fecaca" i], [style*="background: #ffe4e6" i], [style*="background: #fce7f3" i],
     [style*="background: rgb(254, 242, 242)"], [style*="background: rgb(255, 241, 242)"], [style*="background: rgb(254, 226, 226)"],
-    [style*="background-color: #fef2f2" i], [style*="background-color: #fee2e2" i],
+    [style*="background: rgb(254, 202, 202)"], [style*="background: rgb(255, 228, 230)"], [style*="background: rgb(252, 231, 243)"],
+    [style*="background-color: #fef2f2" i], [style*="background-color: #fee2e2" i], [style*="background-color: #fecaca" i],
     [style*="background-color: rgb(254, 242, 242)"], [style*="background-color: rgb(254, 226, 226)"]) {
-    background: rgba(239, 68, 68, 0.15) !important;
-    background-color: rgba(239, 68, 68, 0.15) !important;
+    background: rgba(229, 72, 77, 0.16) !important;
+    background-color: rgba(229, 72, 77, 0.16) !important;
+    border-color: rgba(229, 72, 77, 0.36) !important;
     color: #FECACA !important;
   }
 
-  :is(div, span, p, section, tr, td):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="background: #f5f3ff" i], [style*="background: #faf5ff" i], [style*="background: #ede9fe" i],
+  :is(div, span, p, section, article, aside, header, footer, li, tr, td, th, button, a, label, strong, small):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is(
+    [style*="background: #f5f3ff" i], [style*="background: #faf5ff" i], [style*="background: #ede9fe" i],
     [style*="background: rgb(245, 243, 255)"], [style*="background: rgb(250, 245, 255)"], [style*="background: rgb(237, 233, 254)"],
     [style*="background-color: #f5f3ff" i], [style*="background-color: #ede9fe" i],
     [style*="background-color: rgb(245, 243, 255)"], [style*="background-color: rgb(237, 233, 254)"]) {
-    background: rgba(139, 92, 246, 0.16) !important;
-    background-color: rgba(139, 92, 246, 0.16) !important;
+    background: rgba(167, 139, 250, 0.16) !important;
+    background-color: rgba(167, 139, 250, 0.16) !important;
+    border-color: rgba(167, 139, 250, 0.36) !important;
     color: #DDD6FE !important;
   }
 
-  /* ── C. CHỮ XÁM / ĐEN CỐ ĐỊNH (CẢ HEX & RGB) -> CHỮ SÁNG TƯƠNG PHẢN CAO ── */
-  :is(p, div, span, strong, small, label, li, td, th, a, h1, h2, h3, h4, h5, h6):not(button):not(.btn):not(.badge):not(.qr-white-box *):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #000" i], [style*="color: black" i],
+  /* ── C. CHỮ XÁM / ĐEN CỐ ĐỊNH (CẢ HEX & RGB) -> CHỮ SÁNG TƯƠNG PHẢN CAO (TRỪ KHI NẰM TRÊN NỀN MÀU SÁNG RỰC) ── */
+  :is(p, div, span, strong, small, label, li, td, th, a, h1, h2, h3, h4, h5, h6):not(button):not(.btn):not(.badge):not(.qr-white-box *):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):not([style*="background: var(--spotlight)" i]):not([style*="background: var(--limelight)" i]):not([style*="background: var(--warmlight)" i]):not([style*="background: var(--daylight)" i]):not([style*="background: var(--primary-color)" i]):not([style*="background: #f59e0b" i]):not([style*="background: rgb(245, 158, 11)"]):not([style*="background: #fbbf24" i]):not([style*="background: rgb(251, 191, 36)"]):not([style*="background: #facc15" i]):not([style*="background: rgb(250, 204, 21)"]):not([style*="background: #ffd700" i]):not([style*="background: rgb(255, 215, 0)"]):not([style*="background: #d97706" i]):not([style*="background: rgb(217, 119, 6)"]):not([style*="background: #10b981" i]):not([style*="background: rgb(16, 185, 129)"]):not([style*="background: #34d399" i]):not([style*="background: rgb(52, 211, 153)"]):not([style*="background: #4cc38a" i]):not([style*="background: rgb(76, 195, 138)"]):not([style*="background: #5ea3e0" i]):not([style*="background: rgb(94, 163, 224)"]):not([style*="background: #38bdf8" i]):not([style*="background: rgb(56, 189, 248)"]):is([style*="color: #000" i], [style*="color: black" i],
     [style*="color: #111" i], [style*="color: #222" i], [style*="color: #333" i],
-    [style*="color: #0f172a" i], [style*="color: #1e293b" i], [style*="color: #334155" i], [style*="color: #374151" i],
-    [style*="color: rgb(0, 0, 0)"], [style*="color: rgb(17, 17, 17)"], [style*="color: rgb(17, 24, 39)"],
+    [style*="color: #090a0f" i], [style*="color: #0f172a" i], [style*="color: #1e293b" i], [style*="color: #334155" i], [style*="color: #374151" i],
+    [style*="color: rgb(0, 0, 0)"], [style*="color: rgb(9, 10, 15)"], [style*="color: rgb(17, 17, 17)"], [style*="color: rgb(17, 24, 39)"],
     [style*="color: rgb(15, 23, 42)"], [style*="color: rgb(30, 41, 59)"],
     [style*="color: rgb(34, 34, 34)"], [style*="color: rgb(51, 51, 51)"],
     [style*="color: rgb(51, 65, 85)"], [style*="color: rgb(55, 65, 81)"]) {
     color: #F8FAFC !important;
   }
 
-  :is(p, div, span, strong, small, label, li, td, th):not(button):not(.btn):not(.badge):not(.qr-white-box *):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #475569" i], [style*="color: #4b5563" i], [style*="color: #555" i],
+  :is(p, div, span, strong, small, label, li, td, th, a):not(button):not(.btn):not(.badge):not(.qr-white-box *):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #475569" i], [style*="color: #4b5563" i], [style*="color: #555" i],
     [style*="color: #64748b" i], [style*="color: #6b7280" i],
     [style*="color: #666" i], [style*="color: #777" i], [style*="color: #888" i],
     [style*="color: rgb(71, 85, 105)"], [style*="color: rgb(75, 85, 99)"], [style*="color: rgb(85, 85, 85)"],
@@ -2485,23 +2352,29 @@ table:not(.paper-document table) td {
   }
 
   /* Màu nhấn đậm vốn dành cho nền sáng -> làm sáng lên trên nền tối */
-  :is(span, div, p, strong, h1, h2, h3, h4, h5, h6, td, th):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #92400e" i], [style*="color: rgb(146, 64, 14)"],
-    [style*="color: #b45309" i], [style*="color: rgb(180, 83, 9)"]) {
+  :is(span, div, p, strong, small, label, a, button, h1, h2, h3, h4, h5, h6, td, th):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #92400e" i], [style*="color: rgb(146, 64, 14)"],
+    [style*="color: #b45309" i], [style*="color: rgb(180, 83, 9)"],
+    [style*="color: #9a3412" i], [style*="color: rgb(154, 52, 18)"],
+    [style*="color: #78350f" i], [style*="color: rgb(120, 53, 15)"]) {
     color: #FDE68A !important;
   }
 
-  :is(span, div, p, strong, h1, h2, h3, h4, h5, h6, td, th):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #065f46" i], [style*="color: rgb(6, 95, 70)"],
+  :is(span, div, p, strong, small, label, a, button, h1, h2, h3, h4, h5, h6, td, th):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #065f46" i], [style*="color: rgb(6, 95, 70)"],
+    [style*="color: #03543f" i], [style*="color: rgb(3, 84, 63)"],
     [style*="color: #047857" i], [style*="color: rgb(4, 120, 87)"],
+    [style*="color: #166534" i], [style*="color: rgb(22, 101, 52)"],
     [style*="color: #15803d" i], [style*="color: rgb(21, 128, 61)"]) {
     color: #6EE7B7 !important;
   }
 
-  :is(span, div, p, strong, h1, h2, h3, h4, h5, h6, td, th):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #1d4ed8" i], [style*="color: rgb(29, 78, 216)"],
+  :is(span, div, p, strong, small, label, a, button, h1, h2, h3, h4, h5, h6, td, th):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #1d4ed8" i], [style*="color: rgb(29, 78, 216)"],
+    [style*="color: #1e40af" i], [style*="color: rgb(30, 64, 175)"],
     [style*="color: #0369a1" i], [style*="color: rgb(3, 105, 161)"]) {
     color: #7DD3FC !important;
   }
 
-  :is(span, div, p, strong, h1, h2, h3, h4, h5, h6, td, th):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #991b1b" i], [style*="color: rgb(153, 27, 27)"]) {
+  :is(span, div, p, strong, small, label, a, button, h1, h2, h3, h4, h5, h6, td, th):not(.paper-document *):not(#printable-event-plan-doc *):not(#b2b-contract-print-content *):not([style*="Times New Roman" i] *):is([style*="color: #991b1b" i], [style*="color: rgb(153, 27, 27)"],
+    [style*="color: #b91c1c" i], [style*="color: rgb(185, 28, 28)"]) {
     color: #FCA5A5 !important;
   }
 
@@ -2722,8 +2595,8 @@ table:not(.paper-document table) {
 table:not(.paper-document table) th:not([style*="background: #1d4ed8" i]):not([style*="background: rgb(29, 78, 216)"]):not([style*="background: #2563eb" i]):not([style*="background: rgb(37, 99, 235)"]) {
   background-color: var(--table-header-bg) !important;
   color: var(--table-header-text) !important;
-  border-bottom: 2px solid var(--border-default) !important;
-  font-weight: 800 !important;
+  border-bottom: 1px solid var(--border-default) !important;
+  font-weight: 500 !important;
 }
 
 table:not(.paper-document table) tr {
@@ -2806,8 +2679,9 @@ textarea::placeholder {
 [data-theme="light"] .supplier-header-card,
 [data-theme="dark"] .supplier-header-card,
 .supplier-header-card {
-  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
-  color: #FFFFFF !important;
+  background: #191A1D !important;
+  border: 1px solid var(--border-default) !important;
+  color: #EDEDEE !important;
 }
 
 [data-theme="light"] .supplier-header-card h2,
@@ -2815,9 +2689,9 @@ textarea::placeholder {
 [data-theme="light"] .supplier-header-card .supplier-header-title,
 [data-theme="dark"] .supplier-header-card h2,
 .supplier-header-card h2 {
-  color: #FFFFFF !important;
-  font-weight: 900 !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4) !important;
+  color: #EDEDEE !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
 }
 
 [data-theme="light"] .supplier-header-card strong,
@@ -2825,7 +2699,7 @@ textarea::placeholder {
 [data-theme="dark"] .supplier-header-card strong,
 .supplier-header-card strong {
   color: #FFFFFF !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
 }
 
 [data-theme="light"] .supplier-header-card .supplier-meta-text,
@@ -2836,8 +2710,8 @@ textarea::placeholder {
 
 [data-theme="light"] .supplier-header-card .supplier-meta-hotline,
 .supplier-header-card .supplier-meta-hotline {
-  color: #38BDF8 !important;
-  font-weight: 800 !important;
+  color: #74B3E8 !important;
+  font-weight: 600 !important;
 }
 
 [data-theme="light"] .supplier-header-card .supplier-badge-text,
@@ -2854,8 +2728,8 @@ textarea::placeholder {
 
 [data-theme="light"] .supplier-header-card .rating-box .score-gold,
 .supplier-header-card .rating-box .score-gold {
-  color: #FACC15 !important;
-  font-weight: 900 !important;
+  color: #E9A246 !important;
+  font-weight: 600 !important;
 }
 
 /* ═══ THANH TÌM KIẾM TRONG SUỐT KHÔNG VIỀN LỒNG TRONG VIÊN THUỐC ═══ */
@@ -3088,7 +2962,7 @@ input.discovery-search-input:focus {
 
 .task-objective-row,
 .task-objective-row td {
-  font-weight: 800 !important;
+  font-weight: 600 !important;
 }
 
 [data-theme="dark"] .task-objective-row {
@@ -3129,7 +3003,7 @@ input.discovery-search-input:focus {
 
 .task-activity-name {
   color: var(--text-headline) !important;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9rem;
   line-height: 1.45;
 }

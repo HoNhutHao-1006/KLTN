@@ -1,9 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  X, CheckCircle2, AlertTriangle, ShieldCheck, FileText, 
-  MapPin, Calendar, DollarSign, Layers, Users, Clock, Send, 
-  ChevronRight, Sparkles, Check, MessageSquare, AlertCircle
-} from 'lucide-react';
+import { X, CheckCircle2, AlertTriangle, ShieldCheck, FileText, MapPin, Calendar, DollarSign, Layers, Users, Clock, Send, ChevronRight, Cpu, Check, MessageSquare, AlertCircle } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
 
 export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onApproved, onRevisionRequested }) {
@@ -54,7 +50,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
       });
 
       if (res?.clientRespondPlan?.success) {
-        setSuccessMessage('✅ Phê duyệt bản kế hoạch thành công! Hợp đồng điện tử đã được ký kết và chuyển giao ban tổ chức tiến hành mở bán vé.');
+        setSuccessMessage('Phê duyệt bản kế hoạch thành công! Hợp đồng điện tử đã được ký kết và chuyển giao ban tổ chức tiến hành mở bán vé.');
         setTimeout(() => {
           if (onApproved) onApproved(res.clientRespondPlan);
           onClose();
@@ -91,7 +87,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
       });
 
       if (res?.clientRespondPlan?.success) {
-        setSuccessMessage('💬 Đã gửi yêu cầu chỉnh sửa đến Ban Tổ Chức sự kiện.');
+        setSuccessMessage('Đã gửi yêu cầu chỉnh sửa đến Ban Tổ Chức sự kiện.');
         setTimeout(() => {
           if (onRevisionRequested) onRevisionRequested(revisionNotes);
           onClose();
@@ -148,10 +144,10 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
           background: 'var(--surface-panel)'
         }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 20, background: 'rgba(59, 130, 246, 0.14)', color: '#38BDF8', fontSize: '0.75rem', fontWeight: 800, border: '1px solid rgba(59, 130, 246, 0.35)', marginBottom: 6 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 20, background: 'rgba(59, 130, 246, 0.14)', color: '#38BDF8', fontSize: '0.75rem', fontWeight: 600, border: '1px solid rgba(59, 130, 246, 0.35)', marginBottom: 6 }}>
               <ShieldCheck size={14} /> HỒ SƠ KẾ HOẠCH TỔ CHỨC SỰ KIỆN CHÍNH THỨC (STAGE 3)
             </div>
-            <h2 style={{ margin: 0, fontSize: '1.28rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h2 style={{ margin: 0, fontSize: '1.28rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
               {plan.eventTitle || plan.title || 'Hồ sơ kế hoạch sự kiện'}
             </h2>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 4, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
@@ -192,7 +188,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
           </div>
         )}
         {successMessage && (
-          <div style={{ padding: '10px 24px', background: 'rgba(16, 185, 129, 0.14)', borderBottom: '1px solid rgba(16, 185, 129, 0.35)', color: '#34D399', fontSize: '0.85rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ padding: '10px 24px', background: 'rgba(16, 185, 129, 0.14)', borderBottom: '1px solid rgba(16, 185, 129, 0.35)', color: '#34D399', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
             <CheckCircle2 size={16} /> {successMessage}
           </div>
         )}
@@ -206,7 +202,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
               border: 'none',
               background: 'transparent',
               fontSize: '0.88rem',
-              fontWeight: 800,
+              fontWeight: 600,
               color: activeTab === 'layout' ? '#38BDF8' : 'var(--text-secondary)',
               borderBottom: activeTab === 'layout' ? '2.5px solid #38BDF8' : '2.5px solid transparent',
               cursor: 'pointer',
@@ -225,7 +221,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
               border: 'none',
               background: 'transparent',
               fontSize: '0.88rem',
-              fontWeight: 800,
+              fontWeight: 600,
               color: activeTab === 'budget' ? '#38BDF8' : 'var(--text-secondary)',
               borderBottom: activeTab === 'budget' ? '2.5px solid #38BDF8' : '2.5px solid transparent',
               cursor: 'pointer',
@@ -244,7 +240,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
               border: 'none',
               background: 'transparent',
               fontSize: '0.88rem',
-              fontWeight: 800,
+              fontWeight: 600,
               color: activeTab === 'risks' ? '#38BDF8' : 'var(--text-secondary)',
               borderBottom: activeTab === 'risks' ? '2.5px solid #38BDF8' : '2.5px solid transparent',
               cursor: 'pointer',
@@ -263,7 +259,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
               border: 'none',
               background: 'transparent',
               fontSize: '0.88rem',
-              fontWeight: 800,
+              fontWeight: 600,
               color: activeTab === 'timeline' ? '#38BDF8' : 'var(--text-secondary)',
               borderBottom: activeTab === 'timeline' ? '2.5px solid #38BDF8' : '2.5px solid transparent',
               cursor: 'pointer',
@@ -283,28 +279,27 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
           {activeTab === 'layout' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
               <div style={{ background: 'var(--surface-panel)', padding: '16px 20px', borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
-                <h4 style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Sparkles size={18} color="#38BDF8" /> Mẫu Sơ Đồ Khán Đài Ban Tổ Chức Thiết Kế: {bleacher?.name || 'Mẫu Sân Khấu Tiêu Chuẩn'}
+                <h4 style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Cpu size={18} color="#38BDF8" /> Mẫu Sơ Đồ Khán Đài Ban Tổ Chức Thiết Kế: {bleacher?.name || 'Mẫu Sân Khấu Tiêu Chuẩn'}
                 </h4>
                 <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   {bleacher?.desc || 'Mô hình sân khấu hoành tráng kèm các phân khu fanzone và khán đài tối ưu tầm nhìn cho khán giả.'}
                 </p>
                 {customStageFileName && (
-                  <div style={{ marginTop: 8, fontSize: '0.8rem', color: '#10B981', fontWeight: 600 }}>
-                    📎 Tệp bản vẽ phối cảnh hiện trường: <u>{customStageFileName}</u>
+                  <div style={{ marginTop: 8, fontSize: '0.8rem', color: '#10B981', fontWeight: 600 }}>Tệp bản vẽ phối cảnh hiện trường: <u>{customStageFileName}</u>
                   </div>
                 )}
               </div>
 
               {/* BẢNG CÁC PHÂN KHU VÉ & GIÁ DỰ KIẾN */}
               <div>
-                <h5 style={{ margin: '0 0 10px', fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                <h5 style={{ margin: '0 0 10px', fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                   Các Phân Khu Sức Chứa &amp; Giá Vé Mở Bán Dự Kiến:
                 </h5>
                 <div style={{ overflowX: 'auto', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                     <thead>
-                      <tr style={{ background: 'var(--table-header-bg)', borderBottom: '1px solid var(--border-default)', color: 'var(--table-header-text)', fontWeight: 800 }}>
+                      <tr style={{ background: 'var(--table-header-bg)', borderBottom: '1px solid var(--border-default)', color: 'var(--table-header-text)', fontWeight: 600 }}>
                         <th style={{ padding: '10px 14px' }}>Tên Phân Khu Khán Đài</th>
                         <th style={{ padding: '10px 14px', textAlign: 'center' }}>Màu Nhận Diện</th>
                         <th style={{ padding: '10px 14px', textAlign: 'right' }}>Sức Chứa (Ghế/Chỗ)</th>
@@ -317,15 +312,15 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
                         { name: 'Khu VIP Seated (Ghế Ngồi)', capacity: 600, color: '#F59E0B', price: 900000 },
                         { name: 'Khán Đài A (Cánh Trái)', capacity: 800, color: '#10B981', price: 650000 },
                         { name: 'Khán Đài B (Cánh Phải)', capacity: 800, color: 'var(--daylight)', price: 650000 },
-                        { name: 'Khán Đài C (Chính Diện)', capacity: 500, color: '#A855F7', price: 450000 }
+                        { name: 'Khán Đài C (Chính Diện)', capacity: 500, color: '#64748B', price: 450000 }
                       ]).map((zone, idx) => (
                         <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)', background: idx % 2 === 0 ? 'var(--table-row-even)' : 'var(--table-row-odd)' }}>
-                          <td style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-headline)' }}>{zone.name}</td>
+                          <td style={{ padding: '10px 14px', fontWeight: 600, color: 'var(--text-headline)' }}>{zone.name}</td>
                           <td style={{ padding: '10px 14px', textAlign: 'center' }}>
                             <span style={{ display: 'inline-block', width: 18, height: 18, borderRadius: 4, background: zone.color, border: '1px solid var(--border-subtle)' }} />
                           </td>
                           <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 600, color: 'var(--text-body)' }}>{zone.capacity.toLocaleString('vi-VN')} chỗ</td>
-                          <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 800, color: '#10B981' }}>{zone.price.toLocaleString('vi-VN')} ₫</td>
+                          <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 600, color: '#10B981' }}>{zone.price.toLocaleString('vi-VN')} ₫</td>
                         </tr>
                       ))}
                     </tbody>
@@ -339,10 +334,10 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
           {activeTab === 'budget' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(16, 185, 129, 0.12)', padding: '14px 18px', borderRadius: 10, border: '1px solid rgba(16, 185, 129, 0.35)' }}>
-                <span style={{ fontWeight: 800, color: '#34D399', fontSize: '0.92rem' }}>
+                <span style={{ fontWeight: 600, color: '#34D399', fontSize: '0.92rem' }}>
                   Tổng Chi Phí Dự Toán Ban Tổ Chức Trình Duyệt:
                 </span>
-                <span style={{ fontSize: '1.25rem', fontWeight: 900, color: '#10B981' }}>
+                <span style={{ fontSize: '1.25rem', fontWeight: 600, color: '#10B981' }}>
                   {Number(totalBudget).toLocaleString('vi-VN')} ₫
                 </span>
               </div>
@@ -350,7 +345,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
               <div style={{ overflowX: 'auto', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                   <thead>
-                    <tr style={{ background: 'var(--table-header-bg)', borderBottom: '1px solid var(--border-default)', color: 'var(--table-header-text)', fontWeight: 800 }}>
+                    <tr style={{ background: 'var(--table-header-bg)', borderBottom: '1px solid var(--border-default)', color: 'var(--table-header-text)', fontWeight: 600 }}>
                       <th style={{ padding: '10px 14px' }}>Hạng Mục Chi Phí Tổ Chức</th>
                       <th style={{ padding: '10px 14px', textAlign: 'right' }}>Dự Toán Kế Hoạch (VNĐ)</th>
                       <th style={{ padding: '10px 14px', textAlign: 'center' }}>Trạng Thái Cam Kết</th>
@@ -359,12 +354,12 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
                   <tbody>
                     {budgetItems.map((item, idx) => (
                       <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)', background: idx % 2 === 0 ? 'var(--table-row-even)' : 'var(--table-row-odd)' }}>
-                        <td style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-headline)' }}>{item.name || item.category}</td>
-                        <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 800, color: 'var(--text-body)' }}>
+                        <td style={{ padding: '10px 14px', fontWeight: 600, color: 'var(--text-headline)' }}>{item.name || item.category}</td>
+                        <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 600, color: 'var(--text-body)' }}>
                           {Number(item.cost || item.planCost || 0).toLocaleString('vi-VN')} ₫
                         </td>
                         <td style={{ padding: '10px 14px', textAlign: 'center' }}>
-                          <span style={{ fontSize: '0.74rem', padding: '3px 8px', borderRadius: 12, background: 'rgba(16, 185, 129, 0.14)', color: '#10B981', fontWeight: 800 }}>
+                          <span style={{ fontSize: '0.74rem', padding: '3px 8px', borderRadius: 12, background: 'rgba(16, 185, 129, 0.14)', color: '#10B981', fontWeight: 600 }}>
                             ✓ Đã khóa dự toán
                           </span>
                         </td>
@@ -387,10 +382,9 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
                 {risks.map((risk, idx) => (
                   <div key={idx} style={{ background: 'var(--surface-panel)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: '14px 16px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                      <span style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.9rem' }}>
-                        ⚠️ {risk.title}
+                      <span style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.9rem' }}>{risk.title}
                       </span>
-                      <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 100, background: 'rgba(239, 68, 68, 0.16)', color: '#F87171', fontWeight: 800 }}>
+                      <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 100, background: 'rgba(239, 68, 68, 0.16)', color: '#F87171', fontWeight: 600 }}>
                         {risk.impact}
                       </span>
                     </div>
@@ -398,7 +392,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
                       <strong>Dấu hiệu cảnh báo:</strong> {risk.warningSigns || 'Giám sát kỹ thuật'}
                     </div>
                     <div style={{ fontSize: '0.82rem', background: 'rgba(56, 189, 248, 0.12)', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38BDF8', fontWeight: 600 }}>
-                      <strong>🛡️ Phương án B:</strong> {risk.planB}
+                      <strong>Phương án B:</strong> {risk.planB}
                     </div>
                   </div>
                 ))}
@@ -415,16 +409,16 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {timelineMilestones.map((ml, idx) => (
                   <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 14, background: 'var(--surface-panel)', padding: '12px 16px', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                    <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#0284C7', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.8rem', flexShrink: 0 }}>
+                    <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#0284C7', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '0.8rem', flexShrink: 0 }}>
                       {idx + 1}
                     </div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.88rem' }}>{ml.task || ml.title}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.88rem' }}>{ml.task || ml.title}</div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                         Giai đoạn: <strong>{ml.phase}</strong>
                       </div>
                     </div>
-                    <span style={{ fontSize: '0.74rem', padding: '3px 8px', borderRadius: 6, background: 'rgba(56, 189, 248, 0.14)', color: '#38BDF8', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.74rem', padding: '3px 8px', borderRadius: 6, background: 'rgba(56, 189, 248, 0.14)', color: '#38BDF8', fontWeight: 600 }}>
                       Hoàn thành đúng hạn
                     </span>
                   </div>
@@ -436,7 +430,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
           {/* INPUT NHẬP YÊU CẦU CHỈNH SỬA (NẾU CHỌN REVISION) */}
           {showRevisionInput && (
             <div style={{ marginTop: 20, background: 'rgba(245, 158, 11, 0.14)', border: '1.5px solid rgba(245, 158, 11, 0.4)', borderRadius: 12, padding: 16 }}>
-              <h5 style={{ margin: '0 0 8px', fontSize: '0.9rem', fontWeight: 800, color: '#FBBF24', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <h5 style={{ margin: '0 0 8px', fontSize: '0.9rem', fontWeight: 600, color: '#FBBF24', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <MessageSquare size={16} /> Nhập Nội Dung Cần Ban Tổ Chức Điều Chỉnh:
               </h5>
               <textarea 
@@ -472,7 +466,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
                     padding: '6px 14px', 
                     background: '#D97706', 
                     color: '#FFF', 
-                    fontWeight: 800,
+                    fontWeight: 600,
                     border: 'none'
                   }}
                 >
@@ -514,13 +508,13 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
                 background: 'var(--raised)',
                 color: 'var(--text-headline)',
                 border: '1px solid var(--border-default)',
-                fontWeight: 700,
+                fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6
               }}
             >
-              <MessageSquare size={16} /> 💬 Yêu Cầu Chỉnh Sửa
+              <MessageSquare size={16} />Yêu Cầu Chỉnh Sửa
             </button>
 
             <button 
@@ -530,14 +524,14 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
               style={{
                 fontSize: '0.88rem',
                 padding: '9px 22px',
-                background: 'linear-gradient(135deg, #059669, #10B981)',
+                background: '#059669',
                 color: '#FFFFFF',
-                fontWeight: 800,
+                fontWeight: 600,
                 border: 'none',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                boxShadow: '0 4px 12px rgba(16, 185, 129, 0.35)',
+                boxShadow: 'none',
                 cursor: 'pointer'
               }}
             >
@@ -545,7 +539,7 @@ export default function PartnerPlanReviewModal({ plan, currentUser, onClose, onA
                 <span>Đang xử lý phê duyệt...</span>
               ) : (
                 <>
-                  <CheckCircle2 size={18} /> ✅ Đồng Ý Phê Duyệt Kế Hoạch &amp; Ký Hợp Đồng
+                  <CheckCircle2 size={18} />Đồng Ý Phê Duyệt Kế Hoạch &amp; Ký Hợp Đồng
                 </>
               )}
             </button>

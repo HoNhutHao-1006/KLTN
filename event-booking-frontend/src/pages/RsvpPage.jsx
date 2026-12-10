@@ -112,10 +112,10 @@ export default function RsvpPage({ eventId }) {
     return (
       <div style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '20px', fontFamily: "'Be Vietnam Pro', 'Outfit', sans-serif" }}>
         <div style={{ background: '#fff', padding: '40px 30px', borderRadius: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.05)', textAlign: 'center', maxWidth: '450px', border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚠️</div>
-          <h3 style={{ margin: '0 0 10px 0', color: '#0f172a', fontSize: '18px', fontWeight: 700 }}>Không Thể Tải Thiệp Mời</h3>
+          <span style={{ display: "none" }} />
+          <h3 style={{ margin: '0 0 10px 0', color: '#0f172a', fontSize: '18px', fontWeight: 600 }}>Không Thể Tải Thiệp Mời</h3>
           <p style={{ fontSize: '14px', color: '#64748b', margin: '0 0 24px 0', lineHeight: 1.6 }}>{error}</p>
-          <button onClick={() => window.location.reload()} style={{ width: '100%', padding: '12px', background: '#1e3c72', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
+          <button onClick={() => window.location.reload()} style={{ width: '100%', padding: '12px', background: '#1e3c72', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease' }}
                   onMouseEnter={e => e.currentTarget.style.background = '#2a5298'} onMouseLeave={e => e.currentTarget.style.background = '#1e3c72'}>
             Tải lại trang
           </button>
@@ -149,19 +149,19 @@ export default function RsvpPage({ eventId }) {
         <div style={{ width: '100%', maxWidth: '600px', background: '#fff', borderRadius: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.06)', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
           
           {/* Header Banner */}
-          <div style={{ height: '140px', background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#fff', textAlign: 'center', padding: '0 20px' }}>
-            <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, letterSpacing: '1px' }}>LUMINA EMS</h1>
-            <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.8)', letterSpacing: '2px', textTransform: 'uppercase' }}>Xác Nhận Tham Dự</p>
+          <div style={{ height: '140px', background: '#111827', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#fff', textAlign: 'center', padding: '0 20px', borderBottom: '1px solid var(--border-subtle)' }}>
+            <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 600, letterSpacing: '0.01em' }}>Lumina EMS</h1>
+            <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: 'var(--text-secondary)', letterSpacing: '0.01em', textTransform: 'none' }}>Xác Nhận Tham Dự</p>
           </div>
 
           <div style={{ padding: '40px 30px', textAlign: 'center' }}>
             {/* Success icon */}
             <div style={{ width: '72px', height: '72px', background: isConfirmed ? '#d1fae5' : '#fee2e2', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px auto' }}>
-              <span style={{ fontSize: '32px' }}>{isConfirmed ? '🎉' : '✉️'}</span>
+              <span style={{ fontSize: '28px', fontWeight: 600, color: isConfirmed ? '#059669' : '#DC2626' }}>{isConfirmed ? '✓' : '✕'}</span>
             </div>
 
             {/* Thank you message */}
-            <h2 style={{ fontSize: '22px', fontWeight: 700, color: '#0f172a', margin: '0 0 12px 0' }}>
+            <h2 style={{ fontSize: '22px', fontWeight: 600, color: '#0f172a', margin: '0 0 12px 0' }}>
               {isConfirmed ? 'Xác Nhận Tham Dự Thành Công!' : 'Đã Gửi Phản Hồi Thành Công!'}
             </h2>
             <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.6, margin: '0 0 30px 0' }}>
@@ -173,19 +173,19 @@ export default function RsvpPage({ eventId }) {
 
             {/* Event Summary Card */}
             <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '24px', textAlign: 'left', margin: '0 0 30px 0' }}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: 700, color: '#1e3c72' }}>📍 Thông tin sự kiện</h3>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: 600, color: '#1e3c72' }}>Thông tin sự kiện</h3>
               <div style={{ fontSize: '15px', color: '#334155', fontWeight: 600, marginBottom: '12px' }}>{submittedData.eventTitle}</div>
               <div style={{ display: 'flex', gap: '8px', fontSize: '14px', color: '#64748b', marginBottom: '8px' }}>
-                <span>📅</span>
+                <span style={{ display: "none" }} />
                 <span>{formatEventDate(submittedData.eventDate)}</span>
               </div>
               <div style={{ display: 'flex', gap: '8px', fontSize: '14px', color: '#64748b' }}>
-                <span>📍</span>
+                <span style={{ display: "none" }} />
                 <span>{submittedData.eventLocation}</span>
               </div>
               {isConfirmed && submittedData.plusOnes > 0 && (
                 <div style={{ display: 'flex', gap: '8px', fontSize: '14px', color: '#64748b', marginTop: '8px', borderTop: '1px dashed #e2e8f0', paddingTop: '8px' }}>
-                  <span>👥</span>
+                  <span style={{ display: "none" }} />
                   <span>Khách đi cùng: +{submittedData.plusOnes} người</span>
                 </div>
               )}
@@ -195,7 +195,7 @@ export default function RsvpPage({ eventId }) {
             {isConfirmed && (
               <div style={{ border: '1px dashed #cbd5e1', borderRadius: '16px', padding: '24px', background: '#fff', margin: '0 0 30px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <img src={qrImageUrl} alt="Mã QR vé check-in" width="160" height="160" style={{ display: 'block', border: '4px solid #fff', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }} />
-                <div style={{ marginTop: '16px', fontSize: '12px', fontWeight: 700, color: '#64748b', letterSpacing: '1px' }}>MÃ QR CHECK-IN CỦA BẠN</div>
+                <div style={{ marginTop: '16px', fontSize: '12px', fontWeight: 600, color: '#64748b', letterSpacing: '0.01em' }}>Mã QR check-in của bạn</div>
                 <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px', maxWidth: '280px', lineHeight: 1.4 }}>
                   Chụp lại màn hình để xuất trình mã này tại quầy đón tiếp để quét mã check-in.
                 </div>
@@ -203,20 +203,19 @@ export default function RsvpPage({ eventId }) {
             )}
 
             {/* Next step instruction */}
-            <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 30px 0', lineHeight: 1.5 }}>
-              💡 Chúng tôi cũng đã gửi thư xác nhận kèm thông tin này vào email của bạn. Vui lòng kiểm tra (kiểm tra cả mục Spam/Thư rác nếu không tìm thấy).
+            <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 30px 0', lineHeight: 1.5 }}>Chúng tôi cũng đã gửi thư xác nhận kèm thông tin này vào email của bạn. Vui lòng kiểm tra (kiểm tra cả mục Spam/Thư rác nếu không tìm thấy).
             </p>
 
             {/* Add to Calendar Section (Only if Confirmed) */}
             {isConfirmed && (
               <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '24px', margin: '0 0 24px 0' }}>
-                <p style={{ fontSize: '14px', fontWeight: 600, color: '#475569', margin: '0 0 16px 0' }}>🗓️ Lưu sự kiện vào lịch cá nhân:</p>
+                <p style={{ fontSize: '14px', fontWeight: 600, color: '#475569', margin: '0 0 16px 0' }}>Lưu sự kiện vào lịch cá nhân:</p>
                 <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-                  <a href={googleCalUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: 600, color: '#334155', textDecoration: 'none', transition: 'all 0.2s' }}
+                  <a href={googleCalUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: 600, color: '#334155', textDecoration: 'none', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease' }}
                      onMouseEnter={e => e.currentTarget.style.background = '#f8fafc'} onMouseLeave={e => e.currentTarget.style.background = '#ffffff'}>
                     Google Calendar
                   </a>
-                  <a href={outlookCalUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: 600, color: '#334155', textDecoration: 'none', transition: 'all 0.2s' }}
+                  <a href={outlookCalUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: 600, color: '#334155', textDecoration: 'none', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease' }}
                      onMouseEnter={e => e.currentTarget.style.background = '#f8fafc'} onMouseLeave={e => e.currentTarget.style.background = '#ffffff'}>
                     Outlook
                   </a>
@@ -225,7 +224,7 @@ export default function RsvpPage({ eventId }) {
             )}
 
             {/* Back Button */}
-            <button onClick={() => window.location.href = '/'} style={{ width: '100%', padding: '12px', background: '#f1f5f9', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, color: '#475569', cursor: 'pointer', transition: 'all 0.2s' }}
+            <button onClick={() => window.location.href = '/'} style={{ width: '100%', padding: '12px', background: '#f1f5f9', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, color: '#475569', cursor: 'pointer', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease' }}
                onMouseEnter={e => e.currentTarget.style.background = '#e2e8f0'} onMouseLeave={e => e.currentTarget.style.background = '#f1f5f9'}>
               Về trang chủ Lumina EMS
             </button>
@@ -241,10 +240,10 @@ export default function RsvpPage({ eventId }) {
         
         {/* Event Cover Image Banner */}
         <div style={{ height: '220px', background: `linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.6)), url(${coverUrl})`, backgroundSize: 'cover', backgroundPosition: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '24px', color: '#fff' }}>
-          <span style={{ background: '#1e3c72', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase', alignSelf: 'flex-start', marginBottom: '8px' }}>
+          <span style={{ background: '#1e3c72', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.01em', textTransform: 'none', alignSelf: 'flex-start', marginBottom: '8px' }}>
             Thiệp mời sự kiện
           </span>
-          <h1 style={{ margin: 0, fontSize: '26px', fontWeight: 800, textShadow: '0 2px 4px rgba(0,0,0,0.5)', lineHeight: 1.2 }}>{event.title}</h1>
+          <h1 style={{ margin: 0, fontSize: '26px', fontWeight: 600, textShadow: '0 2px 4px rgba(0,0,0,0.5)', lineHeight: 1.2 }}>{event.title}</h1>
         </div>
 
         {/* Content Area */}
@@ -253,14 +252,14 @@ export default function RsvpPage({ eventId }) {
           {/* Event Quick Details */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '16px', marginBottom: '24px', borderBottom: '1px solid #f1f5f9', paddingBottom: '24px' }}>
             <div style={{ display: 'flex', gap: '10px', fontSize: '15px', color: '#475569' }}>
-              <span style={{ fontSize: '18px' }}>📅</span>
+              <span style={{ display: "none" }} />
               <div>
                 <strong style={{ display: 'block', color: '#0f172a' }}>Thời gian</strong>
                 <span style={{ fontSize: '14px', color: '#64748b' }}>{formatEventDate(event.date)}</span>
               </div>
             </div>
             <div style={{ display: 'flex', gap: '10px', fontSize: '15px', color: '#475569' }}>
-              <span style={{ fontSize: '18px' }}>📍</span>
+              <span style={{ display: "none" }} />
               <div>
                 <strong style={{ display: 'block', color: '#0f172a' }}>Địa điểm</strong>
                 <span style={{ fontSize: '14px', color: '#64748b' }}>{event.location}</span>
@@ -271,14 +270,14 @@ export default function RsvpPage({ eventId }) {
           {/* Event Description */}
           {event.description && (
             <div style={{ marginBottom: '28px', background: '#f8fafc', borderRadius: '12px', padding: '16px 20px', fontSize: '14px', color: '#475569', lineHeight: 1.6 }}>
-              <strong style={{ display: 'block', color: '#0f172a', marginBottom: '6px' }}>📝 Giới thiệu sự kiện:</strong>
+              <strong style={{ display: 'block', color: '#0f172a', marginBottom: '6px' }}>Giới thiệu sự kiện:</strong>
               {event.description}
             </div>
           )}
 
           <div style={{ borderBottom: '1px solid #f1f5f9', margin: '24px 0' }}></div>
 
-          <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', margin: '0 0 20px 0', textAlign: 'center' }}>👥 Xác Nhận Tham Dự (RSVP)</h3>
+          <h3 style={{ fontSize: '18px', fontWeight: 600, color: '#0f172a', margin: '0 0 20px 0', textAlign: 'center' }}>Xác Nhận Tham Dự (RSVP)</h3>
           
           <form onSubmit={submitRSVP} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             
@@ -324,7 +323,7 @@ export default function RsvpPage({ eventId }) {
               <textarea style={{ width: '100%', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', color: '#000', minHeight: '60px', resize: 'vertical', boxSizing: 'border-box' }} value={note} onChange={e => setNote(e.target.value)} placeholder="Tôi sẽ đến muộn một chút..." />
             </div>
 
-            <button className="btn" type="submit" disabled={submitting} style={{ width: '100%', padding: '14px', background: '#1e3c72', color: '#fff', fontSize: '16px', fontWeight: 700, border: 'none', borderRadius: '8px', cursor: 'pointer', transition: 'all 0.2s', marginTop: '10px' }}
+            <button className="btn" type="submit" disabled={submitting} style={{ width: '100%', padding: '14px', background: '#1e3c72', color: '#fff', fontSize: '16px', fontWeight: 600, border: 'none', borderRadius: '8px', cursor: 'pointer', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease', marginTop: '10px' }}
                onMouseEnter={e => e.currentTarget.style.background = '#2a5298'} onMouseLeave={e => e.currentTarget.style.background = '#1e3c72'}>
               {submitting ? 'ĐANG GỬI PHẢN HỒI...' : 'GỬI PHẢN HỒI RSVP'}
             </button>

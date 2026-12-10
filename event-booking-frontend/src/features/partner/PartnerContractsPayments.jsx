@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  FileText, ShieldCheck, CheckCircle2, Clock, DollarSign, Download, 
-  Eye, Sparkles, AlertTriangle, Key, ExternalLink, QrCode, Receipt, CreditCard, Printer,
-  AlertCircle, XCircle, ArrowRight, ShieldAlert, Check, Copy, UploadCloud
-} from 'lucide-react';
+import { FileText, ShieldCheck, CheckCircle2, Clock, DollarSign, Download, Eye, Cpu, AlertTriangle, Key, ExternalLink, QrCode, Receipt, CreditCard, Printer, AlertCircle, XCircle, ArrowRight, ShieldAlert, Check, Copy, UploadCloud } from 'lucide-react';
 import { 
   PartnerContractFullModal, 
   PartnerVatInvoiceModal, 
@@ -176,15 +172,15 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
   const getInstallmentDueStatus = (p) => {
     if (p.status === 'PAID') return { code: 'PAID', label: '✓ Đã Thanh Toán', color: '#10B981', badgeClass: 'success' };
     if (p.depositStatus === 'PENDING_CONFIRM' || p.status === 'PENDING_CONFIRM') {
-      return { code: 'PENDING_CONFIRM', label: '⏳ Chờ Kế Toán Đối Chiếu', color: '#F59E0B', badgeClass: 'warning' };
+      return { code: 'PENDING_CONFIRM', label: 'Chờ Kế Toán Đối Chiếu', color: '#F59E0B', badgeClass: 'warning' };
     }
     if (p.depositStatus === 'PARTIALLY_PAID' || p.status === 'PARTIALLY_PAID') {
-      return { code: 'PARTIALLY_PAID', label: '⚠️ Báo Thiếu Tiền', color: '#EF4444', badgeClass: 'danger' };
+      return { code: 'PARTIALLY_PAID', label: 'Báo Thiếu Tiền', color: '#EF4444', badgeClass: 'danger' };
     }
 
     const isDeposit = p.installment === 1 || p.desc?.includes('cọc') || p.description?.includes('cọc');
     if (isDeposit && p.status !== 'PAID') {
-      return { code: 'DUE_SOON', label: '⏳ Chờ Chuyển Tiền Cọc Đầu', color: 'var(--daylight)', badgeClass: 'info' };
+      return { code: 'DUE_SOON', label: 'Chờ Chuyển Tiền Cọc Đầu', color: 'var(--daylight)', badgeClass: 'info' };
     }
 
     try {
@@ -212,18 +208,18 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
         if (diffDays < 0) {
           // BẢO VỆ CHẶT CHẼ: Sự kiện mới đăng ký không bao giờ bị báo quá hạn quá khứ
           if (p.status !== 'PAID') {
-            return { code: 'DUE_SOON', label: '⏳ Sắp đến hạn', color: '#F59E0B', badgeClass: 'warning' };
+            return { code: 'DUE_SOON', label: 'Sắp đến hạn', color: '#F59E0B', badgeClass: 'warning' };
           }
-          return { code: 'OVERDUE', label: `⚠️ Quá hạn ${Math.abs(diffDays)} ngày`, color: '#EF4444', badgeClass: 'danger' };
+          return { code: 'OVERDUE', label: `Quá hạn ${Math.abs(diffDays)} ngày`, color: '#EF4444', badgeClass: 'danger' };
         }
         if (diffDays <= 5) {
-          return { code: 'DUE_SOON', label: `⏳ Sắp đến hạn (${diffDays} ngày)`, color: '#F59E0B', badgeClass: 'warning' };
+          return { code: 'DUE_SOON', label: `Sắp đến hạn (${diffDays} ngày)`, color: '#F59E0B', badgeClass: 'warning' };
         }
         return { code: 'PENDING', label: `Còn ${diffDays} ngày`, color: 'var(--daylight)', badgeClass: 'info' };
       }
     } catch (_) {}
 
-    return { code: 'DUE_SOON', label: '⏳ Sắp đến hạn', color: '#F59E0B', badgeClass: 'warning' };
+    return { code: 'DUE_SOON', label: 'Sắp đến hạn', color: '#F59E0B', badgeClass: 'warning' };
   };
 
   // Mở modal chuyển tiền
@@ -308,11 +304,11 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
     const st = typeof c === 'string' ? c : c?.status;
     const isPaid = c?.isFullyPaid || st === 'Completed';
 
-    if (isPaid) return <span className="badge success" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', border: '1px solid rgba(16,185,129,0.3)', fontWeight: 800 }}>✓ Đã Tất Toán (100%)</span>;
+    if (isPaid) return <span className="badge success" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', border: '1px solid rgba(16,185,129,0.3)', fontWeight: 600 }}>✓ Đã Tất Toán (100%)</span>;
     if (st === 'Deposited' || st === 'Paid' || c?.depositConfirmed) return <span className="badge success">✓ Đã Cọc (Kế toán đã xác nhận)</span>;
-    if (c?.depositStatus === 'PENDING_CONFIRM') return <span className="badge warning" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B', border: '1px solid rgba(245, 158, 11, 0.4)', fontWeight: 800 }}>⏳ Đã Báo Cọc (Chờ Đối Chiếu)</span>;
-    if (contractSigned) return <span className="badge info" style={{ background: 'var(--daylight-soft)', color: 'var(--daylight)', border: '1px solid rgba(2, 132, 199, 0.4)', fontWeight: 800 }}>✍️ Đã Ký E-Sign (Chờ Nộp Cọc Đầu)</span>;
-    if (st === 'Pending') return <span className="badge warning">⏳ Chờ Ký &amp; Cọc</span>;
+    if (c?.depositStatus === 'PENDING_CONFIRM') return <span className="badge warning" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B', border: '1px solid rgba(245, 158, 11, 0.4)', fontWeight: 600 }}>Đã Báo Cọc (Chờ Đối Chiếu)</span>;
+    if (contractSigned) return <span className="badge info" style={{ background: 'var(--daylight-soft)', color: 'var(--daylight)', border: '1px solid rgba(2, 132, 199, 0.4)', fontWeight: 600 }}>Đã Ký E-Sign (Chờ Nộp Cọc Đầu)</span>;
+    if (st === 'Pending') return <span className="badge warning">Chờ Ký &amp; Cọc</span>;
     return <span className="badge outline">{st || 'Chưa Ký'}</span>;
   };
 
@@ -336,7 +332,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
     <div className="curtain-reveal" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Tiêu đề */}
       <div>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
           <ShieldCheck size={16} /> Quản Trị Hợp Đồng &amp; Tiến Độ Thanh Toán B2B
         </div>
         <h2 className="page-title" style={{ margin: 0 }}>
@@ -353,7 +349,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
           className="panel" 
           style={{ 
             padding: '18px 22px', 
-            background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(15, 23, 42, 0.6) 100%)', 
+            background: 'var(--raised)', 
             border: '1px solid rgba(245, 158, 11, 0.35)', 
             borderRadius: 14,
             boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)'
@@ -366,21 +362,20 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 800, padding: '2px 8px', borderRadius: 4, background: 'rgba(245, 158, 11, 0.2)', color: '#F59E0B', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '2px 8px', borderRadius: 4, background: 'rgba(245, 158, 11, 0.2)', color: '#F59E0B', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
                     QUY TẮC KIỂM SOÁT HỢP ĐỒNG B2B
                   </span>
-                  <span style={{ fontSize: '0.94rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                  <span style={{ fontSize: '0.94rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                     Hồ Sơ Yêu Cầu Đang Khảo Sát / Chưa Chốt Phương Án Báo Giá ({pendingReviewEvents.length})
                   </span>
                 </div>
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                   {pendingReviewEvents.map((pEv, idx) => (
                     <div key={pEv.id || idx} style={{ marginTop: 4 }}>
-                      • Sự kiện <strong>"{pEv.title}"</strong>: Hiện đang ở bước <span style={{ color: '#F59E0B', fontWeight: 800 }}>{pEv.status === 'UNDER_REVIEW' ? 'UNDER_REVIEW (Đang khảo sát thực tế)' : pEv.status === 'QUOTED' ? 'QUOTED (Đã có báo giá, chờ đối tác chọn)' : 'SUBMITTED (Đã gửi yêu cầu)'}</span>.
+                      • Sự kiện <strong>"{pEv.title}"</strong>: Hiện đang ở bước <span style={{ color: '#F59E0B', fontWeight: 600 }}>{pEv.status === 'UNDER_REVIEW' ? 'UNDER_REVIEW (Đang khảo sát thực tế)' : pEv.status === 'QUOTED' ? 'QUOTED (Đã có báo giá, chờ đối tác chọn)' : 'SUBMITTED (Đã gửi yêu cầu)'}</span>.
                     </div>
                   ))}
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6, fontStyle: 'italic' }}>
-                    ℹ️ Lưu ý nghiệp vụ: Hợp đồng kinh tế và lịch thanh toán đợt chỉ được thiết lập sau khi Chuyên viên Lumina phát hành bảng báo giá và Quý đối tác tiến hành <strong>"Chọn Phương Án Này"</strong> tại mục Báo giá.
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6, fontStyle: 'italic' }}>Lưu ý nghiệp vụ: Hợp đồng kinh tế và lịch thanh toán đợt chỉ được thiết lập sau khi Chuyên viên Lumina phát hành bảng báo giá và Quý đối tác tiến hành <strong>"Chọn Phương Án Này"</strong> tại mục Báo giá.
                   </div>
                 </div>
               </div>
@@ -388,7 +383,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
             <button
               type="button"
               className="btn"
-              style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, padding: '10px 18px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, alignSelf: 'center' }}
+              style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600, padding: '10px 18px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, alignSelf: 'center' }}
               onClick={() => onNavigate ? onNavigate('quotations') : null}
             >
               <ArrowRight size={15} /> Đến Mục Báo Giá 3 Phương Án
@@ -418,7 +413,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
           <button 
             type="button" 
             onClick={() => setInlineNotice(null)} 
-            style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontWeight: 800 }}
+            style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600 }}
           >
             ✕
           </button>
@@ -440,7 +435,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                 </div>
                 <button 
                   className="btn" 
-                  style={{ background: '#ef4444', color: '#fff', fontSize: '0.8rem', padding: '6px 14px', fontWeight: 800 }}
+                  style={{ background: '#ef4444', color: '#fff', fontSize: '0.8rem', padding: '6px 14px', fontWeight: 600 }}
                   onClick={() => handleOpenPayModal(it)}
                 >
                   Thanh Toán Ngay
@@ -461,7 +456,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                 </div>
                 <button 
                   className="btn" 
-                  style={{ background: '#f59e0b', color: '#000', fontSize: '0.8rem', padding: '6px 14px', fontWeight: 800 }}
+                  style={{ background: '#f59e0b', color: '#000', fontSize: '0.8rem', padding: '6px 14px', fontWeight: 600 }}
                   onClick={() => handleOpenPayModal(it)}
                 >
                   Chuyển Khoản Ngay
@@ -476,7 +471,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
       <div className="placard" style={{ padding: 0, overflowX: 'auto' }}>
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <div style={{ fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+            <div style={{ fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-headline)' }}>
               Danh Sách Hợp Đồng Dịch Vụ Của Bạn ({contracts.length})
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
@@ -484,7 +479,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
             </div>
           </div>
           {currentViewContract && (
-            <span style={{ fontSize: '0.8rem', color: 'var(--spotlight)', fontWeight: 700 }}>
+            <span style={{ fontSize: '0.8rem', color: 'var(--spotlight)', fontWeight: 600 }}>
               Đang chọn xem: #{currentViewContract.id === 'HD-SS2026' && Number(currentViewContract.totalAmount) !== 1850000000 ? 'HD-FM2026' : currentViewContract.id}
             </span>
           )}
@@ -522,19 +517,19 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                   }}
                   onClick={() => setSelectedContract(c)}
                 >
-                  <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--spotlight)' }}>
+                  <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--spotlight)' }}>
                     #{displayContractId}
                   </td>
-                  <td style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-headline)' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--text-headline)' }}>
                     {c.title}
                   </td>
-                  <td style={{ padding: '12px 16px', fontWeight: 800, color: 'var(--limelight)' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--limelight)' }}>
                     {cTotal.toLocaleString('vi-VN')} ₫
                   </td>
-                  <td style={{ padding: '12px 16px', fontWeight: 700, color: '#10B981' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 600, color: '#10B981' }}>
                     {cPaid.toLocaleString('vi-VN')} ₫
                   </td>
-                  <td style={{ padding: '12px 16px', fontWeight: 700, color: cRemaining > 0 ? '#F59E0B' : '#10B981' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 600, color: cRemaining > 0 ? '#F59E0B' : '#10B981' }}>
                     {cRemaining > 0 ? `${cRemaining.toLocaleString('vi-VN')} ₫` : '0 ₫ (Hết nợ)'}
                   </td>
                   <td style={{ padding: '12px 16px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -546,7 +541,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                   <td style={{ padding: '12px 16px', textAlign: 'right' }}>
                     <button 
                       className="btn outline" 
-                      style={{ padding: '6px 14px', fontSize: '0.78rem', background: isSelected ? 'var(--daylight-soft)' : 'transparent', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 700 }}
+                      style={{ padding: '6px 14px', fontSize: '0.78rem', background: isSelected ? 'var(--daylight-soft)' : 'transparent', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
                       onClick={(e) => { 
                         e.stopPropagation(); 
                         handleOpenContractDetails(c);
@@ -567,15 +562,14 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
         className="panel" 
         style={{ 
           padding: '20px 24px', 
-          background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(2, 132, 199, 0.04))', 
+          background: 'var(--raised)', 
           borderRadius: 14, 
           border: '1px solid rgba(139, 92, 246, 0.3)' 
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <Sparkles size={20} color="#C084FC" />
-          <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: '#C084FC' }}>
-            💡 AI Tóm Tắt Nghĩa Vụ Hợp Đồng (#{currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-LUMINA')})
+          <Cpu size={20} color="#64748B" />
+          <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: '#64748B' }}>AI Tóm Tắt Nghĩa Vụ Hợp Đồng (#{currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-LUMINA')})
           </h4>
         </div>
         <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-body)', lineHeight: 1.6 }}>
@@ -591,25 +585,24 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
             border: '1px solid rgba(2, 132, 199, 0.3)', 
             color: 'var(--spotlight)', 
             fontSize: '0.8rem', 
-            fontWeight: 700 
+            fontWeight: 600 
           }}>
             {currentViewContract?.salesModel === 'B' || currentViewContract?.salesModelSelected === 'B'
-              ? '🏷️ Mô Hình B (Lumina bán vé hộ): Thu tiền cọc tạm ứng, Lumina giữ tiền vé và chi trả Net Payout cho Đối tác'
+              ? 'Mô Hình B (Lumina bán vé hộ): Thu tiền cọc tạm ứng, Lumina giữ tiền vé và chi trả Net Payout cho Đối tác'
               : currentViewContract?.salesModel === 'C' || currentViewContract?.salesModelSelected === 'C'
-              ? '🏷️ Mô Hình C (Lumina tự sản xuất): Lumina chịu toàn bộ chi phí và hưởng 100% doanh thu'
-              : '🏷️ Mô Hình A (Đối tác tự bán vé riêng): Lumina thu phí dịch vụ tổ chức trọn gói theo hợp đồng'}
+              ? 'Mô Hình C (Lumina tự sản xuất): Lumina chịu toàn bộ chi phí và hưởng 100% doanh thu'
+              : 'Mô Hình A (Đối tác tự bán vé riêng): Lumina thu phí dịch vụ tổ chức trọn gói theo hợp đồng'}
           </div>
 
           {(!currentViewContract?.signedDate && !isSigned && !currentViewContract?.isFullyPaid && currentViewContract?.status !== 'Completed') ? (
             <button 
               className="btn" 
-              style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800 }}
+              style={{ background: '#D97706', color: '#000', fontWeight: 600 }}
               onClick={() => setShowSignModal(true)}
-            >
-              ✍️ Ký Điện Tử E-Sign Ngay
+            >Ký Điện Tử E-Sign Ngay
             </button>
           ) : (
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#10B981', fontWeight: 800, fontSize: '0.85rem' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#10B981', fontWeight: 600, fontSize: '0.85rem' }}>
               <CheckCircle2 size={18} /> Đã Ký Xác Nhận Bởi: {currentViewContract?.signedBy || currentUser?.fullname || 'Nguyễn Hoàng (Tổng Giám Đốc SpaceSpeakers Group)'} (Ngày {currentViewContract?.signedDate || '19/09/2026'})
             </div>
           )}
@@ -629,14 +622,13 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <CreditCard size={20} color="var(--spotlight)" />
-            <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+            <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
               Đối Soát Tài Chính &amp; Công Nợ Còn Lại (#{currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-LUMINA')})
             </h4>
           </div>
 
           {remainingTotalAmount === 0 && (
-            <span className="badge success" style={{ fontSize: '0.82rem', padding: '6px 12px', fontWeight: 800 }}>
-              🎉 Hợp Đồng Đã Được Tất Toán 100%
+            <span className="badge success" style={{ fontSize: '0.82rem', padding: '6px 12px', fontWeight: 600 }}>Hợp Đồng Đã Được Tất Toán 100%
             </span>
           )}
         </div>
@@ -644,8 +636,8 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
         {/* 3 Thẻ thống kê tài chính trực quan */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 18 }}>
           <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Tổng Giá Trị Hợp Đồng</div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'none', marginBottom: 4 }}>Tổng Giá Trị Hợp Đồng</div>
+            <div style={{ fontSize: '1.45rem', fontWeight: 600, color: 'var(--text-headline)' }}>
               {contractTotal.toLocaleString('vi-VN')} ₫
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
@@ -654,24 +646,24 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
           </div>
 
           <div style={{ padding: 14, background: 'rgba(16, 185, 129, 0.08)', borderRadius: 10, border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-            <div style={{ fontSize: '0.75rem', color: '#10B981', textTransform: 'uppercase', fontWeight: 700, marginBottom: 4 }}>Đã Thanh Toán Thành Công</div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#10B981' }}>
+            <div style={{ fontSize: '0.75rem', color: '#10B981', textTransform: 'none', fontWeight: 600, marginBottom: 4 }}>Đã Thanh Toán Thành Công</div>
+            <div style={{ fontSize: '1.45rem', fontWeight: 600, color: '#10B981' }}>
               {paidTotalAmount.toLocaleString('vi-VN')} ₫
             </div>
-            <div style={{ fontSize: '0.78rem', color: '#10B981', marginTop: 4, fontWeight: 700 }}>
+            <div style={{ fontSize: '0.78rem', color: '#10B981', marginTop: 4, fontWeight: 600 }}>
               ✓ Đã xong {paidCount}/{totalInstallments} đợt ({paidPercentage}%)
             </div>
           </div>
 
           <div style={{ padding: 14, background: remainingTotalAmount > 0 ? 'rgba(245, 158, 11, 0.08)' : 'rgba(255,255,255,0.02)', borderRadius: 10, border: remainingTotalAmount > 0 ? '1px solid rgba(245, 158, 11, 0.3)' : '1px solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '0.75rem', color: remainingTotalAmount > 0 ? '#F59E0B' : '#888', textTransform: 'uppercase', fontWeight: 700, marginBottom: 4 }}>
+            <div style={{ fontSize: '0.75rem', color: remainingTotalAmount > 0 ? '#F59E0B' : '#888', textTransform: 'none', fontWeight: 600, marginBottom: 4 }}>
               Công Nợ Còn Lại
             </div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 900, color: remainingTotalAmount > 0 ? 'var(--limelight)' : '#10B981' }}>
+            <div style={{ fontSize: '1.45rem', fontWeight: 600, color: remainingTotalAmount > 0 ? 'var(--limelight)' : '#10B981' }}>
               {remainingTotalAmount.toLocaleString('vi-VN')} ₫
             </div>
             <div style={{ fontSize: '0.78rem', color: remainingTotalAmount > 0 ? '#F59E0B' : '#10B981', marginTop: 4 }}>
-              {remainingTotalAmount > 0 ? `⏳ Còn lại ${totalInstallments - paidCount} đợt (${100 - paidPercentage}%)` : '✓ Đã hết dư nợ'}
+              {remainingTotalAmount > 0 ? `Còn lại ${totalInstallments - paidCount} đợt (${100 - paidPercentage}%)` : '✓ Đã hết dư nợ'}
             </div>
           </div>
         </div>
@@ -689,7 +681,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
               style={{ 
                 width: `${paidPercentage}%`, 
                 height: '100%', 
-                background: 'linear-gradient(90deg, #10B981, var(--spotlight))', 
+                background: '#059669', 
                 borderRadius: 6,
                 transition: 'width 0.4s ease'
               }} 
@@ -700,7 +692,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
 
       {/* ══ 4. LỊCH THANH TOÁN TỪNG ĐỢT (CỌC, ĐỢT 2, TẤT TOÁN, PHÁT SINH PHỤ LỤC) ══ */}
       <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
-        <h3 style={{ margin: '0 0 16px', fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <h3 style={{ margin: '0 0 16px', fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 10 }}>
           <DollarSign size={20} color="var(--limelight)" /> Lịch Thanh Toán Từng Đợt &amp; Trạng Thái Hạn (#{currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-LUMINA')})
         </h3>
 
@@ -752,7 +744,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
               >
                 <div style={{ flex: 1, minWidth: 260 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
-                    <span style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.98rem' }}>{installmentTitle}</span>
+                    <span style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.98rem' }}>{installmentTitle}</span>
                     {isDeposit && (
                       <span style={{ 
                         padding: '3px 10px', 
@@ -761,18 +753,17 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                         border: '1px solid var(--daylight)', 
                         color: 'var(--daylight)', 
                         fontSize: '0.74rem', 
-                        fontWeight: 900,
+                        fontWeight: 600,
                         letterSpacing: '0.5px'
-                      }}>
-                        ⭐ TIỀN CỌC ĐẦU
+                      }}>TIỀN CỌC ĐẦU
                       </span>
                     )}
-                    <span className={`badge ${dueStatus.badgeClass}`} style={{ fontSize: '0.72rem', fontWeight: 800 }}>
+                    <span className={`badge ${dueStatus.badgeClass}`} style={{ fontSize: '0.72rem', fontWeight: 600 }}>
                       {dueStatus.label}
                     </span>
                   </div>
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Hạn chốt thanh toán: <strong style={{ color: dueStatus.code === 'OVERDUE' ? 'var(--redlight)' : 'var(--text-headline)', fontWeight: 800 }}>{displayDueDate}</strong> 
+                    Hạn chốt thanh toán: <strong style={{ color: dueStatus.code === 'OVERDUE' ? 'var(--redlight)' : 'var(--text-headline)', fontWeight: 600 }}>{displayDueDate}</strong> 
                     {p.paidDate && ` (Đã thanh toán ngày ${p.paidDate})`}
                     {p.receiptNo && ` • Mã phiếu thu: ${p.receiptNo}`}
                   </div>
@@ -780,8 +771,8 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Số Tiền</div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 900, color: isDeposit ? 'var(--daylight)' : 'var(--limelight)' }}>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'none' }}>Số Tiền</div>
+                    <div style={{ fontSize: '1.25rem', fontWeight: 600, color: isDeposit ? 'var(--daylight)' : 'var(--limelight)' }}>
                       {(Number(p.amount) || 0).toLocaleString('vi-VN')} ₫
                     </div>
                   </div>
@@ -811,13 +802,12 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                     </div>
                   ) : (currentViewContract?.salesModel === 'B' || currentViewContract?.salesModelSelected === 'B') && !isDeposit ? (
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 700 }}>
-                        💰 Lumina EMS đối soát &amp; chi trả Net Payout cho Đối tác
+                      <span style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 600 }}>Lumina EMS đối soát &amp; chi trả Net Payout cho Đối tác
                       </span>
                       <button 
                         type="button"
                         className="btn" 
-                        style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, fontSize: '0.8rem', padding: '6px 14px' }}
+                        style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600, fontSize: '0.8rem', padding: '6px 14px' }}
                         onClick={() => onNavigate && onNavigate('revenue')}
                       >
                         Xem Đối Soát Doanh Thu Vé →
@@ -838,9 +828,9 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                       <button 
                         className="btn" 
                         style={{ 
-                          background: isDeposit ? 'linear-gradient(135deg, #0284C7, #0369A1)' : 'linear-gradient(135deg, #059669, #047857)', 
+                          background: isDeposit ? '#2563EB' : '#059669', 
                           color: '#FFFFFF', 
-                          fontWeight: 900, 
+                          fontWeight: 600, 
                           fontSize: '0.82rem' 
                         }}
                         onClick={() => handleOpenPayModal(p)}
@@ -868,14 +858,14 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
           <ShieldAlert size={20} color="var(--spotlight)" />
-          <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+          <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
             Chính Sách Hoàn &amp; Hủy Dịch Vụ Theo Hợp Đồng (#{currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-LUMINA')})
           </h4>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
           <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid #10B981', border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontWeight: 800, color: '#10B981', fontSize: '0.85rem', marginBottom: 4 }}>
+            <div style={{ fontWeight: 600, color: '#10B981', fontSize: '0.85rem', marginBottom: 4 }}>
               Hủy Trước 30 Ngày Diễn Ra:
             </div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
@@ -884,7 +874,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
           </div>
 
           <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid #F59E0B', border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontWeight: 800, color: '#F59E0B', fontSize: '0.85rem', marginBottom: 4 }}>
+            <div style={{ fontWeight: 600, color: '#F59E0B', fontSize: '0.85rem', marginBottom: 4 }}>
               Hủy Từ 15 Đến 29 Ngày Trước Ngày Diễn:
             </div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
@@ -893,7 +883,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
           </div>
 
           <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid #EF4444', border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontWeight: 800, color: '#EF4444', fontSize: '0.85rem', marginBottom: 4 }}>
+            <div style={{ fontWeight: 600, color: '#EF4444', fontSize: '0.85rem', marginBottom: 4 }}>
               Hủy Dưới 15 Ngày Trước Ngày Diễn:
             </div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
@@ -902,7 +892,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
           </div>
 
           <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid var(--spotlight)', border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontWeight: 800, color: 'var(--spotlight)', fontSize: '0.85rem', marginBottom: 4 }}>
+            <div style={{ fontWeight: 600, color: 'var(--spotlight)', fontSize: '0.85rem', marginBottom: 4 }}>
               Trường Hợp Bất Khả Kháng (Thiên Tai / Dịch Bệnh):
             </div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
@@ -919,7 +909,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
             <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'var(--daylight-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
               <Key size={30} color="var(--spotlight)" />
             </div>
-            <h3 style={{ margin: '0 0 8px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 900 }}>
+            <h3 style={{ margin: '0 0 8px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 600 }}>
               Xác Thực Ký Hợp Đồng Điện Tử (E-Sign)
             </h3>
             <p style={{ fontSize: '0.84rem', color: '#aaa', marginBottom: 20 }}>
@@ -930,13 +920,13 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
               placeholder="Nhập 6 số OTP (VD: 123456)"
               value={otpCode}
               onChange={e => setOtpCode(e.target.value)}
-              style={{ textAlign: 'center', fontSize: '1.2rem', letterSpacing: '4px', fontWeight: 900, marginBottom: 20 }}
+              style={{ textAlign: 'center', fontSize: '1.2rem', letterSpacing: '0.01em', fontWeight: 600, marginBottom: 20 }}
               maxLength={6}
             />
             <div style={{ display: 'flex', gap: 10 }}>
               <button 
                 className="btn" 
-                style={{ flex: 1, justifyContent: 'center', background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800 }}
+                style={{ flex: 1, justifyContent: 'center', background: '#D97706', color: '#000', fontWeight: 600 }}
                 onClick={handleEsign}
               >
                 Xác Nhận Ký Hợp Đồng
@@ -959,7 +949,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 520, textAlign: 'center' }}>
             {!transferConfirmed ? (
               <>
-                <h3 style={{ margin: '0 0 6px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 900 }}>
+                <h3 style={{ margin: '0 0 6px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 600 }}>
                   Thông Tin Chuyển Khoản: {selectedPayment.desc}
                 </h3>
                 <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 16 }}>
@@ -977,7 +967,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
 
                 <div style={{ background: 'var(--canvas)', padding: 14, borderRadius: 10, textAlign: 'left', fontSize: '0.84rem', color: 'var(--text-body)', marginBottom: 16, lineHeight: 1.7, border: '1px solid var(--border-subtle)' }}>
                   <div>Ngân hàng: <strong style={{ color: 'var(--text-headline)' }}>{LUMINA_BANK_CONFIG.bankName}</strong></div>
-                  <div>Số tài khoản: <strong style={{ color: 'var(--spotlight)', fontSize: '1.05rem', letterSpacing: '1px' }}>{LUMINA_BANK_CONFIG.accountNumber}</strong></div>
+                  <div>Số tài khoản: <strong style={{ color: 'var(--spotlight)', fontSize: '1.05rem', letterSpacing: '0.01em' }}>{LUMINA_BANK_CONFIG.accountNumber}</strong></div>
                   <div>Chủ tài khoản: <strong style={{ color: 'var(--text-headline)' }}>{LUMINA_BANK_CONFIG.accountHolder}</strong></div>
                   <div>Chi nhánh: <strong style={{ color: 'var(--text-secondary)' }}>{LUMINA_BANK_CONFIG.branch}</strong></div>
                   <div>Số tiền: <strong style={{ color: 'var(--limelight)', fontSize: '1.1rem' }}>{(Number(selectedPayment?.amount) || 0).toLocaleString('vi-VN')} ₫</strong></div>
@@ -1011,7 +1001,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button 
                     className="btn" 
-                    style={{ flex: 1, justifyContent: 'center', background: '#10B981', color: '#fff', fontWeight: 800 }}
+                    style={{ flex: 1, justifyContent: 'center', background: '#10B981', color: '#fff', fontWeight: 600 }}
                     onClick={handleConfirmTransfer}
                   >
                     Tôi Đã Hoàn Tất Chuyển Khoản
@@ -1030,7 +1020,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                 <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'rgba(16, 185, 129, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
                   <CheckCircle2 size={32} color="#10B981" />
                 </div>
-                <h3 style={{ margin: '0 0 8px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 900 }}>
+                <h3 style={{ margin: '0 0 8px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 600 }}>
                   Đã Ghi Nhận Lệnh Chuyển Khoản!
                 </h3>
                 <p style={{ fontSize: '0.84rem', color: '#aaa', marginBottom: 20, lineHeight: 1.5 }}>
@@ -1046,7 +1036,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
 
                 <button 
                   className="btn" 
-                  style={{ width: '100%', justifyContent: 'center', background: 'var(--spotlight)', color: '#000', fontWeight: 800 }}
+                  style={{ width: '100%', justifyContent: 'center', background: 'var(--spotlight)', color: '#000', fontWeight: 600 }}
                   onClick={() => setShowQrModal(false)}
                 >
                   Hoàn Tất &amp; Đóng

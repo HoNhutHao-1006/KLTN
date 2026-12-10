@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 
 /**
- * ✦ BẢO VẬT DI SẢN: TRỐNG ĐỒNG XOAY HUYỀN ẢO & BẢN ĐỒ VIỆT NAM ĐỨNG YÊN CHUẨN ĐỊA LÝ
+ * BẢO VẬT DI SẢN: TRỐNG ĐỒNG XOAY HUYỀN ẢO & BẢN ĐỒ VIỆT NAM ĐỨNG YÊN CHUẨN ĐỊA LÝ
  * 
  * - Trống Đồng Ngọc Lũ mạ vàng xoay tròn chậm rãi theo trục vũ trụ ngàn năm văn hiến
  * - Bản Đồ Việt Nam hình chữ S chuẩn xác 100% về mặt địa lý ĐỨNG YÊN ở lớp trên:
- *   + Cực Bắc (Hà Giang, Lũng Cú), Tây Bắc (Điện Biên), Đông Bắc (Quảng Ninh)
- *   + Dải Miền Trung thắt đáy lưng ong uốn cong qua tâm trống đồng
- *   + Vùng đất Tây Nguyên, Đông Nam Bộ, Đồng bằng sông Cửu Long, mũi Cà Mau
- *   + Đầy đủ chủ quyền thiêng liêng: Quần đảo Hoàng Sa, Quần đảo Trường Sa, đảo Phú Quốc, Côn Đảo
- *   + Khối bản đồ đúc nổi 3D dát vàng óng ánh, đổ bóng sâu xuống mặt trống đang xoay
+ * + Cực Bắc (Hà Giang, Lũng Cú), Tây Bắc (Điện Biên), Đông Bắc (Quảng Ninh)
+ * + Dải Miền Trung thắt đáy lưng ong uốn cong qua tâm trống đồng
+ * + Vùng đất Tây Nguyên, Đông Nam Bộ, Đồng bằng sông Cửu Long, mũi Cà Mau
+ * + Đầy đủ chủ quyền thiêng liêng: Quần đảo Hoàng Sa, Quần đảo Trường Sa, đảo Phú Quốc, Côn Đảo
+ * + Khối bản đồ đúc nổi 3D dát vàng óng ánh, đổ bóng sâu xuống mặt trống đang xoay
  * - Điểm đánh dấu Trụ sở TP. Hồ Chí Minh đứng yên cùng bản đồ, phát sáng đỏ ngọc son (Pulse Ripple)
  * - Tương tác chuẩn: Tooltip kính mờ khi hover, Hitbox 54px chống bấm trượt, click mở trang Giới Thiệu Doanh Nghiệp
  */
@@ -73,7 +73,7 @@ export default function InteractiveDongSonMap({
           width: '94%',
           height: '94%',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(254, 240, 138, 0.32) 0%, rgba(234, 179, 8, 0.18) 45%, rgba(180, 83, 9, 0.06) 72%, transparent 86%)',
+          background: 'var(--raised)',
           filter: 'blur(24px)',
           transform: 'scale(1.08)',
           zIndex: 1,
@@ -475,8 +475,7 @@ export default function InteractiveDongSonMap({
                     fontSize="11.5"
                     fontWeight="900"
                     fontFamily="'Outfit', sans-serif"
-                  >
-                    🏢 Trụ Sở Chính — TP. Hồ Chí Minh
+                  >Trụ Sở Chính — TP. Hồ Chí Minh
                   </text>
                   <text
                     x="0"
@@ -486,8 +485,7 @@ export default function InteractiveDongSonMap({
                     fontSize="9.5"
                     fontWeight="700"
                     fontFamily="'Outfit', sans-serif"
-                  >
-                    👉 Bấm để xem Hồ Sơ Doanh Nghiệp
+                  >Bấm để xem Hồ Sơ Doanh Nghiệp
                   </text>
                 </g>
               )}

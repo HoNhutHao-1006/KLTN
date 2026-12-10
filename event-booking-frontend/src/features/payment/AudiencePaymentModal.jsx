@@ -206,7 +206,7 @@ export default function AudiencePaymentModal({ order, onClose, onSuccess }) {
         {/* Trạng thái tải */}
         {loading && (
           <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-            <RefreshCw size={36} className="spin" color="var(--accent, #6366f1)" />
+            <RefreshCw size={36} className="spin" color="var(--daylight)" />
             <p style={{ marginTop: 16, fontSize: '0.95rem' }}>Đang khởi tạo mã thanh toán chuyển khoản...</p>
           </div>
         )}
@@ -229,7 +229,7 @@ export default function AudiencePaymentModal({ order, onClose, onSuccess }) {
         {isSuccess && (
           <div style={{ textAlign: 'center', padding: '30px 20px' }}>
             <CheckCircle2 size={54} color="#22c55e" style={{ margin: '0 auto 16px' }} />
-            <h3 style={{ fontSize: '1.3rem', fontWeight: 700, margin: '0 0 8px', color: '#22c55e' }}>
+            <h3 style={{ fontSize: '1.3rem', fontWeight: 600, margin: '0 0 8px', color: '#22c55e' }}>
               Thanh Toán Thành Công!
             </h3>
             <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary, #9ca3af)', marginBottom: 20 }}>
@@ -253,10 +253,10 @@ export default function AudiencePaymentModal({ order, onClose, onSuccess }) {
           <div>
             {/* Header */}
             <div style={{ textAlign: 'center', marginBottom: 16 }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.05em', color: 'var(--accent, #6366f1)', textTransform: 'uppercase' }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.05em', color: 'var(--daylight)', textTransform: 'none' }}>
                 Thanh Toán Vé Trực Tiếp Cho Đối Tác
               </span>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '4px 0 0' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 600, margin: '4px 0 0' }}>
                 Quét Mã QR Chuyển Khoản Ngân Hàng
               </h3>
             </div>
@@ -272,7 +272,7 @@ export default function AudiencePaymentModal({ order, onClose, onSuccess }) {
               background: timeLeftSeconds && timeLeftSeconds < 120 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(234, 179, 8, 0.15)',
               color: timeLeftSeconds && timeLeftSeconds < 120 ? '#ef4444' : '#eab308',
               fontSize: '0.86rem',
-              fontWeight: 700,
+              fontWeight: 600,
               margin: '0 auto 16px',
               width: 'fit-content'
             }}>
@@ -315,17 +315,17 @@ export default function AudiencePaymentModal({ order, onClose, onSuccess }) {
               {/* Ngân hàng */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ color: 'var(--text-secondary, #9ca3af)' }}>Ngân hàng nhận:</span>
-                <span style={{ fontWeight: 700 }}>{paymentInfo.nganHang}</span>
+                <span style={{ fontWeight: 600 }}>{paymentInfo.nganHang}</span>
               </div>
 
               {/* Số tài khoản */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ color: 'var(--text-secondary, #9ca3af)' }}>Số tài khoản:</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontWeight: 800, fontFamily: 'monospace', fontSize: '0.95rem' }}>{paymentInfo.soTaiKhoan}</span>
+                  <span style={{ fontWeight: 600, fontFamily: 'monospace', fontSize: '0.95rem' }}>{paymentInfo.soTaiKhoan}</span>
                   <button
                     onClick={() => copyToClipboard(paymentInfo.soTaiKhoan, 'stk')}
-                    style={{ background: 'transparent', border: 'none', color: copiedField === 'stk' ? '#22c55e' : 'var(--accent, #6366f1)', cursor: 'pointer', padding: 2 }}
+                    style={{ background: 'transparent', border: 'none', color: copiedField === 'stk' ? '#22c55e' : 'var(--daylight)', cursor: 'pointer', padding: 2 }}
                     title="Sao chép số tài khoản"
                   >
                     {copiedField === 'stk' ? <Check size={14} /> : <Copy size={14} />}
@@ -343,12 +343,12 @@ export default function AudiencePaymentModal({ order, onClose, onSuccess }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ color: 'var(--text-secondary, #9ca3af)' }}>Số tiền chuyển khoản:</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontWeight: 800, color: '#22c55e', fontSize: '1.05rem' }}>
+                  <span style={{ fontWeight: 600, color: '#22c55e', fontSize: '1.05rem' }}>
                     {new Intl.NumberFormat('vi-VN').format(paymentInfo.soTien)} đ
                   </span>
                   <button
                     onClick={() => copyToClipboard(String(paymentInfo.soTien), 'tien')}
-                    style={{ background: 'transparent', border: 'none', color: copiedField === 'tien' ? '#22c55e' : 'var(--accent, #6366f1)', cursor: 'pointer', padding: 2 }}
+                    style={{ background: 'transparent', border: 'none', color: copiedField === 'tien' ? '#22c55e' : 'var(--daylight)', cursor: 'pointer', padding: 2 }}
                     title="Sao chép số tiền"
                   >
                     {copiedField === 'tien' ? <Check size={14} /> : <Copy size={14} />}
@@ -357,20 +357,20 @@ export default function AudiencePaymentModal({ order, onClose, onSuccess }) {
               </div>
 
               {/* Nội dung bắt buộc */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(99, 102, 241, 0.1)', padding: '8px 10px', borderRadius: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(2, 132, 199, 0.1)', padding: '8px 10px', borderRadius: 8 }}>
                 <div>
-                  <span style={{ color: 'var(--accent, #6366f1)', fontWeight: 600 }}>Nội dung chuyển khoản:</span>
+                  <span style={{ color: 'var(--daylight)', fontWeight: 600 }}>Nội dung chuyển khoản:</span>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary, #9ca3af)' }}>
                     Bắt buộc ghi chính xác để hệ thống nhận diện
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontWeight: 800, fontFamily: 'monospace', color: 'var(--accent, #6366f1)', fontSize: '1rem' }}>
+                  <span style={{ fontWeight: 600, fontFamily: 'monospace', color: 'var(--daylight)', fontSize: '1rem' }}>
                     {paymentInfo.noiDungChuyenKhoan}
                   </span>
                   <button
                     onClick={() => copyToClipboard(paymentInfo.noiDungChuyenKhoan, 'nd')}
-                    style={{ background: 'transparent', border: 'none', color: copiedField === 'nd' ? '#22c55e' : 'var(--accent, #6366f1)', cursor: 'pointer', padding: 2 }}
+                    style={{ background: 'transparent', border: 'none', color: copiedField === 'nd' ? '#22c55e' : 'var(--daylight)', cursor: 'pointer', padding: 2 }}
                     title="Sao chép nội dung"
                   >
                     {copiedField === 'nd' ? <Check size={14} /> : <Copy size={14} />}

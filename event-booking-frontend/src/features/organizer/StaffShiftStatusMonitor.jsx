@@ -111,12 +111,11 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
       {/* ── BỘ CHỌN SỰ KIỆN & THAO TÁC ── */}
       <div className="placard" style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <span style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--spotlight)' }}>
-            🎯 Sự kiện đang theo dõi:
+          <span style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--spotlight)' }}>Sự kiện đang theo dõi:
           </span>
           <select 
             className="form-control"
-            style={{ minWidth: 320, fontWeight: 700, borderColor: 'var(--spotlight)' }}
+            style={{ minWidth: 320, fontWeight: 600, borderColor: 'var(--spotlight)' }}
             value={selectedEventId}
             onChange={e => setSelectedEventId(e.target.value)}
           >
@@ -142,39 +141,39 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
         <div className="placard" style={{ padding: '14px 18px', borderLeft: '4px solid var(--spotlight)' }}>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Tổng Ca Phân Công</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 900, color: 'var(--text-headline)', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>
             {stats.total}
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Đã gán cho nhân sự</div>
         </div>
 
         <div className="placard" style={{ padding: '14px 18px', borderLeft: '4px solid #10B981', background: 'rgba(16, 185, 129, 0.05)' }}>
-          <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 700 }}>✓ Đã Nhận Việc</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#10B981', margin: '4px 0' }}>
+          <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 600 }}>✓ Đã Nhận Việc</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#10B981', margin: '4px 0' }}>
             {stats.accepted}
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Sẵn sàng làm việc</div>
         </div>
 
         <div className="placard" style={{ padding: '14px 18px', borderLeft: '4px solid #F59E0B', background: 'rgba(245, 158, 11, 0.05)' }}>
-          <div style={{ fontSize: '0.8rem', color: '#F59E0B', fontWeight: 700 }}>⏳ Chờ Phản Hồi</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#F59E0B', margin: '4px 0' }}>
+          <div style={{ fontSize: '0.8rem', color: '#F59E0B', fontWeight: 600 }}>Chờ Phản Hồi</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#F59E0B', margin: '4px 0' }}>
             {stats.pending}
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Đã gửi thông báo</div>
         </div>
 
         <div className="placard" style={{ padding: '14px 18px', borderLeft: '4px solid #EF4444', background: 'rgba(239, 68, 68, 0.05)' }}>
-          <div style={{ fontSize: '0.8rem', color: '#EF4444', fontWeight: 700 }}>❌ Đã Từ Chối (Cần Thay)</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#EF4444', margin: '4px 0' }}>
+          <div style={{ fontSize: '0.8rem', color: '#EF4444', fontWeight: 600 }}>Đã Từ Chối (Cần Thay)</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#EF4444', margin: '4px 0' }}>
             {stats.declined}
           </div>
           <div style={{ fontSize: '0.74rem', color: '#EF4444' }}>Cần đổi người ngay</div>
         </div>
 
-        <div className="placard" style={{ padding: '14px 18px', borderLeft: '4px solid #00F0FF', background: 'rgba(2, 132, 199, 0.05)' }}>
-          <div style={{ fontSize: '0.8rem', color: 'var(--daylight)', fontWeight: 700 }}>🏆 Đã Hoàn Thành Ca</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 900, color: 'var(--daylight)', margin: '4px 0' }}>
+        <div className="placard" style={{ padding: '14px 18px', borderLeft: '4px solid #5EA3E0', background: 'rgba(2, 132, 199, 0.05)' }}>
+          <div style={{ fontSize: '0.8rem', color: 'var(--daylight)', fontWeight: 600 }}>Đã Hoàn Thành Ca</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--daylight)', margin: '4px 0' }}>
             {stats.completed}
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Đã nộp báo cáo ca</div>
@@ -216,9 +215,9 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
           >
             <option value="">Tất cả trạng thái</option>
             <option value="da_nhan">✓ Đã nhận việc</option>
-            <option value="cho_phan_hoi">⏳ Chờ phản hồi</option>
-            <option value="tu_choi">❌ Đã từ chối</option>
-            <option value="hoan_thanh">🏆 Đã hoàn thành</option>
+            <option value="cho_phan_hoi">Chờ phản hồi</option>
+            <option value="tu_choi">Đã từ chối</option>
+            <option value="hoan_thanh">Đã hoàn thành</option>
           </select>
         </div>
 
@@ -253,12 +252,12 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
                   return (
                     <tr key={s.id} style={{ borderBottom: '1px solid var(--border-subtle)', background: isDeclined ? 'rgba(239,68,68,0.03)' : 'transparent' }}>
                       <td style={{ padding: '12px 14px' }}>
-                        <div style={{ fontWeight: 700, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <div style={{ fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 6 }}>
                           <span>{staffName}</span>
                         </div>
                         <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 8, marginTop: 3 }}>
-                          {s.nhanVien?.phone && <span>📞 {s.nhanVien.phone}</span>}
-                          {s.nhanVien?.email && <span>✉️ {s.nhanVien.email}</span>}
+                          {s.nhanVien?.phone && <span>{s.nhanVien.phone}</span>}
+                          {s.nhanVien?.email && <span>{s.nhanVien.email}</span>}
                         </div>
                       </td>
 
@@ -266,8 +265,7 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
                         <div style={{ fontWeight: 600, color: 'var(--text-body)' }}>
                           {VI_TRI_LABELS[s.viTri] || s.viTri}
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--spotlight)' }}>
-                          📍 {s.khuVuc || 'Hiện trường chính'}
+                        <div style={{ fontSize: '0.75rem', color: 'var(--spotlight)' }}>{s.khuVuc || 'Hiện trường chính'}
                         </div>
                       </td>
 
@@ -281,14 +279,13 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
                       {/* Phản hồi nhận việc */}
                       <td style={{ padding: '12px 14px' }}>
                         {isAccepted && (
-                          <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700, padding: '4px 10px', borderRadius: 6 }}>
+                          <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600, padding: '4px 10px', borderRadius: 6 }}>
                             ✓ Đã Nhận Việc
                           </span>
                         )}
                         {isDeclined && (
                           <div>
-                            <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 700, padding: '4px 10px', borderRadius: 6 }}>
-                              ❌ Đã Từ Chối
+                            <span className="badge" style={{ background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 600, padding: '4px 10px', borderRadius: 6 }}>Đã Từ Chối
                             </span>
                             {s.lyDoTuChoi && (
                               <div style={{ fontSize: '0.76rem', color: '#EF4444', marginTop: 4, fontWeight: 600, maxWidth: 220 }}>
@@ -298,8 +295,7 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
                           </div>
                         )}
                         {!isAccepted && !isDeclined && (
-                          <span className="badge" style={{ background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 700, padding: '4px 10px', borderRadius: 6 }}>
-                            ⏳ Chờ Phản Hồi
+                          <span className="badge" style={{ background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 600, padding: '4px 10px', borderRadius: 6 }}>Chờ Phản Hồi
                           </span>
                         )}
                       </td>
@@ -307,11 +303,10 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
                       {/* Tiến độ hiện trường */}
                       <td style={{ padding: '12px 14px' }}>
                         {isDone ? (
-                          <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 700, padding: '4px 10px', borderRadius: 6 }}>
-                            🏆 Đã Hoàn Thành
+                          <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 600, padding: '4px 10px', borderRadius: 6 }}>Đã Hoàn Thành
                           </span>
                         ) : isWorking ? (
-                          <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700, padding: '4px 10px', borderRadius: 6 }}>
+                          <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600, padding: '4px 10px', borderRadius: 6 }}>
                             ● Đang Làm Việc
                           </span>
                         ) : (
@@ -327,13 +322,12 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
                           <button
                             type="button"
                             className="btn"
-                            style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#EF4444', color: '#fff', fontWeight: 700 }}
+                            style={{ padding: '5px 12px', fontSize: '0.78rem', background: '#EF4444', color: '#fff', fontWeight: 600 }}
                             onClick={() => notify.warning(`Điều động nhân sự thay thế cho ${staffName} (Lý do từ chối: "${s.lyDoTuChoi}"). Vui lòng sang tab "Lịch Làm Việc & Ca Trực" để gán nhân sự mới.`, {
                               title: 'ĐIỀU ĐỘNG NHÂN SỰ THAY THẾ',
                               tag: 'ĐIỀU PHỐI CA TRỰC'
                             })}
-                          >
-                            🔄 Đổi Nhân Sự
+                          >Đổi Nhân Sự
                           </button>
                         ) : s.baoCaoHoanThanh ? (
                           <button
@@ -367,8 +361,7 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
           <div className="placard" style={{ width: '90%', maxWidth: 540, padding: 24, borderRadius: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 12 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-headline)' }}>
-                  📄 Báo Cáo Hoàn Thành Ca Trực
+                <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-headline)' }}>Báo Cáo Hoàn Thành Ca Trực
                 </h3>
                 <div style={{ fontSize: '0.82rem', color: 'var(--spotlight)', marginTop: 4 }}>
                   Nhân viên: <strong>{viewingReport.staffName}</strong> • {VI_TRI_LABELS[viewingReport.viTri] || viewingReport.viTri}
@@ -379,22 +372,22 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: '0.88rem' }}>
               <div>
-                <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', marginBottom: 4 }}>NỘI DUNG CÔNG VIỆC THỰC HIỆN:</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', marginBottom: 4 }}>Nội dung công việc thực hiện:</div>
                 <div style={{ background: 'var(--raised)', padding: 12, borderRadius: 8, lineHeight: 1.6, color: 'var(--text-headline)' }}>
                   {viewingReport.noiDung || 'Không có mô tả chi tiết.'}
                 </div>
               </div>
 
               <div>
-                <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', marginBottom: 4 }}>ĐÁNH GIÁ KẾT QUẢ:</div>
-                <div style={{ fontWeight: 800, color: '#10B981', fontSize: '1rem' }}>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', marginBottom: 4 }}>Đánh giá kết quả:</div>
+                <div style={{ fontWeight: 600, color: '#10B981', fontSize: '1rem' }}>
                   {viewingReport.ketQua || 'ĐẠT LOẠI XUẤT SẮC'}
                 </div>
               </div>
 
               {viewingReport.ghiChuSuCo && (
                 <div>
-                  <div style={{ color: '#EF4444', fontSize: '0.78rem', marginBottom: 4 }}>GHI CHÚ SỰ CỐ HIỆN TRƯỜNG:</div>
+                  <div style={{ color: '#EF4444', fontSize: '0.78rem', marginBottom: 4 }}>Ghi chú sự cố hiện trường:</div>
                   <div style={{ background: 'rgba(239,68,68,0.1)', padding: 10, borderRadius: 8, color: '#EF4444', fontWeight: 600 }}>
                     {viewingReport.ghiChuSuCo}
                   </div>
@@ -419,7 +412,7 @@ export default function StaffShiftStatusMonitor({ currentUser, events = [], defa
               <button 
                 type="button" 
                 className="btn" 
-                style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 700 }}
+                style={{ background: 'var(--spotlight)', color: '#000', fontWeight: 600 }}
                 onClick={() => setViewingReport(null)}
               >
                 Đóng Báo Cáo

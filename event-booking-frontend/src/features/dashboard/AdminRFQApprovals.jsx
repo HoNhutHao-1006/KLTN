@@ -104,7 +104,7 @@ export default function AdminRFQApprovals() {
         setComparisonData(res.getRFQComparisonTable);
       }
     } catch (err) {
-      alert('❌ Lỗi tải bảng so sánh: ' + err.message);
+      alert('Lỗi tải bảng so sánh: ' + err.message);
     }
   };
 
@@ -120,11 +120,11 @@ export default function AdminRFQApprovals() {
           }
         }
       `, { rfqId });
-      alert('✅ ĐÃ PHÊ DUYỆT NGOẠI LỆ THÀNH CÔNG! Trạng thái chuyển sang AWARDED & đã khởi tạo hợp đồng nháp.');
+      alert('ĐÃ PHÊ DUYỆT NGOẠI LỆ THÀNH CÔNG! Trạng thái chuyển sang AWARDED & đã khởi tạo hợp đồng nháp.');
       setSelectedRfqForModal(null);
       loadPendingRFQs();
     } catch (err) {
-      alert('❌ Lỗi phê duyệt: ' + err.message);
+      alert('Lỗi phê duyệt: ' + err.message);
     }
   };
 
@@ -143,14 +143,14 @@ export default function AdminRFQApprovals() {
           }
         }
       `, { rfqId: rejectingRfqId, reason: rejectReason });
-      alert('🚫 ĐÃ TỪ CHỐI PHÊ DUYỆT! Coordinator đã nhận được thông báo kèm lý do để chọn lại nhà cung cấp khác hoặc thương lượng giá.');
+      alert('ĐÃ TỪ CHỐI PHÊ DUYỆT! Coordinator đã nhận được thông báo kèm lý do để chọn lại nhà cung cấp khác hoặc thương lượng giá.');
       setShowRejectModal(false);
       setRejectReason('');
       setRejectingRfqId(null);
       setSelectedRfqForModal(null);
       loadPendingRFQs();
     } catch (err) {
-      alert('❌ Lỗi từ chối: ' + err.message);
+      alert('Lỗi từ chối: ' + err.message);
     }
   };
 
@@ -183,17 +183,16 @@ export default function AdminRFQApprovals() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ fontWeight: 800, fontSize: '1.15rem', color: 'var(--text-headline)' }}>{rfq.title}</span>
-                        <span className="badge warning">⏳ CHỜ ADMIN DUYỆT NGOẠI LỆ</span>
+                        <span style={{ fontWeight: 600, fontSize: '1.15rem', color: 'var(--text-headline)' }}>{rfq.title}</span>
+                        <span className="badge warning">Chờ admin duyệt ngoại lệ</span>
                       </div>
-                      <div style={{ fontSize: '0.86rem', color: 'var(--spotlight)', marginTop: 4, fontWeight: 600 }}>
-                        🎪 Sự kiện: {rfq.eventId?.title} • Coordinator phụ trách: <strong>{rfq.createdBy?.fullname || 'Coordinator'}</strong>
+                      <div style={{ fontSize: '0.86rem', color: 'var(--spotlight)', marginTop: 4, fontWeight: 600 }}>Sự kiện: {rfq.eventId?.title} • Coordinator phụ trách: <strong>{rfq.createdBy?.fullname || 'Coordinator'}</strong>
                       </div>
                     </div>
 
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Giá đề xuất của NCC</div>
-                      <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#EF4444' }} className="mono-amount">
+                      <div style={{ fontSize: '1.4rem', fontWeight: 600, color: '#EF4444' }} className="mono-amount">
                         {formatMoney(quote?.totalAmount)}
                       </div>
                     </div>
@@ -202,13 +201,11 @@ export default function AdminRFQApprovals() {
                   {/* Exception Trigger Explanations */}
                   <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
                     {isOverBudget && (
-                      <span className="tag tag-danger" style={{ fontSize: '0.8rem' }}>
-                        ⚠️ Vượt ngân sách tham khảo ({formatMoney(rfq.referenceBudget)})
+                      <span className="tag tag-danger" style={{ fontSize: '0.8rem' }}>Vượt ngân sách tham khảo ({formatMoney(rfq.referenceBudget)})
                       </span>
                     )}
                     {isOverThreshold && (
-                      <span className="tag tag-warning" style={{ fontSize: '0.8rem' }}>
-                        ⚠️ Vượt hạn mức tự duyệt 50.000.000đ
+                      <span className="tag tag-warning" style={{ fontSize: '0.8rem' }}>Vượt hạn mức tự duyệt 50.000.000đ
                       </span>
                     )}
                     <span className="tag tag-info" style={{ fontSize: '0.8rem' }}>
@@ -218,7 +215,7 @@ export default function AdminRFQApprovals() {
 
                   {/* Coordinator Justification */}
                   <div style={{ marginTop: 14, padding: 12, borderRadius: 8, background: 'var(--ground)', borderLeft: '4px solid var(--spotlight)' }}>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'none' }}>
                       Lý do bảo vệ đề xuất từ Event Coordinator:
                     </div>
                     <div style={{ fontSize: '0.9rem', color: 'var(--text-headline)', marginTop: 4, fontStyle: 'italic' }}>
@@ -260,7 +257,7 @@ export default function AdminRFQApprovals() {
         ) : (
           <div style={{ textAlign: 'center', padding: 50, color: 'var(--text-secondary)' }}>
             <CheckCircle size={40} color="var(--limelight)" style={{ margin: '0 auto 12px', display: 'block' }} />
-            <div style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--text-headline)' }}>
+            <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-headline)' }}>
               Không có RFQ nào chờ duyệt ngoại lệ!
             </div>
             <div style={{ fontSize: '0.85rem', marginTop: 4 }}>
@@ -274,8 +271,7 @@ export default function AdminRFQApprovals() {
       {selectedRfqForModal && comparisonData && (
         <div className="modal-overlay" onClick={() => setSelectedRfqForModal(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 900, maxHeight: '90vh', overflowY: 'auto' }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>
-              📊 Thẩm Định Bảng So Sánh Báo Giá RFQ
+            <h3 style={{ margin: '0 0 16px', fontSize: '1.25rem', color: 'var(--spotlight)' }}>Thẩm Định Bảng So Sánh Báo Giá RFQ
             </h3>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
               Hạng mục: <strong>{selectedRfqForModal.title}</strong> • Ngân sách: {formatMoney(selectedRfqForModal.referenceBudget)}
@@ -288,23 +284,23 @@ export default function AdminRFQApprovals() {
                     <th style={{ padding: 12 }}>Tiêu Chí</th>
                     {(comparisonData.rows || []).map((row, i) => (
                       <th key={i} style={{ padding: 12, borderLeft: '1px solid var(--border-subtle)' }}>
-                        <div style={{ fontWeight: 800 }}>{row.companyName || row.supplierName}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#FACC15' }}>⭐ {row.avgRating?.toFixed(1) || '5.0'} (Uy tín: {row.reliabilityScore}%)</div>
+                        <div style={{ fontWeight: 600 }}>{row.companyName || row.supplierName}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#FACC15' }}>{row.avgRating?.toFixed(1) || '5.0'} (Uy tín: {row.reliabilityScore}%)</div>
                       </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: 12, fontWeight: 700 }}>Tổng Báo Giá</td>
+                    <td style={{ padding: 12, fontWeight: 600 }}>Tổng Báo Giá</td>
                     {(comparisonData.rows || []).map((row, i) => (
                       <td key={i} style={{ padding: 12, borderLeft: '1px solid var(--border-subtle)' }}>
-                        <div style={{ fontSize: '1.1rem', fontWeight: 800, color: row.isLowestPrice ? '#10B981' : row.isHighestPrice ? '#EF4444' : 'var(--text-headline)' }} className="mono-amount">
+                        <div style={{ fontSize: '1.1rem', fontWeight: 600, color: row.isLowestPrice ? '#10B981' : row.isHighestPrice ? '#EF4444' : 'var(--text-headline)' }} className="mono-amount">
                           {formatMoney(row.totalAmount)}
                         </div>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                          {row.isLowestPrice && '🟢 Rẻ nhất'}
-                          {row.isHighestPrice && '🔴 Đắt nhất'}
+                          {row.isLowestPrice && 'Rẻ nhất'}
+                          {row.isHighestPrice && 'Đắt nhất'}
                         </div>
                       </td>
                     ))}
@@ -357,8 +353,7 @@ export default function AdminRFQApprovals() {
       {showRejectModal && (
         <div className="modal-overlay" onClick={() => setShowRejectModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 480 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '1.2rem', color: '#EF4444' }}>
-              ❌ Từ Chối Phê Duyệt RFQ Ngoại Lệ
+            <h3 style={{ margin: '0 0 14px', fontSize: '1.2rem', color: '#EF4444' }}>Từ Chối Phê Duyệt RFQ Ngoại Lệ
             </h3>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 14 }}>
               Vui lòng nhập lý do từ chối. Event Coordinator sẽ nhận được lý do này để đàm phán lại giá hoặc chọn nhà cung cấp khác trong bảng so sánh.

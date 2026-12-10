@@ -102,8 +102,8 @@ export default function ServerWakeupGate({ children }) {
         border: '1px solid rgba(56, 189, 248, 0.35)',
         boxShadow: '0 16px 40px rgba(0, 0, 0, 0.45)'
       }}>
-        <div style={{ fontSize: '2.2rem', marginBottom: 12 }}>⏳</div>
-        <h2 style={{ margin: '0 0 10px', fontSize: '1.12rem', fontWeight: 800, color: '#38BDF8' }}>
+        <span style={{ display: "none" }} />
+        <h2 style={{ margin: '0 0 10px', fontSize: '1.12rem', fontWeight: 600, color: '#38BDF8' }}>
           Đang đánh thức máy chủ, vui lòng chờ khoảng 1 phút…
         </h2>
 
@@ -116,7 +116,7 @@ export default function ServerWakeupGate({ children }) {
               <div style={{
                 width: `${Math.min(100, Math.round((attempt / MAX_RETRIES) * 100))}%`,
                 height: '100%',
-                background: 'linear-gradient(90deg, #0284C7, #38BDF8)',
+                background: '#2563EB',
                 transition: 'width 0.35s ease'
               }} />
             </div>
@@ -135,7 +135,7 @@ export default function ServerWakeupGate({ children }) {
                 border: 'none',
                 background: '#0284C7',
                 color: '#FFFFFF',
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: '0.88rem',
                 cursor: 'pointer'
               }}

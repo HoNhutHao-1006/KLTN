@@ -1,10 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import {
-  Calendar, ChevronLeft, ChevronRight, Clock, MapPin, User,
-  Edit3, DollarSign, AlertCircle, CheckCircle2, Shield, Eye,
-  Search, Filter, Plus, ArrowRight, X, Check, Phone, Mail,
-  Sparkles, Award, Camera, Upload
-} from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Clock, MapPin, User, Edit3, DollarSign, AlertCircle, CheckCircle2, Shield, Eye, Search, Filter, Plus, ArrowRight, X, Check, Phone, Mail, Cpu, Award, Camera, Upload } from 'lucide-react';
 import { seasonalWorkflowService } from '../personnel/seasonalWorkflowService';
 import { UPLOAD_AVATAR_URL, resolveFileUrl } from '../../api/config';
 import { parseTaskDateToDateObj } from '../organizer/TaskAssignmentBoard';
@@ -1056,7 +1051,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
               borderRadius: '50%',
               overflow: 'hidden',
               border: '3px solid #1877F2',
-              boxShadow: '0 4px 14px rgba(24, 119, 242, 0.2)',
+              boxShadow: 'none',
               marginBottom: 16,
               background: '#F1F5F9',
               display: 'flex',
@@ -1095,13 +1090,13 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
           </div>
 
           {/* HỌ VÀ TÊN & CHỨC VỤ CHUẨN SỰ KIỆN */}
-          <h2 style={{ margin: '0 0 6px', fontSize: '1.25rem', fontWeight: 800, color: '#0F172A' }}>
+          <h2 style={{ margin: '0 0 6px', fontSize: '1.25rem', fontWeight: 600, color: '#0F172A' }}>
             {selectedStaff.fullname}
           </h2>
           <div style={{
             fontSize: '0.8rem',
             color: '#1D4ED8',
-            fontWeight: 700,
+            fontWeight: 600,
             background: '#EFF6FF',
             padding: '4px 12px',
             borderRadius: 20,
@@ -1120,7 +1115,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
 
           {/* KHỐI THÔNG TIN LIÊN HỆ */}
           <div style={{ width: '100%', textAlign: 'left', borderTop: '1px solid #F1F5F9', paddingTop: 16, marginBottom: 18 }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 10 }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'none', marginBottom: 10 }}>
               Thông Tin Liên Hệ
             </div>
 
@@ -1159,7 +1154,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
               borderRadius: 8,
               background: '#F59E0B',
               color: '#FFFFFF',
-              fontWeight: 800,
+              fontWeight: 600,
               fontSize: '0.86rem',
               border: 'none',
               display: 'flex',
@@ -1167,7 +1162,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
               justifyContent: 'center',
               gap: 8,
               cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(245, 158, 11, 0.3)',
+              boxShadow: 'none',
               transition: 'background 0.15s ease'
             }}
           >
@@ -1177,8 +1172,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
           {/* DROPDOWN CHỌN NHÂN SỰ KHÁC HOẶC HUY HIỆU BẢO MẬT */}
           {isPrivileged ? (
             <div style={{ width: '100%', marginTop: 16, borderTop: '1px dashed #CBD5E1', paddingTop: 14 }}>
-              <label style={{ fontSize: '0.76rem', color: '#475569', fontWeight: 700, display: 'block', textAlign: 'left', marginBottom: 6 }}>
-                👤 Xem lịch nhân sự khác (Phân quyền Quản lý & HR):
+              <label style={{ fontSize: '0.76rem', color: '#475569', fontWeight: 600, display: 'block', textAlign: 'left', marginBottom: 6 }}>Xem lịch nhân sự khác (Phân quyền Quản lý & HR):
               </label>
               <select
                 style={{
@@ -1189,7 +1183,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                   border: '1px solid #1877F2',
                   background: '#F0F9FF',
                   color: '#0369A1',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   outline: 'none'
                 }}
@@ -1214,7 +1208,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
               gap: 8,
               color: '#047857',
               fontSize: '0.76rem',
-              fontWeight: 700,
+              fontWeight: 600,
               background: '#ECFDF5',
               padding: '10px 12px',
               borderRadius: 8,
@@ -1238,7 +1232,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
           {/* HEADER CỘT PHẢI & BỘ ĐIỀU HƯỚNG TUẦN */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#0F172A' }}>
+              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: '#0F172A' }}>
                 {isPrivileged ? `Lịch làm việc của ${selectedStaff.fullname}` : `Lịch làm việc cá nhân của bạn (${selectedStaff.fullname})`}
               </h3>
               <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#64748B' }}>
@@ -1259,7 +1253,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                   background: '#FFFFFF',
                   color: '#475569',
                   fontSize: '0.8rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer'
                 }}
               >
@@ -1272,7 +1266,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                 border: '1px solid #1877F2',
                 background: '#EFF6FF',
                 color: '#1D4ED8',
-                fontWeight: 800,
+                fontWeight: 600,
                 fontSize: '0.82rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -1291,7 +1285,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                   background: '#FFFFFF',
                   color: '#475569',
                   fontSize: '0.8rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer'
                 }}
               >
@@ -1322,18 +1316,18 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center', fontSize: '0.84rem' }}>
               <thead>
                 <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0' }}>
-                  <th style={{ padding: '14px 16px', fontWeight: 800, color: '#334155', width: '22%', textAlign: 'left' }}>
+                  <th style={{ padding: '14px 16px', fontWeight: 600, color: '#334155', width: '22%', textAlign: 'left' }}>
                     NGÀY
                   </th>
-                  <th style={{ padding: '14px 16px', fontWeight: 800, color: '#334155', width: '26%' }}>
+                  <th style={{ padding: '14px 16px', fontWeight: 600, color: '#334155', width: '26%' }}>
                     SÁNG<br/>
                     <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 500 }}>08:00:00 - 14:00:00</span>
                   </th>
-                  <th style={{ padding: '14px 16px', fontWeight: 800, color: '#334155', width: '26%' }}>
+                  <th style={{ padding: '14px 16px', fontWeight: 600, color: '#334155', width: '26%' }}>
                     CHIỀU<br/>
                     <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 500 }}>14:00:00 - 18:00:00</span>
                   </th>
-                  <th style={{ padding: '14px 16px', fontWeight: 800, color: '#334155', width: '26%' }}>
+                  <th style={{ padding: '14px 16px', fontWeight: 600, color: '#334155', width: '26%' }}>
                     TỐI<br/>
                     <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 500 }}>18:00:00 - 22:00:00</span>
                   </th>
@@ -1349,7 +1343,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                     <tr key={idx} style={{ borderBottom: '1px solid #F1F5F9' }}>
                       {/* CỘT NGÀY */}
                       <td style={{ padding: '16px', textAlign: 'left', background: idx % 2 === 0 ? '#FFFFFF' : '#FAFAFA' }}>
-                        <div style={{ fontWeight: 800, color: '#0F172A', fontSize: '0.88rem' }}>
+                        <div style={{ fontWeight: 600, color: '#0F172A', fontSize: '0.88rem' }}>
                           {day.dayLabel}
                         </div>
                         <div style={{ fontSize: '0.76rem', color: '#64748B', marginTop: 2 }}>
@@ -1369,14 +1363,12 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                                 padding: '8px 10px',
                                 textAlign: 'left'
                               }}>
-                                <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1D4ED8' }}>
+                                <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#1D4ED8' }}>
                                   {s.eventName}
                                 </div>
-                                <div style={{ fontSize: '0.72rem', color: '#3B82F6', marginTop: 2 }}>
-                                  ⏰ {s.startTime} - {s.endTime}
+                                <div style={{ fontSize: '0.72rem', color: '#3B82F6', marginTop: 2 }}>{s.startTime} - {s.endTime}
                                 </div>
-                                <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: 2 }}>
-                                  📍 {s.location || 'Sân vận động QK7'}
+                                <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: 2 }}>{s.location || 'Sân vận động QK7'}
                                 </div>
                               </div>
                             ))}
@@ -1398,14 +1390,12 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                                 padding: '8px 10px',
                                 textAlign: 'left'
                               }}>
-                                <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#B45309' }}>
+                                <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#B45309' }}>
                                   {s.eventName}
                                 </div>
-                                <div style={{ fontSize: '0.72rem', color: '#D97706', marginTop: 2 }}>
-                                  ⏰ {s.startTime} - {s.endTime}
+                                <div style={{ fontSize: '0.72rem', color: '#D97706', marginTop: 2 }}>{s.startTime} - {s.endTime}
                                 </div>
-                                <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: 2 }}>
-                                  👤 {s.role || 'Trực ca'}
+                                <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: 2 }}>{s.role || 'Trực ca'}
                                 </div>
                               </div>
                             ))}
@@ -1427,14 +1417,12 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                                 padding: '8px 10px',
                                 textAlign: 'left'
                               }}>
-                                <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#15803D' }}>
+                                <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#15803D' }}>
                                   {s.eventName}
                                 </div>
-                                <div style={{ fontSize: '0.72rem', color: '#16A34A', marginTop: 2 }}>
-                                  ⏰ {s.startTime} - {s.endTime}
+                                <div style={{ fontSize: '0.72rem', color: '#16A34A', marginTop: 2 }}>{s.startTime} - {s.endTime}
                                 </div>
-                                <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: 2 }}>
-                                  📍 {s.location}
+                                <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: 2 }}>{s.location}
                                 </div>
                               </div>
                             ))}
@@ -1487,7 +1475,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0F172A' }}>
+            <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: '#0F172A' }}>
               {isPrivileged ? `Bảng lương & Thù lao ca (${selectedStaff.fullname})` : `Phiếu lương & Quyết toán thù lao của bạn (${selectedStaff.fullname})`}
             </h3>
             <div style={{ fontSize: '0.78rem', color: '#64748B', marginTop: 2 }}>
@@ -1512,7 +1500,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
               <select
                 value={payrollPeriod}
                 onChange={e => setPayrollPeriod(e.target.value)}
-                style={{ border: 'none', outline: 'none', background: 'transparent', fontWeight: 700, color: '#0F172A', cursor: 'pointer' }}
+                style={{ border: 'none', outline: 'none', background: 'transparent', fontWeight: 600, color: '#0F172A', cursor: 'pointer' }}
               >
                 <option value="2025-12">Tháng Mười Hai 2025</option>
                 <option value="2026-01">Tháng Một 2026</option>
@@ -1529,14 +1517,14 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                 borderRadius: 6,
                 background: showPayrollDetail ? '#475569' : '#1877F2',
                 color: '#FFFFFF',
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: '0.84rem',
                 border: 'none',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
                 cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(24, 119, 242, 0.3)'
+                boxShadow: 'none'
               }}
             >
               <Eye size={15} /> {showPayrollDetail ? 'Đóng' : 'Xem'}
@@ -1580,25 +1568,25 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
             }}>
               <div>
                 <span style={{ fontSize: '0.74rem', color: '#64748B' }}>Số ca làm hoàn thành:</span>
-                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>
+                <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#0F172A' }}>
                   {payrollStats.completedShifts} ca
                 </div>
               </div>
               <div>
                 <span style={{ fontSize: '0.74rem', color: '#64748B' }}>Tổng số giờ công:</span>
-                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#2563EB' }}>
+                <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#2563EB' }}>
                   {payrollStats.totalHours.toFixed(1)} giờ
                 </div>
               </div>
               <div>
                 <span style={{ fontSize: '0.74rem', color: '#64748B' }}>Định mức thù lao:</span>
-                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#059669' }}>
+                <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#059669' }}>
                   {formatVND(payrollStats.rate)}/h
                 </div>
               </div>
               <div>
                 <span style={{ fontSize: '0.74rem', color: '#64748B' }}>Tổng thù lao tạm tính:</span>
-                <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#16A34A' }}>
+                <div style={{ fontSize: '1.3rem', fontWeight: 600, color: '#16A34A' }}>
                   {formatVND(payrollStats.totalAmount)}
                 </div>
               </div>
@@ -1644,7 +1632,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
               justifyContent: 'space-between',
               alignItems: 'center'
             }}>
-              <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Edit3 size={18} /> Chỉnh Sửa Thông Tin Nhân Sự
               </h4>
               <button
@@ -1657,7 +1645,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
 
             <form onSubmit={handleSaveEdit} style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                   Họ và tên:
                 </label>
                 <input
@@ -1670,7 +1658,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                   Chức vụ / Vị trí đảm nhiệm:
                 </label>
                 <input
@@ -1684,7 +1672,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                     Giới tính:
                   </label>
                   <select
@@ -1698,7 +1686,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                     Số điện thoại:
                   </label>
                   <input
@@ -1712,7 +1700,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                   Email:
                 </label>
                 <input
@@ -1725,7 +1713,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                   Địa chỉ liên hệ:
                 </label>
                 <input
@@ -1737,7 +1725,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#334155', marginBottom: 6 }}>
                   Ảnh chân dung nhân sự (Avatar) — Bấm vào để mở file lấy ảnh:
                 </label>
                 <div style={{
@@ -1774,7 +1762,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                       justifyContent: 'center',
                       background: '#FFFFFF',
                       flexShrink: 0,
-                      boxShadow: '0 2px 6px rgba(24, 119, 242, 0.25)',
+                      boxShadow: 'none',
                       position: 'relative'
                     }}
                   >
@@ -1823,7 +1811,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                           color: '#FFFFFF',
                           border: 'none',
                           fontSize: '0.78rem',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           cursor: 'pointer'
                         }}
                       >
@@ -1840,7 +1828,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                             color: '#DC2626',
                             border: '1px solid #FCA5A5',
                             fontSize: '0.74rem',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             cursor: 'pointer'
                           }}
                         >
@@ -1877,7 +1865,7 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                     background: '#F8FAFC',
                     color: '#475569',
                     fontSize: '0.84rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer'
                   }}
                 >
@@ -1892,9 +1880,9 @@ export default function StaffWeeklyScheduleView({ currentUser, shifts = [], even
                     background: '#F59E0B',
                     color: '#FFFFFF',
                     fontSize: '0.84rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
-                    boxShadow: '0 2px 6px rgba(245, 158, 11, 0.3)'
+                    boxShadow: 'none'
                   }}
                 >
                   Lưu Thay Đổi

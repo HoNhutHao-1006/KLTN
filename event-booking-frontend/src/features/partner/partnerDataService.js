@@ -795,7 +795,7 @@ export function getPartnerMilestones(currentUser, eventId) {
       luminaPIC: 'Phạm Văn Đức (Logistics & Operations Lead - 0918.555.666)',
       desc: 'Vận chuyển 24 loa Line Array D&B và hệ thống đèn Moving Head từ kho thiết bị về sân khấu.',
       requiresPartnerApproval: false,
-      aiRiskNote: '⚠️ Cảnh báo AI: Nhà cung cấp xe tải cẩu chưa xác nhận điều phối vào cổng số 2, có thể làm dời thời gian lắp ráp thêm 3 giờ. Đội ngũ Lumina đã kích hoạt đội vận tải phụ trợ dự phòng để kịp giờ.'
+      aiRiskNote: 'Cảnh báo AI: Nhà cung cấp xe tải cẩu chưa xác nhận điều phối vào cổng số 2, có thể làm dời thời gian lắp ráp thêm 3 giờ. Đội ngũ Lumina đã kích hoạt đội vận tải phụ trợ dự phòng để kịp giờ.'
     },
     {
       id: `m4_${eventId || 'ev-1'}`,

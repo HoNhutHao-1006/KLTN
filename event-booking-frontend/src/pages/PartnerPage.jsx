@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  Briefcase, FileText, Activity, Star, Sparkles, TrendingUp, 
-  ShieldCheck, Radio, RefreshCw, LayoutGrid, Clock
-} from 'lucide-react';
+import { Briefcase, FileText, Activity, Star, Cpu, TrendingUp, ShieldCheck, Radio, RefreshCw, LayoutGrid, Clock } from 'lucide-react';
 
 // Import 10 phân hệ chuyên biệt
 import PartnerDashboard from '../features/partner/PartnerDashboard';
@@ -88,7 +85,7 @@ export default function PartnerPage({ view, setView, currentUser, onUserUpdate }
         return (
           <div className="curtain-reveal">
             <h2 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-              <Sparkles color="var(--spotlight)" size={28} /> Trợ Lý Đối Tác Lumina (Phân Tích Số Liệu &amp; Cố Vấn 24/7)
+              <Cpu color="var(--spotlight)" size={28} /> Trợ Lý Đối Tác Lumina (Phân Tích Số Liệu &amp; Cố Vấn 24/7)
             </h2>
             <div style={{ maxWidth: 920, margin: '0 auto' }}>
               <PartnerFloatingAICopilot

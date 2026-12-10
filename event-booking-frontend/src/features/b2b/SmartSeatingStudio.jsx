@@ -1,11 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { 
-  Users, Sparkles, Crown, CheckCircle, RefreshCw, 
-  Printer, Plus, Trash2, ArrowRight, ShieldCheck, AlertCircle, 
-  Building2, UserCheck, Layers, Eye, MapPin, Sliders, ChevronDown, 
-  Check, Music, Radio, ChevronRight, LayoutGrid, Info, Tag, Ticket
-} from 'lucide-react';
+import { Users, Cpu, Crown, CheckCircle, RefreshCw, Printer, Plus, Trash2, ArrowRight, ShieldCheck, AlertCircle, Building2, UserCheck, Layers, Eye, MapPin, Sliders, ChevronDown, Check, Music, Radio, ChevronRight, LayoutGrid, Info, Tag, Ticket } from 'lucide-react';
 import ConcertStadium2DSeatingMap from '../ticketing/ConcertStadium2DSeatingMap';
 
 // ══════════════════════════════════════════════════════════════════
@@ -75,7 +70,7 @@ const STAGE_BLEACHER_TEMPLATES = [
         name: 'Khán Đài D: Upper Deck (Tầng 2 Khán Đài Phía Xa)',
         code: 'D',
         type: 'SEATED',
-        color: '#A855F7',
+        color: '#64748B',
         price: 550000,
         capacity: 400,
         rows: 6,
@@ -149,7 +144,7 @@ const STAGE_BLEACHER_TEMPLATES = [
         name: 'Khán Đài Tây (West Bleachers)',
         code: 'W',
         type: 'SEATED',
-        color: '#A855F7',
+        color: '#64748B',
         price: 850000,
         capacity: 700,
         rows: 8,
@@ -356,7 +351,7 @@ export default function SmartSeatingStudio({ currentUser }) {
       });
 
       saveGuests(updated);
-      showToast('✨ AI Smart Seating Optimizer đã hoàn tất phân bổ chỗ ngồi sân khấu!\n✔ Khách VVIP & VIP được ưu tiên Hàng ghế A (Chính diện Sân khấu)\n✔ Đại biểu cùng Công ty được xếp ngồi liền kề.');
+      showToast('AI Smart Seating Optimizer đã hoàn tất phân bổ chỗ ngồi sân khấu!\n✔ Khách VVIP & VIP được ưu tiên Hàng ghế A (Chính diện Sân khấu)\n✔ Đại biểu cùng Công ty được xếp ngồi liền kề.');
     }, 600);
   };
 
@@ -383,7 +378,7 @@ export default function SmartSeatingStudio({ currentUser }) {
       ...selectedSeat,
       guest: { ...guest, assignedSeat: selectedSeat.seatCode, zoneId: selectedSeat.zoneId }
     });
-    showToast(`✅ Đã xếp "${guest.name}" vào ghế ${selectedSeat.seatCode} (${currentZone.name})!`);
+    showToast(`Đã xếp "${guest.name}" vào ghế ${selectedSeat.seatCode} (${currentZone.name})!`);
   };
 
   // Hủy gán ghế
@@ -419,7 +414,7 @@ export default function SmartSeatingStudio({ currentUser }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <select 
             className="form-control" 
-            style={{ minWidth: 260, fontWeight: 700 }}
+            style={{ minWidth: 260, fontWeight: 600 }}
             value={selectedEventId}
             onChange={e => setSelectedEventId(e.target.value)}
           >
@@ -434,9 +429,9 @@ export default function SmartSeatingStudio({ currentUser }) {
           <button
             className="btn"
             style={{
-              background: 'linear-gradient(135deg, #0284C7, #0369A1)',
+              background: '#2563EB',
               color: '#FFFFFF',
-              fontWeight: 800,
+              fontWeight: 600,
               fontSize: '0.82rem',
               display: 'flex',
               alignItems: 'center',
@@ -445,7 +440,7 @@ export default function SmartSeatingStudio({ currentUser }) {
             onClick={handleAISmartSeatAssign}
             disabled={aiLoading}
           >
-            <Sparkles size={16} /> {aiLoading ? 'AI Đang Xếp Chỗ...' : '✨ AI Xếp Chỗ Sân Khấu Tự Động'}
+            <Cpu size={16} /> {aiLoading ? 'AI Đang Xếp Chỗ...' : 'AI Xếp Chỗ Sân Khấu Tự Động'}
           </button>
 
           {/* Nút In Sơ Đồ Khán Đài */}
@@ -468,7 +463,7 @@ export default function SmartSeatingStudio({ currentUser }) {
           border: '1px solid #10B981',
           color: '#10B981',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 600,
           marginBottom: 16
         }}>
           {notification}
@@ -493,9 +488,9 @@ export default function SmartSeatingStudio({ currentUser }) {
             flex: '1 1 280px',
             padding: '10px 16px',
             fontSize: '0.86rem',
-            fontWeight: 800,
+            fontWeight: 600,
             background: seatingViewMode === '2D_TICKETING'
-              ? 'linear-gradient(135deg, #EF4444, #F97316)'
+              ? '#DC2626'
               : 'transparent',
             color: '#fff',
             border: seatingViewMode === '2D_TICKETING' ? '1px solid #EF4444' : '1px solid transparent',
@@ -508,7 +503,7 @@ export default function SmartSeatingStudio({ currentUser }) {
           }}
           onClick={() => setSeatingViewMode('2D_TICKETING')}
         >
-          <Ticket size={17} /> 🗺️ Sơ Đồ 2D Bán Vé Sân Khấu (Khớp 100% Sơ Đồ Thực Tế Hình 2)
+          <Ticket size={17} />Sơ Đồ 2D Bán Vé Sân Khấu (Khớp 100% Sơ Đồ Thực Tế Hình 2)
         </button>
 
         <button
@@ -518,12 +513,12 @@ export default function SmartSeatingStudio({ currentUser }) {
             flex: '1 1 280px',
             padding: '10px 16px',
             fontSize: '0.86rem',
-            fontWeight: 800,
+            fontWeight: 600,
             background: seatingViewMode === 'DETAILED_ALLOCATOR'
-              ? 'linear-gradient(135deg, #0284C7, #0369A1)'
+              ? '#2563EB'
               : 'transparent',
             color: seatingViewMode === 'DETAILED_ALLOCATOR' ? '#000' : '#fff',
-            border: seatingViewMode === 'DETAILED_ALLOCATOR' ? '1px solid #00F0FF' : '1px solid transparent',
+            border: seatingViewMode === 'DETAILED_ALLOCATOR' ? '1px solid #5EA3E0' : '1px solid transparent',
             boxShadow: seatingViewMode === 'DETAILED_ALLOCATOR' ? '0 0 16px rgba(2, 132, 199, 0.3)' : 'none',
             display: 'flex',
             alignItems: 'center',
@@ -533,14 +528,14 @@ export default function SmartSeatingStudio({ currentUser }) {
           }}
           onClick={() => setSeatingViewMode('DETAILED_ALLOCATOR')}
         >
-          <Layers size={17} /> 💺 Phân Bổ Chỗ Ngồi Chi Tiết (Từng Hàng &amp; Ghế Khán Đài Cho Đại Biểu)
+          <Layers size={17} />Phân Bổ Chỗ Ngồi Chi Tiết (Từng Hàng &amp; Ghế Khán Đài Cho Đại Biểu)
         </button>
       </div>
 
       {seatingViewMode === '2D_TICKETING' ? (
         <div style={{ marginBottom: 30 }}>
           <div style={{ 
-            background: 'linear-gradient(135deg, rgba(239,68,68,0.1), rgba(2, 132, 199, 0.05))', 
+            background: 'var(--raised)', 
             border: '1px solid #EF4444', 
             borderRadius: 12, 
             padding: '12px 18px', 
@@ -552,15 +547,15 @@ export default function SmartSeatingStudio({ currentUser }) {
             gap: 10
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: '1.4rem' }}>🎟️</span>
+              <span style={{ display: "none" }} />
               <div>
-                <strong style={{ color: '#fff', fontSize: '0.9rem' }}>SƠ ĐỒ 2D BÁN VÉ TƯƠNG TÁC THỜI GIAN THỰC (THEO ĐÚNG MẶT BẰNG SÂN KHẤU HÌNH 2)</strong>
+                <strong style={{ color: '#fff', fontSize: '0.9rem' }}>Sơ đồ 2D bán vé tương tác thời gian thực (Theo đúng mặt bằng sân khấu hình 2)</strong>
                 <p style={{ margin: '2px 0 0', color: 'var(--text-secondary)', fontSize: '0.78rem' }}>
                   Khán giả hoặc bộ phận vé có thể nhấp trực tiếp vào bất kỳ khối khán đài (Hỏa Lực, Hỏa Ca, Gai Con, Truyền Lửa, Gia Tộc, Anh Tài...) để xem giá vé, số ghế trống và tiến hành đặt vé ngay lập tức.
                 </p>
               </div>
             </div>
-            <span style={{ fontSize: '0.74rem', background: '#EF4444', color: '#fff', padding: '3px 10px', borderRadius: 20, fontWeight: 800 }}>
+            <span style={{ fontSize: '0.74rem', background: '#EF4444', color: '#fff', padding: '3px 10px', borderRadius: 20, fontWeight: 600 }}>
               Live Interactive 2D
             </span>
           </div>
@@ -577,7 +572,7 @@ export default function SmartSeatingStudio({ currentUser }) {
           {/* ══ BỘ CHỌN 3 MẪU KHÁN ĐÀI SÂN KHẤU (THEO YÊU CẦU NGƯỜI DÙNG) ══ */}
           <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)', borderRadius: 14, padding: '14px 18px', marginBottom: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-          <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Sliders size={16} /> LỰA CHỌN MẪU KHÁN ĐÀI &amp; SÂN KHẤU PHÙ HỢP VỚI SỰ KIỆN:
           </div>
           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
@@ -595,7 +590,7 @@ export default function SmartSeatingStudio({ currentUser }) {
                   setSelectedTemplateId(tpl.id);
                   setSelectedZoneId(tpl.zones[0].id);
                   setSelectedSeat(null);
-                  showToast(`✅ Đã áp dụng "${tpl.name}" cho sơ đồ chỗ ngồi sự kiện!`);
+                  showToast(`Đã áp dụng "${tpl.name}" cho sơ đồ chỗ ngồi sự kiện!`);
                 }}
                 style={{
                   padding: '12px 16px',
@@ -603,23 +598,22 @@ export default function SmartSeatingStudio({ currentUser }) {
                   border: isSelected ? '2px solid var(--spotlight)' : '1px solid var(--border-subtle)',
                   background: isSelected ? 'rgba(2, 132, 199, 0.08)' : 'rgba(255,255,255,0.02)',
                   cursor: 'pointer',
-                  transition: 'all 0.2s ease',
+                  transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                   boxShadow: isSelected ? '0 0 16px rgba(2, 132, 199, 0.2)' : 'none'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                  <span style={{ fontWeight: 800, fontSize: '0.88rem', color: isSelected ? '#00F0FF' : '#fff' }}>
+                  <span style={{ fontWeight: 600, fontSize: '0.88rem', color: isSelected ? '#5EA3E0' : '#fff' }}>
                     {tpl.name.split(':')[0]}
                   </span>
-                  <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: 4, background: isSelected ? '#00F0FF' : 'rgba(255,255,255,0.1)', color: isSelected ? '#000' : 'var(--text-muted)', fontWeight: 800 }}>
+                  <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: 4, background: isSelected ? '#5EA3E0' : 'rgba(255,255,255,0.1)', color: isSelected ? '#000' : 'var(--text-muted)', fontWeight: 600 }}>
                     {tpl.totalCapacity.toLocaleString('vi-VN')} chỗ
                   </span>
                 </div>
                 <div style={{ fontSize: '0.78rem', color: isSelected ? '#fff' : 'var(--text-secondary)', fontWeight: 600 }}>
                   {tpl.name.split(':')[1]}
                 </div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                  📍 {tpl.tag}
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{tpl.tag}
                 </div>
               </div>
             );
@@ -635,8 +629,8 @@ export default function SmartSeatingStudio({ currentUser }) {
             <Layers size={22} />
           </div>
           <div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Tổng Sức Chứa Khán Đài</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#fff' }}>
+            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Tổng Sức Chứa Khán Đài</div>
+            <div style={{ fontSize: '1.35rem', fontWeight: 600, color: '#fff' }}>
               {currentTemplate.totalCapacity.toLocaleString('vi-VN')} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Chỗ</span>
             </div>
           </div>
@@ -648,8 +642,8 @@ export default function SmartSeatingStudio({ currentUser }) {
             <Crown size={22} />
           </div>
           <div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Ghế VIP Sát Sân Khấu</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#FFD700' }}>
+            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Ghế VIP Sát Sân Khấu</div>
+            <div style={{ fontSize: '1.35rem', fontWeight: 600, color: '#FFD700' }}>
               {guests.filter(g => g.vipLevel === 'VVIP' || g.vipLevel === 'VIP').length} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Đại biểu</span>
             </div>
           </div>
@@ -661,8 +655,8 @@ export default function SmartSeatingStudio({ currentUser }) {
             <CheckCircle size={22} />
           </div>
           <div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Khách Đã Có Ghế</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#10B981' }}>
+            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Khách Đã Có Ghế</div>
+            <div style={{ fontSize: '1.35rem', fontWeight: 600, color: '#10B981' }}>
               {assignedGuests.length} / {guests.length} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>({Math.round((assignedGuests.length / (guests.length || 1)) * 100)}%)</span>
             </div>
           </div>
@@ -674,8 +668,8 @@ export default function SmartSeatingStudio({ currentUser }) {
             <AlertCircle size={22} />
           </div>
           <div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Chưa Phân Bổ Chỗ</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: unassignedGuests.length > 0 ? '#EF4444' : '#10B981' }}>
+            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Chưa Phân Bổ Chỗ</div>
+            <div style={{ fontSize: '1.35rem', fontWeight: 600, color: unassignedGuests.length > 0 ? '#EF4444' : '#10B981' }}>
               {unassignedGuests.length} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Đại biểu</span>
             </div>
           </div>
@@ -690,24 +684,21 @@ export default function SmartSeatingStudio({ currentUser }) {
 
           {/* BỤC SÂN KHẤU CHÍNH (MAIN STAGE & LED 4K) */}
           <div style={{ 
-            background: 'linear-gradient(135deg, rgba(239,68,68,0.2), rgba(2, 132, 199, 0.25), rgba(168,85,247,0.2))', 
+            background: 'var(--raised)', 
             border: '2px solid var(--daylight)', 
             borderRadius: 14, 
             padding: '14px 20px', 
             textAlign: 'center', 
             marginBottom: 20, 
-            boxShadow: '0 0 25px rgba(2, 132, 199, 0.25)',
+            boxShadow: 'none',
             position: 'relative'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#FFD700', letterSpacing: '1px' }}>
-                🔊 DÀN LINE ARRAY JBL V25 (CÁNH TRÁI)
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#FFD700', letterSpacing: '0.01em' }}>DÀN LINE ARRAY JBL V25 (CÁNH TRÁI)
               </span>
-              <div style={{ fontSize: '1.15rem', fontWeight: 900, color: 'var(--daylight)', letterSpacing: '3px', textTransform: 'uppercase' }}>
-                ✦ SÂN KHẤU CHÍNH &amp; MÀN HÌNH LED P3 (MAIN CONCERT STAGE) ✦
+              <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--daylight)', letterSpacing: '0.01em', textTransform: 'none' }}>SÂN KHẤU CHÍNH &amp; MÀN HÌNH LED P3 (MAIN CONCERT STAGE) 
               </div>
-              <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#FFD700', letterSpacing: '1px' }}>
-                🔊 DÀN LINE ARRAY JBL V25 (CÁNH PHẢI)
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#FFD700', letterSpacing: '0.01em' }}>DÀN LINE ARRAY JBL V25 (CÁNH PHẢI)
               </span>
             </div>
             <div style={{ fontSize: '0.75rem', color: '#CBD5E1', marginTop: 4 }}>
@@ -717,10 +708,10 @@ export default function SmartSeatingStudio({ currentUser }) {
             {/* BỤC CATWALK VƯƠN RA GIỮA SÂN */}
             <div style={{
               width: 120, height: 32, margin: '10px auto -24px',
-              background: 'linear-gradient(180deg, #00F0FF, rgba(2, 132, 199, 0.3))',
+              background: '#2563EB',
               borderRadius: '0 0 8px 8px', border: '1px solid var(--daylight)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '0.7rem', fontWeight: 800, color: '#000'
+              fontSize: '0.7rem', fontWeight: 600, color: '#FFFFFF'
             }}>
               BỤC CATWALK (T)
             </div>
@@ -740,7 +731,7 @@ export default function SmartSeatingStudio({ currentUser }) {
                     background: isSelected ? z.color : 'transparent',
                     borderColor: z.color,
                     color: isSelected ? '#000' : z.color,
-                    fontWeight: 800,
+                    fontWeight: 600,
                     whiteSpace: 'nowrap',
                     display: 'flex',
                     alignItems: 'center',
@@ -771,7 +762,7 @@ export default function SmartSeatingStudio({ currentUser }) {
             alignItems: 'center'
           }}>
             <div style={{ textAlign: 'center', marginBottom: 14 }}>
-              <h4 style={{ margin: 0, color: currentZone.color, fontSize: '1rem', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+              <h4 style={{ margin: 0, color: currentZone.color, fontSize: '1rem', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                 <Tag size={16} /> {currentZone.name}
               </h4>
               <p style={{ margin: '3px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
@@ -783,7 +774,7 @@ export default function SmartSeatingStudio({ currentUser }) {
             {currentZone.type === 'STANDING' ? (
               <div style={{
                 width: '90%', maxWidth: 540, height: 260,
-                background: 'radial-gradient(circle, rgba(239,68,68,0.2) 0%, rgba(239,68,68,0.05) 70%)',
+                background: 'var(--raised)',
                 border: '2px dashed #EF4444',
                 borderRadius: 16,
                 display: 'flex',
@@ -794,7 +785,7 @@ export default function SmartSeatingStudio({ currentUser }) {
                 textAlign: 'center'
               }}>
                 <Music size={42} color="#EF4444" style={{ marginBottom: 10 }} />
-                <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>
+                <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#fff' }}>
                   KHU VỰC VÉ ĐỨNG TỰ DO (FANZONE VIP)
                 </div>
                 <div style={{ fontSize: '0.85rem', color: '#CBD5E1', marginTop: 4, maxWidth: 380 }}>
@@ -816,7 +807,7 @@ export default function SmartSeatingStudio({ currentUser }) {
                     return (
                       <div key={rIdx} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         {/* Nhãn Tên Hàng Ghế */}
-                        <span style={{ width: 28, fontSize: '0.75rem', fontWeight: 800, color: currentZone.color, textAlign: 'right' }}>
+                        <span style={{ width: 28, fontSize: '0.75rem', fontWeight: 600, color: currentZone.color, textAlign: 'right' }}>
                           {rowLetter}
                         </span>
 
@@ -834,7 +825,7 @@ export default function SmartSeatingStudio({ currentUser }) {
                             let seatBg = 'rgba(255,255,255,0.12)';
                             let seatBorder = '1px solid rgba(255,255,255,0.2)';
                             if (isSelected) {
-                              seatBg = '#00F0FF';
+                              seatBg = '#5EA3E0';
                               seatBorder = '2px solid #fff';
                             } else if (assignedGuest) {
                               if (assignedGuest.vipLevel === 'VVIP') {
@@ -870,14 +861,14 @@ export default function SmartSeatingStudio({ currentUser }) {
                                   border: seatBorder,
                                   color: assignedGuest || isSelected ? '#000' : '#CBD5E1',
                                   fontSize: '0.65rem',
-                                  fontWeight: 800,
+                                  fontWeight: 600,
                                   cursor: 'pointer',
                                   padding: 0,
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
-                                  transition: 'all 0.15s ease',
-                                  boxShadow: isSelected ? '0 0 10px #00F0FF' : 'none'
+                                  transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
+                                  boxShadow: isSelected ? '0 0 10px #5EA3E0' : 'none'
                                 }}
                               >
                                 {seatNumber}
@@ -887,7 +878,7 @@ export default function SmartSeatingStudio({ currentUser }) {
                         </div>
 
                         {/* Nhãn Tên Hàng Ghế (Bên phải) */}
-                        <span style={{ width: 28, fontSize: '0.75rem', fontWeight: 800, color: currentZone.color, textAlign: 'left' }}>
+                        <span style={{ width: 28, fontSize: '0.75rem', fontWeight: 600, color: currentZone.color, textAlign: 'left' }}>
                           {rowLetter}
                         </span>
                       </div>
@@ -916,7 +907,7 @@ export default function SmartSeatingStudio({ currentUser }) {
                 <span>Đã có khán giả / Đã xếp</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 14, height: 14, borderRadius: 3, background: '#00F0FF', border: '2px solid #fff' }} />
+                <span style={{ width: 14, height: 14, borderRadius: 3, background: '#5EA3E0', border: '2px solid #fff' }} />
                 <span>Ghế đang chọn</span>
               </div>
             </div>
@@ -933,7 +924,7 @@ export default function SmartSeatingStudio({ currentUser }) {
                 <ShieldCheck size={18} /> Chi Tiết Vị Trí Ghế
               </h3>
               {selectedSeat ? (
-                <span style={{ fontWeight: 900, fontSize: '1.1rem', color: '#FFD700', background: 'rgba(255,215,0,0.15)', padding: '2px 10px', borderRadius: 6, border: '1px solid #FFD700' }}>
+                <span style={{ fontWeight: 600, fontSize: '1.1rem', color: '#FFD700', background: 'rgba(255,215,0,0.15)', padding: '2px 10px', borderRadius: 6, border: '1px solid #FFD700' }}>
                   {selectedSeat.seatCode}
                 </span>
               ) : (
@@ -951,14 +942,14 @@ export default function SmartSeatingStudio({ currentUser }) {
                   <div style={{ background: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: 12, border: '1px solid var(--border-subtle)', marginBottom: 10 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div>
-                        <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
                           {selectedSeat.guest.vipLevel === 'VVIP' && <Crown size={14} color="#FFD700" />}
                           {selectedSeat.guest.name}
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>
                           {selectedSeat.guest.title} • {selectedSeat.guest.company}
                         </div>
-                        <div style={{ fontSize: '0.72rem', color: '#10B981', marginTop: 4, fontWeight: 700 }}>
+                        <div style={{ fontSize: '0.72rem', color: '#10B981', marginTop: 4, fontWeight: 600 }}>
                           ✓ Đã gán vị trí: {selectedSeat.seatCode}
                         </div>
                       </div>
@@ -980,8 +971,7 @@ export default function SmartSeatingStudio({ currentUser }) {
                 )}
               </div>
             ) : (
-              <div style={{ textAlign: 'center', padding: '20px 0', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
-                👉 Hãy nhấp vào một ghế trên khán đài để xem chi tiết hoặc phân bổ khách mời.
+              <div style={{ textAlign: 'center', padding: '20px 0', color: 'var(--text-muted)', fontSize: '0.82rem' }}>Hãy nhấp vào một ghế trên khán đài để xem chi tiết hoặc phân bổ khách mời.
               </div>
             )}
           </div>
@@ -1024,11 +1014,11 @@ export default function SmartSeatingStudio({ currentUser }) {
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#fff', display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <div style={{ fontWeight: 600, fontSize: '0.82rem', color: '#fff', display: 'flex', alignItems: 'center', gap: 4 }}>
                         {g.vipLevel === 'VVIP' && <Crown size={13} color="#FFD700" />}
                         {g.name}
                         {g.assignedSeat && (
-                          <span style={{ fontSize: '0.7rem', padding: '1px 6px', borderRadius: 4, background: '#10B981', color: '#000', fontWeight: 800 }}>
+                          <span style={{ fontSize: '0.7rem', padding: '1px 6px', borderRadius: 4, background: '#10B981', color: '#000', fontWeight: 600 }}>
                             {g.assignedSeat}
                           </span>
                         )}
@@ -1041,7 +1031,7 @@ export default function SmartSeatingStudio({ currentUser }) {
                     {selectedSeat && !g.assignedSeat && (
                       <button 
                         className="btn" 
-                        style={{ padding: '3px 8px', fontSize: '0.72rem', background: '#00F0FF', color: '#000', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 3 }}
+                        style={{ padding: '3px 8px', fontSize: '0.72rem', background: '#5EA3E0', color: '#000', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 3 }}
                         onClick={() => handleAssignGuestToCurrentSeat(g)}
                       >
                         Vào Ghế {selectedSeat.seatCode} <ArrowRight size={11} />
@@ -1053,7 +1043,7 @@ export default function SmartSeatingStudio({ currentUser }) {
               {unassignedGuests.length === 0 && (
                 <div style={{ textAlign: 'center', padding: 24, color: '#10B981' }}>
                   <CheckCircle size={28} style={{ margin: '0 auto 6px' }} />
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Toàn Bộ Khách Đã Được Xếp Chỗ!</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>Toàn Bộ Khách Đã Được Xếp Chỗ!</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Sơ đồ khán đài đã hoàn thiện và sẵn sàng in danh sách.</div>
                 </div>
               )}
@@ -1081,9 +1071,9 @@ export default function SmartSeatingStudio({ currentUser }) {
 
             <div style={{ border: '2px solid #333', borderRadius: 10, padding: 18, background: '#fff', color: '#000', marginTop: 14 }}>
               <div style={{ textAlign: 'center', borderBottom: '2px solid #000', paddingBottom: 10, marginBottom: 14 }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: 700, letterSpacing: '2px', color: '#666' }}>LUMINA EMS • SƠ ĐỒ CHỖ NGỒI SÂN KHẤU</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#000' }}>{selectedEvent?.title || 'ĐẠI NHẠC HỘI KOSMIK'}</div>
-                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#D97706' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 600, letterSpacing: '0.01em', color: '#666' }}>Lumina EMS • sơ đồ chỗ ngồi sân khấu</div>
+                <div style={{ fontSize: '1.4rem', fontWeight: 600, color: '#000' }}>{selectedEvent?.title || 'ĐẠI NHẠC HỘI KOSMIK'}</div>
+                <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#D97706' }}>
                   {currentTemplate.name}
                 </div>
               </div>
@@ -1091,18 +1081,18 @@ export default function SmartSeatingStudio({ currentUser }) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
                 {currentTemplate.zones.map(z => (
                   <div key={z.id} style={{ border: '1px solid #CBD5E1', borderRadius: 8, padding: 12, background: '#F8FAFC' }}>
-                    <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0F172A', marginBottom: 4 }}>
+                    <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#0F172A', marginBottom: 4 }}>
                       {z.name} ({z.capacity} chỗ)
                     </div>
                     <div style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: 8 }}>
                       Loại: {z.type === 'STANDING' ? 'Vé đứng Fanzone' : 'Ghế ngồi đánh số'} • Giá vé: {z.price.toLocaleString('vi-VN')} ₫
                     </div>
 
-                    <div style={{ fontSize: '0.75rem', fontWeight: 700, marginBottom: 4 }}>Khách mời đã gán ghế:</div>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 600, marginBottom: 4 }}>Khách mời đã gán ghế:</div>
                     <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.75rem' }}>
                       {guests.filter(g => g.zoneId === z.id || (!g.zoneId && g.assignedSeat?.startsWith(z.code))).slice(0, 6).map(g => (
                         <li key={g.id}>
-                          <strong>[{g.assignedSeat}]</strong> {g.name} - {g.company} {g.vipLevel === 'VVIP' ? '(👑 VVIP)' : ''}
+                          <strong>[{g.assignedSeat}]</strong> {g.name} - {g.company} {g.vipLevel === 'VVIP' ? '( VVIP)' : ''}
                         </li>
                       ))}
                       {guests.filter(g => g.zoneId === z.id).length === 0 && (
@@ -1115,8 +1105,7 @@ export default function SmartSeatingStudio({ currentUser }) {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-              <button className="btn" style={{ background: '#10B981', color: '#fff', fontWeight: 800 }} onClick={() => window.print()}>
-                🖨️ In Ngay (Print Preview)
+              <button className="btn" style={{ background: '#10B981', color: '#fff', fontWeight: 600 }} onClick={() => window.print()}>In Ngay (Print Preview)
               </button>
             </div>
           </div>

@@ -38,12 +38,12 @@ export default function CollaboratorPage({ view, currentUser }) {
 
   const handleConfirmShift = (id) => {
     setShifts(shifts.map(s => s.id === id ? { ...s, status: 'Confirmed' } : s));
-    alert('✅ Đã xác nhận tham gia ca làm việc!');
+    alert('Đã xác nhận tham gia ca làm việc!');
   };
 
   const handleCheckinShift = (id) => {
     setShifts(shifts.map(s => s.id === id ? { ...s, status: 'CheckedIn' } : s));
-    alert('⏱️ Điểm danh ca làm việc thành công!');
+    alert('Điểm danh ca làm việc thành công!');
   };
 
   const handleScan = async (e) => {
@@ -95,10 +95,10 @@ export default function CollaboratorPage({ view, currentUser }) {
         ) : shifts.filter(s => s.status === 'Pending').map(s => (
           <div key={s.id} className="cue-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <div style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--text-headline)', marginBottom: 4 }}>{s.eventTitle}</div>
+              <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-headline)', marginBottom: 4 }}>{s.eventTitle}</div>
               <div style={{ fontSize: '0.85rem', color: 'var(--spotlight)', fontWeight: 600, marginBottom: 8 }}>Nhiệm vụ: {s.role}</div>
               <div style={{ display: 'flex', gap: 16, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                <span>📅 {s.date} ({s.time})</span>
+                <span>{s.date} ({s.time})</span>
                 <span><MapPin size={14} style={{ display: 'inline', verticalAlign: 'middle' }} /> {s.location}</span>
               </div>
             </div>
@@ -132,14 +132,14 @@ export default function CollaboratorPage({ view, currentUser }) {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: 'var(--spotlight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Tổng Ca Làm Việc</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>{shifts.length}</div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>{shifts.length}</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--spotlight)' }}>Kỳ làm việc hiện tại</div>
         </div>
 
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: 'var(--limelight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Ca Đã Xác Nhận</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>
             {shifts.filter(s => s.status === 'Confirmed' || s.status === 'CheckedIn' || s.status === 'Completed').length}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--limelight)' }}>Sẵn sàng nhận nhiệm vụ</div>
@@ -148,7 +148,7 @@ export default function CollaboratorPage({ view, currentUser }) {
         <div className="placard">
           <div className="placard-phase-bar" style={{ background: 'var(--daylight)' }} />
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>Điểm Đánh Giá Hiệu Suất</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>
             {shifts.filter(s => s.status === 'Completed').length > 0 ? '9.5 / 10' : '-- / 10'}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--daylight)' }}>
@@ -167,7 +167,7 @@ export default function CollaboratorPage({ view, currentUser }) {
           {shifts.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
               <Calendar size={36} color="var(--spotlight)" style={{ marginBottom: 12, opacity: 0.6 }} />
-              <h4 style={{ margin: '0 0 6px', color: 'var(--text-primary)', fontWeight: 700 }}>Hiện chưa có ca làm việc nào được phân công</h4>
+              <h4 style={{ margin: '0 0 6px', color: 'var(--text-primary)', fontWeight: 600 }}>Hiện chưa có ca làm việc nào được phân công</h4>
               <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
                 Ban Tổ Chức hoặc Quản lý Nhân sự sẽ gửi lời mời và phân bổ ca làm việc cho bạn khi sự kiện bắt đầu.
               </p>
@@ -176,10 +176,10 @@ export default function CollaboratorPage({ view, currentUser }) {
             shifts.map(s => (
               <div key={s.id} className="cue-card" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--text-headline)', marginBottom: 4 }}>{s.eventTitle}</div>
+                  <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-headline)', marginBottom: 4 }}>{s.eventTitle}</div>
                   <div style={{ fontSize: '0.85rem', color: 'var(--spotlight)', fontWeight: 600, marginBottom: 8 }}>Nhiệm vụ: {s.role}</div>
                   <div style={{ display: 'flex', gap: 16, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    <span>📅 {s.date} ({s.time})</span>
+                    <span>{s.date} ({s.time})</span>
                     <span><MapPin size={14} style={{ display: 'inline', verticalAlign: 'middle' }} /> {s.location}</span>
                   </div>
                 </div>

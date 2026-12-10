@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Calendar, Search, Filter, Plus, ArrowRight, Eye, Copy, Star, 
-  CheckCircle2, Clock, AlertTriangle, FileText, DollarSign, 
-  CreditCard, Award, Sparkles, RefreshCw, ChevronRight, X
-} from 'lucide-react';
+import { Calendar, Search, Filter, Plus, ArrowRight, Eye, Copy, Star, CheckCircle2, Clock, AlertTriangle, FileText, DollarSign, CreditCard, Award, Cpu, RefreshCw, ChevronRight, X } from 'lucide-react';
 import { 
   getPartnerEvents, 
   getPartnerStorageKey, 
@@ -76,7 +72,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
             progress: sp.status === 'COMPLETED' ? 100 : sp.status === 'EXECUTING' ? 65 : 20,
             status: sp.status,
             statusText: sp.status === 'ACCEPTED' ? 'Đã duyệt báo giá & Chờ cọc' : sp.status,
-            statusColor: sp.status === 'COMPLETED' ? '#10B981' : '#00F0FF',
+            statusColor: sp.status === 'COMPLETED' ? '#10B981' : '#5EA3E0',
             budget: sp.budget || 350000000,
             guestCount: sp.guestCount || 1000
           });
@@ -222,16 +218,16 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
       return <span className="badge success">✓ Đã Hoàn Thành</span>;
     }
     if (s === 'EXECUTING' || s === 'READY' || s === 'ONGOING' || s === 'GOOD') {
-      return <span className="badge" style={{ background: '#00F0FF', color: '#000', fontWeight: 800 }}>⚡ Đang Triển Khai</span>;
+      return <span className="badge" style={{ background: '#5EA3E0', color: '#000', fontWeight: 600 }}>Đang Triển Khai</span>;
     }
     if (s === 'ACCEPTED' || s === 'CLIENT_APPROVED') {
-      return <span className="badge warning">⏳ Đã Chốt Báo Giá (Chờ Cọc)</span>;
+      return <span className="badge warning">Đã Chốt Báo Giá (Chờ Cọc)</span>;
     }
     if (s === 'QUOTED') {
-      return <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)' }}>📋 Đã Báo Giá</span>;
+      return <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)' }}>Đã Báo Giá</span>;
     }
     if (s === 'SUBMITTED' || s === 'DRAFT') {
-      return <span className="badge outline">📝 Bản Nháp / Đã Gửi</span>;
+      return <span className="badge outline">Bản Nháp / Đã Gửi</span>;
     }
     if (s === 'CANCELLED' || s === 'REJECTED') {
       return <span className="badge" style={{ background: 'rgba(239,68,68,0.2)', color: '#EF4444' }}>✕ Đã Hủy</span>;
@@ -244,7 +240,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
       {/* Tiêu đề & Nút Tạo mới */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
             <Calendar size={16} /> Lịch Sử &amp; Hồ Sơ Sự Kiện B2B (Multi-tenancy)
           </div>
           <h2 className="page-title" style={{ margin: 0 }}>
@@ -257,7 +253,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
 
         <button 
           className="btn"
-          style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 6 }}
+          style={{ background: '#D97706', color: '#000', fontWeight: 600, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 6 }}
           onClick={() => onNavigate('ai-create-request')}
         >
           <Plus size={18} /> + Tạo Yêu Cầu Sự Kiện Mới (AI RFP)
@@ -285,7 +281,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
           <button 
             type="button" 
             onClick={() => setInlineNotice(null)} 
-            style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontWeight: 800 }}
+            style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600 }}
           >
             ✕
           </button>
@@ -319,7 +315,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
             <button
               key={f.id}
               className={`badge ${selectedFilter === f.id ? 'blue' : 'outline'}`}
-              style={{ cursor: 'pointer', padding: '6px 12px', fontSize: '0.78rem', fontWeight: 700 }}
+              style={{ cursor: 'pointer', padding: '6px 12px', fontSize: '0.78rem', fontWeight: 600 }}
               onClick={() => setSelectedFilter(f.id)}
             >
               {f.label}
@@ -357,7 +353,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
                   className="table-row-hover"
                 >
                   <td style={{ padding: '14px 16px' }}>
-                    <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.92rem' }}>{ev.title}</div>
+                    <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.92rem' }}>{ev.title}</div>
                     <div style={{ fontSize: '0.78rem', color: '#888', marginTop: 2 }}>
                       Mã: #{ev.id} • Ngày diễn: <strong style={{ color: 'var(--spotlight)' }}>{ev.date}</strong>
                     </div>
@@ -365,13 +361,13 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
                   <td style={{ padding: '14px 16px', color: '#ccc', fontSize: '0.85rem' }}>
                     {ev.venue}
                   </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 800, color: '#fff' }}>
+                  <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 600, color: '#fff' }}>
                     {(Number(ev.totalValue) || 0).toLocaleString('vi-VN')} ₫
                   </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 800, color: '#10B981' }}>
+                  <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 600, color: '#10B981' }}>
                     {(Number(ev.paidAmount) || 0).toLocaleString('vi-VN')} ₫
                   </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 800, color: (ev.remainingDebt > 0 ? '#F59E0B' : '#888') }}>
+                  <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 600, color: (ev.remainingDebt > 0 ? '#F59E0B' : '#888') }}>
                     {(Number(ev.remainingDebt) || 0).toLocaleString('vi-VN')} ₫
                   </td>
                   <td style={{ padding: '14px 16px' }}>
@@ -388,7 +384,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
                       </button>
                       <button
                         className="btn"
-                        style={{ padding: '5px 12px', fontSize: '0.75rem', background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', border: '1px solid var(--spotlight)', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 4 }}
+                        style={{ padding: '5px 12px', fontSize: '0.75rem', background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', border: '1px solid var(--spotlight)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}
                         onClick={() => handleCreateFromExisting(ev)}
                         title="Sao chép thông tin và tự động tính lại giá theo danh mục hiện tại"
                       >
@@ -409,10 +405,10 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 840, maxWidth: '95vw', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 14, marginBottom: 16 }}>
               <div>
-                <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', fontSize: '0.72rem', fontWeight: 800, marginBottom: 4 }}>
+                <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', fontSize: '0.72rem', fontWeight: 600, marginBottom: 4 }}>
                   HỒ SƠ CHI TIẾT SỰ KIỆN #{selectedEvent.id}
                 </span>
-                <h3 style={{ margin: 0, color: '#fff', fontSize: '1.25rem', fontWeight: 900 }}>
+                <h3 style={{ margin: 0, color: '#fff', fontSize: '1.25rem', fontWeight: 600 }}>
                   {selectedEvent.title}
                 </h3>
                 <div style={{ fontSize: '0.8rem', color: '#888', marginTop: 4 }}>
@@ -452,7 +448,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
             {/* Tab 1: RFP ban đầu */}
             {detailTab === 'RFP' && (
               <div style={{ fontSize: '0.85rem', color: '#ccc', lineHeight: 1.8 }}>
-                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>📋 Phiếu Yêu Cầu Sự Kiện Ban Đầu (Request For Proposal)</h4>
+                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>Phiếu Yêu Cầu Sự Kiện Ban Đầu (Request For Proposal)</h4>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, background: 'rgba(255,255,255,0.02)', padding: 14, borderRadius: 10 }}>
                   <div>Quy mô khách mời: <strong style={{ color: '#fff' }}>{selectedEvent.guestCount || 2000} khán giả</strong></div>
                   <div>Địa điểm đề xuất: <strong style={{ color: '#fff' }}>{selectedEvent.venue}</strong></div>
@@ -467,10 +463,10 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
             {/* Tab 2: Các phiên bản báo giá (v1, v2, v3) */}
             {detailTab === 'QUOTES' && (
               <div>
-                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>📑 Lịch Sử 3 Phiên Bản Báo Giá Đã Ban Hành</h4>
+                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>Lịch Sử 3 Phiên Bản Báo Giá Đã Ban Hành</h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div style={{ padding: 12, background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, color: '#fff' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, color: '#fff' }}>
                       <span>Phiên bản v1 (Dự thảo sơ bộ)</span>
                       <span style={{ color: '#aaa' }}>Tạo lúc: 15/09/2026</span>
                     </div>
@@ -479,7 +475,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
                     </div>
                   </div>
                   <div style={{ padding: 12, background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, color: '#fff' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, color: '#fff' }}>
                       <span>Phiên bản v2 (Sau khảo sát hiện trường kỹ thuật)</span>
                       <span style={{ color: '#aaa' }}>Tạo lúc: 17/09/2026</span>
                     </div>
@@ -488,7 +484,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
                     </div>
                   </div>
                   <div style={{ padding: 12, background: 'rgba(16,185,129,0.08)', borderRadius: 8, border: '1px solid #10B981' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, color: '#10B981' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, color: '#10B981' }}>
                       <span>Phiên bản v3 (Chính thức phê duyệt &amp; ký kết)</span>
                       <span>✓ ĐÃ CHỐT</span>
                     </div>
@@ -503,7 +499,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
             {/* Tab 3: Hợp đồng đã ký */}
             {detailTab === 'CONTRACT' && (
               <div>
-                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>🛡️ Hợp Đồng Dịch Vụ Tổ Chức Sự Kiện Đã Ký Kết</h4>
+                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>Hợp Đồng Dịch Vụ Tổ Chức Sự Kiện Đã Ký Kết</h4>
                 <div style={{ padding: 16, background: 'rgba(255,255,255,0.02)', borderRadius: 10, border: '1px solid var(--border-subtle)', lineHeight: 1.8, fontSize: '0.85rem' }}>
                   <div>Mã hợp đồng: <strong style={{ color: 'var(--spotlight)' }}>#HD-{(selectedEvent.id || '2026').toString().toUpperCase()}</strong></div>
                   <div>Tổng giá trị: <strong style={{ color: 'var(--limelight)' }}>{(Number(selectedEvent.totalValue) || 0).toLocaleString('vi-VN')} ₫</strong> (Đã bao gồm VAT 8%)</div>
@@ -517,32 +513,32 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
             {/* Tab 4: Lịch sử thanh toán & Phiếu thu */}
             {detailTab === 'PAYMENTS' && (
               <div>
-                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>💳 Tiến Độ Các Đợt Tiền &amp; Chứng Từ Phiếu Thu</h4>
+                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>Tiến Độ Các Đợt Tiền &amp; Chứng Từ Phiếu Thu</h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <div style={{ padding: 12, background: 'rgba(16,185,129,0.08)', borderRadius: 8, border: '1px solid rgba(16,185,129,0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <div style={{ fontWeight: 800, color: '#fff' }}>Đợt 1: Đặt cọc 30% giữ lịch hội trường</div>
+                      <div style={{ fontWeight: 600, color: '#fff' }}>Đợt 1: Đặt cọc 30% giữ lịch hội trường</div>
                       <div style={{ fontSize: '0.75rem', color: '#10B981' }}>✓ Đã thanh toán • Mã phiếu thu: PT-2026-9812 (Có mộc đỏ)</div>
                     </div>
-                    <div style={{ fontWeight: 800, color: '#10B981' }}>
+                    <div style={{ fontWeight: 600, color: '#10B981' }}>
                       {Math.round((Number(selectedEvent.totalValue) || 350000000) * 0.3).toLocaleString('vi-VN')} ₫
                     </div>
                   </div>
                   <div style={{ padding: 12, background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <div style={{ fontWeight: 800, color: '#fff' }}>Đợt 2: Tạm ứng 50% trước tổng duyệt</div>
+                      <div style={{ fontWeight: 600, color: '#fff' }}>Đợt 2: Tạm ứng 50% trước tổng duyệt</div>
                       <div style={{ fontSize: '0.75rem', color: '#aaa' }}>Theo tiến độ bàn giao hiện trường</div>
                     </div>
-                    <div style={{ fontWeight: 800, color: '#fff' }}>
+                    <div style={{ fontWeight: 600, color: '#fff' }}>
                       {Math.round((Number(selectedEvent.totalValue) || 350000000) * 0.5).toLocaleString('vi-VN')} ₫
                     </div>
                   </div>
                   <div style={{ padding: 12, background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <div style={{ fontWeight: 800, color: '#fff' }}>Đợt 3: Quyết toán 20% còn lại</div>
+                      <div style={{ fontWeight: 600, color: '#fff' }}>Đợt 3: Quyết toán 20% còn lại</div>
                       <div style={{ fontSize: '0.75rem', color: '#aaa' }}>Sau khi ký biên bản thanh lý sự kiện</div>
                     </div>
-                    <div style={{ fontWeight: 800, color: '#fff' }}>
+                    <div style={{ fontWeight: 600, color: '#fff' }}>
                       {Math.round((Number(selectedEvent.totalValue) || 350000000) * 0.2).toLocaleString('vi-VN')} ₫
                     </div>
                   </div>
@@ -553,7 +549,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
             {/* Tab 5: Quyết toán sự kiện */}
             {detailTab === 'SETTLEMENT' && (
               <div>
-                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>📊 Báo Cáo Quyết Toán &amp; Đối Soát Doanh Thu</h4>
+                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>Báo Cáo Quyết Toán &amp; Đối Soát Doanh Thu</h4>
                 <div style={{ padding: 16, background: 'rgba(255,255,255,0.02)', borderRadius: 10, border: '1px solid var(--border-subtle)', lineHeight: 1.8, fontSize: '0.85rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Tổng chi phí tổ chức trọn gói:</span>
@@ -567,7 +563,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
                     <span>Hoa hồng vận hành nền tảng vé (8%):</span>
                     <strong style={{ color: '#aaa' }}>- 196.000.000 ₫</strong>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: 8, marginTop: 8, fontWeight: 900, fontSize: '0.95rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: 8, marginTop: 8, fontWeight: 600, fontSize: '0.95rem' }}>
                     <span style={{ color: 'var(--spotlight)' }}>Doanh thu thực nhận sau đối soát:</span>
                     <span style={{ color: '#10B981' }}>2.254.000.000 ₫</span>
                   </div>
@@ -578,7 +574,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
             {/* Tab 6: Đánh giá dịch vụ */}
             {detailTab === 'REVIEW' && (
               <div>
-                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>⭐ Đánh Giá Chất Lượng Dịch Vụ Lumina EMS</h4>
+                <h4 style={{ color: 'var(--spotlight)', margin: '0 0 10px' }}>Đánh Giá Chất Lượng Dịch Vụ Lumina EMS</h4>
                 <div style={{ padding: 16, background: 'rgba(255,255,255,0.02)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
                     <span style={{ fontSize: '0.85rem', color: '#aaa' }}>Chấm điểm:</span>
@@ -604,7 +600,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
                   />
                   <button
                     className="btn"
-                    style={{ background: '#10B981', color: '#fff', fontWeight: 800, fontSize: '0.82rem' }}
+                    style={{ background: '#10B981', color: '#fff', fontWeight: 600, fontSize: '0.82rem' }}
                     onClick={() => {
                       setInlineNotice({ type: 'success', message: '✓ Cảm ơn bạn đã gửi đánh giá dịch vụ cho sự kiện này!' });
                       setSelectedEvent(null);
@@ -620,7 +616,7 @@ export default function PartnerMyEventsHistory({ currentUser, onNavigate }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 22, borderTop: '1px solid var(--border-subtle)', paddingTop: 14 }}>
               <button
                 className="btn"
-                style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ background: '#D97706', color: '#000', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
                 onClick={() => {
                   const ev = selectedEvent;
                   setSelectedEvent(null);

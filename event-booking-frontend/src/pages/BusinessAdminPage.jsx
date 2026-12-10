@@ -17,7 +17,7 @@ import SeasonalStaffHRReportView from '../features/personnel/SeasonalStaffHRRepo
 import EventWorkspaceView from '../features/event-planning/EventWorkspaceView';
 import MasterDirectoryHub from '../features/management/MasterDirectoryHub';
 import { EventClosureManagementView } from './DepartmentManagerPage';
-import { MapPin, Server, Monitor, Users, FileText, Calendar, TrendingUp, Activity, CheckCircle, ClipboardList, Eye, Building2, Sparkles, CheckSquare, RefreshCw, DollarSign, ArrowUpRight } from 'lucide-react';
+import { MapPin, Server, Monitor, Users, FileText, Calendar, TrendingUp, Activity, CheckCircle, ClipboardList, Eye, Building2, Cpu, CheckSquare, RefreshCw, DollarSign, ArrowUpRight } from 'lucide-react';
 
 // ══════════════════════════════════════════════════════════
 // SVG ILLUSTRATIONS
@@ -174,10 +174,10 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
   const handleApproveProposal = async (p) => {
     try {
       await fetchGraphQL(`mutation { approveEventProposal(proposalId: "${p.id}", reviewNote: "Đã được phê duyệt bởi Quản Lý") { id } }`);
-      alert(`✅ Đã duyệt yêu cầu B2B: "${p.title}"!`);
+      alert(`Đã duyệt yêu cầu B2B: "${p.title}"!`);
       loadProposals();
     } catch (err) {
-      alert('❌ Lỗi duyệt: ' + err.message);
+      alert('Lỗi duyệt: ' + err.message);
     }
   };
 
@@ -189,23 +189,23 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
       alert('Đã từ chối yêu cầu.');
       loadProposals();
     } catch (err) {
-      alert('❌ Lỗi từ chối: ' + err.message);
+      alert('Lỗi từ chối: ' + err.message);
     }
   };
 
   const handleApproveQuotation = (q) => {
     if (q.totalAmount >= 100000000) {
-      alert(`⚠️ Báo giá có giá trị ${formatMoney(q.totalAmount)} (≥ 100M VNĐ) vượt thẩm quyền duyệt của Quản Lý. Hệ thống sẽ tự động LEO THANG lên Ban Giám Đốc (Executive)!`);
+      alert(`Báo giá có giá trị ${formatMoney(q.totalAmount)} (≥ 100M VNĐ) vượt thẩm quyền duyệt của Quản Lý. Hệ thống sẽ tự động LEO THANG lên Ban Giám Đốc (Executive)!`);
       setQuotations(quotations.map(item => item.id === q.id ? { ...item, status: 'Escalated' } : item));
       return;
     }
     setQuotations(quotations.map(item => item.id === q.id ? { ...item, status: 'Approved' } : item));
-    alert(`✅ Quản Lý đã duyệt báo giá & biên lợi nhuận cho khách hàng ${q.clientName}!`);
+    alert(`Quản Lý đã duyệt báo giá & biên lợi nhuận cho khách hàng ${q.clientName}!`);
   };
 
   const handleEscalateToExecutive = (q) => {
     setQuotations(quotations.map(item => item.id === q.id ? { ...item, status: 'Escalated' } : item));
-    alert(`🚀 ĐÃ LEO THANG LÊN TỔNG GIÁM ĐỐC (EXECUTIVE)!\n\nHợp đồng: ${q.clientName} (${formatMoney(q.totalAmount)}) đã được chuyển vào hàng đợi phê duyệt của Executive.`);
+    alert(`ĐÃ LEO THANG LÊN TỔNG GIÁM ĐỐC (EXECUTIVE)!\n\nHợp đồng: ${q.clientName} (${formatMoney(q.totalAmount)}) đã được chuyển vào hàng đợi phê duyệt của Executive.`);
   };
 
   useEffect(() => {
@@ -309,23 +309,21 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
               ) : (
                 proposals.map(p => (
                   <tr key={p.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                    <td style={{ padding: '14px 18px', fontWeight: 600 }}>🏢 {p.memberName || 'Đối tác B2B'}</td>
-                    <td style={{ padding: '14px 18px', fontWeight: 700, color: 'var(--spotlight)' }}>{p.title}</td>
-                    <td style={{ padding: '14px 18px' }}>📅 {p.expectedDate || '—'}</td>
-                    <td style={{ padding: '14px 18px', fontWeight: 800 }} className="mono-amount">{formatMoney(p.budget)}</td>
+                    <td style={{ padding: '14px 18px', fontWeight: 600 }}>{p.memberName || 'Đối tác B2B'}</td>
+                    <td style={{ padding: '14px 18px', fontWeight: 600, color: 'var(--spotlight)' }}>{p.title}</td>
+                    <td style={{ padding: '14px 18px' }}>{p.expectedDate || '—'}</td>
+                    <td style={{ padding: '14px 18px', fontWeight: 600 }} className="mono-amount">{formatMoney(p.budget)}</td>
                     <td style={{ padding: '14px 18px' }}>
                       <span className={`badge ${p.status === 'Approved' ? 'success' : p.status === 'Rejected' ? 'error' : 'warning'}`}>
-                        {p.status === 'Approved' ? '✅ Đã Duyệt' : p.status === 'Rejected' ? '❌ Từ Chối' : '⏳ Chờ Duyệt'}
+                        {p.status === 'Approved' ? 'Đã Duyệt' : p.status === 'Rejected' ? 'Từ Chối' : 'Chờ Duyệt'}
                       </span>
                     </td>
                     <td style={{ padding: '14px 18px', textAlign: 'right' }}>
                       {p.status === 'Pending' ? (
                         <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                          <button className="btn" style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#10B981', color: '#000', fontWeight: 800 }} onClick={() => handleApproveProposal(p)}>
-                            ✅ Duyệt
+                          <button className="btn" style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#10B981', color: '#000', fontWeight: 600 }} onClick={() => handleApproveProposal(p)}>Duyệt
                           </button>
-                          <button className="btn outline" style={{ padding: '6px 14px', fontSize: '0.8rem', color: '#EF4444', borderColor: '#EF4444' }} onClick={() => handleRejectProposal(p)}>
-                            ❌ Từ Chối
+                          <button className="btn outline" style={{ padding: '6px 14px', fontSize: '0.8rem', color: '#EF4444', borderColor: '#EF4444' }} onClick={() => handleRejectProposal(p)}>Từ Chối
                           </button>
                         </div>
                       ) : (
@@ -373,14 +371,14 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
             <tbody>
               {quotations.map(q => (
                 <tr key={q.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                  <td style={{ padding: '14px 18px', fontWeight: 700 }}>🏢 {q.clientName}</td>
+                  <td style={{ padding: '14px 18px', fontWeight: 600 }}>{q.clientName}</td>
                   <td style={{ padding: '14px 18px', color: 'var(--spotlight)' }}>{q.eventTitle}</td>
-                  <td style={{ padding: '14px 18px', fontWeight: 800 }} className="mono-amount">{formatMoney(q.totalAmount)}</td>
-                  <td style={{ padding: '14px 18px', fontWeight: 700, color: q.margin >= 25 ? '#10B981' : '#EF4444' }}>{q.margin}%</td>
+                  <td style={{ padding: '14px 18px', fontWeight: 600 }} className="mono-amount">{formatMoney(q.totalAmount)}</td>
+                  <td style={{ padding: '14px 18px', fontWeight: 600, color: q.margin >= 25 ? '#10B981' : '#EF4444' }}>{q.margin}%</td>
                   <td style={{ padding: '14px 18px' }}>{q.discount}%</td>
                   <td style={{ padding: '14px 18px' }}>
                     <span className={`badge ${q.status === 'Approved' ? 'success' : q.status === 'Escalated' ? 'warning' : 'blue'}`}>
-                      {q.status === 'Approved' ? '✅ Đã Duyệt' : q.status === 'Escalated' ? '🚀 Đã Leo Thang Executive' : '⏳ Chờ Quản Lý Duyệt'}
+                      {q.status === 'Approved' ? 'Đã Duyệt' : q.status === 'Escalated' ? 'Đã Leo Thang Executive' : 'Chờ Quản Lý Duyệt'}
                     </span>
                   </td>
                   <td style={{ padding: '14px 18px', textAlign: 'right' }}>
@@ -389,10 +387,9 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
                         <>
                           <button 
                             className="btn" 
-                            style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#10B981', color: '#000', fontWeight: 800 }}
+                            style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#10B981', color: '#000', fontWeight: 600 }}
                             onClick={() => handleApproveQuotation(q)}
-                          >
-                            ✅ Duyệt Báo Giá
+                          >Duyệt Báo Giá
                           </button>
                           <button 
                             className="btn outline" 
@@ -471,7 +468,7 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
     createMutation="mutation M($name: String!, $quantity: Int, $price: Float, $image: String) { createDevice(name: $name, quantity: $quantity, price: $price, image: $image) { id } }" 
     formFields={[{ name: 'name', label: 'Tên Thiết Bị' }, { name: 'quantity', label: 'Số lượng', type: 'number' }, { name: 'price', label: 'Giá thuê/Cái', type: 'number' }, { name: 'image', label: 'URL Ảnh minh họa' }]} 
     columns={[
-      { key: 'image', label: 'Ảnh', render: r => r.image ? <img src={r.image} alt={r.name} style={{ width: 60, height: 45, objectFit: 'cover', borderRadius: 8, border: '1px solid #333' }} onError={e => { e.target.style.display='none'; e.target.nextSibling && (e.target.nextSibling.style.display='flex'); }} /> : <div style={{ width: 60, height: 45, background: '#222', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}>📷</div> },
+      { key: 'image', label: 'Ảnh', render: r => r.image ? <img src={r.image} alt={r.name} style={{ width: 60, height: 45, objectFit: 'cover', borderRadius: 8, border: '1px solid #333' }} onError={e => { e.target.style.display='none'; e.target.nextSibling && (e.target.nextSibling.style.display='flex'); }} /> : <span style={{ display: "none" }} /> },
       { key: 'name', label: 'Thiết bị' }, 
       { key: 'quantity', label: 'Tồn kho' }, 
       { key: 'price', label: 'Đơn giá', render: r => `${r.price?.toLocaleString()}đ` }
@@ -499,7 +496,7 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
           { key: 'createdAt', label: 'Ngày Tạo', render: r => { try { const d = r.createdAt; if (!d) return '—'; const date = new Date(isNaN(d) ? d : parseInt(d)); return isNaN(date) ? '—' : <span style={{ whiteSpace: 'nowrap' }}>{date.toLocaleDateString('vi-VN')}</span>; } catch { return '—'; }}},
           { key: 'proposalTitle', label: 'Dự Án', render: r => r.proposalTitle || '—' },
           { key: 'details', label: 'Chi Tiết', render: r => <span style={{maxWidth:160,display:'inline-block',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.details?.slice(0,50)}</span> },
-          { key: 'totalAmount', label: 'Giá Trị', render: r => <span style={{ whiteSpace: 'nowrap', fontWeight: 700 }}>{`${r.totalAmount?.toLocaleString()}đ`}</span> },
+          { key: 'totalAmount', label: 'Giá Trị', render: r => <span style={{ whiteSpace: 'nowrap', fontWeight: 600 }}>{`${r.totalAmount?.toLocaleString()}đ`}</span> },
           { key: 'status', label: 'Trạng Thái', render: r => <span className={`badge ${r.status === 'Paid' ? 'success' : r.status === 'Approved' ? 'blue' : r.status === 'Pending' ? 'warning' : 'error'}`}>{r.status}</span> },
           { label: 'Thao Tác', render: (r) => (
             <button className="btn outline" style={{padding:'6px 14px',fontSize:'0.8rem',whiteSpace:'nowrap'}} onClick={() => setSelectedContract(r)}>
@@ -550,7 +547,7 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
               Bảng giá định mức chuẩn theo thị trường có ghi rõ nguồn và ngày cập nhật. Bảng giá quá 90 ngày sẽ được cảnh báo rà soát.
             </p>
           </div>
-          <button className="btn" style={{ background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800 }}>
+          <button className="btn" style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600 }}>
             + Thêm Đơn Giá Thiết Bị Mới
           </button>
         </div>
@@ -572,19 +569,19 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
               {techPriceItems.map(tp => (
                 <tr key={tp.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                   <td style={{ padding: '12px 14px' }}>
-                    <div style={{ fontWeight: 700, color: 'var(--spotlight)' }}>{tp.id}</div>
+                    <div style={{ fontWeight: 600, color: 'var(--spotlight)' }}>{tp.id}</div>
                     <span className="badge info" style={{ fontSize: '0.7rem' }}>{tp.category}</span>
                   </td>
                   <td style={{ padding: '12px 14px', fontWeight: 600 }}>{tp.item}</td>
                   <td style={{ padding: '12px 14px', color: 'var(--text-muted)' }}>{tp.unit}</td>
-                  <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 800, color: '#10B981' }}>
+                  <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: '#10B981' }}>
                     {tp.standardPrice.toLocaleString('vi-VN')} ₫
                   </td>
                   <td style={{ padding: '12px 14px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>{tp.source}</td>
                   <td style={{ padding: '12px 14px', fontSize: '0.82rem' }}>{tp.updatedAt}</td>
                   <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                     <span className={`badge ${tp.isOutdated ? 'danger' : 'success'}`}>
-                      {tp.isOutdated ? '⚠️ Quá Hạn (>90 ngày)' : '✓ Đang Hiệu Lực'}
+                      {tp.isOutdated ? 'Quá Hạn (>90 ngày)' : '✓ Đang Hiệu Lực'}
                     </span>
                   </td>
                 </tr>
@@ -620,8 +617,7 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
         <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 20 }}>
           {/* Bảng 1: Danh sách ngày lễ */}
           <div className="placard">
-            <h3 style={{ margin: '0 0 14px', fontSize: '1rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
-              🇻🇳 Lịch Ngày Lễ Việt Nam Trong Năm
+            <h3 style={{ margin: '0 0 14px', fontSize: '1rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>Lịch Ngày Lễ Việt Nam Trong Năm
             </h3>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
               <thead>
@@ -634,7 +630,7 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
               <tbody>
                 {vnHolidayList.map((h, i) => (
                   <tr key={i} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: 10, fontWeight: 700, color: 'var(--spotlight)' }}>{h.name}</td>
+                    <td style={{ padding: 10, fontWeight: 600, color: 'var(--spotlight)' }}>{h.name}</td>
                     <td style={{ padding: 10, whiteSpace: 'nowrap' }}>{h.date}</td>
                     <td style={{ padding: 10, fontSize: '0.8rem', color: 'var(--text-muted)' }}>{h.note}</td>
                   </tr>
@@ -645,8 +641,7 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
 
           {/* Bảng 2: Cấu hình tham số vận hành */}
           <div className="placard">
-            <h3 style={{ margin: '0 0 14px', fontSize: '1rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: 8 }}>
-              ⚙️ Tham Số Vận Hành Tự Động
+            <h3 style={{ margin: '0 0 14px', fontSize: '1rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: 8 }}>Tham Số Vận Hành Tự Động
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
@@ -680,7 +675,7 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
               </div>
 
               <div style={{ marginTop: 10 }}>
-                <button className="btn" style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 700 }}>
+                <button className="btn" style={{ background: '#059669', color: '#fff', fontWeight: 600 }}>
                   Lưu Tham Số Cấu Hình
                 </button>
               </div>
@@ -694,7 +689,7 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
   // ═══ EMPLOYEE PERFORMANCE ═══
   if (view === 'performance') return (
     <div className="curtain-reveal">
-      <h2 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>📊 Đánh Giá Hiệu Suất Nhân Viên</h2>
+      <h2 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>Đánh Giá Hiệu Suất Nhân Viên</h2>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 20 }}>
         Theo dõi KPI, đánh giá hiệu suất và xếp hạng nhân viên theo bộ phận.
       </p>
@@ -727,14 +722,14 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
                     <div style={{ width: 80, height: 8, borderRadius: 4, background: 'var(--border-subtle)', overflow: 'hidden' }}>
                       <div style={{ width: `${e.kpi * 10}%`, height: '100%', borderRadius: 4, background: e.kpi >= 9 ? 'var(--limelight)' : e.kpi >= 8 ? 'var(--spotlight)' : 'var(--warmlight)' }} />
                     </div>
-                    <span style={{ fontWeight: 700, color: e.kpi >= 9 ? 'var(--limelight)' : 'var(--spotlight)' }}>{e.kpi}/10</span>
+                    <span style={{ fontWeight: 600, color: e.kpi >= 9 ? 'var(--limelight)' : 'var(--spotlight)' }}>{e.kpi}/10</span>
                   </div>
                 </td>
                 <td style={{ padding: '14px 16px' }}>
                   <span className={`badge ${e.rank === 'Xuất sắc' ? 'success' : e.rank === 'Giỏi' ? 'blue' : 'warning'}`}>{e.rank}</span>
                 </td>
                 <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                  <button className="btn outline" style={{ padding: '5px 12px', fontSize: '0.78rem' }} onClick={() => alert(`Xem chi tiết hiệu suất: ${e.name}`)}>📋 Chi tiết</button>
+                  <button className="btn outline" style={{ padding: '5px 12px', fontSize: '0.78rem' }} onClick={() => alert(`Xem chi tiết hiệu suất: ${e.name}`)}>Chi tiết</button>
                 </td>
               </tr>
             ))}
@@ -778,8 +773,8 @@ function BusinessMailbox() {
     load();
   };
 
-  const typeLabels = { location_request: '📍 Yêu cầu địa điểm', complaint: '⚠️ Khiếu nại', review: '⭐ Đánh giá', other: '📋 Khác' };
-  const typeColors = { location_request: '#00F0FF', complaint: '#EF4444', review: '#F59E0B', other: '#888' };
+  const typeLabels = { location_request: 'Yêu cầu địa điểm', complaint: 'Khiếu nại', review: 'Đánh giá', other: 'Khác' };
+  const typeColors = { location_request: '#5EA3E0', complaint: '#EF4444', review: '#F59E0B', other: '#888' };
   const filtered = filter === 'all' ? requests : requests.filter(r => r.type === filter || r.status === filter);
   const pending = requests.filter(r => r.status === 'Pending').length;
 
@@ -787,17 +782,17 @@ function BusinessMailbox() {
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(255,0,229,0.15))', border: '1px solid rgba(2, 132, 199, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem' }}>📬</div>
+          <span style={{ display: "none" }} />
           <div>
             <h2 className="page-title" style={{ marginBottom: 0 }}>Hộp Thư Yêu Cầu</h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0 }}>Quản lý yêu cầu, khiếu nại và đánh giá từ khách hàng</p>
           </div>
         </div>
-        {pending > 0 && <div style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 10, padding: '8px 16px', fontWeight: 700, color: '#EF4444', fontFamily: 'Outfit' }}>🔴 {pending} chờ xử lý</div>}
+        {pending > 0 && <div style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 10, padding: '8px 16px', fontWeight: 600, color: '#EF4444', fontFamily: 'Outfit' }}>{pending} chờ xử lý</div>}
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
-        {[{v:'all',l:'Tất cả'},{v:'Pending',l:'⏳ Chờ xử lý'},{v:'location_request',l:'📍 Địa điểm'},{v:'complaint',l:'⚠️ Khiếu nại'},{v:'review',l:'⭐ Đánh giá'}].map(f => (
+        {[{v:'all',l:'Tất cả'},{v:'Pending',l:'Chờ xử lý'},{v:'location_request',l:'Địa điểm'},{v:'complaint',l:'Khiếu nại'},{v:'review',l:'Đánh giá'}].map(f => (
           <button key={f.v} onClick={() => setFilter(f.v)} className={`btn ${filter === f.v ? '' : 'outline'}`} style={{ padding: '6px 14px', fontSize: '0.82rem' }}>{f.l}</button>
         ))}
       </div>
@@ -805,7 +800,7 @@ function BusinessMailbox() {
       <div className="panel">
         {filtered.length === 0 ? (
           <div style={{ textAlign: 'center', padding: 50, color: 'var(--text-muted)' }}>
-            <div style={{ fontSize: '3rem', marginBottom: 10 }}>📭</div>
+            <span style={{ display: "none" }} />
             <div style={{ fontFamily: 'Outfit', fontWeight: 600 }}>Không có yêu cầu nào</div>
           </div>
         ) : (
@@ -815,18 +810,18 @@ function BusinessMailbox() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                      <span style={{ color: typeColors[r.type] || '#888', fontWeight: 700, fontSize: '0.82rem' }}>{typeLabels[r.type] || r.type}</span>
+                      <span style={{ color: typeColors[r.type] || '#888', fontWeight: 600, fontSize: '0.82rem' }}>{typeLabels[r.type] || r.type}</span>
                       <span className={`badge ${r.status === 'Resolved' ? 'success' : r.status === 'Reviewed' ? 'blue' : 'warning'}`} style={{ fontSize: '0.72rem' }}>{r.status}</span>
                     </div>
-                    <div style={{ fontWeight: 800, fontFamily: 'Outfit', marginBottom: 4 }}>{r.subject}</div>
+                    <div style={{ fontWeight: 600, fontFamily: 'Outfit', marginBottom: 4 }}>{r.subject}</div>
                     <div style={{ fontSize: '0.85rem', color: '#ccc', whiteSpace: 'pre-line', marginBottom: 6 }}>{r.content}</div>
-                    <div style={{ fontSize: '0.78rem', color: '#666' }}>👤 {r.memberName || 'N/A'} • {r.createdAt ? new Date(r.createdAt).toLocaleDateString('vi-VN') : ''}</div>
-                    {r.adminNote && <div style={{ marginTop: 8, padding: '8px 12px', background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.15)', borderRadius: 8, fontSize: '0.82rem' }}>💬 Business Admin: {r.adminNote}</div>}
+                    <div style={{ fontSize: '0.78rem', color: '#666' }}>{r.memberName || 'N/A'} • {r.createdAt ? new Date(r.createdAt).toLocaleDateString('vi-VN') : ''}</div>
+                    {r.adminNote && <div style={{ marginTop: 8, padding: '8px 12px', background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.15)', borderRadius: 8, fontSize: '0.82rem' }}>Business Admin: {r.adminNote}</div>}
                   </div>
                   {r.status === 'Pending' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
-                      <button className="btn" style={{ padding: '6px 14px', fontSize: '0.8rem' }} onClick={() => handleResolve(r.id, 'Resolved', null)}>✅ Xử lý</button>
-                      <button className="btn outline" style={{ padding: '6px 14px', fontSize: '0.8rem' }} onClick={() => handleResolve(r.id, 'Reviewed', null)}>👁️ Đã xem</button>
+                      <button className="btn" style={{ padding: '6px 14px', fontSize: '0.8rem' }} onClick={() => handleResolve(r.id, 'Resolved', null)}>Xử lý</button>
+                      <button className="btn outline" style={{ padding: '6px 14px', fontSize: '0.8rem' }} onClick={() => handleResolve(r.id, 'Reviewed', null)}>Đã xem</button>
                     </div>
                   )}
                 </div>
@@ -873,7 +868,7 @@ function PersonnelManager() {
           { name: 'organizationId', label: 'Chi nhánh (Tổ chức)', type: 'select', options: orgOptions }
         ]} 
         columns={[
-          { key: 'avatar', label: '', render: r => { const initials = (r.fullname || r.username || '?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); const src = r.avatar ? resolveFileUrl(r.avatar) : null; return src ? <img src={src} alt="" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }} onError={e => e.target.style.display='none'} /> : <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'linear-gradient(135deg, #4ECDC4, #45B7D1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.75rem', color: '#fff' }}>{initials}</div>; } },
+          { key: 'avatar', label: '', render: r => { const initials = (r.fullname || r.username || '?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); const src = r.avatar ? resolveFileUrl(r.avatar) : null; return src ? <img src={src} alt="" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }} onError={e => e.target.style.display='none'} /> : <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '0.75rem', color: '#fff' }}>{initials}</div>; } },
           { key: 'username', label: 'Username' }, 
           { key: 'fullname', label: 'Tên' }, 
           { key: 'role', label: 'Vai trò', render: r => <span className={`badge ${r.role === 'ORGANIZER' ? 'blue' : 'warning'}`}>{r.role}</span> }, 

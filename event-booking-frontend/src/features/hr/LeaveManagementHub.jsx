@@ -133,7 +133,7 @@ export default function LeaveManagementHub({ currentUser }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <FileText size={26} color="var(--spotlight)" />
-            <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800 }}>
+            <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 600 }}>
               Quản Lý Nghỉ Phép & Lịch Lễ Lao Động (Leave & Holiday Management)
             </h2>
           </div>
@@ -145,7 +145,7 @@ export default function LeaveManagementHub({ currentUser }) {
         <button
           onClick={() => setShowApplyModal(true)}
           className="btn"
-          style={{ padding: '8px 16px', background: 'var(--spotlight)', color: '#fff', fontWeight: 700 }}
+          style={{ padding: '8px 16px', background: 'var(--spotlight)', color: '#fff', fontWeight: 600 }}
         >
           <Plus size={15} /> Gửi Đơn Xin Nghỉ Phép
         </button>
@@ -168,34 +168,31 @@ export default function LeaveManagementHub({ currentUser }) {
           onClick={() => setActiveTab('requests')}
           style={{
             padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            fontWeight: 700, fontSize: '0.84rem',
+            fontWeight: 600, fontSize: '0.84rem',
             background: activeTab === 'requests' ? 'var(--lacquer-red-soft)' : 'transparent',
             color: activeTab === 'requests' ? 'var(--spotlight)' : 'var(--text-secondary)'
           }}
-        >
-          📋 1. Danh Sách Đơn Nghỉ Phép & Nối Lịch Ca
+        >1. Danh Sách Đơn Nghỉ Phép & Nối Lịch Ca
         </button>
         <button
           onClick={() => setActiveTab('balance')}
           style={{
             padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            fontWeight: 700, fontSize: '0.84rem',
+            fontWeight: 600, fontSize: '0.84rem',
             background: activeTab === 'balance' ? 'var(--lacquer-red-soft)' : 'transparent',
             color: activeTab === 'balance' ? 'var(--spotlight)' : 'var(--text-secondary)'
           }}
-        >
-          🧮 2. Công Thức Tỷ Lệ Số Dư Phép Năm
+        >2. Công Thức Tỷ Lệ Số Dư Phép Năm
         </button>
         <button
           onClick={() => setActiveTab('holidays')}
           style={{
             padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer',
-            fontWeight: 700, fontSize: '0.84rem',
+            fontWeight: 600, fontSize: '0.84rem',
             background: activeTab === 'holidays' ? 'var(--lacquer-red-soft)' : 'transparent',
             color: activeTab === 'holidays' ? 'var(--spotlight)' : 'var(--text-secondary)'
           }}
-        >
-          🎉 3. Lịch Lễ & Hoán Đổi Làm Bù
+        >3. Lịch Lễ & Hoán Đổi Làm Bù
         </button>
       </div>
 
@@ -223,9 +220,9 @@ export default function LeaveManagementHub({ currentUser }) {
               ) : (
                 leaveRequests.map(leave => (
                   <tr key={leave.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '12px 14px', fontWeight: 700 }}>{leave.employeeName}</td>
+                    <td style={{ padding: '12px 14px', fontWeight: 600 }}>{leave.employeeName}</td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.74rem', background: '#F1F5F9', fontWeight: 700 }}>
+                      <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.74rem', background: '#F1F5F9', fontWeight: 600 }}>
                         {leave.leaveType === 'ANNUAL' ? 'Phép năm' : leave.leaveType === 'PAID_PERSONAL' ? 'Việc riêng có lương' : 'Nghỉ ốm'}
                       </span>
                     </td>
@@ -235,8 +232,7 @@ export default function LeaveManagementHub({ currentUser }) {
                     <td style={{ padding: '12px 14px' }}>
                       {leave.collidingShifts?.length > 0 ? (
                         <div>
-                          <span style={{ fontSize: '0.72rem', color: '#B45309', background: '#FEF3C7', padding: '1px 6px', borderRadius: 4, fontWeight: 700 }}>
-                            ⚠️ Trùng {leave.collidingShifts.length} ca
+                          <span style={{ fontSize: '0.72rem', color: '#B45309', background: '#FEF3C7', padding: '1px 6px', borderRadius: 4, fontWeight: 600 }}>Trùng {leave.collidingShifts.length} ca
                           </span>
                           <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 2 }}>
                             {leave.collidingShifts[0].shiftName}
@@ -248,7 +244,7 @@ export default function LeaveManagementHub({ currentUser }) {
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <span style={{
-                        padding: '2px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 700,
+                        padding: '2px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 600,
                         background: leave.status === 'APPROVED' ? '#DEF7EC' : '#FEF3C7',
                         color: leave.status === 'APPROVED' ? '#03543F' : '#B45309'
                       }}>
@@ -277,8 +273,7 @@ export default function LeaveManagementHub({ currentUser }) {
       {/* ── TAB 2: CÔNG THỨC TỶ LỆ SỐ DƯ PHÉP ── */}
       {activeTab === 'balance' && (
         <div className="placard" style={{ maxWidth: 700 }}>
-          <h3 style={{ margin: '0 0 8px', fontSize: '1.1rem', fontWeight: 800 }}>
-            🧮 Cơ Chế Tính Số Dư Phép Năm Theo Tỷ Lệ Thâm Niên (Điều 113 BLLĐ)
+          <h3 style={{ margin: '0 0 8px', fontSize: '1.1rem', fontWeight: 600 }}>Cơ Chế Tính Số Dư Phép Năm Theo Tỷ Lệ Thâm Niên (Điều 113 BLLĐ)
           </h3>
           <p style={{ margin: '0 0 16px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
             Người lao động làm việc chưa đủ 12 tháng thì số ngày nghỉ hằng năm theo tỷ lệ tương ứng với số tháng làm việc thực tế.
@@ -287,7 +282,7 @@ export default function LeaveManagementHub({ currentUser }) {
           <div style={{ padding: 18, borderRadius: 12, background: '#F8FAFC', border: '1px solid #E2E8F0', marginBottom: 20 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Số tháng làm việc thực tế</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Số tháng làm việc thực tế</label>
                 <input
                   type="number"
                   min="1" max="60"
@@ -297,7 +292,7 @@ export default function LeaveManagementHub({ currentUser }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Định mức phép năm cơ bản</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Định mức phép năm cơ bản</label>
                 <input
                   type="number"
                   value={baseAnnualDays}
@@ -309,7 +304,7 @@ export default function LeaveManagementHub({ currentUser }) {
 
             <div style={{ marginTop: 16, padding: 12, borderRadius: 8, background: '#DEF7EC', border: '1px solid #31C48D' }}>
               <div style={{ fontSize: '0.78rem', color: '#03543F' }}>Kết quả tính tự động:</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#03543F', marginTop: 2 }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: '#03543F', marginTop: 2 }}>
                 {calculatedBalance} ngày phép năm
               </div>
               <div style={{ fontSize: '0.74rem', color: '#046C4E', marginTop: 4 }}>
@@ -324,8 +319,7 @@ export default function LeaveManagementHub({ currentUser }) {
       {activeTab === 'holidays' && (
         <div className="placard">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
-              🎉 Danh Mục Ngày Lễ Quốc Gia & Hoán Đổi Làm Bù 2026
+            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>Danh Mục Ngày Lễ Quốc Gia & Hoán Đổi Làm Bù 2026
             </h3>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
               Nối trực tiếp với quy tắc tính thù lao làm thêm giờ (Hệ số x300%).
@@ -344,10 +338,10 @@ export default function LeaveManagementHub({ currentUser }) {
             <tbody>
               {holidays.map((h, i) => (
                 <tr key={i} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                  <td style={{ padding: '10px 12px', fontWeight: 700 }}>{h.date}</td>
+                  <td style={{ padding: '10px 12px', fontWeight: 600 }}>{h.date}</td>
                   <td style={{ padding: '10px 12px' }}>{h.name}</td>
                   <td style={{ padding: '10px 12px' }}>
-                    <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.74rem', background: '#FEF3C7', color: '#B45309', fontWeight: 800 }}>
+                    <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: '0.74rem', background: '#FEF3C7', color: '#B45309', fontWeight: 600 }}>
                       x{h.multiplier * 100}% lương
                     </span>
                   </td>
@@ -369,12 +363,12 @@ export default function LeaveManagementHub({ currentUser }) {
           zIndex: 1000, padding: 16
         }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 480 }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '1.2rem', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '1.2rem', fontWeight: 600 }}>
               Gửi Đơn Xin Nghỉ Phép Mới
             </h3>
             <form onSubmit={handleApplyLeave} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Loại nghỉ phép *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Loại nghỉ phép *</label>
                 <select
                   value={applyForm.leaveType}
                   onChange={e => setApplyForm({ ...applyForm, leaveType: e.target.value })}
@@ -390,7 +384,7 @@ export default function LeaveManagementHub({ currentUser }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Từ ngày *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Từ ngày *</label>
                   <input
                     type="date"
                     required
@@ -400,7 +394,7 @@ export default function LeaveManagementHub({ currentUser }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Đến ngày *</label>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Đến ngày *</label>
                   <input
                     type="date"
                     required
@@ -412,7 +406,7 @@ export default function LeaveManagementHub({ currentUser }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Tổng số ngày nghỉ *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Tổng số ngày nghỉ *</label>
                 <input
                   type="number"
                   min="0.5"
@@ -425,7 +419,7 @@ export default function LeaveManagementHub({ currentUser }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700 }}>Lý do xin nghỉ *</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600 }}>Lý do xin nghỉ *</label>
                 <textarea
                   rows={2}
                   required
@@ -439,7 +433,7 @@ export default function LeaveManagementHub({ currentUser }) {
                 <button type="button" onClick={() => setShowApplyModal(false)} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #CBD5E1', background: '#F8FAFC' }}>
                   Hủy
                 </button>
-                <button type="submit" style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--spotlight)', color: '#fff', fontWeight: 700 }}>
+                <button type="submit" style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--spotlight)', color: '#fff', fontWeight: 600 }}>
                   Gửi Đơn Xin Nghỉ
                 </button>
               </div>

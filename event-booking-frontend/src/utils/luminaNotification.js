@@ -100,11 +100,11 @@ function getDefaultTitle(type) {
 
 function getDefaultTag(type) {
   switch (type) {
-    case 'success': return 'XÁC NHẬN HỆ THỐNG';
-    case 'warning': return 'KIỂM SOÁT NỘI BỘ';
-    case 'error': return 'CẢNH BÁO HỆ THỐNG';
+    case 'success': return 'Xác nhận';
+    case 'warning': return 'Kiểm soát nội bộ';
+    case 'error': return 'Cảnh báo hệ thống';
     case 'info':
-    default: return 'LUMINA EMS AUDIT';
+    default: return 'Hệ thống';
   }
 }
 
@@ -187,18 +187,19 @@ export function installGlobalAlertInterceptor() {
       let title = 'Thông Báo Nghiệp Vụ';
       let tag = 'LUMINA EMS';
 
-      if (msgStr.includes('✅') || msgStr.toLowerCase().includes('thành công') || msgStr.toLowerCase().includes('hoàn tất')) {
+      const lower = msgStr.toLowerCase();
+      if (msgStr.includes('✅') || lower.includes('thành công') || lower.includes('hoàn tất') || lower.includes('đã lưu') || lower.includes('đã duyệt') || lower.includes('đã gửi') || lower.includes('đã cập nhật')) {
         type = 'success';
-        title = 'Thao Tác Thành Công';
-        tag = 'XÁC NHẬN';
-      } else if (msgStr.includes('⚠️') || msgStr.toLowerCase().includes('cảnh báo') || msgStr.toLowerCase().includes('bắt buộc') || msgStr.toLowerCase().includes('vi phạm') || msgStr.toLowerCase().includes('xung đột')) {
+        title = 'Thao tác thành công';
+        tag = 'Xác nhận';
+      } else if (msgStr.includes('⚠️') || lower.includes('cảnh báo') || lower.includes('bắt buộc') || lower.includes('vi phạm') || lower.includes('xung đột') || lower.includes('vui lòng')) {
         type = 'warning';
-        title = 'Cảnh Báo Kiểm Soát Nghiệp Vụ';
-        tag = 'KIỂM SOÁT';
-      } else if (msgStr.includes('❌') || msgStr.toLowerCase().includes('lỗi') || msgStr.toLowerCase().includes('từ chối') || msgStr.toLowerCase().includes('thất bại')) {
+        title = 'Lưu ý kiểm soát nghiệp vụ';
+        tag = 'Kiểm soát';
+      } else if (msgStr.includes('❌') || lower.includes('lỗi') || lower.includes('từ chối') || lower.includes('thất bại') || lower.includes('không thể') || lower.includes('không hợp lệ')) {
         type = 'error';
-        title = 'Không Thể Thực Hiện';
-        tag = 'LỖI NGHIỆP VỤ';
+        title = 'Không thể thực hiện';
+        tag = 'Lỗi nghiệp vụ';
       }
 
       showToast(type, msgStr, { title, tag });

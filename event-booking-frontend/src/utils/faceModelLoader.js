@@ -1,6 +1,6 @@
 // Bộ nạp mô hình nhận diện khuôn mặt dùng chung toàn hệ thống (Singleton Promise)
 // Đảm bảo chỉ nạp 1 lần duy nhất từ đường dẫn tuyệt đối "/models" và kiểm tra đủ 3 mạng:
-// 1) ssdMobilenetv1  2) faceLandmark68Net  3) faceRecognitionNet
+// 1) ssdMobilenetv1 2) faceLandmark68Net 3) faceRecognitionNet
 
 export const FACE_MODEL_URI = '/models';
 

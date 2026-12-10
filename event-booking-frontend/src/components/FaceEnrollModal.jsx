@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { fetchGraphQL } from '../api/axiosClient';
-import { Camera, CheckCircle, X, ShieldAlert, Sparkles, RefreshCw } from 'lucide-react';
+import { Camera, CheckCircle, X, ShieldAlert, Cpu, RefreshCw } from 'lucide-react';
 import {
   loadFaceModels,
   areFaceModelsLoaded,
@@ -126,10 +126,10 @@ export default function FaceEnrollModal({ orderId, onClose }) {
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               color: 'var(--lumina-400)'
             }}>
-              <Sparkles size={18} />
+              <Cpu size={18} />
             </div>
             <div>
-              <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--text-luminous)' }}>
+              <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-luminous)' }}>
                 Đăng Ký Check-in Khuôn Mặt
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
@@ -150,7 +150,7 @@ export default function FaceEnrollModal({ orderId, onClose }) {
           {modelError ? (
             <div style={{ padding: '18px', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid #EF4444', borderRadius: 'var(--radius-md)' }}>
               <ShieldAlert size={40} style={{ color: '#EF4444', marginBottom: '10px' }} />
-              <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.96rem', marginBottom: '8px' }}>
+              <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.96rem', marginBottom: '8px' }}>
                 Lỗi nạp mô hình nhận diện khuôn mặt
               </div>
               <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '14px' }}>
@@ -167,7 +167,7 @@ export default function FaceEnrollModal({ orderId, onClose }) {
           ) : !loaded ? (
             <div style={{ padding: '32px 16px' }}>
               <RefreshCw size={36} className="spin" style={{ color: 'var(--daylight)', marginBottom: '12px' }} />
-              <div style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-headline)' }}>
+              <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-headline)' }}>
                 {loadingStage || 'Đang tải mô hình…'}
               </div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>
@@ -177,7 +177,7 @@ export default function FaceEnrollModal({ orderId, onClose }) {
           ) : status === 'fallback' ? (
             <div style={{ padding: '16px', background: 'var(--lumina-glow-soft)', borderRadius: 'var(--radius-md)' }}>
               <ShieldAlert size={40} style={{ color: 'var(--signal-warning)', marginBottom: '12px' }} />
-              <div style={{ fontWeight: 700, color: 'var(--text-luminous)', fontSize: '1rem', marginBottom: '8px' }}>
+              <div style={{ fontWeight: 600, color: 'var(--text-luminous)', fontSize: '1rem', marginBottom: '8px' }}>
                 Cổng Check-in Tiêu Chuẩn (QR Code)
               </div>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -187,7 +187,7 @@ export default function FaceEnrollModal({ orderId, onClose }) {
           ) : status === 'success' ? (
             <div style={{ padding: '20px' }}>
               <CheckCircle size={56} style={{ color: 'var(--signal-success)', marginBottom: '16px' }} />
-              <div style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--text-luminous)', marginBottom: '8px' }}>
+              <div style={{ fontWeight: 600, fontSize: '1.2rem', color: 'var(--text-luminous)', marginBottom: '8px' }}>
                 Đăng Ký Thành Công!
               </div>
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '24px' }}>
@@ -223,16 +223,14 @@ export default function FaceEnrollModal({ orderId, onClose }) {
                     background: 'rgba(19, 17, 28, 0.75)',
                     backdropFilter: 'blur(3px)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    color: 'var(--lumina-400)', fontWeight: 700
-                  }}>
-                    ✦ AI đang trích xuất 128-D Vector...
+                    color: 'var(--lumina-400)', fontWeight: 600
+                  }}>AI đang trích xuất 128-D Vector...
                   </div>
                 )}
               </div>
 
               {errorMessage && (
-                <div style={{ color: 'var(--signal-danger)', fontSize: '0.85rem', marginBottom: '14px', fontWeight: 600 }}>
-                  ⚠️ {errorMessage}
+                <div style={{ color: 'var(--signal-danger)', fontSize: '0.85rem', marginBottom: '14px', fontWeight: 600 }}>{errorMessage}
                 </div>
               )}
 

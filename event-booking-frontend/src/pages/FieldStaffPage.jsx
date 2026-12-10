@@ -327,7 +327,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
     try {
       const analysis = await analyzeSingleFaceFrame(enrollVideoRef.current, 0.5);
       if (!analysis.ok) {
-        setEnrollFeedback(`⚠️ ${analysis.reason}`);
+        setEnrollFeedback(`${analysis.reason}`);
         showNotice(analysis.reason, 'error');
         setIsCapturingFace(false);
         return;
@@ -705,23 +705,23 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
             width: 42,
             height: 42,
             borderRadius: 10,
-            background: 'linear-gradient(135deg, #0284C7, #0369A1)',
+            background: '#2563EB',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#000',
-            fontWeight: 800
+            color: '#FFFFFF',
+            fontWeight: 600
           }}>
             <User size={22} />
           </div>
           <div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 800 }}>{profile.name || profile.username}</div>
+            <div style={{ fontSize: '1.05rem', fontWeight: 600 }}>{profile.name || profile.username}</div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted, #8B949E)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <span>Nhân viên hiện trường</span>
               <span>•</span>
               <span style={{
                 color: isReady ? '#10B981' : (profile.trangThai === 'bi_khoa' ? '#EF4444' : '#F59E0B'),
-                fontWeight: 700
+                fontWeight: 600
               }}>
                 {isReady ? '● Sẵn sàng làm việc' : (profile.trangThai === 'bi_khoa' ? '● Đang bị khóa' : '○ Chờ nhận việc')}
               </span>
@@ -796,8 +796,8 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                 padding: '14px 18px',
                 background: 'transparent',
                 border: 'none',
-                borderBottom: isActive ? '3px solid #00F0FF' : '3px solid transparent',
-                color: isActive ? '#00F0FF' : 'var(--text-muted, #8B949E)',
+                borderBottom: isActive ? '3px solid #5EA3E0' : '3px solid transparent',
+                color: isActive ? '#5EA3E0' : 'var(--text-muted, #8B949E)',
                 fontWeight: isActive ? 700 : 500,
                 fontSize: '0.88rem',
                 cursor: 'pointer',
@@ -809,11 +809,11 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
               {tab.badge && (
                 <span style={{
                   background: isActive ? 'rgba(2, 132, 199, 0.2)' : 'rgba(255, 255, 255, 0.1)',
-                  color: isActive ? '#00F0FF' : 'inherit',
+                  color: isActive ? '#5EA3E0' : 'inherit',
                   padding: '2px 8px',
                   borderRadius: 12,
                   fontSize: '0.72rem',
-                  fontWeight: 700
+                  fontWeight: 600
                 }}>
                   {tab.badge}
                 </span>
@@ -833,7 +833,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
             <div className="placard" style={{ padding: 20, background: 'var(--bg-card, #111520)', borderRadius: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>Tiến độ tiếp nhận nhân viên</h3>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>Tiến độ tiếp nhận nhân viên</h3>
                   <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                     Hoàn thành đủ 5 mục để hệ thống tự động đưa bạn vào danh sách "Sẵn sàng" phân công ca làm.
                   </p>
@@ -842,7 +842,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                   padding: '6px 14px',
                   borderRadius: 20,
                   fontSize: '0.85rem',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   background: isReady ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
                   color: isReady ? '#10B981' : '#F59E0B'
                 }}>
@@ -855,7 +855,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                 <div style={{
                   height: '100%',
                   width: `${(completedStepsCount / 5) * 100}%`,
-                  background: isReady ? 'linear-gradient(90deg, #059669, #0284C7)' : '#F59E0B',
+                  background: isReady ? '#059669' : '#F59E0B',
                   transition: 'width 0.4s ease'
                 }} />
               </div>
@@ -866,16 +866,16 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
               {/* Mục 1: Đổi mật khẩu lần đầu */}
               <div className="placard" style={{ padding: 18, background: 'var(--bg-card, #111520)', borderRadius: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
                     <Key size={18} color="var(--daylight)" />
                     <span>1. Đổi mật khẩu lần đầu</span>
                   </div>
                   {profile.daDoiMatKhau ? (
-                    <span style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 700 }}>
+                    <span style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600 }}>
                       <Check size={16} /> Đã đổi
                     </span>
                   ) : (
-                    <span style={{ color: '#F59E0B', fontSize: '0.82rem', fontWeight: 700 }}>Chưa đổi</span>
+                    <span style={{ color: '#F59E0B', fontSize: '0.82rem', fontWeight: 600 }}>Chưa đổi</span>
                   )}
                 </div>
 
@@ -909,26 +909,26 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
               {/* Mục 2 & 3: Đăng ký khuôn mặt & Duyệt */}
               <div className="placard" style={{ padding: 18, background: 'var(--bg-card, #111520)', borderRadius: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
                     <ScanFace size={18} color="var(--daylight)" />
                     <span>2 &amp; 3. Đăng ký &amp; Duyệt Face ID</span>
                   </div>
                   {profile.khuonMatDaDuyet || profile.faceApprovalStatus === 'APPROVED' ? (
-                    <span style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 700 }}>
+                    <span style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600 }}>
                       <Check size={16} /> Đã duyệt
                     </span>
                   ) : profile.faceApprovalStatus === 'REJECTED' ? (
-                    <span style={{ color: '#EF4444', fontSize: '0.82rem', fontWeight: 700 }}>Bị từ chối</span>
+                    <span style={{ color: '#EF4444', fontSize: '0.82rem', fontWeight: 600 }}>Bị từ chối</span>
                   ) : profile.daDangKyKhuonMat ? (
-                    <span style={{ color: '#3B82F6', fontSize: '0.82rem', fontWeight: 700 }}>Chờ Nhân sự duyệt (PENDING)</span>
+                    <span style={{ color: '#3B82F6', fontSize: '0.82rem', fontWeight: 600 }}>Chờ Nhân sự duyệt (PENDING)</span>
                   ) : (
-                    <span style={{ color: '#F59E0B', fontSize: '0.82rem', fontWeight: 700 }}>Chưa đăng ký</span>
+                    <span style={{ color: '#F59E0B', fontSize: '0.82rem', fontWeight: 600 }}>Chưa đăng ký</span>
                   )}
                 </div>
 
                 {faceModelError && (
                   <div style={{ padding: 10, marginBottom: 10, borderRadius: 8, background: 'rgba(239,68,68,0.12)', border: '1px solid #EF4444', fontSize: '0.78rem', color: '#FCA5A5' }}>
-                    <div>⚠️ {faceModelError}</div>
+                    <div>{faceModelError}</div>
                     <button
                       type="button"
                       onClick={() => { resetFaceModelsCache(); initSharedFaceModels(); }}
@@ -973,7 +973,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
 
                     {enrollCameraOpen ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <div style={{ position: 'relative', width: '100%', height: 220, background: '#000', borderRadius: 10, overflow: 'hidden', border: '2px solid #00F0FF' }}>
+                        <div style={{ position: 'relative', width: '100%', height: 220, background: '#000', borderRadius: 10, overflow: 'hidden', border: '2px solid #5EA3E0' }}>
                           <video
                             ref={enrollVideoRef}
                             autoPlay
@@ -1009,9 +1009,9 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                             onClick={handleCaptureEnrollFrame}
                             disabled={isCapturingFace || !faceModelsLoaded}
                             className="btn"
-                            style={{ flex: 1, padding: '8px 12px', fontSize: '0.82rem', fontWeight: 700 }}
+                            style={{ flex: 1, padding: '8px 12px', fontSize: '0.82rem', fontWeight: 600 }}
                           >
-                            {isCapturingFace ? 'Đang kiểm tra mặt…' : `📸 Chụp khung ${enrollFrames.length + 1}/4`}
+                            {isCapturingFace ? 'Đang kiểm tra mặt…' : `Chụp khung ${enrollFrames.length + 1}/4`}
                           </button>
                           <button
                             type="button"
@@ -1048,16 +1048,16 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
               {/* Mục 4: Ký hợp đồng khung */}
               <div className="placard" style={{ padding: 18, background: 'var(--bg-card, #111520)', borderRadius: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
                     <FileText size={18} color="var(--daylight)" />
                     <span>4. Thỏa thuận & Hợp đồng khung</span>
                   </div>
                   {profile.daKyHopDongKhung ? (
-                    <span style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 700 }}>
+                    <span style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600 }}>
                       <Check size={16} /> Đã ký
                     </span>
                   ) : (
-                    <span style={{ color: '#F59E0B', fontSize: '0.82rem', fontWeight: 700 }}>Chưa ký</span>
+                    <span style={{ color: '#F59E0B', fontSize: '0.82rem', fontWeight: 600 }}>Chưa ký</span>
                   )}
                 </div>
 
@@ -1084,16 +1084,16 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
               {/* Mục 5: Xem hướng dẫn an toàn */}
               <div className="placard" style={{ padding: 18, background: 'var(--bg-card, #111520)', borderRadius: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
                     <ShieldCheck size={18} color="var(--daylight)" />
                     <span>5. Hướng dẫn an toàn hiện trường</span>
                   </div>
                   {profile.daXemHuongDanAnToan ? (
-                    <span style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 700 }}>
+                    <span style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600 }}>
                       <Check size={16} /> Đã hoàn thành
                     </span>
                   ) : (
-                    <span style={{ color: '#F59E0B', fontSize: '0.82rem', fontWeight: 700 }}>Chưa xem</span>
+                    <span style={{ color: '#F59E0B', fontSize: '0.82rem', fontWeight: 600 }}>Chưa xem</span>
                   )}
                 </div>
 
@@ -1125,7 +1125,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>Lịch ca làm việc được phân công</h3>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>Lịch ca làm việc được phân công</h3>
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                   {myShifts.length > 0 ? `Tổng cộng ${myShifts.length} ca làm` : 'Chưa đủ dữ liệu'}
                 </span>
@@ -1135,17 +1135,15 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                   type="button"
                   onClick={() => setShiftViewMode('WEEKLY_MATRIX')}
                   className={`btn btn-sm ${shiftViewMode === 'WEEKLY_MATRIX' ? 'btn-primary' : 'btn-ghost'}`}
-                  style={{ fontSize: '0.82rem', fontWeight: 700 }}
-                >
-                  📅 Ma Trận Tuần (Lịch làm việc)
+                  style={{ fontSize: '0.82rem', fontWeight: 600 }}
+                >Ma Trận Tuần (Lịch làm việc)
                 </button>
                 <button
                   type="button"
                   onClick={() => setShiftViewMode('LIST')}
                   className={`btn btn-sm ${shiftViewMode === 'LIST' ? 'btn-primary' : 'btn-ghost'}`}
-                  style={{ fontSize: '0.82rem', fontWeight: 700 }}
-                >
-                  📋 Danh Sách Thẻ Nhận Ca ({myShifts.length})
+                  style={{ fontSize: '0.82rem', fontWeight: 600 }}
+                >Danh Sách Thẻ Nhận Ca ({myShifts.length})
                 </button>
               </div>
             </div>
@@ -1175,23 +1173,23 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                         background: 'var(--bg-card, #111520)',
                         borderRadius: 12,
                         borderLeft: `4px solid ${
-                          isCompleted ? '#10B981' : (taskStatus === 'can_lam_lai' ? '#EF4444' : (taskStatus === 'dang_lam' ? '#F59E0B' : (isAccepted ? '#3B82F6' : (isInvited ? '#00F0FF' : '#6B7280'))))
+                          isCompleted ? '#10B981' : (taskStatus === 'can_lam_lai' ? '#EF4444' : (taskStatus === 'dang_lam' ? '#F59E0B' : (isAccepted ? '#3B82F6' : (isInvited ? '#5EA3E0' : '#6B7280'))))
                         }`
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
                         <div>
-                          <div style={{ fontSize: '1rem', fontWeight: 800 }}>
+                          <div style={{ fontSize: '1rem', fontWeight: 600 }}>
                             {shift.suKien?.title || 'Sự kiện chưa xác định'}
                           </div>
-                          <div style={{ fontSize: '0.85rem', color: 'var(--daylight)', fontWeight: 700, marginTop: 4 }}>
+                          <div style={{ fontSize: '0.85rem', color: 'var(--daylight)', fontWeight: 600, marginTop: 4 }}>
                             {shift.viTriLabel || shift.viTri} {shift.cong ? `• Cổng ${shift.cong}` : ''} {shift.khuVuc ? `• Khu vực ${shift.khuVuc}` : ''}
                           </div>
                           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 4 }}>
                             Địa điểm: {shift.suKien?.location || 'Chưa đủ dữ liệu'}
                           </div>
                           {shift.hanTraLoi && isInvited && (
-                            <div style={{ fontSize: '0.78rem', color: '#F59E0B', fontWeight: 700, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <div style={{ fontSize: '0.78rem', color: '#F59E0B', fontWeight: 600, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
                               <Clock size={13} /> Hạn phản hồi: {shift.hanTraLoi}
                             </div>
                           )}
@@ -1203,9 +1201,9 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                               padding: '4px 10px',
                               borderRadius: 12,
                               fontSize: '0.78rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               background: isAccepted ? 'rgba(16, 185, 129, 0.15)' : (isInvited ? 'rgba(2, 132, 199, 0.15)' : 'rgba(239, 68, 68, 0.15)'),
-                              color: isAccepted ? '#10B981' : (isInvited ? '#00F0FF' : '#EF4444')
+                              color: isAccepted ? '#10B981' : (isInvited ? '#5EA3E0' : '#EF4444')
                             }}>
                               {shift.trangThaiLabel || shift.trangThai}
                             </span>
@@ -1215,7 +1213,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                                 padding: '4px 10px',
                                 borderRadius: 12,
                                 fontSize: '0.78rem',
-                                fontWeight: 800,
+                                fontWeight: 600,
                                 background: taskStatus === 'hoan_thanh' ? 'rgba(16, 185, 129, 0.2)' :
                                             taskStatus === 'dang_lam' ? 'rgba(245, 158, 11, 0.2)' :
                                             taskStatus === 'cho_xac_nhan' ? 'rgba(2, 132, 199, 0.2)' :
@@ -1226,14 +1224,14 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                                        taskStatus === 'can_lam_lai' ? '#EF4444' : '#94A3B8'
                               }}>
                                 {taskStatus === 'hoan_thanh' ? '✔ Đã hoàn thành' :
-                                 taskStatus === 'dang_lam' ? '⚡ Đang làm' :
-                                 taskStatus === 'cho_xac_nhan' ? '⏳ Chờ xác nhận' :
-                                 taskStatus === 'can_lam_lai' ? '⚠️ Cần làm lại' : 'Chưa bắt đầu'}
+                                 taskStatus === 'dang_lam' ? 'Đang làm' :
+                                 taskStatus === 'cho_xac_nhan' ? 'Chờ xác nhận' :
+                                 taskStatus === 'can_lam_lai' ? 'Cần làm lại' : 'Chưa bắt đầu'}
                               </span>
                             )}
                           </div>
 
-                          <div style={{ fontSize: '0.92rem', fontWeight: 800, marginTop: 6, color: '#F59E0B' }}>
+                          <div style={{ fontSize: '0.92rem', fontWeight: 600, marginTop: 6, color: '#F59E0B' }}>
                             {shift.donGia ? `${shift.donGia.toLocaleString('vi-VN')} đ` : 'Theo thỏa thuận'}
                           </div>
                         </div>
@@ -1242,14 +1240,14 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                       {/* THÔNG BÁO BỊ TRẢ LẠI BÁO CÁO */}
                       {taskStatus === 'can_lam_lai' && (
                         <div style={{ marginTop: 12, padding: 10, background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 8, fontSize: '0.82rem', color: '#FCA5A5' }}>
-                          <strong>⚠️ Ban tổ chức yêu cầu làm lại:</strong> "{shift.lyDoTraLai || 'Vui lòng bổ sung kết quả và hình ảnh hiện trường.'}"
+                          <strong>Ban tổ chức yêu cầu làm lại:</strong> "{shift.lyDoTraLai || 'Vui lòng bổ sung kết quả và hình ảnh hiện trường.'}"
                         </div>
                       )}
 
                       {/* THÔNG BÁO CHỜ XÁC NHẬN */}
                       {taskStatus === 'cho_xac_nhan' && (
                         <div style={{ marginTop: 12, padding: 10, background: 'rgba(2, 132, 199, 0.1)', border: '1px solid rgba(2, 132, 199, 0.3)', borderRadius: 8, fontSize: '0.82rem', color: '#7DD3FC' }}>
-                          <strong>⏳ Đã nộp báo cáo lúc {shift.baoCaoHoanThanh?.gioNop || 'vừa xong'}.</strong> Đang chờ Ban tổ chức / Quản lý nghiệm thu và xác nhận.
+                          <strong>Đã nộp báo cáo lúc {shift.baoCaoHoanThanh?.gioNop || 'vừa xong'}.</strong> Đang chờ Ban tổ chức / Quản lý nghiệm thu và xác nhận.
                         </div>
                       )}
 
@@ -1257,7 +1255,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                       {taskStatus === 'hoan_thanh' && shift.xacNhanBaoCao && (
                         <div style={{ marginTop: 12, padding: 10, background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 8, fontSize: '0.82rem', color: '#86EFAC' }}>
                           <strong>✔ Nghiệm thu bởi:</strong> {shift.xacNhanBaoCao.nguoiXacNhan?.fullname || 'Ban Tổ Chức'} ({shift.xacNhanBaoCao.gioXacNhan || 'Gần đây'})
-                          {shift.xacNhanBaoCao.danhGia && <span> • Đánh giá: <strong>{shift.xacNhanBaoCao.danhGia} ⭐</strong></span>}
+                          {shift.xacNhanBaoCao.danhGia && <span> • Đánh giá: <strong>{shift.xacNhanBaoCao.danhGia} </strong></span>}
                           {shift.xacNhanBaoCao.nhanXet && <span> • <em>"{shift.xacNhanBaoCao.nhanXet}"</em></span>}
                         </div>
                       )}
@@ -1308,7 +1306,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                                 <button
                                   onClick={() => handleStartTask(shift.id)}
                                   className="btn"
-                                  style={{ padding: '6px 14px', fontSize: '0.82rem', background: '#0284C7', borderColor: '#0284C7', color: '#fff', fontWeight: 700 }}
+                                  style={{ padding: '6px 14px', fontSize: '0.82rem', background: '#0284C7', borderColor: '#0284C7', color: '#fff', fontWeight: 600 }}
                                 >
                                   ▶ Bắt đầu làm việc
                                 </button>
@@ -1328,9 +1326,9 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                                     });
                                   }}
                                   className="btn"
-                                  style={{ padding: '6px 14px', fontSize: '0.82rem', background: '#10B981', borderColor: '#10B981', color: '#000', fontWeight: 800 }}
+                                  style={{ padding: '6px 14px', fontSize: '0.82rem', background: '#10B981', borderColor: '#10B981', color: '#000', fontWeight: 600 }}
                                 >
-                                  {taskStatus === 'can_lam_lai' ? '✏ Nộp lại báo cáo' : '📝 Nộp báo cáo hoàn thành'}
+                                  {taskStatus === 'can_lam_lai' ? '✏ Nộp lại báo cáo' : 'Nộp báo cáo hoàn thành'}
                                 </button>
                               )}
 
@@ -1340,8 +1338,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                                   onClick={() => setViewingReportShift(shift)}
                                   className="btn outline"
                                   style={{ padding: '6px 14px', fontSize: '0.82rem', color: 'var(--daylight)', bordercolor: 'var(--daylight)' }}
-                                >
-                                  📄 Xem báo cáo
+                                >Xem báo cáo
                                 </button>
                               )}
 
@@ -1360,7 +1357,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                       {/* MODAL TỪ CHỐI CA */}
                       {rejectingShiftId === shift.id && (
                         <div style={{ marginTop: 12, padding: 12, background: 'rgba(239, 68, 68, 0.08)', borderRadius: 8 }}>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#EF4444', marginBottom: 6 }}>
+                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#EF4444', marginBottom: 6 }}>
                             Lý do từ chối ca (Gửi cho Nhân viên tổ chức):
                           </div>
                           <div style={{ display: 'flex', gap: 8 }}>
@@ -1392,7 +1389,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                       {/* MODAL BÁO NGHỈ ĐỘT XUẤT */}
                       {emergencyShiftId === shift.id && (
                         <div style={{ marginTop: 12, padding: 12, background: 'rgba(245, 158, 11, 0.08)', borderRadius: 8 }}>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#F59E0B', marginBottom: 6 }}>
+                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#F59E0B', marginBottom: 6 }}>
                             Báo nghỉ đột xuất (Thông báo ngay cho BTC; nếu an ninh/soát vé thì báo Quản lý):
                           </div>
                           <div style={{ display: 'flex', gap: 8 }}>
@@ -1442,7 +1439,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
         {activeTab === 'attendance' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div className="placard" style={{ padding: 20, background: 'var(--bg-card, #111520)', borderRadius: 12 }}>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>Điểm danh Face ID trực tuyến</h3>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>Điểm danh Face ID trực tuyến</h3>
               <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Quy tắc: Chỉ điểm danh được trong khung giờ ca và đúng địa điểm sự kiện. Nhận diện khuôn mặt khớp với vector đăng ký ban đầu.
               </p>
@@ -1451,7 +1448,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
               {/* Chọn ca làm việc để điểm danh */}
               <div className="placard" style={{ padding: 18, background: 'var(--bg-card, #111520)', borderRadius: 12 }}>
-                <h4 style={{ margin: '0 0 12px', fontSize: '0.92rem', fontWeight: 700 }}>Chọn ca làm cần điểm danh</h4>
+                <h4 style={{ margin: '0 0 12px', fontSize: '0.92rem', fontWeight: 600 }}>Chọn ca làm cần điểm danh</h4>
                 {myShifts.filter(s => s.trangThai === 'da_nhan' || s.trangThai === 'hoan_thanh').length === 0 ? (
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', padding: 14, textAlign: 'center' }}>
                     Chưa có ca làm nào ở trạng thái "Đã nhận". Vui lòng nhận ca trước khi điểm danh.
@@ -1468,11 +1465,11 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                             padding: 12,
                             borderRadius: 8,
                             background: isSelected ? 'rgba(2, 132, 199, 0.1)' : 'rgba(255, 255, 255, 0.03)',
-                            border: `1px solid ${isSelected ? '#00F0FF' : 'rgba(255, 255, 255, 0.1)'}`,
+                            border: `1px solid ${isSelected ? '#5EA3E0' : 'rgba(255, 255, 255, 0.1)'}`,
                             cursor: 'pointer'
                           }}
                         >
-                          <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{shift.suKien?.title}</div>
+                          <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{shift.suKien?.title}</div>
                           <div style={{ fontSize: '0.78rem', color: 'var(--daylight)', marginTop: 2 }}>
                             {shift.viTriLabel} • {new Date(shift.gioVao).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} - {new Date(shift.gioRa).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
                           </div>
@@ -1485,7 +1482,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
 
               {/* Bảng quét Face ID */}
               <div className="placard" style={{ padding: 18, background: 'var(--bg-card, #111520)', borderRadius: 12 }}>
-                <h4 style={{ margin: '0 0 12px', fontSize: '0.92rem', fontWeight: 700 }}>Xác thực khuôn mặt 1:1 &amp; GPS</h4>
+                <h4 style={{ margin: '0 0 12px', fontSize: '0.92rem', fontWeight: 600 }}>Xác thực khuôn mặt 1:1 &amp; GPS</h4>
                 
                 {selectedShiftForCheckIn ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -1512,7 +1509,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                       height: 220,
                       background: '#000',
                       borderRadius: 10,
-                      border: '2px solid #00F0FF',
+                      border: '2px solid #5EA3E0',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
@@ -1522,7 +1519,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                       overflow: 'hidden'
                     }}>
                       {!faceModelsLoaded ? (
-                        <span style={{ fontSize: '0.82rem', color: '#38BDF8', fontWeight: 700 }}>{faceModelStatus}</span>
+                        <span style={{ fontSize: '0.82rem', color: '#38BDF8', fontWeight: 600 }}>{faceModelStatus}</span>
                       ) : checkInCameraOpen ? (
                         <>
                           <video
@@ -1545,8 +1542,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                       )}
                     </div>
 
-                    <div style={{ fontSize: '0.76rem', color: '#10B981', fontWeight: 600 }}>
-                      📍 {checkInGpsNote}
+                    <div style={{ fontSize: '0.76rem', color: '#10B981', fontWeight: 600 }}>{checkInGpsNote}
                     </div>
 
                     {lastCheckInResult && (
@@ -1554,7 +1550,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                         <div>✓ Giờ máy chủ: <strong>{new Date(lastCheckInResult.thoiGian).toLocaleString('vi-VN')}</strong></div>
                         <div>• Khoảng cách Euclid: <strong>{lastCheckInResult.khoangCachKhuonMat ?? '—'}</strong> • Khoảng cách GPS: <strong>{lastCheckInResult.khoangCachGPS != null ? `${lastCheckInResult.khoangCachGPS} m` : 'Không có GPS'}</strong></div>
                         {Array.isArray(lastCheckInResult.flags) && lastCheckInResult.flags.length > 0 && (
-                          <div style={{ color: '#F59E0B', fontWeight: 700 }}>• Cờ kiểm toán: {lastCheckInResult.flags.join(', ')}</div>
+                          <div style={{ color: '#F59E0B', fontWeight: 600 }}>• Cờ kiểm toán: {lastCheckInResult.flags.join(', ')}</div>
                         )}
                       </div>
                     )}
@@ -1564,7 +1560,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                       onClick={() => handleFaceCheckIn(selectedShiftForCheckIn)}
                       disabled={loading || !faceModelsLoaded}
                       className="btn"
-                      style={{ width: '100%', padding: '10px 16px', fontWeight: 700, fontSize: '0.9rem' }}
+                      style={{ width: '100%', padding: '10px 16px', fontWeight: 600, fontSize: '0.9rem' }}
                     >
                       {!faceModelsLoaded ? faceModelStatus : (loading ? 'Đang so khớp vector 1:1 trên máy chủ…' : `Xác nhận ${attendanceType === 'CHECK_IN' ? 'Vào ca' : 'Ra ca'}`)}
                     </button>
@@ -1583,7 +1579,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
         {activeTab === 'timesheet' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>Bảng công & Quyết toán tiền công cá nhân</h3>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>Bảng công & Quyết toán tiền công cá nhân</h3>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Sổ chỉ thêm, không sửa • Dữ liệu đối soát minh bạch
               </span>
@@ -1608,11 +1604,11 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                   <tbody>
                     {myTimesheets.map((item, idx) => (
                       <tr key={idx} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                        <td style={{ padding: '12px 8px', fontWeight: 700 }}>{item.viTriLabel || item.viTri}</td>
+                        <td style={{ padding: '12px 8px', fontWeight: 600 }}>{item.viTriLabel || item.viTri}</td>
                         <td style={{ padding: '12px 8px' }}>{item.soCaHoanThanh || 1} ca</td>
                         <td style={{ padding: '12px 8px' }}>{item.soGioLam} giờ</td>
                         <td style={{ padding: '12px 8px' }}>{item.donGiaTheoGio?.toLocaleString('vi-VN')} đ</td>
-                        <td style={{ padding: '12px 8px', textAlign: 'right', fontWeight: 800, color: '#10B981' }}>
+                        <td style={{ padding: '12px 8px', textAlign: 'right', fontWeight: 600, color: '#10B981' }}>
                           {item.thanhTien?.toLocaleString('vi-VN')} đ
                         </td>
                       </tr>
@@ -1630,8 +1626,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
             <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 540, padding: 24, background: '#111520', border: '1px solid var(--daylight)', borderRadius: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--daylight)' }}>
-                    📝 Nộp Báo Cáo Hoàn Thành Nhiệm Vụ
+                  <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--daylight)' }}>Nộp Báo Cáo Hoàn Thành Nhiệm Vụ
                   </h3>
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 2 }}>
                     Ca: {reportingShift.viTriLabel} • {reportingShift.suKien?.title}
@@ -1644,7 +1639,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
 
               <form onSubmit={handleSubmitCompletionReport} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: 4, color: '#FFF' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4, color: '#FFF' }}>
                     1. Kết quả thực hiện (Đối chiếu mô tả công việc) <span style={{ color: '#EF4444' }}>*</span>
                   </label>
                   <textarea 
@@ -1658,7 +1653,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: 4, color: '#FFF' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4, color: '#FFF' }}>
                     2. Ghi chú &amp; Sự cố phát sinh (Nếu có)
                   </label>
                   <textarea 
@@ -1672,7 +1667,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
 
                 {(reportingShift.viTri?.includes('soat_ve') || reportingShift.viTriLabel?.toLowerCase().includes('soát vé')) && (
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: 4, color: 'var(--daylight)' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4, color: 'var(--daylight)' }}>
                       3. Số lượt vé đã soát (Bắt buộc cho ca Soát vé)
                     </label>
                     <input 
@@ -1686,7 +1681,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                 )}
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: 4, color: '#FFF' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4, color: '#FFF' }}>
                     {reportingShift.viTri?.includes('soat_ve') ? '4' : '3'}. Ảnh chụp hiện trường / Tệp đính kèm (URL)
                   </label>
                   <input 
@@ -1706,7 +1701,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                     type="submit" 
                     className="btn" 
                     disabled={loading}
-                    style={{ background: '#10B981', color: '#000', fontWeight: 800, padding: '8px 20px' }}
+                    style={{ background: '#10B981', color: '#000', fontWeight: 600, padding: '8px 20px' }}
                   >
                     {loading ? 'Đang gửi...' : 'Nộp báo cáo'}
                   </button>
@@ -1721,8 +1716,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
           <div className="modal-overlay" onClick={() => setViewingReportShift(null)}>
             <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 500, padding: 22, background: '#111520', border: '1px solid #38BDF8', borderRadius: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#38BDF8' }}>
-                  📄 Chi Tiết Báo Cáo Hoàn Thành
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: '#38BDF8' }}>Chi Tiết Báo Cáo Hoàn Thành
                 </h3>
                 <button className="btn outline" style={{ padding: '3px 8px' }} onClick={() => setViewingReportShift(null)}>
                   ✕
@@ -1756,10 +1750,10 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                 )}
                 {viewingReportShift.xacNhanBaoCao && (
                   <div style={{ marginTop: 8, padding: 10, background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 8 }}>
-                    <div style={{ fontWeight: 800, color: '#10B981', marginBottom: 4 }}>✔ Xác nhận bởi Ban tổ chức:</div>
+                    <div style={{ fontWeight: 600, color: '#10B981', marginBottom: 4 }}>✔ Xác nhận bởi Ban tổ chức:</div>
                     <div>Người xác nhận: <strong>{viewingReportShift.xacNhanBaoCao.nguoiXacNhan?.fullname || 'Quản lý'}</strong></div>
                     <div>Thời gian: {viewingReportShift.xacNhanBaoCao.gioXacNhan}</div>
-                    {viewingReportShift.xacNhanBaoCao.danhGia && <div>Đánh giá: <strong>{viewingReportShift.xacNhanBaoCao.danhGia} ⭐</strong></div>}
+                    {viewingReportShift.xacNhanBaoCao.danhGia && <div>Đánh giá: <strong>{viewingReportShift.xacNhanBaoCao.danhGia} </strong></div>}
                     {viewingReportShift.xacNhanBaoCao.nhanXet && <div>Nhận xét: <em>"{viewingReportShift.xacNhanBaoCao.nhanXet}"</em></div>}
                   </div>
                 )}

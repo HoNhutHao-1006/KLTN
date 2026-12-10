@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  RefreshCw, AlertOctagon, Sparkles, Send, CheckCircle2, Clock, 
-  DollarSign, Users, AlertTriangle, ArrowRight, ShieldAlert, FileText
-} from 'lucide-react';
+import { RefreshCw, AlertOctagon, Cpu, Send, CheckCircle2, Clock, DollarSign, Users, AlertTriangle, ArrowRight, ShieldAlert, FileText } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import { isDemoPartnerAccount, getPartnerEvents } from './partnerDataService';
 
@@ -75,7 +72,7 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
       alert('Vui lòng đánh dấu xác nhận đồng ý với mức chi phí và tiến độ ước tính trước khi gửi.');
       return;
     }
-    alert(`✅ Yêu cầu thay đổi đã được gửi thành công đến Quản Lý Vận Hành Lumina! Trạng thái: Chờ duyệt.`);
+    alert(`Yêu cầu thay đổi đã được gửi thành công đến Quản Lý Vận Hành Lumina! Trạng thái: Chờ duyệt.`);
     setHasConfirmedImpact(false);
     setChangeReason('');
   };
@@ -87,7 +84,7 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
     }
     setIncidentSubmitted(true);
     setTimeout(() => {
-      alert(`🚨 ĐÃ GỬI BÁO CÁO SỰ CỐ VÀO MODULE ĐIỀU HÀNH KHẨN CẤP! Hotline trực ban 0988.999.888 đã được thông báo tự động.`);
+      alert(`ĐÃ GỬI BÁO CÁO SỰ CỐ VÀO MODULE ĐIỀU HÀNH KHẨN CẤP! Hotline trực ban 0988.999.888 đã được thông báo tự động.`);
     }, 400);
   };
 
@@ -95,7 +92,7 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
     return (
       <div className="curtain-reveal" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
             <RefreshCw size={16} /> Quản Trị Biến Động & Sự Cố
           </div>
           <h2 className="page-title" style={{ margin: 0 }}>
@@ -119,7 +116,7 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
           <div style={{ width: 68, height: 68, borderRadius: '50%', background: 'rgba(2, 132, 199, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
             <RefreshCw size={32} color="var(--spotlight)" />
           </div>
-          <h3 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 800, marginBottom: 8 }}>
+          <h3 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 600, marginBottom: 8 }}>
             Tài Khoản Chưa Có Sự Kiện Nào Đang Triển Khai
           </h3>
           <p style={{ color: '#888', fontSize: '0.9rem', maxWidth: 540, margin: '0 auto 24px', lineHeight: 1.6 }}>
@@ -128,10 +125,10 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button 
               className="btn" 
-              style={{ background: 'linear-gradient(135deg, var(--spotlight), #00A3FF)', color: '#000', fontWeight: 800, padding: '12px 24px' }}
+              style={{ background: '#D97706', color: '#000', fontWeight: 600, padding: '12px 24px' }}
               onClick={() => onNavigate && onNavigate('ai-create-request')}
             >
-              <Sparkles size={16} style={{ marginRight: 6 }} /> + Tạo Yêu Cầu RFP Sự Kiện Mới
+              <Cpu size={16} style={{ marginRight: 6 }} /> + Tạo Yêu Cầu RFP Sự Kiện Mới
             </button>
           </div>
         </div>
@@ -143,7 +140,7 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
     <div className="curtain-reveal" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Header */}
       <div>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
           <RefreshCw size={16} /> Quản Trị Biến Động & Sự Cố
         </div>
         <h2 className="page-title" style={{ margin: 0 }}>
@@ -157,7 +154,7 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
       {/* ══ BỘ CHỌN SỰ KIỆN ══ */}
       {userEvents.length > 1 && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: 'rgba(255,255,255,0.03)', padding: '10px 16px', borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
-          <span style={{ fontSize: '0.82rem', color: '#aaa', fontWeight: 700 }}>Chọn sự kiện áp dụng:</span>
+          <span style={{ fontSize: '0.82rem', color: '#aaa', fontWeight: 600 }}>Chọn sự kiện áp dụng:</span>
           {userEvents.map(ev => {
             const isAct = ev.id === activeEvent.id;
             return (
@@ -167,10 +164,10 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
                 style={{
                   padding: '6px 14px',
                   fontSize: '0.8rem',
-                  fontWeight: 800,
-                  background: isAct ? 'linear-gradient(135deg, var(--spotlight), #00A3FF)' : 'transparent',
-                  color: isAct ? '#000' : '#ddd',
-                  borderColor: isAct ? 'transparent' : 'var(--border-subtle)'
+                  fontWeight: 600,
+                  background: isAct ? '#D97706' : 'var(--raised)',
+                  color: isAct ? '#FFFFFF' : 'var(--text-headline)',
+                  borderColor: isAct ? 'transparent' : 'var(--border-default)'
                 }}
                 onClick={() => setSelectedEventId(ev.id)}
               >
@@ -185,7 +182,7 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
       <div style={{ display: 'flex', gap: 12, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 12 }}>
         <button
           className={`btn ${activeTab === 'CHANGE_REQUEST' ? '' : 'outline'}`}
-          style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', fontWeight: 800 }}
+          style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', fontWeight: 600 }}
           onClick={() => setActiveTab('CHANGE_REQUEST')}
         >
           <RefreshCw size={16} /> 1. Yêu Cầu Thay Đổi (Change Request)
@@ -197,8 +194,8 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
             alignItems: 'center', 
             gap: 8, 
             padding: '10px 18px', 
-            fontWeight: 800, 
-            background: activeTab === 'INCIDENT_REPORT' ? 'linear-gradient(135deg, #EF4444, #DC2626)' : 'transparent',
+            fontWeight: 600, 
+            background: activeTab === 'INCIDENT_REPORT' ? '#DC2626' : 'transparent',
             borderColor: '#EF4444',
             color: activeTab === 'INCIDENT_REPORT' ? '#fff' : '#EF4444'
           }}
@@ -213,7 +210,7 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20 }}>
           {/* Cột trái: Form nhập yêu cầu */}
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
               <FileText size={18} color="var(--spotlight)" /> Nội Dung Điều Chỉnh Mong Muốn
             </h3>
 
@@ -287,36 +284,33 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
           {/* Cột phải: Khối tính trước tác động AI (Giá & Tiến độ) */}
           <div className="panel" style={{ padding: 24, borderRadius: 14, background: 'rgba(2, 132, 199, 0.03)', border: '1px solid var(--spotlight)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-              <Sparkles size={20} color="var(--spotlight)" />
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 900, color: '#fff' }}>
+              <Cpu size={20} color="var(--spotlight)" />
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: '#fff' }}>
                 Ước Tính Tác Động Tức Thì Của AI (Impact Analysis)
               </h3>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 18 }}>
               <div style={{ padding: 12, background: 'rgba(0,0,0,0.3)', borderRadius: 8 }}>
-                <div style={{ fontSize: '0.75rem', color: '#888', textTransform: 'uppercase' }}>Ước Tính Chi Phí Phát Sinh</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--limelight)' }}>
+                <div style={{ fontSize: '0.75rem', color: '#888', textTransform: 'none' }}>Ước Tính Chi Phí Phát Sinh</div>
+                <div style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--limelight)' }}>
                   {impact.costText}
                 </div>
               </div>
 
               <div style={{ padding: 12, background: 'rgba(0,0,0,0.3)', borderRadius: 8 }}>
-                <div style={{ fontSize: '0.75rem', color: '#888', textTransform: 'uppercase' }}>Ảnh Hưởng Tiến Độ Vận Hành</div>
-                <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#fff' }}>
-                  ⏱️ {impact.timelineImpact}
+                <div style={{ fontSize: '0.75rem', color: '#888', textTransform: 'none' }}>Ảnh Hưởng Tiến Độ Vận Hành</div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#fff' }}>{impact.timelineImpact}
                 </div>
               </div>
 
               <div style={{ padding: 12, background: 'rgba(0,0,0,0.3)', borderRadius: 8 }}>
-                <div style={{ fontSize: '0.75rem', color: '#888', textTransform: 'uppercase' }}>Điều Phối Nhân Lực</div>
-                <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#fff' }}>
-                  👥 {impact.staffImpact}
+                <div style={{ fontSize: '0.75rem', color: '#888', textTransform: 'none' }}>Điều Phối Nhân Lực</div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#fff' }}>{impact.staffImpact}
                 </div>
               </div>
 
-              <div style={{ padding: 12, background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 8, fontSize: '0.82rem', color: '#A7F3D0', lineHeight: 1.5 }}>
-                💡 <strong>AI Gợi Ý Tiết Kiệm:</strong> {impact.aiSuggestion}
+              <div style={{ padding: 12, background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 8, fontSize: '0.82rem', color: '#A7F3D0', lineHeight: 1.5 }}><strong>AI Gợi Ý Tiết Kiệm:</strong> {impact.aiSuggestion}
               </div>
             </div>
 
@@ -340,8 +334,8 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
                 width: '100%',
                 justifyContent: 'center',
                 padding: '12px',
-                fontWeight: 800,
-                background: hasConfirmedImpact ? 'linear-gradient(135deg, var(--spotlight), #00A3FF)' : 'rgba(255,255,255,0.08)',
+                fontWeight: 600,
+                background: hasConfirmedImpact ? '#D97706' : 'rgba(255,255,255,0.08)',
                 color: hasConfirmedImpact ? '#000' : '#888',
                 cursor: hasConfirmedImpact ? 'pointer' : 'not-allowed'
               }}
@@ -362,7 +356,7 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
               <AlertOctagon size={24} color="#EF4444" />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 900, color: '#EF4444' }}>
+              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: '#EF4444' }}>
                 Kênh Báo Cáo Sự Cố Khẩn Cấp (Red Button SOS)
               </h3>
               <p style={{ margin: '2px 0 0', fontSize: '0.84rem', color: '#aaa' }}>
@@ -420,15 +414,14 @@ export default function PartnerChangeAndIncident({ currentUser, onNavigate }) {
             <button
               className="btn"
               style={{
-                background: 'linear-gradient(135deg, #EF4444, #B91C1C)',
+                background: '#DC2626',
                 color: '#fff',
-                fontWeight: 900,
+                fontWeight: 600,
                 padding: '12px 24px',
                 fontSize: '0.9rem'
               }}
               onClick={handleSubmitIncident}
-            >
-              🚨 Phát Tín Hiệu SOS & Báo Ngay Cho Admin
+            >Phát Tín Hiệu SOS & Báo Ngay Cho Admin
             </button>
           </div>
         </div>

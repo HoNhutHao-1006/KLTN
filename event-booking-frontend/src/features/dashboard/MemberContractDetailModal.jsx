@@ -8,7 +8,7 @@ const TABS = [
   { key: 'contract', label: 'Hợp đồng dịch vụ', icon: FileText, color: 'var(--daylight)' },
   { key: 'appendix', label: 'Phụ lục hợp đồng', icon: ClipboardList, color: '#FF00E5' },
   { key: 'liquidation', label: 'BB Thanh lý', icon: FileCheck, color: '#F59E0B' },
-  { key: 'payment', label: 'Đề nghị thanh toán', icon: CreditCard, color: '#8B5CF6' },
+  { key: 'payment', label: 'Đề nghị thanh toán', icon: CreditCard, color: '#64748B' },
 ];
 
 export default function MemberContractDetailModal({ contract, onClose, onConfirm, onReject }) {
@@ -51,11 +51,11 @@ export default function MemberContractDetailModal({ contract, onClose, onConfirm
   };
 
   const statusMap = {
-    'Pending': { text: '⏳ Chờ xác nhận', bg: 'rgba(245,158,11,0.2)', color: '#F59E0B' },
-    'MemberConfirmed': { text: '✅ Đã xác nhận', bg: 'rgba(59,130,246,0.2)', color: '#3B82F6' },
-    'MemberRejected': { text: '❌ Đã từ chối', bg: 'rgba(239,68,68,0.2)', color: '#EF4444' },
-    'EmployeeConfirmed': { text: '🎉 Đang triển khai', bg: 'rgba(16,185,129,0.2)', color: '#10B981' },
-    'Paid': { text: '💰 Đã thanh toán', bg: 'rgba(16,185,129,0.2)', color: '#10B981' },
+    'Pending': { text: 'Chờ xác nhận', bg: 'rgba(245,158,11,0.2)', color: '#F59E0B' },
+    'MemberConfirmed': { text: 'Đã xác nhận', bg: 'rgba(59,130,246,0.2)', color: '#3B82F6' },
+    'MemberRejected': { text: 'Đã từ chối', bg: 'rgba(239,68,68,0.2)', color: '#EF4444' },
+    'EmployeeConfirmed': { text: 'Đang triển khai', bg: 'rgba(16,185,129,0.2)', color: '#10B981' },
+    'Paid': { text: 'Đã thanh toán', bg: 'rgba(16,185,129,0.2)', color: '#10B981' },
   };
   const st = statusMap[d.status] || { text: d.status, bg: 'rgba(245,158,11,0.2)', color: '#F59E0B' };
 
@@ -65,11 +65,11 @@ export default function MemberContractDetailModal({ contract, onClose, onConfirm
         {/* Sidebar tabs */}
         <div className="responsive-modal-sidebar" style={{ width:240,background:'var(--surface-panel)',borderRight:'1px solid var(--border-subtle)',padding:'20px 0',display:'flex',flexDirection:'column' }}>
           <div style={{ padding:'10px 20px 20px',borderBottom:'1px solid var(--border-subtle)' }}>
-            <h3 style={{ color:'var(--text-headline)',fontSize:'1rem',fontFamily:'Outfit',margin:'0 0 6px' }}>📄 Chi Tiết Hợp Đồng</h3>
+            <h3 style={{ color:'var(--text-headline)',fontSize:'1rem',fontFamily:'Outfit',margin:'0 0 6px' }}>Chi Tiết Hợp Đồng</h3>
             <div style={{ fontSize:'0.8rem',color:'var(--text-muted)',marginBottom:8 }}>HĐ-{(d.id||'').slice(-6).toUpperCase()}</div>
             <span style={{ padding:'4px 12px',borderRadius:20,fontSize:'0.75rem',fontWeight:600,background:st.bg,color:st.color }}>{st.text}</span>
-            {d.proposalTitle && <div style={{ marginTop:10,fontSize:'0.82rem',color:'var(--accent-color)',fontWeight:600 }}>📋 {d.proposalTitle}</div>}
-            {d.totalAmount && <div style={{ marginTop:6,fontSize:'1.1rem',fontWeight:900,color:'var(--primary-color)',fontFamily:'Outfit' }}>{d.totalAmount?.toLocaleString()} VNĐ</div>}
+            {d.proposalTitle && <div style={{ marginTop:10,fontSize:'0.82rem',color:'var(--accent-color)',fontWeight:600 }}>{d.proposalTitle}</div>}
+            {d.totalAmount && <div style={{ marginTop:6,fontSize:'1.1rem',fontWeight: 600,color:'var(--primary-color)',fontFamily:'Outfit' }}>{d.totalAmount?.toLocaleString()} VNĐ</div>}
           </div>
 
           <div style={{ flex:1,padding:'10px 0',overflowY:'auto' }}>
@@ -78,7 +78,7 @@ export default function MemberContractDetailModal({ contract, onClose, onConfirm
               const active = activeTab === tab.key;
               return (
                 <div key={tab.key} onClick={() => setActiveTab(tab.key)}
-                  style={{ display:'flex',alignItems:'center',gap:10,padding:'13px 20px',cursor:'pointer',transition:'all 0.2s',
+                  style={{ display:'flex',alignItems:'center',gap:10,padding:'13px 20px',cursor:'pointer',transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                     background: active ? `${tab.color}15` : 'transparent',
                     borderLeft: active ? `3px solid ${tab.color}` : '3px solid transparent',
                     color: active ? tab.color : 'var(--text-secondary)' }}>
@@ -93,10 +93,10 @@ export default function MemberContractDetailModal({ contract, onClose, onConfirm
           <div style={{ padding:'12px 16px',borderTop:'1px solid var(--border-subtle)',display:'flex',flexDirection:'column',gap:8 }}>
             {d.status === 'Pending' && (
               <>
-                <button onClick={() => onConfirm && onConfirm(d.id)} style={{ display:'flex',alignItems:'center',justifyContent:'center',gap:6,padding:'10px',borderRadius:10,border:'none',background:'linear-gradient(135deg, #10B981, #059669)',color:'#fff',cursor:'pointer',fontSize:'0.85rem',fontWeight:700,fontFamily:'Outfit' }}>
+                <button onClick={() => onConfirm && onConfirm(d.id)} style={{ display:'flex',alignItems:'center',justifyContent:'center',gap:6,padding:'10px',borderRadius:10,border:'none',background: '#059669',color:'#fff',cursor:'pointer',fontSize:'0.85rem',fontWeight: 600,fontFamily:'Outfit' }}>
                   <CheckCircle size={15}/> Xác Nhận Hợp Đồng
                 </button>
-                <button onClick={() => onReject && onReject(d.id)} style={{ display:'flex',alignItems:'center',justifyContent:'center',gap:6,padding:'10px',borderRadius:10,border:'1px solid rgba(239,68,68,0.4)',background:'rgba(239,68,68,0.1)',color:'#EF4444',cursor:'pointer',fontSize:'0.85rem',fontWeight:700,fontFamily:'Outfit' }}>
+                <button onClick={() => onReject && onReject(d.id)} style={{ display:'flex',alignItems:'center',justifyContent:'center',gap:6,padding:'10px',borderRadius:10,border:'1px solid rgba(239,68,68,0.4)',background:'rgba(239,68,68,0.1)',color:'#EF4444',cursor:'pointer',fontSize:'0.85rem',fontWeight: 600,fontFamily:'Outfit' }}>
                   <XCircle size={15}/> Từ Chối Hợp Đồng
                 </button>
               </>
@@ -119,13 +119,11 @@ export default function MemberContractDetailModal({ contract, onClose, onConfirm
 
           {/* Status bar at bottom */}
           {d.status === 'MemberConfirmed' && (
-            <div style={{ padding:'12px 25px',borderTop:'1px solid var(--border-subtle)',background:'rgba(59,130,246,0.08)',display:'flex',alignItems:'center',gap:10,fontSize:'0.85rem',color:'#2563EB' }}>
-              ⏳ <b>Đang chờ nhân viên kiểm tra kho thiết bị và địa điểm</b> — Hệ thống đã tự động phân công nhân viên tổ chức.
+            <div style={{ padding:'12px 25px',borderTop:'1px solid var(--border-subtle)',background:'rgba(59,130,246,0.08)',display:'flex',alignItems:'center',gap:10,fontSize:'0.85rem',color:'#2563EB' }}><b>Đang chờ nhân viên kiểm tra kho thiết bị và địa điểm</b> — Hệ thống đã tự động phân công nhân viên tổ chức.
             </div>
           )}
           {d.status === 'EmployeeConfirmed' && (
-            <div style={{ padding:'12px 25px',borderTop:'1px solid var(--border-subtle)',background:'rgba(16,185,129,0.08)',display:'flex',alignItems:'center',gap:10,fontSize:'0.85rem',color:'#059669' }}>
-              🎉 <b>Sự kiện đang được triển khai!</b> — {d.proposalEventType === 'PUBLIC' ? '🌐 Hiển thị công khai trên trang chủ.' : '🔒 Sự kiện riêng tư — chỉ nội bộ xem được.'}
+            <div style={{ padding:'12px 25px',borderTop:'1px solid var(--border-subtle)',background:'rgba(16,185,129,0.08)',display:'flex',alignItems:'center',gap:10,fontSize:'0.85rem',color:'#059669' }}><b>Sự kiện đang được triển khai!</b> — {d.proposalEventType === 'PUBLIC' ? 'Hiển thị công khai trên trang chủ.' : 'Sự kiện riêng tư — chỉ nội bộ xem được.'}
             </div>
           )}
         </div>

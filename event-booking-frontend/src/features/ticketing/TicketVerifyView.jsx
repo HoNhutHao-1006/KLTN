@@ -78,34 +78,33 @@ export default function TicketVerifyView({ ticketCode, currentUser, onClose }) {
       <div style={{ width: '100%', maxWidth: 460, background: 'var(--surface-card, #181B26)', border: '1px solid var(--border-default, rgba(245,158,11,0.3))', borderRadius: 24, overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,0.6)' }}>
         <div style={{
           background: isCheckedIn
-            ? 'linear-gradient(135deg, #0284C7, #0369A1)'
+            ? '#2563EB'
             : isPaid
-              ? 'linear-gradient(135deg, #059669, #10B981)'
-              : 'linear-gradient(135deg, #B45309, #D97706)',
+              ? '#059669'
+              : '#D97706',
           padding: '24px 20px',
           textAlign: 'center',
           color: '#FFFFFF'
         }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.08em', background: 'rgba(0,0,0,0.2)', padding: '4px 12px', borderRadius: 999, marginBottom: 10 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.01em', background: 'rgba(0,0,0,0.2)', padding: '4px 12px', borderRadius: 999, marginBottom: 10 }}>
             <ShieldCheck size={14} /> LUMINA EMS • XÁC THỰC VÉ ĐIỆN TỬ
           </div>
-          <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, color: '#FFFFFF' }}>
+          <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: '#FFFFFF' }}>
             {loading ? 'Đang kiểm tra vé...' : error ? 'Vé Không Hợp Lệ' : isCheckedIn ? 'VÉ ĐÃ CHECK-IN VÀO CỔNG' : isPaid ? 'VÉ HỢP LỆ — ĐÃ THANH TOÁN' : `TRẠNG THÁI: ${ticket?.status}`}
           </h2>
         </div>
 
         <div style={{ padding: '22px 20px' }}>
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--text-secondary)' }}>⌛ Đang truy xuất dữ liệu vé...</div>
+            <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--text-secondary)' }}>Đang truy xuất dữ liệu vé...</div>
           ) : error ? (
             <div style={{ textAlign: 'center', padding: '20px 0' }}>
               <XCircle size={48} color="#EF4444" style={{ marginBottom: 12 }} />
-              <div style={{ color: '#FCA5A5', fontWeight: 700, marginBottom: 16 }}>{error}</div>
+              <div style={{ color: '#FCA5A5', fontWeight: 600, marginBottom: 16 }}>{error}</div>
             </div>
           ) : (
             <>
-              <div style={{ fontSize: '1.12rem', fontWeight: 900, color: 'var(--text-headline)', marginBottom: 14, lineHeight: 1.35 }}>
-                🎵 {ticket.eventTitle}
+              <div style={{ fontSize: '1.12rem', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 14, lineHeight: 1.35 }}>{ticket.eventTitle}
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--surface-panel, #11131B)', borderRadius: 14, padding: '14px 16px', border: '1px solid var(--border-subtle)', fontSize: '0.88rem', marginBottom: 16 }}>
@@ -131,7 +130,7 @@ export default function TicketVerifyView({ ticketCode, currentUser, onClose }) {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                   <span style={{ color: 'var(--text-secondary)' }}>Mã vé:</span>
-                  <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--daylight)', fontSize: '0.8rem', wordBreak: 'break-all', textAlign: 'right' }}>{ticket.qrCode || ticket.id}</span>
+                  <span style={{ fontFamily: 'monospace', fontWeight: 600, color: 'var(--daylight)', fontSize: '0.8rem', wordBreak: 'break-all', textAlign: 'right' }}>{ticket.qrCode || ticket.id}</span>
                 </div>
               </div>
 
@@ -141,12 +140,12 @@ export default function TicketVerifyView({ ticketCode, currentUser, onClose }) {
                   borderRadius: 10,
                   marginBottom: 14,
                   fontSize: '0.85rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   background: checkinMsg.ok ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
                   border: `1px solid ${checkinMsg.ok ? '#10B981' : '#EF4444'}`,
                   color: checkinMsg.ok ? '#34D399' : '#FCA5A5'
                 }}>
-                  {checkinMsg.ok ? '✅ ' : '⚠️ '}{checkinMsg.text}
+                  {checkinMsg.ok ? '' : ''}{checkinMsg.text}
                 </div>
               )}
 
@@ -155,7 +154,7 @@ export default function TicketVerifyView({ ticketCode, currentUser, onClose }) {
                   className="btn"
                   disabled={checkingIn}
                   onClick={handleCheckin}
-                  style={{ width: '100%', padding: '13px', fontSize: '0.95rem', fontWeight: 800, marginBottom: 10, background: 'linear-gradient(135deg, #059669, #10B981)' }}
+                  style={{ width: '100%', padding: '13px', fontSize: '0.95rem', fontWeight: 600, marginBottom: 10, background: '#059669' }}
                 >
                   <CheckCircle2 size={18} /> {checkingIn ? 'Đang xác nhận...' : 'Xác Nhận Check-in Vào Cổng'}
                 </button>

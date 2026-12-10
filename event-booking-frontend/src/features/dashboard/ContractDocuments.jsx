@@ -2,9 +2,9 @@ import React from 'react';
 
 const ds = { background:'#fff',color:'#1a1a1a',padding:'40px 50px',borderRadius:12,fontFamily:"'Times New Roman', serif",fontSize:'14px',lineHeight:1.8,maxHeight:'calc(80vh - 120px)',overflowY:'auto' };
 const hs = { textAlign:'center',borderBottom:'2px solid #333',paddingBottom:20,marginBottom:30 };
-const ss = { fontWeight:'bold',fontSize:'15px',textTransform:'uppercase',margin:'25px 0 10px',borderBottom:'1px solid #ccc',paddingBottom:5 };
+const ss = { fontWeight: 600,fontSize:'15px',textTransform: 'none',margin:'25px 0 10px',borderBottom:'1px solid #ccc',paddingBottom:5 };
 const ts = { width:'100%',borderCollapse:'collapse',margin:'15px 0' };
-const th = { border:'1px solid #666',padding:'8px 12px',background:'#f0f0f0',fontWeight:'bold',textAlign:'left',fontSize:'13px' };
+const th = { border:'1px solid #666',padding:'8px 12px',background:'#f0f0f0',fontWeight: 600,textAlign:'left',fontSize:'13px' };
 const td = { border:'1px solid #999',padding:'8px 12px',fontSize:'13px' };
 
 export function ServiceContract({ d }) {
@@ -13,7 +13,7 @@ export function ServiceContract({ d }) {
   return (<div className="paper-document" style={ds}>
     <div style={hs}>
       <div style={{fontSize:12,color:'#666'}}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
-      <div style={{fontSize:13,fontWeight:'bold'}}>Độc lập - Tự do - Hạnh phúc</div>
+      <div style={{fontSize:13,fontWeight: 600}}>Độc lập - Tự do - Hạnh phúc</div>
       <div style={{margin:'8px auto',width:80,borderBottom:'1px solid #333'}}/>
       <h2 style={{fontSize:20,margin:'15px 0 5px',color:'#1a1a1a'}}>HỢP ĐỒNG DỊCH VỤ TỔ CHỨC SỰ KIỆN</h2>
       <div style={{fontSize:13,color:'#555'}}>Số: {no} &nbsp;|&nbsp; Ngày: {dt}</div>
@@ -37,7 +37,7 @@ export function ServiceContract({ d }) {
       </tbody>
     </table>
     <div style={ss}>ĐIỀU 3: GIÁ TRỊ HỢP ĐỒNG & THANH TOÁN</div>
-    <p><b>Tổng giá trị:</b> <span style={{color:'#c00',fontWeight:'bold',fontSize:16}}>{(d.totalAmount||0).toLocaleString()} VNĐ</span></p>
+    <p><b>Tổng giá trị:</b> <span style={{color:'#c00',fontWeight: 600,fontSize:16}}>{(d.totalAmount||0).toLocaleString()} VNĐ</span></p>
     <table style={ts}>
       <thead><tr><th style={th}>Đợt</th><th style={th}>Tỷ lệ</th><th style={th}>Số tiền</th><th style={th}>Thời hạn</th></tr></thead>
       <tbody>
@@ -98,7 +98,7 @@ export function ContractAppendix({ d }) {
       <li>Máy phát điện dự phòng</li><li>Bộ đàm liên lạc</li><li>Bản quyền âm nhạc</li><li>Giấy phép tổ chức sự kiện</li><li>Vận chuyển và lắp đặt trong 5 ngày</li>
     </ul>
     <div style={{marginTop:20,padding:15,background:'#f9f9f9',borderRadius:8,border:'1px solid #ddd'}}>
-      <b>TỔNG GIÁ TRỊ PHỤ LỤC:</b> <span style={{color:'#c00',fontSize:16,fontWeight:'bold'}}>{(d.totalAmount||0).toLocaleString()} VNĐ</span>
+      <b>TỔNG GIÁ TRỊ PHỤ LỤC:</b> <span style={{color:'#c00',fontSize:16,fontWeight: 600}}>{(d.totalAmount||0).toLocaleString()} VNĐ</span>
       <div style={{fontSize:12,color:'#888',marginTop:5}}>* Phí sáng tác concept và thiết kế visual được tách riêng để bảo vệ quyền sở hữu trí tuệ của đơn vị tổ chức.</div>
     </div>
   </div>);
@@ -162,7 +162,7 @@ export function LiquidationReport({ d }) {
         <tr><td style={th}>Tổng giá trị hợp đồng</td><td style={td}>{(d.totalAmount||0).toLocaleString()} VNĐ</td></tr>
         <tr><td style={th}>Đã đặt cọc (30%)</td><td style={td}>{deposit.toLocaleString()} VNĐ</td></tr>
         <tr><td style={th}>Đã thanh toán đợt 2 (50%)</td><td style={td}>{Math.round((d.totalAmount||0)*0.5).toLocaleString()} VNĐ</td></tr>
-        <tr><td style={{...th,color:'#c00'}}>Còn lại phải trả</td><td style={{...td,color:'#c00',fontWeight:'bold'}}>{Math.round((d.totalAmount||0)*0.2).toLocaleString()} VNĐ</td></tr>
+        <tr><td style={{...th,color:'#c00'}}>Còn lại phải trả</td><td style={{...td,color:'#c00',fontWeight: 600}}>{Math.round((d.totalAmount||0)*0.2).toLocaleString()} VNĐ</td></tr>
       </tbody>
     </table>
     <div style={ss}>III. CHẤM DỨT HIỆU LỰC</div>
@@ -190,7 +190,7 @@ export function PaymentRequest({ d }) {
         <tr><td style={th}>Số hợp đồng</td><td style={td}>HĐ-{(d.id||'').slice(-6).toUpperCase()}</td></tr>
         <tr><td style={th}>Tên sự kiện</td><td style={td}>{d.proposalTitle||d.eventTitle||'—'}</td></tr>
         <tr><td style={th}>Đợt thanh toán</td><td style={td}>Đợt {phase} ({phase===1?'Đặt cọc 30%':phase===2?'Thanh toán 50%':'Quyết toán 20%'})</td></tr>
-        <tr><td style={{...th,fontSize:15,color:'#c00'}}>Số tiền cần chuyển</td><td style={{...td,fontSize:16,fontWeight:'bold',color:'#c00'}}>{amt.toLocaleString()} VNĐ</td></tr>
+        <tr><td style={{...th,fontSize:15,color:'#c00'}}>Số tiền cần chuyển</td><td style={{...td,fontSize:16,fontWeight: 600,color:'#c00'}}>{amt.toLocaleString()} VNĐ</td></tr>
       </tbody>
     </table>
     <div style={ss}>THÔNG TIN TÀI KHOẢN NHẬN</div>

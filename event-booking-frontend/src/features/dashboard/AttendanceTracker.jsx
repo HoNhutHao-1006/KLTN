@@ -193,17 +193,17 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
   const getStatusBadge = (status, label, color) => {
     switch (status) {
       case 'FULL':
-        return <span className="badge success" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', borderColor: '#10B981' }}>✅ {label}</span>;
+        return <span className="badge success" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', borderColor: '#10B981' }}>{label}</span>;
       case 'MISSING_CHECKOUT':
-        return <span className="badge error" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', borderColor: '#EF4444' }}>⚠️ {label}</span>;
+        return <span className="badge error" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', borderColor: '#EF4444' }}>{label}</span>;
       case 'LATE':
-        return <span className="badge warning" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B', borderColor: '#F59E0B' }}>⏱️ {label}</span>;
+        return <span className="badge warning" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B', borderColor: '#F59E0B' }}>{label}</span>;
       case 'ABSENT':
-        return <span className="badge error" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', borderColor: '#EF4444' }}>❌ {label}</span>;
+        return <span className="badge error" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', borderColor: '#EF4444' }}>{label}</span>;
       case 'ABNORMAL_LOCATION':
-        return <span className="badge error" style={{ background: 'rgba(239, 68, 68, 0.2)', color: '#EF4444', borderColor: '#EF4444' }}>📍 {label}</span>;
+        return <span className="badge error" style={{ background: 'rgba(239, 68, 68, 0.2)', color: '#EF4444', borderColor: '#EF4444' }}>{label}</span>;
       case 'UPCOMING':
-        return <span className="badge info">📅 {label}</span>;
+        return <span className="badge info">{label}</span>;
       default:
         return <span className="badge">{label}</span>;
     }
@@ -231,7 +231,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
                 <ArrowLeft size={16} /> Bảng Tổng Hợp
               </button>
             )}
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg, var(--spotlight), var(--limelight))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)' }}>
+            <div style={{ width: 42, height: 42, borderRadius: 12, background: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', boxShadow: 'none' }}>
               <UserCheck size={22} />
             </div>
             <div>
@@ -261,7 +261,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
       <div className="placard" style={{ marginBottom: 20, padding: '14px 18px', display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Filter size={16} color="var(--spotlight)" />
-          <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>Bộ Lọc:</span>
+          <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>Bộ Lọc:</span>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -325,7 +325,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: 'var(--spotlight)' }} />
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.76rem', fontWeight: 600 }}>Tổng Nhân Sự Vận Hành</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>
                 {summaryData?.totalEmployees || 0}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Được phân công ca trực</div>
@@ -334,7 +334,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: 'var(--daylight)' }} />
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.76rem', fontWeight: 600 }}>Tổng Ca Làm Việc</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--daylight)', margin: '4px 0' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--daylight)', margin: '4px 0' }}>
                 {summaryData?.totalShifts || 0}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Trong khoảng thời gian chọn</div>
@@ -343,7 +343,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: 'var(--limelight)' }} />
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.76rem', fontWeight: 600 }}>Tỷ Lệ Hoàn Thành Ca</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--limelight)', margin: '4px 0' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--limelight)', margin: '4px 0' }}>
                 {summaryData?.overallCompletionRate || 0}%
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--limelight)' }}>Đầy đủ & đúng giờ</div>
@@ -352,7 +352,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: '#EF4444' }} />
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.76rem', fontWeight: 600 }}>Cảnh Báo Vị Trí Bất Thường</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#EF4444', margin: '4px 0' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#EF4444', margin: '4px 0' }}>
                 {summaryData?.abnormalCount || 0}
               </div>
               <div style={{ fontSize: '0.75rem', color: '#EF4444' }}>Điểm danh cách sự kiện hơn 500m</div>
@@ -363,8 +363,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
           <div className="placard">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <h3 style={{ margin: 0, fontSize: '1.15rem' }}>Bảng Tổng Hợp Chấm Công & Giờ Làm Việc Toàn Bộ Nhân Sự</h3>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                💡 Click vào tên nhân sự để mở trang xem lịch sử chi tiết từng ngày.
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Click vào tên nhân sự để mở trang xem lịch sử chi tiết từng ngày.
               </div>
             </div>
 
@@ -397,11 +396,11 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
                         setActiveView('detail');
                       }}
                     >
-                      <td style={{ padding: '14px', fontWeight: 700, fontSize: '0.85rem' }}>
+                      <td style={{ padding: '14px', fontWeight: 600, fontSize: '0.85rem' }}>
                         <span className="tag">{row.employeeCode}</span>
                       </td>
                       <td style={{ padding: '14px' }}>
-                        <div style={{ fontWeight: 800, color: 'var(--spotlight)', fontSize: '0.96rem' }}>
+                        <div style={{ fontWeight: 600, color: 'var(--spotlight)', fontSize: '0.96rem' }}>
                           {row.staffName}
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{row.position}</div>
@@ -409,30 +408,30 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
                       <td style={{ padding: '14px', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                         {row.department}
                       </td>
-                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 700 }}>
+                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 600 }}>
                         {row.totalShifts}
                       </td>
-                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 700, color: '#10B981' }}>
+                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 600, color: '#10B981' }}>
                         {row.fullDays}
                       </td>
-                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 700, color: row.missingCheckoutDays > 0 ? '#EF4444' : 'var(--text-muted)' }}>
+                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 600, color: row.missingCheckoutDays > 0 ? '#EF4444' : 'var(--text-muted)' }}>
                         {row.missingCheckoutDays}
                       </td>
-                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 700, color: row.lateDays > 0 ? '#F59E0B' : 'var(--text-muted)' }}>
+                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 600, color: row.lateDays > 0 ? '#F59E0B' : 'var(--text-muted)' }}>
                         {row.lateDays}
                       </td>
-                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 700, color: row.absentDays > 0 ? '#EF4444' : 'var(--text-muted)' }}>
+                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 600, color: row.absentDays > 0 ? '#EF4444' : 'var(--text-muted)' }}>
                         {row.absentDays}
                       </td>
-                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 700, color: row.abnormalLocationDays > 0 ? '#EF4444' : 'var(--text-muted)' }}>
-                        {row.abnormalLocationDays > 0 ? `⚠️ ${row.abnormalLocationDays}` : '0'}
+                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 600, color: row.abnormalLocationDays > 0 ? '#EF4444' : 'var(--text-muted)' }}>
+                        {row.abnormalLocationDays > 0 ? `${row.abnormalLocationDays}` : '0'}
                       </td>
-                      <td style={{ padding: '14px', textAlign: 'right', fontWeight: 700 }} className="mono-amount">
+                      <td style={{ padding: '14px', textAlign: 'right', fontWeight: 600 }} className="mono-amount">
                         {row.totalWorkHours}h
                       </td>
                       <td style={{ padding: '14px', textAlign: 'center' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center' }}>
-                          <span style={{ fontWeight: 800, fontSize: '0.88rem', color: row.completionRate >= 85 ? '#10B981' : row.completionRate >= 70 ? '#F59E0B' : '#EF4444' }}>
+                          <span style={{ fontWeight: 600, fontSize: '0.88rem', color: row.completionRate >= 85 ? '#10B981' : row.completionRate >= 70 ? '#F59E0B' : '#EF4444' }}>
                             {row.completionRate}%
                           </span>
                         </div>
@@ -474,11 +473,11 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
         <>
           {/* STAFF PROFILE BANNER */}
           {historyData && (
-            <div className="placard" style={{ marginBottom: 20, background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.05), rgba(16, 185, 129, 0.05))', border: '1px solid var(--border-default)' }}>
+            <div className="placard" style={{ marginBottom: 20, background: 'var(--raised)', border: '1px solid var(--border-default)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-headline)' }}>
+                    <span style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                       {historyData.staffName}
                     </span>
                     <span className="tag tag-info">{historyData.employeeCode}</span>
@@ -493,31 +492,31 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
                 <div style={{ display: 'flex', gap: 16, background: 'var(--ground)', padding: '10px 18px', borderRadius: 10 }}>
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Tổng ca</div>
-                    <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>{historyData.summary?.totalShifts || 0}</div>
+                    <div style={{ fontWeight: 600, fontSize: '1.1rem' }}>{historyData.summary?.totalShifts || 0}</div>
                   </div>
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '0.7rem', color: '#10B981' }}>Đầy đủ</div>
-                    <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#10B981' }}>{historyData.summary?.fullDays || 0}</div>
+                    <div style={{ fontWeight: 600, fontSize: '1.1rem', color: '#10B981' }}>{historyData.summary?.fullDays || 0}</div>
                   </div>
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '0.7rem', color: '#EF4444' }}>Thiếu C/O</div>
-                    <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#EF4444' }}>{historyData.summary?.missingCheckoutDays || 0}</div>
+                    <div style={{ fontWeight: 600, fontSize: '1.1rem', color: '#EF4444' }}>{historyData.summary?.missingCheckoutDays || 0}</div>
                   </div>
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '0.7rem', color: '#F59E0B' }}>Trễ giờ</div>
-                    <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#F59E0B' }}>{historyData.summary?.lateDays || 0}</div>
+                    <div style={{ fontWeight: 600, fontSize: '1.1rem', color: '#F59E0B' }}>{historyData.summary?.lateDays || 0}</div>
                   </div>
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '0.7rem', color: '#EF4444' }}>Vắng</div>
-                    <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#EF4444' }}>{historyData.summary?.absentDays || 0}</div>
+                    <div style={{ fontWeight: 600, fontSize: '1.1rem', color: '#EF4444' }}>{historyData.summary?.absentDays || 0}</div>
                   </div>
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--spotlight)' }}>Tổng giờ làm</div>
-                    <div style={{ fontWeight: 800, fontSize: '1.1rem', color: 'var(--spotlight)' }} className="mono-amount">{historyData.summary?.totalWorkHours || 0}h</div>
+                    <div style={{ fontWeight: 600, fontSize: '1.1rem', color: 'var(--spotlight)' }} className="mono-amount">{historyData.summary?.totalWorkHours || 0}h</div>
                   </div>
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--limelight)' }}>% Hoàn thành</div>
-                    <div style={{ fontWeight: 800, fontSize: '1.1rem', color: 'var(--limelight)' }}>{historyData.summary?.completionRate || 0}%</div>
+                    <div style={{ fontWeight: 600, fontSize: '1.1rem', color: 'var(--limelight)' }}>{historyData.summary?.completionRate || 0}%</div>
                   </div>
                 </div>
               </div>
@@ -526,8 +525,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
 
           {/* DAILY ATTENDANCE MATRIX TABLE */}
           <div className="placard">
-            <h3 style={{ margin: '0 0 16px', fontSize: '1.15rem' }}>
-              📅 Nhật Ký Điểm Danh Theo Từng Ngày (Daily Attendance & Location Log)
+            <h3 style={{ margin: '0 0 16px', fontSize: '1.15rem' }}>Nhật Ký Điểm Danh Theo Từng Ngày (Daily Attendance & Location Log)
             </h3>
 
             <div style={{ overflowX: 'auto' }}>
@@ -547,13 +545,13 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
                   {(historyData?.rows || []).map((row, idx) => (
                     <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                       {/* Ngày */}
-                      <td style={{ padding: '14px', fontWeight: 700, fontSize: '0.88rem' }}>
+                      <td style={{ padding: '14px', fontWeight: 600, fontSize: '0.88rem' }}>
                         {new Date(row.date).toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}
                       </td>
 
                       {/* Sự kiện & Ca */}
                       <td style={{ padding: '14px' }}>
-                        <div style={{ fontWeight: 700, color: 'var(--text-headline)', fontSize: '0.9rem' }}>
+                        <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.9rem' }}>
                           {row.eventTitle}
                         </div>
                         <div style={{ fontSize: '0.76rem', color: 'var(--spotlight)', marginTop: 2 }}>
@@ -564,7 +562,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
                       {/* Giờ Check-in */}
                       <td style={{ padding: '14px' }}>
                         {row.checkInTime ? (
-                          <div style={{ fontWeight: 700, color: 'var(--limelight)', fontSize: '0.95rem' }} className="mono-amount">
+                          <div style={{ fontWeight: 600, color: 'var(--limelight)', fontSize: '0.95rem' }} className="mono-amount">
                             {row.checkInTime}
                           </div>
                         ) : (
@@ -575,18 +573,18 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
                       {/* Giờ Check-out */}
                       <td style={{ padding: '14px' }}>
                         {row.checkOutTime ? (
-                          <div style={{ fontWeight: 700, color: 'var(--daylight)', fontSize: '0.95rem' }} className="mono-amount">
+                          <div style={{ fontWeight: 600, color: 'var(--daylight)', fontSize: '0.95rem' }} className="mono-amount">
                             {row.checkOutTime}
                           </div>
                         ) : (
                           <span style={{ color: row.checkInTime ? '#EF4444' : 'var(--text-muted)', fontSize: '0.85rem', fontWeight: row.checkInTime ? 700 : 400 }}>
-                            {row.checkInTime ? '⚠️ Chưa check-out' : '—'}
+                            {row.checkInTime ? 'Chưa check-out' : '—'}
                           </span>
                         )}
                       </td>
 
                       {/* Tổng Giờ Làm */}
-                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 800 }} className="mono-amount">
+                      <td style={{ padding: '14px', textAlign: 'center', fontWeight: 600 }} className="mono-amount">
                         {row.totalHours > 0 ? `${row.totalHours}h` : '0h'}
                       </td>
 
@@ -600,7 +598,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
                             </div>
 
                             {row.isAbnormalLocation && (
-                              <div style={{ fontSize: '0.75rem', color: '#EF4444', fontWeight: 700, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                              <div style={{ fontSize: '0.75rem', color: '#EF4444', fontWeight: 600, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
                                 <AlertTriangle size={13} /> Cách sự kiện {row.distanceFromVenue}m (Lệch &gt;500m)
                               </div>
                             )}
@@ -612,8 +610,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
                                 setMapDetail(row);
                                 setShowMapModal(true);
                               }}
-                            >
-                              📍 Xem Chi Tiết Tọa Độ & Bản Đồ
+                            >Xem Chi Tiết Tọa Độ & Bản Đồ
                             </button>
                           </div>
                         ) : (
@@ -658,7 +655,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
             </div>
 
             <div style={{ background: 'var(--ground)', padding: 14, borderRadius: 8, marginBottom: 16 }}>
-              <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{mapDetail.staffName} • {mapDetail.eventTitle}</div>
+              <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>{mapDetail.staffName} • {mapDetail.eventTitle}</div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>
                 Ngày: {mapDetail.date} • Ca: {mapDetail.shiftName}
               </div>
@@ -669,7 +666,7 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
               <div style={{ padding: '12px 14px', borderRadius: 8, background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#EF4444', marginBottom: 16, fontSize: '0.86rem', display: 'flex', alignItems: 'center', gap: 10 }}>
                 <ShieldAlert size={24} style={{ flexShrink: 0 }} />
                 <div>
-                  <strong>CẢNH BÁO VỊ TRÍ BẤT THƯỜNG:</strong><br />
+                  <strong>Cảnh báo vị trí bất thường:</strong><br />
                   Tọa độ điểm danh cách địa điểm sự kiện <strong>{mapDetail.distanceFromVenue}m</strong> (Quy định cho phép: tối đa 500m). Nghi ngờ điểm danh hộ từ xa!
                 </div>
               </div>
@@ -688,11 +685,11 @@ export default function AttendanceTracker({ defaultStaffId = null, currentUser }
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, background: 'var(--panel)', padding: 10, borderRadius: 6 }}>
                   <div>
                     <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Vĩ độ (Latitude):</span>
-                    <div className="mono-amount" style={{ fontWeight: 700 }}>{mapDetail.checkInCoords.latitude}</div>
+                    <div className="mono-amount" style={{ fontWeight: 600 }}>{mapDetail.checkInCoords.latitude}</div>
                   </div>
                   <div>
                     <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Kinh độ (Longitude):</span>
-                    <div className="mono-amount" style={{ fontWeight: 700 }}>{mapDetail.checkInCoords.longitude}</div>
+                    <div className="mono-amount" style={{ fontWeight: 600 }}>{mapDetail.checkInCoords.longitude}</div>
                   </div>
                 </div>
               )}

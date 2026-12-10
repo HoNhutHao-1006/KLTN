@@ -426,7 +426,7 @@ export const seasonalWorkflowService = {
     // Quy tắc chặn 1: Một người một tài khoản (kiểm tra SĐT)
     const phoneExists = accounts.some(a => a.phone.trim() === form.phone.trim());
     if (phoneExists) {
-      throw new Error(`🚫 QUY TẮC CHẶN NS-TV-01: Số điện thoại ${form.phone} đã tồn tại trong hệ thống! Mỗi người chỉ được cấp một tài khoản.`);
+      throw new Error(`QUY TẮC CHẶN NS-TV-01: Số điện thoại ${form.phone} đã tồn tại trong hệ thống! Mỗi người chỉ được cấp một tài khoản.`);
     }
 
     // Quy tắc chặn 2: Không nhận người dưới 18 tuổi
@@ -437,7 +437,7 @@ export const seasonalWorkflowService = {
     if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
 
     if (age < 18) {
-      throw new Error(`🚫 QUY TẮC CHẶN NS-TV-01: Ứng viên mới ${age} tuổi (Dưới 18 tuổi). Quy định sự kiện ngắn hạn yêu cầu từ đủ 18 tuổi trở lên để ký hợp đồng dịch vụ theo ca!`);
+      throw new Error(`QUY TẮC CHẶN NS-TV-01: Ứng viên mới ${age} tuổi (Dưới 18 tuổi). Quy định sự kiện ngắn hạn yêu cầu từ đủ 18 tuổi trở lên để ký hợp đồng dịch vụ theo ca!`);
     }
 
     // Quy tắc NĐ 13/2023: Không lưu toàn bộ số CCCD, chỉ lưu 4 số cuối
@@ -473,7 +473,7 @@ export const seasonalWorkflowService = {
   // ── NS-TV-02: KHÓA, MỞ VÀ THU HỒI TÀI KHOẢN ──
   toggleAccountStatus(id, newStatus, reason) {
     if (newStatus === 'LOCKED' && (!reason || !reason.trim())) {
-      throw new Error('🚫 QUY TẮC CHẶN NS-TV-02: Bắt buộc phải ghi rõ lý do khi khóa tài khoản nhân sự thời vụ!');
+      throw new Error('QUY TẮC CHẶN NS-TV-02: Bắt buộc phải ghi rõ lý do khi khóa tài khoản nhân sự thời vụ!');
     }
 
     const accounts = this.getAccounts();
@@ -560,7 +560,7 @@ export const seasonalWorkflowService = {
 
     if (!targetStaff) throw new Error('Không tìm thấy nhân sự');
     if (targetStaff.status === 'LOCKED') {
-      throw new Error(`🚫 QUY TẮC CHẶN NS-TV-02: Tài khoản "${targetStaff.fullname}" đang bị KHÓA (${targetStaff.lockReason}). Nhân viên tổ chức không thể xếp ca!`);
+      throw new Error(`QUY TẮC CHẶN NS-TV-02: Tài khoản "${targetStaff.fullname}" đang bị KHÓA (${targetStaff.lockReason}). Nhân viên tổ chức không thể xếp ca!`);
     }
 
     const currentShift = shifts.find(s => s.id === shiftId);
@@ -582,7 +582,7 @@ export const seasonalWorkflowService = {
     });
 
     if (hasOverlap) {
-      throw new Error(`🚫 QUY TẮC CHẶN NS-TV-04: Nhân sự "${targetStaff.fullname}" đã có một ca trực khác trùng thời gian vào ngày ${currentShift.date}! Không thể xếp ca trùng giờ.`);
+      throw new Error(`QUY TẮC CHẶN NS-TV-04: Nhân sự "${targetStaff.fullname}" đã có một ca trực khác trùng thời gian vào ngày ${currentShift.date}! Không thể xếp ca trùng giờ.`);
     }
 
     const updated = shifts.map(s => {
@@ -694,7 +694,7 @@ export const seasonalWorkflowService = {
 
     // Quy tắc chặn NS-TV-05: Chưa ký hợp đồng ca thì không được check-in
     if (!myAssignment.contractSigned) {
-      throw new Error('🚫 QUY TẮC CHẶN NS-TV-05: Bạn chưa ký xác nhận hợp đồng thời vụ điện tử (TV-04)! Hãy hoàn thành ký hợp đồng trước khi thực hiện Check-in.');
+      throw new Error('QUY TẮC CHẶN NS-TV-05: Bạn chưa ký xác nhận hợp đồng thời vụ điện tử (TV-04)! Hãy hoàn thành ký hợp đồng trước khi thực hiện Check-in.');
     }
 
     const records = this.getAttendanceRecords();
@@ -816,7 +816,7 @@ export const seasonalWorkflowService = {
     // Quy tắc chặn NS-TV-07: Chưa xác nhận bảng công thì không chi!
     const unconfirmed = shiftRecords.filter(r => !r.fieldConfirmed);
     if (unconfirmed.length > 0) {
-      throw new Error(`🚫 QUY TẮC CHẶN NS-TV-07: Có ${unconfirmed.length} bản ghi chấm công chưa được Nhân viên tổ chức xác nhận tại hiện trường! Không thể lập Đề nghị chi.`);
+      throw new Error(`QUY TẮC CHẶN NS-TV-07: Có ${unconfirmed.length} bản ghi chấm công chưa được Nhân viên tổ chức xác nhận tại hiện trường! Không thể lập Đề nghị chi.`);
     }
 
     const totalPayroll = shiftRecords.reduce((sum, r) => sum + (r.totalPay || (r.hoursWorked * r.hourlyRate)), 0);
@@ -878,7 +878,7 @@ export const seasonalWorkflowService = {
 
   addToBlacklist(staffId, staffName, phone, reason, evaluatorName) {
     if (!reason || !reason.trim()) {
-      throw new Error('🚫 QUY TẮC CHẶN NS-TV-08: Bắt buộc phải ghi rõ lý do thực tế khi đưa nhân sự vào Danh sách không nhận!');
+      throw new Error('QUY TẮC CHẶN NS-TV-08: Bắt buộc phải ghi rõ lý do thực tế khi đưa nhân sự vào Danh sách không nhận!');
     }
 
     const blacklist = this.getBlacklist();

@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { 
-  FileText, CheckCircle, AlertTriangle, XCircle, Clock, MapPin, 
-  DollarSign, Users, Sparkles, Shield, Calendar, Layers, ChevronRight, 
-  TrendingUp, CheckSquare, RefreshCw, Send, Tag, Building2, Eye
-} from 'lucide-react';
+import { FileText, CheckCircle, AlertTriangle, XCircle, Clock, MapPin, DollarSign, Users, Cpu, Shield, Calendar, Layers, ChevronRight, TrendingUp, CheckSquare, RefreshCw, Send, Tag, Building2, Eye } from 'lucide-react';
 
 export default function EventPlanDossierModal({ eventId, initialEvent, initialTab = 'feasibility', onClose, onApproved, onRejected, onRevisionRequested }) {
   const [activeTab, setActiveTab] = useState(initialTab || initialEvent?.defaultTab || 'feasibility'); // 'overview' | 'financial' | 'feasibility' | 'dday'
@@ -129,11 +125,11 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
         }
       }`, { id: targetId });
 
-      alert(`✅ ĐÃ PHÊ DUYỆT THÀNH CÔNG Kế hoạch sự kiện "${eventData?.title}"!\n\nNhân viên tổ chức hiện đã được mở khóa để tiến hành ký kết hợp đồng và phân công nhân sự.`);
+      alert(`ĐÃ PHÊ DUYỆT THÀNH CÔNG Kế hoạch sự kiện "${eventData?.title}"!\n\nNhân viên tổ chức hiện đã được mở khóa để tiến hành ký kết hợp đồng và phân công nhân sự.`);
       if (onApproved) onApproved();
       onClose();
     } catch (err) {
-      alert(`❌ Lỗi phê duyệt: ${err.message}`);
+      alert(`Lỗi phê duyệt: ${err.message}`);
     } finally {
       setActionLoading(false);
     }
@@ -141,7 +137,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
 
   const handleRequestRevision = async () => {
     if (!reviewNote.trim()) {
-      alert('⚠️ Vui lòng ghi rõ lý do hoặc các điểm cần Nhân viên tổ chức chỉnh sửa vào ô "Ý kiến chỉ đạo / Nhận xét của Quản lý" bên dưới.');
+      alert('Vui lòng ghi rõ lý do hoặc các điểm cần Nhân viên tổ chức chỉnh sửa vào ô "Ý kiến chỉ đạo / Nhận xét của Quản lý" bên dưới.');
       return;
     }
     setActionLoading(true);
@@ -155,11 +151,11 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
         }
       }`, { id: targetId, reason: reviewNote.trim() });
 
-      alert(`⚠️ Đã trả về yêu cầu chỉnh sửa cho Nhân viên tổ chức kèm ghi chú.`);
+      alert(`Đã trả về yêu cầu chỉnh sửa cho Nhân viên tổ chức kèm ghi chú.`);
       if (onRevisionRequested) onRevisionRequested();
       onClose();
     } catch (err) {
-      alert(`❌ Lỗi gửi yêu cầu chỉnh sửa: ${err.message}`);
+      alert(`Lỗi gửi yêu cầu chỉnh sửa: ${err.message}`);
     } finally {
       setActionLoading(false);
     }
@@ -167,7 +163,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
 
   const handleReject = async () => {
     if (!reviewNote.trim()) {
-      alert('⚠️ Vui lòng ghi rõ lý do từ chối vào ô "Ý kiến chỉ đạo / Nhận xét của Quản lý" bên dưới.');
+      alert('Vui lòng ghi rõ lý do từ chối vào ô "Ý kiến chỉ đạo / Nhận xét của Quản lý" bên dưới.');
       return;
     }
     if (!window.confirm(`Xác nhận TỪ CHỐI bản kế hoạch sự kiện "${eventData?.title}"?`)) return;
@@ -182,11 +178,11 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
         }
       }`, { id: targetId, reason: reviewNote.trim() });
 
-      alert(`❌ Đã từ chối bản kế hoạch sự kiện.`);
+      alert(`Đã từ chối bản kế hoạch sự kiện.`);
       if (onRejected) onRejected();
       onClose();
     } catch (err) {
-      alert(`❌ Lỗi từ chối kế hoạch: ${err.message}`);
+      alert(`Lỗi từ chối kế hoạch: ${err.message}`);
     } finally {
       setActionLoading(false);
     }
@@ -236,7 +232,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                 color: 'var(--status-info-text)', 
                 border: '1px solid rgba(56, 189, 248, 0.35)',
                 fontSize: '0.78rem', 
-                fontWeight: 800,
+                fontWeight: 600,
                 letterSpacing: '0.5px' 
               }}>
                 HỒ SƠ PHÊ DUYỆT SỰ KIỆN
@@ -245,19 +241,19 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                 Mã: <strong style={{ color: 'var(--text-headline)' }}>{eventData?.eventCode || 'EVT-PENDING'}</strong>
               </span>
             </div>
-            <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 10 }}>
               {eventData?.title || 'Đang tải...'}
             </h2>
             <div style={{ display: 'flex', gap: 16, marginTop: 8, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              <span>👤 Người lập: <strong style={{ color: 'var(--text-headline)' }}>{eventData?.projectLeadName || 'Nhân viên tổ chức'}</strong></span>
-              <span>🏢 Khách hàng: <strong style={{ color: '#D97706' }}>{eventData?.customerName || 'Đối tác B2B'}</strong></span>
-              <span>📅 Ngày: <strong style={{ color: 'var(--text-headline)' }}>{eventData?.date || 'Chưa định ngày'}</strong></span>
+              <span>Người lập: <strong style={{ color: 'var(--text-headline)' }}>{eventData?.projectLeadName || 'Nhân viên tổ chức'}</strong></span>
+              <span>Khách hàng: <strong style={{ color: '#D97706' }}>{eventData?.customerName || 'Đối tác B2B'}</strong></span>
+              <span>Ngày: <strong style={{ color: 'var(--text-headline)' }}>{eventData?.date || 'Chưa định ngày'}</strong></span>
             </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className={`badge ${isApproved ? 'success' : isRevision ? 'warning' : isRejected ? 'error' : 'warning'}`} style={{ padding: '6px 14px', fontSize: '0.88rem' }}>
-              {isApproved ? '✅ Đã Phê Duyệt' : isRevision ? '⚠️ Cần Chỉnh Sửa' : isRejected ? '❌ Đã Từ Chối' : '⏳ Chờ Quản Lý Duyệt'}
+              {isApproved ? 'Đã Phê Duyệt' : isRevision ? 'Cần Chỉnh Sửa' : isRejected ? 'Đã Từ Chối' : 'Chờ Quản Lý Duyệt'}
             </span>
             <button 
               onClick={onClose} 
@@ -273,7 +269,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
           {[
             { id: 'overview', label: '1. Tổng Quan & Mục Tiêu Gốc (KPI)', icon: <Building2 size={16} /> },
             { id: 'financial', label: '2. Dự Toán Ngân Sách & Tài Chính', icon: <DollarSign size={16} /> },
-            { id: 'feasibility', label: '3. Đánh Giá Khả Thi AI', icon: <Sparkles size={16} /> },
+            { id: 'feasibility', label: '3. Đánh Giá Khả Thi AI', icon: <Cpu size={16} /> },
             { id: 'dday', label: '4. Phân Luồng & D-Day Checklist', icon: <CheckSquare size={16} /> }
           ].map(tab => (
             <button
@@ -317,38 +313,37 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                     borderRadius: 12, 
                     padding: 18
                   }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, color: 'var(--daylight)', marginBottom: 8, fontSize: '0.95rem' }}>
-                      <Sparkles size={18} /> MỤC TIÊU GỐC CỦA KHÁCH HÀNG (Căn cứ Nghiệm thu & Quyết toán Giai đoạn 8):
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: 'var(--daylight)', marginBottom: 8, fontSize: '0.95rem' }}>
+                      <Cpu size={18} /> MỤC TIÊU GỐC CỦA KHÁCH HÀNG (Căn cứ Nghiệm thu & Quyết toán Giai đoạn 8):
                     </div>
                     <div style={{ fontSize: '0.95rem', color: 'var(--text-headline)', lineHeight: 1.6, fontStyle: 'italic', background: 'var(--surface-card)', border: '1px solid var(--border-subtle)', padding: 12, borderRadius: 8 }}>
                       "{eventData?.targetGoals || eventData?.description || 'Khách hàng yêu cầu tổ chức sự kiện chuyên nghiệp, đúng tiến độ và tối ưu chi phí.'}"
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 8 }}>
-                      💡 <em>Ghi chú: Mục tiêu này được nhân viên tổ chức trích xuất trực tiếp từ hợp đồng B2B để Quản lý thẩm định tính phù hợp.</em>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 8 }}><em>Ghi chú: Mục tiêu này được nhân viên tổ chức trích xuất trực tiếp từ hợp đồng B2B để Quản lý thẩm định tính phù hợp.</em>
                     </div>
                   </div>
 
                   {/* THÔNG SỐ VẬN HÀNH & ĐỊA ĐIỂM */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
                     <div className="panel" style={{ padding: 14 }}>
-                      <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginBottom: 4 }}>📍 ĐỊA ĐIỂM TỔ CHỨC</div>
-                      <div style={{ fontWeight: 800, fontSize: '0.98rem' }}>{eventData?.location || 'Chưa định'}</div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginBottom: 4 }}>Địa điểm tổ chức</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.98rem' }}>{eventData?.location || 'Chưa định'}</div>
                       <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginTop: 4 }}>
                         Sức chứa tối đa: <strong>{eventData?.venueCapacity || 1500} người</strong>
                       </div>
                     </div>
 
                     <div className="panel" style={{ padding: 14 }}>
-                      <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginBottom: 4 }}>👥 QUY MÔ DỰ KIẾN</div>
-                      <div style={{ fontWeight: 800, fontSize: '0.98rem', color: '#10B981' }}>{eventData?.expectedScale || 1000} người</div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginBottom: 4 }}>Quy mô dự kiến</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.98rem', color: '#10B981' }}>{eventData?.expectedScale || 1000} người</div>
                       <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginTop: 4 }}>
                         Phân loại: <strong>{eventData?.eventType || 'Hội nghị'}</strong>
                       </div>
                     </div>
 
                     <div className="panel" style={{ padding: 14 }}>
-                      <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginBottom: 4 }}>⏰ KHUNG GIỜ VẬN HÀNH</div>
-                      <div style={{ fontWeight: 800, fontSize: '0.98rem' }}>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginBottom: 4 }}>Khung giờ vận hành</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.98rem' }}>
                         {eventData?.doorsOpenTime || '17:30'} ➔ {eventData?.endTime || '22:30'}
                       </div>
                       <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginTop: 4 }}>
@@ -359,7 +354,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
 
                   {/* MÔ TẢ TỔNG QUAN KẾ HOẠCH */}
                   <div className="panel" style={{ padding: 16 }}>
-                    <h4 style={{ margin: '0 0 8px', fontSize: '0.92rem', fontWeight: 800 }}>📝 Tóm Tắt Phương Án Tổ Chức Từ Nhân Viên:</h4>
+                    <h4 style={{ margin: '0 0 8px', fontSize: '0.92rem', fontWeight: 600 }}>Tóm Tắt Phương Án Tổ Chức Từ Nhân Viên:</h4>
                     <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                       {eventData?.description || 'Kế hoạch đã được bộ phận sự kiện tính toán dựa trên định mức chuẩn, địa điểm khảo sát thực tế và thời gian biểu yêu cầu của đối tác.'}
                     </p>
@@ -372,26 +367,26 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
                     <div className="panel" style={{ padding: 14, textAlign: 'center' }}>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>TỔNG DỰ TOÁN</div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--spotlight)', marginTop: 4 }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Tổng dự toán</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--spotlight)', marginTop: 4 }}>
                         {formatMoney(eventData?.budgetTotal || 350000000)}
                       </div>
                     </div>
                     <div className="panel" style={{ padding: 14, textAlign: 'center' }}>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>DỰ PHÒNG RỦI RO (10%)</div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#D97706', marginTop: 4 }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Dự phòng rủi ro (10%)</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#D97706', marginTop: 4 }}>
                         {formatMoney(eventData?.contingencyBudget || 35000000)}
                       </div>
                     </div>
                     <div className="panel" style={{ padding: 14, textAlign: 'center' }}>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>ĐIỂM HÒA VỐN</div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#10B981', marginTop: 4 }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Điểm hòa vốn</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#10B981', marginTop: 4 }}>
                         {eventData?.breakEvenPoint || 70}% công suất
                       </div>
                     </div>
                     <div className="panel" style={{ padding: 14, textAlign: 'center' }}>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>DOANH THU KỲ VỌNG</div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--daylight)', marginTop: 4 }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Doanh thu kỳ vọng</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--daylight)', marginTop: 4 }}>
                         {formatMoney(eventData?.estimatedRevenue || 450000000)}
                       </div>
                     </div>
@@ -399,7 +394,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
 
                   {/* BẢNG PHÂN BỔ 4 HẠNG MỤC DỰ TOÁN CHUẨN */}
                   <div className="panel" style={{ padding: 18 }}>
-                    <h4 style={{ margin: '0 0 14px', fontSize: '0.94rem', fontWeight: 800, color: 'var(--text-headline)' }}>📊 Cơ Cấu Chi Phí Phân Bổ (Thẩm Định Bởi Quản Lý):</h4>
+                    <h4 style={{ margin: '0 0 14px', fontSize: '0.94rem', fontWeight: 600, color: 'var(--text-headline)' }}>Cơ Cấu Chi Phí Phân Bổ (Thẩm Định Bởi Quản Lý):</h4>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
                       <thead>
                         <tr style={{ borderBottom: '2px solid var(--border-subtle)', color: 'var(--table-header-text)', textAlign: 'left', background: 'var(--table-header-bg)' }}>
@@ -411,27 +406,27 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                       </thead>
                       <tbody>
                         <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                          <td style={{ padding: '10px 8px', fontWeight: 700, color: 'var(--text-headline)' }}>1. Thuê Sảnh & Địa Điểm</td>
+                          <td style={{ padding: '10px 8px', fontWeight: 600, color: 'var(--text-headline)' }}>1. Thuê Sảnh & Địa Điểm</td>
                           <td style={{ padding: '10px 8px', fontWeight: 600, color: 'var(--text-secondary)' }}>35%</td>
-                          <td style={{ padding: '10px 8px', fontWeight: 800, color: '#10B981' }}>{formatMoney((eventData?.budgetTotal || 350000000) * 0.35)}</td>
+                          <td style={{ padding: '10px 8px', fontWeight: 600, color: '#10B981' }}>{formatMoney((eventData?.budgetTotal || 350000000) * 0.35)}</td>
                           <td style={{ padding: '10px 8px', color: 'var(--text-secondary)' }}>Mặt bằng, phí an ninh toà nhà, điện 3 pha dự phòng</td>
                         </tr>
                         <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                          <td style={{ padding: '10px 8px', fontWeight: 700, color: 'var(--text-headline)' }}>2. Sân Khấu, LED & Kỹ Thuật AV</td>
+                          <td style={{ padding: '10px 8px', fontWeight: 600, color: 'var(--text-headline)' }}>2. Sân Khấu, LED & Kỹ Thuật AV</td>
                           <td style={{ padding: '10px 8px', fontWeight: 600, color: 'var(--text-secondary)' }}>30%</td>
-                          <td style={{ padding: '10px 8px', fontWeight: 800, color: '#10B981' }}>{formatMoney((eventData?.budgetTotal || 350000000) * 0.30)}</td>
+                          <td style={{ padding: '10px 8px', fontWeight: 600, color: '#10B981' }}>{formatMoney((eventData?.budgetTotal || 350000000) * 0.30)}</td>
                           <td style={{ padding: '10px 8px', color: 'var(--text-secondary)' }}>Màn LED P3, Line Array 30kW, Đèn Beam/Par Led</td>
                         </tr>
                         <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                          <td style={{ padding: '10px 8px', fontWeight: 700, color: 'var(--text-headline)' }}>3. Tiệc Trà & F&B (Canapé / Tea-break)</td>
+                          <td style={{ padding: '10px 8px', fontWeight: 600, color: 'var(--text-headline)' }}>3. Tiệc Trà & F&B (Canapé / Tea-break)</td>
                           <td style={{ padding: '10px 8px', fontWeight: 600, color: 'var(--text-secondary)' }}>20%</td>
-                          <td style={{ padding: '10px 8px', fontWeight: 800, color: '#10B981' }}>{formatMoney((eventData?.budgetTotal || 350000000) * 0.20)}</td>
+                          <td style={{ padding: '10px 8px', fontWeight: 600, color: '#10B981' }}>{formatMoney((eventData?.budgetTotal || 350000000) * 0.20)}</td>
                           <td style={{ padding: '10px 8px', color: 'var(--text-secondary)' }}>Định mức 85.000đ/khách x 1.000 - 1.200 người</td>
                         </tr>
                         <tr>
-                          <td style={{ padding: '10px 8px', fontWeight: 700, color: 'var(--text-headline)' }}>4. Nhân Sự Ekip & Điều Phối Hiện Trường</td>
+                          <td style={{ padding: '10px 8px', fontWeight: 600, color: 'var(--text-headline)' }}>4. Nhân Sự Ekip & Điều Phối Hiện Trường</td>
                           <td style={{ padding: '10px 8px', fontWeight: 600, color: 'var(--text-secondary)' }}>15%</td>
-                          <td style={{ padding: '10px 8px', fontWeight: 800, color: '#10B981' }}>{formatMoney((eventData?.budgetTotal || 350000000) * 0.15)}</td>
+                          <td style={{ padding: '10px 8px', fontWeight: 600, color: '#10B981' }}>{formatMoney((eventData?.budgetTotal || 350000000) * 0.15)}</td>
                           <td style={{ padding: '10px 8px', color: 'var(--text-secondary)' }}>MC, Kỹ thuật viên, Lễ tân check-in, An ninh trật tự</td>
                         </tr>
                       </tbody>
@@ -446,7 +441,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                   {/* Điểm tổng quan & Khuyến nghị của AI */}
                   <div style={{ display: 'flex', gap: 20, alignItems: 'center', background: 'rgba(16, 185, 129, 0.08)', border: '1.5px solid rgba(16, 185, 129, 0.35)', padding: 20, borderRadius: 14 }}>
                     <div style={{ textAlign: 'center', minWidth: 120 }}>
-                      <div style={{ fontSize: '2.8rem', fontWeight: 900, color: (feasibility?.overallScore || 84) >= 75 ? '#10B981' : '#F59E0B', lineHeight: 1 }}>
+                      <div style={{ fontSize: '2.8rem', fontWeight: 600, color: (feasibility?.overallScore || 84) >= 75 ? '#10B981' : '#F59E0B', lineHeight: 1 }}>
                         {feasibility?.overallScore || 84}
                         <span style={{ fontSize: '1.1rem', color: 'var(--text-muted)' }}>/100</span>
                       </div>
@@ -457,10 +452,10 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
 
                     <div style={{ flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <h4 style={{ margin: 0, color: 'var(--daylight)', display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.05rem', fontWeight: 800 }}>
-                          <Sparkles size={18} color="var(--daylight)" /> THẨM ĐỊNH TỰ ĐỘNG TỪ AI COPILOT:
+                        <h4 style={{ margin: 0, color: 'var(--daylight)', display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.05rem', fontWeight: 600 }}>
+                          <Cpu size={18} color="var(--daylight)" /> THẨM ĐỊNH TỰ ĐỘNG TỪ AI COPILOT:
                         </h4>
-                        <span style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 800, background: 'rgba(16, 185, 129, 0.14)', border: '1px solid rgba(16, 185, 129, 0.4)', padding: '3px 9px', borderRadius: 6 }}>
+                        <span style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 600, background: 'rgba(16, 185, 129, 0.14)', border: '1px solid rgba(16, 185, 129, 0.4)', padding: '3px 9px', borderRadius: 6 }}>
                           ✓ KHUYÊN DUYỆT CÓ ĐIỀU KIỆN
                         </span>
                       </div>
@@ -470,10 +465,9 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                       <button 
                         type="button" 
                         className="btn outline"
-                        style={{ padding: '6px 14px', fontSize: '0.82rem', color: 'var(--spotlight)', borderColor: 'var(--spotlight)', background: 'rgba(245, 158, 11, 0.1)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                        style={{ padding: '6px 14px', fontSize: '0.82rem', color: 'var(--spotlight)', borderColor: 'var(--spotlight)', background: 'rgba(245, 158, 11, 0.1)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                         onClick={() => setReviewNote(`Kế hoạch khả thi cao (84/100). Đồng ý phê duyệt triển khai cho đối tác ${eventData?.customerName || 'CyberV'}. Lưu ý: Bộ phận Vận hành bố trí tối thiểu 4 làn check-in từ 17:00 và kiểm tra nguồn điện 3 pha dự phòng trước T-1 ngày.`)}
-                      >
-                        ⚡ Chèn Dự Thảo Nhận Xét Của AI Vào Quyết Định Phê Duyệt
+                      >Chèn Dự Thảo Nhận Xét Của AI Vào Quyết Định Phê Duyệt
                       </button>
                     </div>
                   </div>
@@ -482,8 +476,8 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                     <div className="panel" style={{ padding: 14 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <span style={{ fontWeight: 800, fontSize: '0.85rem', color: '#10B981' }}>💵 1. Định Mức Ngân Sách vs Quy Mô Khách</span>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#10B981', background: 'rgba(16, 185, 129, 0.12)', padding: '2px 6px', borderRadius: 4 }}>AN TOÀN (+7.4%)</span>
+                        <span style={{ fontWeight: 600, fontSize: '0.85rem', color: '#10B981' }}>1. Định Mức Ngân Sách vs Quy Mô Khách</span>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#10B981', background: 'rgba(16, 185, 129, 0.12)', padding: '2px 6px', borderRadius: 4 }}>An toàn (+7.4%)</span>
                       </div>
                       <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                         Ngân sách bình quân: <strong style={{ color: 'var(--text-headline)' }}>{Math.round((eventData?.budgetTotal || 350000000)/(eventData?.expectedScale || 1200)).toLocaleString('vi-VN')} ₫/khách</strong>. So với benchmark sảnh tiêu chuẩn (270.000 ₫/khách), dự toán có biên an toàn tài chính tốt, không bị thâm hụt.
@@ -492,8 +486,8 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
 
                     <div className="panel" style={{ padding: 14 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <span style={{ fontWeight: 800, fontSize: '0.85rem', color: 'var(--daylight)' }}>⚡ 2. Áp Lực Check-in & Thông Lượng Sảnh</span>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--daylight)', background: 'rgba(2, 132, 199, 0.12)', padding: '2px 6px', borderRadius: 4 }}>4 LÀN SOÁT VÉ</span>
+                        <span style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--daylight)' }}>2. Áp Lực Check-in & Thông Lượng Sảnh</span>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--daylight)', background: 'rgba(2, 132, 199, 0.12)', padding: '2px 6px', borderRadius: 4 }}>4 làn soát vé</span>
                       </div>
                       <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                         1.200 khách trong 60 phút đón khách. AI tính toán cần tối thiểu <strong style={{ color: 'var(--text-headline)' }}>4 làn FaceID/QR</strong> (tốc độ 5s/khách → 48 khách/phút → giải tỏa sảnh trong 25 phút, chống ùn tắc).
@@ -502,8 +496,8 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
 
                     <div className="panel" style={{ padding: 14 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <span style={{ fontWeight: 800, fontSize: '0.85rem', color: 'var(--spotlight)' }}>🚦 3. Lưu Lượng Giao Thông & Bãi Xe</span>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--spotlight)', background: 'rgba(245, 158, 11, 0.12)', padding: '2px 6px', borderRadius: 4 }}>ĐÓN KHÁCH TỪ 17:00</span>
+                        <span style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--spotlight)' }}>3. Lưu Lượng Giao Thông & Bãi Xe</span>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--spotlight)', background: 'rgba(245, 158, 11, 0.12)', padding: '2px 6px', borderRadius: 4 }}>Đón khách từ 17:00</span>
                       </div>
                       <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                         Trục đường Hoàng Văn Thụ có nguy cơ đông vào giờ cao điểm 17:30. Khuyến nghị mở cổng check-in sớm từ 17:00 và bố trí 2 điều phối viên phân luồng bãi giữ xe máy/ô tô.
@@ -512,8 +506,8 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
 
                     <div className="panel" style={{ padding: 14 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <span style={{ fontWeight: 800, fontSize: '0.85rem', color: '#10B981' }}>🛡️ 4. Sức Chứa & Không Gian PCCC</span>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#10B981' }}>LẤP ĐẦY 80% (PASS)</span>
+                        <span style={{ fontWeight: 600, fontSize: '0.85rem', color: '#10B981' }}>4. Sức Chứa & Không Gian PCCC</span>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#10B981' }}>Lấp đầy 80% (PASS)</span>
                       </div>
                       <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                         Sức chứa sảnh tối đa: {eventData?.venueCapacity || 1500} người. Quy mô khách 1.200 người đạt tỷ lệ lấp đầy 80%, đảm bảo khoảng cách an toàn thoát hiểm và bố trí lối đi VIP.
@@ -540,9 +534,9 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                   }}>
                     <Clock size={16} />
                     {isApproved ? (
-                      <span>✅ <strong>KẾ HOẠCH ĐÃ ĐƯỢC DUYỆT:</strong> Các đầu việc D-Day hiện đã sẵn sàng để nhân viên triển khai và cập nhật tiến độ.</span>
+                      <span><strong>Kế hoạch đã được duyệt:</strong> Các đầu việc D-Day hiện đã sẵn sàng để nhân viên triển khai và cập nhật tiến độ.</span>
                     ) : (
-                      <span>⏳ <strong>KẾ HOẠCH ĐANG CHỜ DUYỆT:</strong> Toàn bộ các đầu việc D-Day bên dưới đang ở trạng thái đóng băng. Các đầu việc này chỉ bắt đầu thực hiện sau khi Quản lý ký duyệt kế hoạch và ký hợp đồng.</span>
+                      <span><strong>Kế hoạch đang chờ duyệt:</strong> Toàn bộ các đầu việc D-Day bên dưới đang ở trạng thái đóng băng. Các đầu việc này chỉ bắt đầu thực hiện sau khi Quản lý ký duyệt kế hoạch và ký hợp đồng.</span>
                     )}
                   </div>
 
@@ -565,8 +559,8 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                           { key: 'D1-05', title: 'Sẵn sàng tiệc trà Teabreak & Canapé', isDone: false }
                         ]).map((chk, idx) => {
                           const statusLabel = isApproved 
-                            ? (chk.isDone ? '✓ Đã hoàn thành' : '⏳ Sẵn sàng triển khai')
-                            : '⏳ Chờ phê duyệt kế hoạch';
+                            ? (chk.isDone ? '✓ Đã hoàn thành' : 'Sẵn sàng triển khai')
+                            : 'Chờ phê duyệt kế hoạch';
 
                           const badgeClass = isApproved 
                             ? (chk.isDone ? 'success' : 'info')
@@ -575,7 +569,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                           return (
                             <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                               <td style={{ padding: '10px 14px', fontWeight: 600, color: 'var(--text-headline)' }}>
-                                <span style={{ color: 'var(--spotlight)', marginRight: 6, fontWeight: 700 }}>[{chk.key || `CHK-0${idx+1}`}]</span>
+                                <span style={{ color: 'var(--spotlight)', marginRight: 6, fontWeight: 600 }}>[{chk.key || `CHK-0${idx+1}`}]</span>
                                 {chk.title}
                               </td>
                               <td style={{ padding: '10px 14px', color: 'var(--text-secondary)' }}>Điều phối hiện trường</td>
@@ -604,8 +598,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
           padding: '18px 24px' 
         }}>
           <div style={{ marginBottom: 12 }}>
-            <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-              💬 Ý Kiến Chỉ Đạo / Nhận Xét Của Quản Lý (Gửi về cho Nhân viên tổ chức):
+            <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>Ý Kiến Chỉ Đạo / Nhận Xét Của Quản Lý (Gửi về cho Nhân viên tổ chức):
             </label>
             <input 
               className="form-control" 
@@ -618,7 +611,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              {isApproved && <span style={{ color: '#10B981', fontWeight: 700 }}>✓ Kế hoạch này đã được phê duyệt.</span>}
+              {isApproved && <span style={{ color: '#10B981', fontWeight: 600 }}>✓ Kế hoạch này đã được phê duyệt.</span>}
               {isPending && <span>Quản lý có thẩm quyền phê duyệt, yêu cầu điều chỉnh hoặc từ chối kế hoạch.</span>}
             </div>
 
@@ -635,8 +628,7 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                     style={{ borderColor: '#EF4444', color: '#EF4444' }}
                     onClick={handleReject}
                     disabled={actionLoading}
-                  >
-                    ❌ Từ Chối Kế Hoạch
+                  >Từ Chối Kế Hoạch
                   </button>
 
                   <button 
@@ -645,18 +637,16 @@ export default function EventPlanDossierModal({ eventId, initialEvent, initialTa
                     style={{ borderColor: '#F59E0B', color: '#F59E0B' }}
                     onClick={handleRequestRevision}
                     disabled={actionLoading}
-                  >
-                    📝 Yêu Cầu Chỉnh Sửa
+                  >Yêu Cầu Chỉnh Sửa
                   </button>
 
                   <button 
                     type="button" 
                     className="btn" 
-                    style={{ background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }}
+                    style={{ background: '#059669', color: '#fff', fontWeight: 600 }}
                     onClick={handleApprove}
                     disabled={actionLoading}
-                  >
-                    ✅ Phê Duyệt Kế Hoạch
+                  >Phê Duyệt Kế Hoạch
                   </button>
                 </>
               )}

@@ -4,11 +4,7 @@ import EventDetail from '../features/ticketing/EventDetail';
 import FaceCheckin from '../components/FaceCheckin';
 import TicketScannerHub from '../components/TicketScannerHub';
 import StaffWeeklyScheduleView from '../features/shifts/StaffWeeklyScheduleView';
-import { 
-  CheckSquare, Calendar, Award, ClipboardList, Clock, CheckCircle2, 
-  AlertTriangle, RefreshCw, Send, Star, FileText, ArrowRight, 
-  Search, UserCheck, Ticket, Sparkles, MessageSquare, ShieldCheck, Zap
-} from 'lucide-react';
+import { CheckSquare, Calendar, Award, ClipboardList, Clock, CheckCircle2, AlertTriangle, RefreshCw, Send, Star, FileText, ArrowRight, Search, UserCheck, Ticket, Cpu, MessageSquare, ShieldCheck, Zap } from 'lucide-react';
 import { TASK_STATUS_DICT, formatTaskDateVN } from '../features/organizer/TaskAssignmentBoard';
 
 // Bản đồ chức danh chuyên trách chuẩn theo tài khoản nội bộ
@@ -239,7 +235,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
         display: 'inline-flex', alignItems: 'center', gap: 6,
         padding: '5px 12px', borderRadius: 8,
         background: s.bg, color: s.color, border: `1.5px solid ${s.border}`,
-        fontWeight: 700, fontSize: '0.84rem'
+        fontWeight: 600, fontSize: '0.84rem'
       }}>
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: s.color }}></span>
         {s.label}
@@ -256,7 +252,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
         {/* Banner giới thiệu & Hồ sơ nhân viên */}
         <div className="panel" style={{
           marginBottom: 24, padding: '22px 28px',
-          background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98))',
+          background: 'var(--ground)',
           borderRadius: 16, border: '1px solid rgba(255, 255, 255, 0.1)',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16
         }}>
@@ -264,18 +260,17 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
               <div style={{
                 width: 44, height: 44, borderRadius: 12,
-                background: 'linear-gradient(135deg, #0284C7, #0369A1)',
+                background: '#2563EB',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: '#000', fontWeight: 900, fontSize: '1.2rem'
+                color: '#FFFFFF', fontWeight: 600, fontSize: '1.2rem'
               }}>
                 {myName.charAt(0)}
               </div>
               <div>
-                <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, color: '#FFFFFF' }}>
+                <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: '#FFFFFF' }}>
                   {myName}
                 </h2>
-                <div style={{ fontSize: '0.88rem', color: 'var(--daylight)', fontWeight: 600 }}>
-                  💼 {myTitle} • <span style={{ color: '#10B981' }}>🟢 Sẵn sàng làm việc</span>
+                <div style={{ fontSize: '0.88rem', color: 'var(--daylight)', fontWeight: 600 }}>{myTitle} • <span style={{ color: '#10B981' }}>Sẵn sàng làm việc</span>
                 </div>
               </div>
             </div>
@@ -288,7 +283,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
             <button className="btn outline" onClick={() => setRefreshTrigger(prev => prev + 1)} style={{ padding: '8px 16px', fontSize: '0.86rem' }}>
               <RefreshCw size={15} /> Làm mới việc
             </button>
-            <button className="btn" onClick={() => setView && setView('face-checkin')} style={{ padding: '8px 18px', fontSize: '0.86rem', background: '#10B981', color: '#000', fontWeight: 700 }}>
+            <button className="btn" onClick={() => setView && setView('face-checkin')} style={{ padding: '8px 18px', fontSize: '0.86rem', background: '#10B981', color: '#000', fontWeight: 600 }}>
               <UserCheck size={16} /> Điểm danh ca trực
             </button>
           </div>
@@ -297,26 +292,26 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
         {/* 4 Thẻ KPI Tóm tắt nhiệm vụ */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 24 }}>
           <div className="panel" style={{ padding: 18, borderLeft: '4px solid #3B82F6', background: 'var(--panel-bg)' }}>
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>TỔNG VIỆC ĐƯỢC GIAO</div>
-            <div style={{ fontSize: '1.9rem', fontWeight: 900, color: '#3B82F6', marginTop: 4 }}>{stats.total}</div>
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Tổng việc được giao</div>
+            <div style={{ fontSize: '1.9rem', fontWeight: 600, color: '#3B82F6', marginTop: 4 }}>{stats.total}</div>
             <div style={{ fontSize: '0.78rem', color: '#64748B', marginTop: 2 }}>Toàn bộ sự kiện đang tham gia</div>
           </div>
 
           <div className="panel" style={{ padding: 18, borderLeft: '4px solid #F59E0B', background: 'var(--panel-bg)' }}>
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>ĐANG THỰC HIỆN</div>
-            <div style={{ fontSize: '1.9rem', fontWeight: 900, color: '#F59E0B', marginTop: 4 }}>{stats.dangLam}</div>
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Đang thực hiện</div>
+            <div style={{ fontSize: '1.9rem', fontWeight: 600, color: '#F59E0B', marginTop: 4 }}>{stats.dangLam}</div>
             <div style={{ fontSize: '0.78rem', color: '#64748B', marginTop: 2 }}>Cần nộp báo cáo khi xong việc</div>
           </div>
 
           <div className="panel" style={{ padding: 18, borderLeft: '4px solid #0284C7', background: 'var(--panel-bg)' }}>
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>CHỜ BTC NGHIỆM THU</div>
-            <div style={{ fontSize: '1.9rem', fontWeight: 900, color: '#0284C7', marginTop: 4 }}>{stats.choXacNhan}</div>
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Chờ btc nghiệm thu</div>
+            <div style={{ fontSize: '1.9rem', fontWeight: 600, color: '#0284C7', marginTop: 4 }}>{stats.choXacNhan}</div>
             <div style={{ fontSize: '0.78rem', color: '#64748B', marginTop: 2 }}>Đã gửi báo cáo hoàn thành</div>
           </div>
 
           <div className="panel" style={{ padding: 18, borderLeft: '4px solid #10B981', background: 'var(--panel-bg)' }}>
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>ĐÃ HOÀN THÀNH</div>
-            <div style={{ fontSize: '1.9rem', fontWeight: 900, color: '#10B981', marginTop: 4 }}>{stats.hoanThanh}</div>
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Đã hoàn thành</div>
+            <div style={{ fontSize: '1.9rem', fontWeight: 600, color: '#10B981', marginTop: 4 }}>{stats.hoanThanh}</div>
             <div style={{ fontSize: '0.78rem', color: '#64748B', marginTop: 2 }}>Được Ban tổ chức nghiệm thu đạt</div>
           </div>
         </div>
@@ -338,7 +333,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
         {/* Danh sách công việc chi tiết */}
         <div className="panel" style={{ padding: 22 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-            <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
               <CheckSquare size={20} color="var(--daylight)" /> Danh Sách Công Việc Được Phân Công ({myTasks.length})
             </h3>
             <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -348,8 +343,8 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
 
           {myTasks.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '50px 20px', color: 'var(--text-muted)' }}>
-              <div style={{ fontSize: '3rem', marginBottom: 12 }}>📋</div>
-              <h4 style={{ margin: '0 0 6px', fontWeight: 700, color: 'var(--text-color)' }}>Hiện chưa có công việc nào được phân công</h4>
+              <span style={{ display: "none" }} />
+              <h4 style={{ margin: '0 0 6px', fontWeight: 600, color: 'var(--text-color)' }}>Hiện chưa có công việc nào được phân công</h4>
               <p style={{ margin: 0, fontSize: '0.88rem' }}>Ban Tổ Chức sẽ giao nhiệm vụ cho bạn trong mục Kế hoạch tổ chức & Phân công tiến độ.</p>
             </div>
           ) : (
@@ -372,14 +367,12 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                       <tr key={`${task.eventId}_${task.id}`} style={{ borderBottom: '1px solid var(--border-color)', verticalAlign: 'middle' }}>
                         {/* Cột 1: Tên việc */}
                         <td style={{ padding: '14px' }}>
-                          <div style={{ fontWeight: 800, fontSize: '0.94rem', color: '#FFFFFF', marginBottom: 4 }}>
+                          <div style={{ fontWeight: 600, fontSize: '0.94rem', color: '#FFFFFF', marginBottom: 4 }}>
                             {task.name}
                           </div>
-                          <div style={{ fontSize: '0.78rem', color: '#94A3B8' }}>
-                            🎪 <strong style={{ color: 'var(--daylight)' }}>{task.eventTitle}</strong>
+                          <div style={{ fontSize: '0.78rem', color: '#94A3B8' }}><strong style={{ color: 'var(--daylight)' }}>{task.eventTitle}</strong>
                           </div>
-                          <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: 2 }}>
-                            📌 {task.objectiveTitle}
+                          <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: 2 }}>{task.objectiveTitle}
                           </div>
                           {task.note && (
                             <div style={{ fontSize: '0.76rem', color: '#CBD5E1', marginTop: 4, fontStyle: 'italic', background: 'rgba(0,0,0,0.2)', padding: '2px 6px', borderRadius: 4, display: 'inline-block' }}>
@@ -390,7 +383,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
 
                         {/* Cột 2: Thời hạn */}
                         <td style={{ padding: '14px', textAlign: 'center' }}>
-                          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-color)' }}>
+                          <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-color)' }}>
                             {formatTaskDateVN(task.startDate, task.deadline)} ➔ {formatTaskDateVN(task.deadline, task.startDate)}
                           </div>
                           <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginTop: 2 }}>
@@ -401,7 +394,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                         {/* Cột 3: Ưu tiên */}
                         <td style={{ padding: '14px', textAlign: 'center' }}>
                           <span style={{
-                            padding: '3px 8px', borderRadius: 6, fontSize: '0.76rem', fontWeight: 800,
+                            padding: '3px 8px', borderRadius: 6, fontSize: '0.76rem', fontWeight: 600,
                             background: task.priority === 1 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(245, 158, 11, 0.15)',
                             color: task.priority === 1 ? '#EF4444' : '#F59E0B',
                             border: `1px solid ${task.priority === 1 ? '#EF4444' : '#F59E0B'}`
@@ -424,8 +417,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                         <td style={{ padding: '14px' }}>
                           {task.baoCaoHoanThanh ? (
                             <div>
-                              <div style={{ fontSize: '0.82rem', color: '#E2E8F0', fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                                📄 {task.baoCaoHoanThanh.ketQua || task.baoCaoHoanThanh.noiDung}
+                              <div style={{ fontSize: '0.82rem', color: '#E2E8F0', fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{task.baoCaoHoanThanh.ketQua || task.baoCaoHoanThanh.noiDung}
                               </div>
                               <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: 2 }}>
                                 Gửi lúc: {task.baoCaoHoanThanh.gioNop || 'Đã nộp'}
@@ -433,7 +425,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                               {task.xacNhanBaoCao && (
                                 <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
                                   <span style={{ color: '#FBBF24', fontSize: '0.82rem' }}>
-                                    {'⭐'.repeat(task.xacNhanBaoCao.danhGia || 5)}
+                                    {''.repeat(task.xacNhanBaoCao.danhGia || 5)}
                                   </span>
                                   <button 
                                     className="btn outline" 
@@ -458,7 +450,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                             <button 
                               className="btn" 
                               onClick={() => handleStartWork(task)}
-                              style={{ padding: '6px 14px', fontSize: '0.82rem', background: '#F59E0B', color: '#000', fontWeight: 800, borderRadius: 8 }}
+                              style={{ padding: '6px 14px', fontSize: '0.82rem', background: '#F59E0B', color: '#000', fontWeight: 600, borderRadius: 8 }}
                             >
                               ▶️ Bắt đầu làm
                             </button>
@@ -468,9 +460,8 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                             <button 
                               className="btn" 
                               onClick={() => handleOpenReportModal(task)}
-                              style={{ padding: '6px 14px', fontSize: '0.82rem', background: '#0284C7', color: '#FFF', fontWeight: 800, borderRadius: 8 }}
-                            >
-                              📝 Nộp báo cáo
+                              style={{ padding: '6px 14px', fontSize: '0.82rem', background: '#0284C7', color: '#FFF', fontWeight: 600, borderRadius: 8 }}
+                            >Nộp báo cáo
                             </button>
                           )}
 
@@ -488,9 +479,8 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                             <button 
                               className="btn" 
                               onClick={() => handleOpenReportModal(task)}
-                              style={{ padding: '6px 14px', fontSize: '0.82rem', background: '#EF4444', color: '#FFF', fontWeight: 800, borderRadius: 8 }}
-                            >
-                              🔄 Nộp lại báo cáo
+                              style={{ padding: '6px 14px', fontSize: '0.82rem', background: '#EF4444', color: '#FFF', fontWeight: 600, borderRadius: 8 }}
+                            >Nộp lại báo cáo
                             </button>
                           )}
 
@@ -499,8 +489,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                               className="btn outline" 
                               onClick={() => setReviewingTask(task)}
                               style={{ padding: '6px 12px', fontSize: '0.78rem', color: '#10B981', borderColor: '#10B981', borderRadius: 8 }}
-                            >
-                              👁️ Xem kết quả
+                            >Xem kết quả
                             </button>
                           )}
                         </td>
@@ -518,14 +507,13 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
           <div className="modal-overlay" onClick={() => setReportingTask(null)}>
             <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 620, width: '95%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  📝 Báo Cáo Hoàn Thành Công Việc
+                <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>Báo Cáo Hoàn Thành Công Việc
                 </h3>
                 <button className="btn outline" onClick={() => setReportingTask(null)} style={{ padding: '4px 10px' }}>✕</button>
               </div>
 
               <div style={{ background: 'rgba(255, 255, 255, 0.04)', padding: 14, borderRadius: 10, marginBottom: 16 }}>
-                <div style={{ fontSize: '0.94rem', fontWeight: 700, color: 'var(--daylight)' }}>
+                <div style={{ fontSize: '0.94rem', fontWeight: 600, color: 'var(--daylight)' }}>
                   {reportingTask.name}
                 </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 4 }}>
@@ -535,7 +523,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
 
               <form onSubmit={handleSubmitReport}>
                 <div className="form-group" style={{ marginBottom: 14 }}>
-                  <label style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.88rem', marginBottom: 6 }}>
                     1. Kết quả làm được (đối chiếu với mô tả việc) <span style={{ color: '#EF4444' }}>*</span>
                   </label>
                   <textarea 
@@ -549,7 +537,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                 </div>
 
                 <div className="form-group" style={{ marginBottom: 14 }}>
-                  <label style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.88rem', marginBottom: 6 }}>
                     2. Ghi chú, sự cố gặp phải & giải pháp xử lý (nếu có)
                   </label>
                   <textarea 
@@ -562,7 +550,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                 </div>
 
                 <div className="form-group" style={{ marginBottom: 14 }}>
-                  <label style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.88rem', marginBottom: 6 }}>
                     3. Ảnh / Tệp đính kèm minh chứng nghiệm thu
                   </label>
                   <input 
@@ -577,7 +565,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                 {/* Nếu vị trí là soát vé / lễ tân thì cho nhập số lượt */}
                 {(reportingTask.name.toLowerCase().includes('vé') || reportingTask.name.toLowerCase().includes('soát')) && (
                   <div className="form-group" style={{ marginBottom: 14 }}>
-                    <label style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '0.88rem', marginBottom: 6 }}>
                       4. Số lượt soát vé hoàn thành tại ca trực
                     </label>
                     <input 
@@ -594,7 +582,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                   <button type="button" className="btn outline" onClick={() => setReportingTask(null)}>
                     Hủy bỏ
                   </button>
-                  <button type="submit" className="btn" style={{ background: '#10B981', color: '#000', fontWeight: 800 }}>
+                  <button type="submit" className="btn" style={{ background: '#10B981', color: '#000', fontWeight: 600 }}>
                     <Send size={15} /> Gửi Báo Cáo Nghiệm Thu
                   </button>
                 </div>
@@ -608,14 +596,13 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
           <div className="modal-overlay" onClick={() => setReviewingTask(null)}>
             <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 540, width: '95%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  ⭐ Kết Quả Nghiệm Thu Từ Ban Tổ Chức
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>Kết Quả Nghiệm Thu Từ Ban Tổ Chức
                 </h3>
                 <button className="btn outline" onClick={() => setReviewingTask(null)} style={{ padding: '4px 10px' }}>✕</button>
               </div>
 
               <div style={{ background: 'rgba(255, 255, 255, 0.04)', padding: 14, borderRadius: 10, marginBottom: 16 }}>
-                <div style={{ fontSize: '0.94rem', fontWeight: 700, color: 'var(--daylight)' }}>
+                <div style={{ fontSize: '0.94rem', fontWeight: 600, color: 'var(--daylight)' }}>
                   {reviewingTask.name}
                 </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 4 }}>
@@ -627,9 +614,9 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                 <div>
                   <div style={{ textAlign: 'center', padding: '16px 0', background: 'rgba(16, 185, 129, 0.08)', borderRadius: 12, marginBottom: 16, border: '1px solid rgba(16, 185, 129, 0.3)' }}>
                     <div style={{ fontSize: '2.4rem', marginBottom: 4 }}>
-                      {'⭐'.repeat(reviewingTask.xacNhanBaoCao.danhGia || 5)}
+                      {''.repeat(reviewingTask.xacNhanBaoCao.danhGia || 5)}
                     </div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#10B981' }}>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 600, color: '#10B981' }}>
                       ĐẠT CHUẨN NGHIỆM THU
                     </div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 4 }}>
@@ -638,7 +625,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                   </div>
 
                   <div style={{ marginBottom: 14 }}>
-                    <label style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-muted)' }}>Nhận xét từ Ban Tổ Chức:</label>
+                    <label style={{ fontWeight: 600, fontSize: '0.86rem', color: 'var(--text-muted)' }}>Nhận xét từ Ban Tổ Chức:</label>
                     <div style={{ marginTop: 4, padding: 12, borderRadius: 8, background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-color)', fontSize: '0.9rem', color: '#FFFFFF', fontStyle: 'italic' }}>
                       "{reviewingTask.xacNhanBaoCao.nhanXet || 'Thực hiện xuất sắc, đúng tiến độ và an toàn.'}"
                     </div>
@@ -674,16 +661,14 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
             <button
               onClick={() => setScheduleViewMode('WEEKLY_MATRIX')}
               className={`btn btn-sm ${scheduleViewMode === 'WEEKLY_MATRIX' ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ fontSize: '0.82rem', fontWeight: 700 }}
-            >
-              📅 Ma Trận Tuần (Lịch làm việc)
+              style={{ fontSize: '0.82rem', fontWeight: 600 }}
+            >Ma Trận Tuần (Lịch làm việc)
             </button>
             <button
               onClick={() => setScheduleViewMode('TASK_LIST')}
               className={`btn btn-sm ${scheduleViewMode === 'TASK_LIST' ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ fontSize: '0.82rem', fontWeight: 700 }}
-            >
-              📋 Danh Sách Nhiệm Vụ ({myTasks.length})
+              style={{ fontSize: '0.82rem', fontWeight: 600 }}
+            >Danh Sách Nhiệm Vụ ({myTasks.length})
             </button>
           </div>
         </div>
@@ -707,16 +692,15 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                     padding: '10px 16px', borderRadius: 10, textAlign: 'center',
                     background: 'rgba(2, 132, 199, 0.1)', border: '1px solid rgba(2, 132, 199, 0.3)'
                   }}>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--daylight)', fontWeight: 800 }}>THỜI HẠN</div>
-                    <div style={{ fontSize: '1rem', fontWeight: 900, color: '#FFF' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--daylight)', fontWeight: 600 }}>THỜI HẠN</div>
+                    <div style={{ fontSize: '1rem', fontWeight: 600, color: '#FFF' }}>
                       {formatTaskDateVN(t.startDate, t.deadline)} - {formatTaskDateVN(t.deadline, t.startDate)}
                     </div>
                   </div>
 
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 800, fontSize: '1rem', color: '#FFF' }}>{t.name}</div>
-                    <div style={{ fontSize: '0.84rem', color: '#94A3B8', marginTop: 4 }}>
-                      🎪 {t.eventTitle} • 📍 {t.eventLocation}
+                    <div style={{ fontWeight: 600, fontSize: '1rem', color: '#FFF' }}>{t.name}</div>
+                    <div style={{ fontSize: '0.84rem', color: '#94A3B8', marginTop: 4 }}>{t.eventTitle} • {t.eventLocation}
                     </div>
                   </div>
 
@@ -760,7 +744,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                     <div>
-                      <div style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--daylight)' }}>{t.name}</div>
+                      <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--daylight)' }}>{t.name}</div>
                       <div style={{ fontSize: '0.82rem', color: '#94A3B8' }}>{t.eventTitle} • Nộp lúc: {t.baoCaoHoanThanh?.gioNop}</div>
                     </div>
                     {renderStatusBadge(t.taskStatus || 'chua_bat_dau')}
@@ -772,8 +756,7 @@ export default function EmployeePage({ view = 'my-tasks', setView, currentUser, 
 
                   {t.xacNhanBaoCao && (
                     <div style={{ padding: '10px 14px', borderRadius: 8, background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ fontSize: '0.86rem', color: '#10B981' }}>
-                        ⭐ Đánh giá: <strong>{'⭐'.repeat(t.xacNhanBaoCao.danhGia || 5)}</strong> • Nhận xét: "{t.xacNhanBaoCao.nhanXet}"
+                      <div style={{ fontSize: '0.86rem', color: '#10B981' }}>Đánh giá: <strong>{''.repeat(t.xacNhanBaoCao.danhGia || 5)}</strong> • Nhận xét: "{t.xacNhanBaoCao.nhanXet}"
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                         Nghiệm thu: {t.xacNhanBaoCao.nguoiXacNhan} ({t.xacNhanBaoCao.gioXacNhan})
@@ -890,7 +873,7 @@ function InternalRequestsSection({ currentUser }) {
             {requests.length === 0 ? (
               <tr>
                 <td colSpan={5} style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
-                  <div style={{ fontSize: '2.4rem', marginBottom: 10 }}>📝</div>
+                  <span style={{ display: "none" }} />
                   <strong style={{ display: 'block', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: 6 }}>
                     Bạn chưa gửi yêu cầu hay đơn xin nghỉ phép nào
                   </strong>
@@ -904,14 +887,14 @@ function InternalRequestsSection({ currentUser }) {
                 <tr key={r.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <td style={{ padding: 12, fontSize: '0.86rem' }}>{new Date(r.createdAt).toLocaleDateString('vi-VN')}</td>
                   <td style={{ padding: 12, fontSize: '0.86rem', fontWeight: 600 }}>{r.type === 'Leave' ? 'Nghỉ phép / Nghỉ bù' : r.type === 'Advance' ? 'Tạm ứng' : 'Chi phí'}</td>
-                  <td style={{ padding: 12, fontSize: '0.88rem', fontWeight: 700 }}>{r.subject}</td>
+                  <td style={{ padding: 12, fontSize: '0.88rem', fontWeight: 600 }}>{r.subject}</td>
                   <td style={{ padding: 12 }}>
                     <span style={{
-                      padding: '3px 10px', borderRadius: 6, fontSize: '0.78rem', fontWeight: 700,
+                      padding: '3px 10px', borderRadius: 6, fontSize: '0.78rem', fontWeight: 600,
                       background: r.status === 'Approved' ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)',
                       color: r.status === 'Approved' ? '#10B981' : '#F59E0B'
                     }}>
-                      {r.status === 'Approved' ? '✅ Đã duyệt' : '⏳ Chờ duyệt'}
+                      {r.status === 'Approved' ? 'Đã duyệt' : 'Chờ duyệt'}
                     </span>
                   </td>
                   <td style={{ padding: 12, fontSize: '0.84rem', color: 'var(--text-muted)' }}>{r.managerNote || '—'}</td>
@@ -989,8 +972,8 @@ function TicketScannerSection() {
 
         {scanResult && (
           <div style={{ marginTop: 20, padding: 18, borderRadius: 12, background: 'rgba(16,185,129,0.15)', border: '1.5px solid #10B981', color: '#10B981' }}>
-            <div style={{ fontSize: '2rem', marginBottom: 4 }}>✅</div>
-            <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>VÉ HỢP LỆ</div>
+            <span style={{ display: "none" }} />
+            <div style={{ fontWeight: 600, fontSize: '1.1rem' }}>VÉ HỢP LỆ</div>
             <p style={{ margin: '6px 0 0', fontSize: '0.88rem', color: '#FFF' }}>{scanResult.message}</p>
           </div>
         )}

@@ -14,8 +14,8 @@ export const EMPTY_POST_CONTENT = {
   coverImg: '',
   gallery: [],
   highlights: [],
-  lineup: [],          // [{ name, role }]
-  program: [],         // [{ time, title }]
+  lineup: [], // [{ name, role }]
+  program: [], // [{ time, title }]
   doorsOpenTime: '',
   startTime: '',
   endTime: '',

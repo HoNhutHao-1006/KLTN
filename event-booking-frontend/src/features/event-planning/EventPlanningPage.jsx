@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import EventListView from './EventListView';
 import EventWorkspaceView from './EventWorkspaceView';
 import { fetchGraphQL } from '../../api/axiosClient';
-import { Plus, CheckCircle, X, Sparkles, ArrowRight } from 'lucide-react';
+import { Plus, CheckCircle, X, Cpu, ArrowRight } from 'lucide-react';
 import UniversalSubmitApprovalModal from '../../components/approval/UniversalSubmitApprovalModal';
 
 export default function EventPlanningPage({ currentUser, initialEventId = null, onNavigateToAssignment, onNavigateToView }) {
@@ -213,7 +213,7 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
         ]));
       } catch (_) {}
 
-      alert(`✅ Đã tạo thành công sự kiện "${newEv.title}" (${newEv.eventCode})! Toàn bộ 24 đầu việc D-day mẫu đã được tự động sinh.`);
+      alert(`Đã tạo thành công sự kiện "${newEv.title}" (${newEv.eventCode})! Toàn bộ 24 đầu việc D-day mẫu đã được tự động sinh.`);
       setShowCreateModal(false);
       setCreateForm({
         title: '', date: '', location: '', venueCapacity: 2000, expectedScale: 1500,
@@ -225,7 +225,7 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
       // Mở ngay không gian làm việc của sự kiện vừa tạo
       setSelectedEventId(newEv.id);
     } catch (err) {
-      alert('❌ Lỗi tạo sự kiện: ' + err.message);
+      alert('Lỗi tạo sự kiện: ' + err.message);
     } finally {
       setLoading(false);
     }
@@ -261,10 +261,10 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
             }
           }
         `, { id: event.id });
-        alert('🔒 Kế hoạch sự kiện đã được chốt và khóa thành công!');
+        alert('Kế hoạch sự kiện đã được chốt và khóa thành công!');
         loadEvents();
       } catch (err) {
-        alert('❌ ' + err.message);
+        alert('' + err.message);
       }
     } else if (action === 'D_MINUS_1' || action === 'ACTIVATE_LIVE' || action === 'LIVE_RUNDOWN') {
       if (onNavigateToView) {
@@ -318,9 +318,8 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Sparkles size={18} color="var(--spotlight)" />
-                  <strong style={{ fontSize: '0.98rem', color: 'var(--text-headline)', fontWeight: 800 }}>
-                    📦 Yêu Cầu Từ Khách Hàng Chờ Lập Kế Hoạch ({proposals.length} hồ sơ RFP)
+                  <Cpu size={18} color="var(--spotlight)" />
+                  <strong style={{ fontSize: '0.98rem', color: 'var(--text-headline)', fontWeight: 600 }}>Yêu Cầu Từ Khách Hàng Chờ Lập Kế Hoạch ({proposals.length} hồ sơ RFP)
                   </strong>
                 </div>
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
@@ -345,11 +344,11 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.95rem' }}>{p.title}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.95rem' }}>{p.title}</div>
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4, fontWeight: 600 }}>
                         {p.expectedDate} • {p.expectedLocation || 'TP.HCM'} • {(Number(p.budget) || 0).toLocaleString('vi-VN')} ₫
                       </div>
-                      <span className="badge warning" style={{ fontSize: '0.72rem', marginTop: 6, fontWeight: 800 }}>
+                      <span className="badge warning" style={{ fontSize: '0.72rem', marginTop: 6, fontWeight: 600 }}>
                         {p.status || 'QUOTED'}
                       </span>
                     </div>
@@ -358,7 +357,7 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
                       style={{
                         padding: '8px 14px',
                         fontSize: '0.78rem',
-                        fontWeight: 800,
+                        fontWeight: 600,
                         background: 'var(--spotlight)',
                         color: '#FFFFFF',
                         whiteSpace: 'nowrap'
@@ -385,8 +384,7 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
                         });
                         setShowCreateModal(true);
                       }}
-                    >
-                      🚀 Lập Kế Hoạch
+                    >Lập Kế Hoạch
                     </button>
                   </div>
                 ))}
@@ -415,7 +413,7 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
           <div className="panel" style={{ width: '100%', maxWidth: 640, maxHeight: '90vh', overflowY: 'auto', padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div>
-                <h3 style={{ margin: 0, fontWeight: 800 }}>🆕 Lập Kế Hoạch Sự Kiện Mới</h3>
+                <h3 style={{ margin: 0, fontWeight: 600 }}>🆕 Lập Kế Hoạch Sự Kiện Mới</h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                   Hệ thống sẽ tự động khởi tạo bộ máy D-day, 24 đầu việc mẫu và checklist D-1.
                 </p>
@@ -432,8 +430,7 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
                   padding: '12px 14px', borderRadius: 10,
                   background: 'rgba(2, 132, 199, 0.06)', border: '1px solid rgba(2, 132, 199, 0.2)'
                 }}>
-                  <label style={{ fontSize: '0.82rem', color: 'var(--spotlight)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
-                    📦 Lấy Thông Tin Từ Yêu Cầu Của Đối Tác (B2B Request):
+                  <label style={{ fontSize: '0.82rem', color: 'var(--spotlight)', fontWeight: 600, display: 'block', marginBottom: 6 }}>Lấy Thông Tin Từ Yêu Cầu Của Đối Tác (B2B Request):
                   </label>
                   <select
                     className="form-control"
@@ -456,8 +453,7 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
                   >
                     <option value="">-- Chọn yêu cầu đối tác đã gửi (Tự động điền) --</option>
                     {proposals.map(p => (
-                      <option key={p.id} value={p.id}>
-                        🏢 {p.title} • {p.contactName || 'Đối tác'} ({p.expectedDate})
+                      <option key={p.id} value={p.id}>{p.title} • {p.contactName || 'Đối tác'} ({p.expectedDate})
                       </option>
                     ))}
                   </select>
@@ -557,7 +553,7 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 10 }}>
                 <button type="button" className="btn outline" onClick={() => setShowCreateModal(false)}>Hủy</button>
-                <button type="submit" className="btn" style={{ background: '#00F0FF', color: '#000', fontWeight: 800 }}>
+                <button type="submit" className="btn" style={{ background: '#5EA3E0', color: '#000', fontWeight: 600 }}>
                   <CheckCircle size={16} /> Tạo Sự Kiện & Khởi Động D-Day
                 </button>
               </div>
@@ -576,7 +572,7 @@ export default function EventPlanningPage({ currentUser, initialEventId = null, 
           currentUser={currentUser}
           onClose={() => setApprovalTarget(null)}
           onSubmitSuccess={(req) => {
-            alert(`🚀 Đã gửi hồ sơ "${req.targetTitle}" cho Quản lý duyệt thành công!\nMức độ: ${req.urgency}\nTrạng thái: Chờ duyệt`);
+            alert(`Đã gửi hồ sơ "${req.targetTitle}" cho Quản lý duyệt thành công!\nMức độ: ${req.urgency}\nTrạng thái: Chờ duyệt`);
             setApprovalTarget(null);
             loadEvents();
           }}

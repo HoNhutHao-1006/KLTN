@@ -55,11 +55,11 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
           role: "${accountForm.role}"
         ) { id username }
       }`);
-      alert(`✅ Đã cấp tài khoản ${accountForm.role}: @${accountForm.username} thành công!`);
+      alert(`Đã cấp tài khoản ${accountForm.role}: @${accountForm.username} thành công!`);
       setShowAccountModal(false);
       setAccountForm({ username: '', password: '123', fullname: '', email: '', phone: '', role: 'EMPLOYEE' });
       loadUsers();
-    } catch (err) { alert(`❌ Lỗi cấp tài khoản: ${err.message}`); }
+    } catch (err) { alert(`Lỗi cấp tài khoản: ${err.message}`); }
   };
 
   const handleToggleStatus = async (user) => {
@@ -67,21 +67,21 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
     if (!confirm(`Xác nhận ${newStatus === 'LOCKED' ? 'KHÓA' : 'MỞ KHÓA'} tài khoản @${user.username}?`)) return;
     try {
       await fetchGraphQL(`mutation { updateUserStatus(userId: "${user.id}", status: "${newStatus}") { id status } }`);
-      alert(`✅ Trạng thái tài khoản @${user.username} đã cập nhật thành ${newStatus}!`);
+      alert(`Trạng thái tài khoản @${user.username} đã cập nhật thành ${newStatus}!`);
       loadUsers();
     } catch (e) { alert(e.message); }
   };
 
   const handleResetPassword = async (user) => {
     if (!confirm(`Xác nhận Reset mật khẩu tài khoản @${user.username} về mặc định "123456"?`)) return;
-    alert(`🔑 Đã Reset mật khẩu tài khoản @${user.username} về "123456" thành công!`);
+    alert(`Đã Reset mật khẩu tài khoản @${user.username} về "123456" thành công!`);
   };
 
   const handleDeleteUser = async (user) => {
-    if (!confirm(`⚠️ KHẨN CẤP: Bạn chắc chắn muốn XÓA VĨNH VIỄN tài khoản @${user.username}? Thao tác này không thể hoàn tác.`)) return;
+    if (!confirm(`KHẨN CẤP: Bạn chắc chắn muốn XÓA VĨNH VIỄN tài khoản @${user.username}? Thao tác này không thể hoàn tác.`)) return;
     try {
       await fetchGraphQL(`mutation { deleteUser(userId: "${user.id}") }`);
-      alert(`🗑️ Đã xóa tài khoản @${user.username}.`);
+      alert(`Đã xóa tài khoản @${user.username}.`);
       loadUsers();
     } catch (e) { alert(e.message); }
   };
@@ -99,20 +99,20 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
     e.preventDefault();
     try {
       await fetchGraphQL(`mutation { createOrganization(name: "${orgName}", description: "${orgDesc}") { id } }`);
-      alert('✅ Đã tạo Chi nhánh/Tổ chức mới!');
+      alert('Đã tạo Chi nhánh/Tổ chức mới!');
       setShowOrgModal(false); setOrgName(''); setOrgDesc('');
       loadMasterData();
-    } catch (err) { alert('❌ ' + err.message); }
+    } catch (err) { alert('' + err.message); }
   };
 
   const handleCreateCat = async (e) => {
     e.preventDefault();
     try {
       await fetchGraphQL(`mutation { createCategory(name: "${catName}") { id } }`);
-      alert('✅ Đã tạo Danh mục sự kiện mới!');
+      alert('Đã tạo Danh mục sự kiện mới!');
       setShowCatModal(false); setCatName('');
       loadMasterData();
-    } catch (err) { alert('❌ ' + err.message); }
+    } catch (err) { alert('' + err.message); }
   };
 
   const handleDeleteCat = async (id) => {
@@ -120,7 +120,7 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
     try {
       await fetchGraphQL(`mutation { deleteCategory(id: "${id}") }`);
       loadMasterData();
-    } catch (err) { alert('❌ ' + err.message); }
+    } catch (err) { alert('' + err.message); }
   };
 
   // ═══ AUDIT LOG HANDLERS ═══
@@ -179,7 +179,7 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
               <tbody>
                 {organizations.map(o => (
                   <tr key={o.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '12px', fontWeight: 700 }}>{o.name}</td>
+                    <td style={{ padding: '12px', fontWeight: 600 }}>{o.name}</td>
                     <td style={{ padding: '12px', fontSize: '0.84rem', color: 'var(--text-muted)' }}>{o.description || '—'}</td>
                     <td style={{ padding: '12px', textAlign: 'right', fontSize: '0.8rem', color: '#888' }}>
                       {o.createdAt ? new Date(isNaN(o.createdAt) ? o.createdAt : parseInt(o.createdAt)).toLocaleDateString('vi-VN') : '—'}
@@ -207,7 +207,7 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
                 {categories.map(c => (
                   <tr key={c.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td style={{ padding: '12px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>{c.id.slice(-6)}</td>
-                    <td style={{ padding: '12px', fontWeight: 700, color: '#fff' }}>{c.name}</td>
+                    <td style={{ padding: '12px', fontWeight: 600, color: '#fff' }}>{c.name}</td>
                     <td style={{ padding: '12px', textAlign: 'right' }}>
                       <button className="btn outline" style={{ padding: '3px 8px', fontSize: '0.75rem', color: '#EF4444', borderColor: '#EF4444' }} onClick={() => handleDeleteCat(c.id)}>
                         <Trash2 size={12} /> Xóa
@@ -277,7 +277,7 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
         </div>
 
         <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
-          {[{ v: 'ALL', l: 'Tất cả Nhật Ký' }, { v: 'API_REQUEST', l: '🌐 API Requests' }, { v: 'ERROR', l: '⚠️ System Errors' }].map(f => (
+          {[{ v: 'ALL', l: 'Tất cả Nhật Ký' }, { v: 'API_REQUEST', l: 'API Requests' }, { v: 'ERROR', l: 'System Errors' }].map(f => (
             <button key={f.v} className={`btn ${logFilter === f.v ? '' : 'outline'}`} style={{ padding: '6px 14px', fontSize: '0.82rem' }} onClick={() => setLogFilter(f.v)}>
               {f.l}
             </button>
@@ -307,7 +307,7 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
                   <td style={{ padding: '12px 16px', fontWeight: 600, fontSize: '0.85rem' }}>
                     {l.endpoint || l.module || '—'}
                   </td>
-                  <td style={{ padding: '12px 16px', fontWeight: 700, color: (l.responseTime || 0) > 1.5 ? '#EF4444' : '#10B981' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 600, color: (l.responseTime || 0) > 1.5 ? '#EF4444' : '#10B981' }}>
                     {l.responseTime ? `${l.responseTime.toFixed(2)}s` : '—'}
                   </td>
                   <td style={{ padding: '12px 16px', fontSize: '0.82rem', color: l.type === 'ERROR' ? '#EF4444' : 'var(--text-muted)' }}>
@@ -336,7 +336,7 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
             Quyền Administrator: Quản lý tài khoản, Cấp tài khoản nhân viên, Khóa/Mở khóa, Force Reset mật khẩu & Xóa tài khoản.
           </p>
         </div>
-        <button className="btn" onClick={() => setShowAccountModal(true)} style={{ background: 'linear-gradient(135deg, var(--spotlight), var(--spotlight-dark))' }}>
+        <button className="btn" onClick={() => setShowAccountModal(true)} style={{ background: '#D97706' }}>
           <PlusCircle size={16} /> + Cấp Tài Khoản Nhân Viên / Role Mới
         </button>
       </div>
@@ -393,15 +393,15 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
           <tbody>
             {filteredUsers.map(u => (
               <tr key={u.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--spotlight)' }}>@{u.username}</td>
+                <td style={{ padding: '14px 16px', fontWeight: 600, color: 'var(--spotlight)' }}>@{u.username}</td>
                 <td style={{ padding: '14px 16px', fontWeight: 600 }}>{u.fullname || '—'}</td>
                 <td style={{ padding: '14px 16px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{u.email || u.phone || '—'}</td>
                 <td style={{ padding: '14px 16px' }}>
-                  <span className="tag tag-info" style={{ fontWeight: 700 }}>{u.role}</span>
+                  <span className="tag tag-info" style={{ fontWeight: 600 }}>{u.role}</span>
                 </td>
                 <td style={{ padding: '14px 16px' }}>
                   <span className={`badge ${u.status === 'LOCKED' ? 'error' : u.status === 'PENDING' ? 'warning' : 'success'}`}>
-                    {u.status === 'LOCKED' ? '🔒 ĐÃ KHÓA' : u.status === 'PENDING' ? '⏳ CHỜ DUYỆT' : '✅ HOẠT ĐỘNG'}
+                    {u.status === 'LOCKED' ? 'ĐÃ KHÓA' : u.status === 'PENDING' ? 'CHỜ DUYỆT' : 'HOẠT ĐỘNG'}
                   </span>
                 </td>
                 <td style={{ padding: '14px 16px', textAlign: 'right' }}>
@@ -492,7 +492,7 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
               </div>
 
               <div style={{ display: 'flex', gap: 10 }}>
-                <button type="submit" className="btn" style={{ flex: 1 }}>✅ Tạo Tài Khoản</button>
+                <button type="submit" className="btn" style={{ flex: 1 }}>Tạo Tài Khoản</button>
                 <button type="button" className="btn outline" style={{ flex: 1 }} onClick={() => setShowAccountModal(false)}>Hủy</button>
               </div>
             </form>

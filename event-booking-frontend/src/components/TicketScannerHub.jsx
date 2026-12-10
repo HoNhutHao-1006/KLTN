@@ -550,16 +550,16 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
       {/* ── THỐNG KÊ REAL-TIME TẠI CỔNG HIỆN TRƯỜNG ── */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 20 }}>
         <div className="placard" style={{ padding: '14px 18px', borderLeft: '4px solid var(--daylight)' }}>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 800 }}>TỔNG LƯỢT SOÁT VÉ</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 2 }}>{stats.total}</div>
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600 }}>Tổng lượt soát vé</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>{stats.total}</div>
         </div>
         <div className="placard" style={{ padding: '14px 18px', borderLeft: '4px solid #10B981' }}>
-          <div style={{ fontSize: '0.74rem', color: '#10B981', fontWeight: 800 }}>VÉ HỢP LỆ (VÀO CỔNG)</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#10B981', marginTop: 2 }}>{stats.valid}</div>
+          <div style={{ fontSize: '0.74rem', color: '#10B981', fontWeight: 600 }}>Vé hợp lệ (Vào cổng)</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#10B981', marginTop: 2 }}>{stats.valid}</div>
         </div>
         <div className="placard" style={{ padding: '14px 18px', borderLeft: '4px solid #EF4444' }}>
-          <div style={{ fontSize: '0.74rem', color: '#EF4444', fontWeight: 800 }}>TỪ CHỐI / KHÔNG HỢP LỆ</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#EF4444', marginTop: 2 }}>{stats.invalid}</div>
+          <div style={{ fontSize: '0.74rem', color: '#EF4444', fontWeight: 600 }}>Từ chối / Không hợp lệ</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#EF4444', marginTop: 2 }}>{stats.invalid}</div>
         </div>
       </div>
 
@@ -578,7 +578,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
           type="button"
           onClick={() => { setScanResult(null); setActiveMode('CAMERA'); }}
           className={`btn btn-sm ${activeMode === 'CAMERA' ? 'btn-primary' : 'btn-ghost'}`}
-          style={{ flex: 1, minWidth: 180, fontSize: '0.84rem', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+          style={{ flex: 1, minWidth: 180, fontSize: '0.84rem', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
         >
           <Camera size={18} /> Quét QR Bằng Camera
         </button>
@@ -587,7 +587,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
           type="button"
           onClick={() => { setScanResult(null); setActiveMode('UPLOAD'); }}
           className={`btn btn-sm ${activeMode === 'UPLOAD' ? 'btn-primary' : 'btn-ghost'}`}
-          style={{ flex: 1, minWidth: 180, fontSize: '0.84rem', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+          style={{ flex: 1, minWidth: 180, fontSize: '0.84rem', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
         >
           <Upload size={18} /> Tải / Dán Ảnh Mã QR
         </button>
@@ -596,7 +596,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
           type="button"
           onClick={() => { setScanResult(null); setActiveMode('MANUAL'); }}
           className={`btn btn-sm ${activeMode === 'MANUAL' ? 'btn-primary' : 'btn-ghost'}`}
-          style={{ flex: 1, minWidth: 180, fontSize: '0.84rem', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+          style={{ flex: 1, minWidth: 180, fontSize: '0.84rem', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
         >
           <Search size={18} /> Nhập Mã Vé Thủ Công
         </button>
@@ -663,8 +663,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
               marginBottom: 16,
               textAlign: 'left',
               lineHeight: 1.5
-            }}>
-              ⚠️ {cameraError}
+            }}>{cameraError}
             </div>
           )}
 
@@ -675,7 +674,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
             borderRadius: 16,
             overflow: 'hidden',
             border: '2px solid var(--daylight)',
-            boxShadow: '0 8px 32px rgba(2, 132, 199, 0.2)',
+            boxShadow: 'none',
             position: 'relative',
             background: '#0B0F19',
             minHeight: 320
@@ -690,15 +689,14 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
                 right: '10%',
                 height: '2px',
                 background: 'linear-gradient(90deg, transparent, #38BDF8, transparent)',
-                boxShadow: '0 0 12px #38BDF8',
+                boxShadow: 'none',
                 animation: 'scanLaser 2s infinite linear',
                 pointerEvents: 'none'
               }} />
             )}
           </div>
 
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 12 }}>
-            💡 Hỗ trợ cả mã QR trong Tủ Vé, mã QR trong Email xác nhận và mã Vé mời RSVP. Tự động khóa chống quét trùng 2 lần liên tiếp.
+          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 12 }}>Hỗ trợ cả mã QR trong Tủ Vé, mã QR trong Email xác nhận và mã Vé mời RSVP. Tự động khóa chống quét trùng 2 lần liên tiếp.
           </p>
         </div>
       )}
@@ -743,7 +741,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
           <label
             htmlFor="qr-file-input"
             className="btn"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 24px', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 800, color: '#FFFFFF', background: 'linear-gradient(135deg, #059669, #10B981)' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 24px', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600, color: '#FFFFFF', background: '#059669' }}
           >
             {isVerifying ? <RefreshCw className="spin" size={18} /> : <Upload size={18} />}
             {isVerifying ? 'Đang giải mã QR...' : 'Chọn Ảnh Vé Từ Thiết Bị'}
@@ -759,8 +757,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
               color: '#EF4444',
               fontSize: '0.82rem',
               fontWeight: 600
-            }}>
-              ⚠️ {uploadError}
+            }}>{uploadError}
             </div>
           )}
         </div>
@@ -797,7 +794,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
               type="submit"
               className="btn"
               disabled={isVerifying || !manualTicketId.trim()}
-              style={{ padding: '10px 22px', fontSize: '0.88rem', fontWeight: 800 }}
+              style={{ padding: '10px 22px', fontSize: '0.88rem', fontWeight: 600 }}
             >
               {isVerifying ? <RefreshCw className="spin" size={16} /> : 'Xác Thực Vé'}
             </button>
@@ -826,13 +823,13 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
             color: scanResult.success ? '#10B981' : '#EF4444',
             margin: '0 0 8px',
             fontSize: '1.35rem',
-            fontWeight: 900,
-            textTransform: 'uppercase'
+            fontWeight: 600,
+            textTransform: 'none'
           }}>
             {scanResult.success ? 'VÉ HỢP LỆ — MỜI KHÁCH VÀO CỔNG' : 'TỪ CHỐI CHECK-IN (VÉ KHÔNG HỢP LỆ)'}
           </h2>
 
-          <div style={{ fontSize: '0.94rem', color: 'var(--text-headline)', marginBottom: 14, fontWeight: 700 }}>
+          <div style={{ fontSize: '0.94rem', color: 'var(--text-headline)', marginBottom: 14, fontWeight: 600 }}>
             {scanResult.message}
           </div>
 
@@ -849,8 +846,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
               display: 'grid',
               gap: 6
             }}>
-              <div style={{ fontWeight: 800, color: 'var(--text-headline)', fontSize: '0.92rem' }}>
-                🎵 {scanResult.ticketInfo.eventTitle}
+              <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{scanResult.ticketInfo.eventTitle}
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                 <span style={{ color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -899,7 +895,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
               style={{
                 background: scanResult.success ? '#10B981' : 'var(--daylight)',
                 color: '#FFFFFF',
-                fontWeight: 900,
+                fontWeight: 600,
                 fontSize: '0.92rem',
                 padding: '10px 24px'
               }}
@@ -913,7 +909,7 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
       {/* ── BẢNG LỊCH SỬ SOÁT VÉ GẦN NHẤT TẠI CỔNG ── */}
       {scanHistory.length > 0 && (
         <div className="panel" style={{ marginTop: 24, padding: 20 }}>
-          <h3 style={{ fontSize: '0.96rem', fontWeight: 800, margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <h3 style={{ fontSize: '0.96rem', fontWeight: 600, margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
             <Clock size={16} color="var(--daylight)" /> Danh Sách Soát Vé Gần Nhất Tại Cổng Này
           </h3>
           <div style={{ overflowX: 'auto' }}>
@@ -921,21 +917,21 @@ export default function TicketScannerHub({ currentUser, onCheckinComplete }) {
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left' }}>
                   <th style={{ padding: '8px 10px' }}>THỜI GIAN</th>
-                  <th style={{ padding: '8px 10px' }}>MÃ VÉ ĐIỆN TỬ</th>
+                  <th style={{ padding: '8px 10px' }}>Mã vé điện tử</th>
                   <th style={{ padding: '8px 10px' }}>KẾT QUẢ</th>
-                  <th style={{ padding: '8px 10px' }}>CHI TIẾT PHẢN HỒI</th>
+                  <th style={{ padding: '8px 10px' }}>Chi tiết phản hồi</th>
                 </tr>
               </thead>
               <tbody>
                 {scanHistory.map((item, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td style={{ padding: '8px 10px', color: 'var(--text-secondary)' }}>{item.time}</td>
-                    <td style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--daylight)', fontFamily: 'monospace' }}>{item.code}</td>
+                    <td style={{ padding: '8px 10px', fontWeight: 600, color: 'var(--daylight)', fontFamily: 'monospace' }}>{item.code}</td>
                     <td style={{ padding: '8px 10px' }}>
                       <span className="badge" style={{
                         background: item.success ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
                         color: item.success ? '#10B981' : '#EF4444',
-                        fontWeight: 800,
+                        fontWeight: 600,
                         fontSize: '0.72rem'
                       }}>
                         {item.success ? '✓ HỢP LỆ' : '✕ TỪ CHỐI'}

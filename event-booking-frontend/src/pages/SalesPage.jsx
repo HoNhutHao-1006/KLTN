@@ -1,12 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { fetchGraphQL } from '../api/axiosClient';
 import FaceCheckin from '../components/FaceCheckin';
-import { 
-  Calendar, Clock, AlertTriangle, CheckCircle, Tag, Ticket, Users, 
-  Search, RefreshCw, Eye, Edit, PauseCircle, PlayCircle, XCircle, 
-  PlusCircle, ShieldAlert, History, ArrowRight, Bell, Sparkles, AlertCircle, FileText,
-  BarChart2, ChevronDown, ChevronUp, Zap
-} from 'lucide-react';
+import { Calendar, Clock, AlertTriangle, CheckCircle, Tag, Ticket, Users, Search, RefreshCw, Eye, Edit, PauseCircle, PlayCircle, XCircle, PlusCircle, ShieldAlert, History, ArrowRight, Bell, Cpu, AlertCircle, FileText, BarChart2, ChevronDown, ChevronUp, Zap } from 'lucide-react';
 import TicketPostEditor from '../features/ticketing/TicketPostEditor';
 import { parsePostContent, getLocalPostContent } from '../features/ticketing/ticketPostContent';
 
@@ -414,7 +409,7 @@ export default function SalesPage({ view, currentUser }) {
         const conds = res?.data?.kiemTraDieuKienMoBan || [];
         const failed = conds.filter(c => !c.dat);
         if (failed.length > 0) {
-          alert(`❌ CỔNG KIỂM SOÁT TỪ CHỐI MỞ BÁN!\nSự kiện chưa đạt ${failed.length} điều kiện bắt buộc theo Mô hình A:\n\n` + failed.map((f, i) => `${i + 1}. ${f.ten}\n   ➔ Lý do: ${f.lyDo}`).join('\n\n'));
+          alert(`CỔNG KIỂM SOÁT TỪ CHỐI MỞ BÁN!\nSự kiện chưa đạt ${failed.length} điều kiện bắt buộc theo Mô hình A:\n\n` + failed.map((f, i) => `${i + 1}. ${f.ten}\n ➔ Lý do: ${f.lyDo}`).join('\n\n'));
           return;
         }
 
@@ -432,14 +427,14 @@ export default function SalesPage({ view, currentUser }) {
           throw new Error(openRes.errors[0].message);
         }
       } catch (err) {
-        alert('❌ Lỗi cổng kiểm soát mở bán: ' + err.message);
+        alert('Lỗi cổng kiểm soát mở bán: ' + err.message);
         return;
       }
     }
 
     const reason = prompt(`Nhập lý do chuyển trạng thái bài bán sang "${newStatus}" (bắt buộc):`);
     if (!reason || !reason.trim()) {
-      alert('⚠️ Bắt buộc phải ghi rõ lý do can thiệp trạng thái bài bán vé!');
+      alert('Bắt buộc phải ghi rõ lý do can thiệp trạng thái bài bán vé!');
       return;
     }
 
@@ -455,13 +450,13 @@ export default function SalesPage({ view, currentUser }) {
       timestamp: new Date().toISOString()
     };
     savePostsAndLogs(updated, newLog);
-    alert(`✅ Đã chuyển bài bán vé sang trạng thái: ${newStatus}`);
+    alert(`Đã chuyển bài bán vé sang trạng thái: ${newStatus}`);
   };
 
   // Mở modal sửa bài đăng bán vé (toàn diện nội dung, lịch và hạng vé)
   const openEditModal = (post) => {
     if (post.status === 'ON_SALE') {
-      alert('⚠️ Lưu ý: Bài đăng đang ở trạng thái "Đang bán". Mốc thời gian mở bán sẽ bị khóa để đảm bảo quyền lợi khách hàng đã mua vé.');
+      alert('Lưu ý: Bài đăng đang ở trạng thái "Đang bán". Mốc thời gian mở bán sẽ bị khóa để đảm bảo quyền lợi khách hàng đã mua vé.');
     }
     setSelectedPostForEdit(post);
   };
@@ -472,7 +467,7 @@ export default function SalesPage({ view, currentUser }) {
     const start = new Date(schedule.saleStartDate);
     const end = new Date(schedule.saleEndDate);
     if (end <= start) {
-      alert('❌ Lỗi quy tắc: Ngày đóng bán phải nằm SAU ngày mở bán!');
+      alert('Lỗi quy tắc: Ngày đóng bán phải nằm SAU ngày mở bán!');
       return;
     }
 
@@ -523,7 +518,7 @@ export default function SalesPage({ view, currentUser }) {
     };
 
     savePostsAndLogs(updated, newLog);
-    alert('✅ Đã cập nhật toàn diện bài đăng bán vé và ghi vào nhật ký kiểm toán!');
+    alert('Đã cập nhật toàn diện bài đăng bán vé và ghi vào nhật ký kiểm toán!');
     setSelectedPostForEdit(null);
   };
 
@@ -533,7 +528,7 @@ export default function SalesPage({ view, currentUser }) {
     if (!evt) return;
 
     if (evt.status !== 'Approved' && evt.status !== 'Locked') {
-      alert('❌ QUY TẮC BẮT BUỘC Ở BACKEND:\nChỉ sự kiện có kế hoạch ở trạng thái "Đã duyệt" hoặc "Đã chốt" mới được đăng bài bán vé!');
+      alert('QUY TẮC BẮT BUỘC Ở BACKEND:\nChỉ sự kiện có kế hoạch ở trạng thái "Đã duyệt" hoặc "Đã chốt" mới được đăng bài bán vé!');
       return;
     }
 
@@ -615,7 +610,7 @@ export default function SalesPage({ view, currentUser }) {
     };
 
     savePostsAndLogs([newPost, ...ticketPosts], newLog);
-    alert('✅ Đã tạo và lên lịch đăng bài bán vé thành công! Toàn bộ nội dung giới thiệu đã được cập nhật.');
+    alert('Đã tạo và lên lịch đăng bài bán vé thành công! Toàn bộ nội dung giới thiệu đã được cập nhật.');
     setSelectedEventForPublish(null);
   };
 
@@ -623,7 +618,7 @@ export default function SalesPage({ view, currentUser }) {
     const map = {
       'DRAFT': { label: 'Nháp', bg: 'rgba(156,163,175,0.15)', color: '#9CA3AF' },
       'SCHEDULED': { label: 'Đã lên lịch', bg: 'rgba(59,130,246,0.15)', color: '#3B82F6' },
-      'DISPLAY_ONLY': { label: 'Đang hiển thị (Chưa mở bán)', bg: 'rgba(168,85,247,0.15)', color: '#A855F7' },
+      'DISPLAY_ONLY': { label: 'Đang hiển thị (Chưa mở bán)', bg: 'rgba(168,85,247,0.15)', color: '#64748B' },
       'ON_SALE': { label: 'Đang bán (Giữ chỗ 10p)', bg: 'rgba(16,185,129,0.15)', color: '#10B981' },
       'PAUSED': { label: 'Tạm dừng', bg: 'rgba(245,158,11,0.15)', color: '#F59E0B' },
       'CLOSED': { label: 'Đã đóng bán', bg: 'rgba(239,68,68,0.15)', color: '#EF4444' },
@@ -631,7 +626,7 @@ export default function SalesPage({ view, currentUser }) {
     };
     const s = map[st] || { label: st, bg: 'rgba(255,255,255,0.1)', color: '#fff' };
     return (
-      <span style={{ padding: '4px 10px', borderRadius: 8, background: s.bg, color: s.color, fontWeight: 700, fontSize: '0.78rem' }}>
+      <span style={{ padding: '4px 10px', borderRadius: 8, background: s.bg, color: s.color, fontWeight: 600, fontSize: '0.78rem' }}>
         {s.label}
       </span>
     );
@@ -664,7 +659,7 @@ export default function SalesPage({ view, currentUser }) {
 
     setBulkOrders([item, ...bulkOrders]);
     setShowBulkModal(false);
-    alert(`✅ Đã xuất đơn vé đoàn B2B thành công cho "${item.clientName}" (${item.quantity} vé - ${formatMoney(total)})!`);
+    alert(`Đã xuất đơn vé đoàn B2B thành công cho "${item.clientName}" (${item.quantity} vé - ${formatMoney(total)})!`);
   };
 
   if (view === 'face-checkin') {
@@ -697,7 +692,7 @@ export default function SalesPage({ view, currentUser }) {
         </button>
       </div>
 
-      {/* ⚠️ CẢNH BÁO TỰ ĐỘNG THÔNG MINH (THU GỌN GỌN GÀNG) */}
+      {/* CẢNH BÁO TỰ ĐỘNG THÔNG MINH (THU GỌN GỌN GÀNG) */}
       {warnings.length > 0 && (
         <div style={{ marginBottom: 20 }}>
           <div 
@@ -718,7 +713,7 @@ export default function SalesPage({ view, currentUser }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <AlertTriangle size={20} color="#EF4444" />
               <div>
-                <strong>⚠️ Cảnh Báo Lịch Mở Bán ({warnings.length} thông báo):</strong> Phát hiện các sự kiện đã duyệt cần lên lịch mở bán vé hoặc xung đột thời gian.
+                <strong>Cảnh Báo Lịch Mở Bán ({warnings.length} thông báo):</strong> Phát hiện các sự kiện đã duyệt cần lên lịch mở bán vé hoặc xung đột thời gian.
               </div>
             </div>
             <button 
@@ -759,7 +754,7 @@ export default function SalesPage({ view, currentUser }) {
       {/* ═══ NHẮC VIỆC TRƯỚC GIỜ MỞ BÁN ═══ */}
       {reminders.length > 0 && (
         <div className="panel" style={{ padding: '14px 20px', marginBottom: 20, background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.2)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, color: 'var(--daylight)', marginBottom: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: 'var(--daylight)', marginBottom: 6 }}>
             <Bell size={16} /> Nhắc việc trước giờ mở bán:
           </div>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
@@ -821,7 +816,7 @@ export default function SalesPage({ view, currentUser }) {
             <div className="placard" style={{ padding: 0, overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
               <div style={{ padding: '16px 20px', background: 'rgba(255,255,255,0.03)', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: '0.96rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.96rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Clock size={16} color="var(--spotlight)" /> Bảng Biểu Thời Gian Mở Bán &amp; Đóng Bán Vé Toàn Hệ Thống
                   </div>
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -863,39 +858,36 @@ export default function SalesPage({ view, currentUser }) {
                       const eventDateStr = matchEvt?.date || 'Chưa định';
 
                       let phaseStatus = 'ON_SALE';
-                      let phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 800, fontSize: '0.75rem' }}>🟢 ĐANG MỞ BÁN</span>;
+                      let phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600, fontSize: '0.75rem' }}>Đang mở bán</span>;
                       
                       if (p.status === 'PAUSED') {
-                        phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 800, fontSize: '0.75rem' }}>⏸️ TẠM DỪNG</span>;
+                        phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 600, fontSize: '0.75rem' }}>⏸️ tạm dừng</span>;
                       } else if (p.status === 'CLOSED' || (end && now > end)) {
-                        phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 800, fontSize: '0.75rem' }}>🔒 ĐÃ ĐÓNG BÁN</span>;
+                        phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 600, fontSize: '0.75rem' }}>Đã đóng bán</span>;
                       } else if (start && now < start) {
                         const daysLeft = Math.ceil((start - now) / (1000 * 3600 * 24));
-                        phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 800, fontSize: '0.75rem' }}>⏳ Mở sau {daysLeft} ngày</span>;
+                        phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 600, fontSize: '0.75rem' }}>Mở sau {daysLeft} ngày</span>;
                       }
 
                       return (
                         <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.01)' }}>
                           <td style={{ padding: '14px' }}>
-                            <div style={{ fontWeight: 700, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{p.eventTitle}</div>
-                            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                              📍 {p.eventLocation || matchEvt?.location || 'Sân Vận Động Phú Thọ'}
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{p.eventTitle}</div>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>{p.eventLocation || matchEvt?.location || 'Sân Vận Động Phú Thọ'}
                             </div>
-                            <div style={{ fontSize: '0.74rem', color: 'var(--spotlight)', marginTop: 2 }}>
-                              🏷️ {p.tierSummary || 'Vé VIP, Vé GA'}
+                            <div style={{ fontSize: '0.74rem', color: 'var(--spotlight)', marginTop: 2 }}>{p.tierSummary || 'Vé VIP, Vé GA'}
                             </div>
                           </td>
 
                           <td style={{ padding: '14px' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: '0.78rem' }}>
                               <div style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 5 }}>
-                                <span style={{ fontWeight: 700 }}>Mở:</span> {formatDateTime(p.saleStartDate)}
+                                <span style={{ fontWeight: 600 }}>Mở:</span> {formatDateTime(p.saleStartDate)}
                               </div>
                               <div style={{ color: '#EF4444', display: 'flex', alignItems: 'center', gap: 5 }}>
-                                <span style={{ fontWeight: 700 }}>Đóng:</span> {formatDateTime(p.saleEndDate)}
+                                <span style={{ fontWeight: 600 }}>Đóng:</span> {formatDateTime(p.saleEndDate)}
                               </div>
-                              <div style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
-                                🏁 Ngày diễn: <strong>{eventDateStr}</strong>
+                              <div style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>Ngày diễn: <strong>{eventDateStr}</strong>
                               </div>
                             </div>
                           </td>
@@ -915,14 +907,14 @@ export default function SalesPage({ view, currentUser }) {
                                   style={{ 
                                     width: p.status === 'ON_SALE' ? '65%' : p.status === 'CLOSED' ? '100%' : '25%', 
                                     height: '100%', 
-                                    background: p.status === 'ON_SALE' ? 'linear-gradient(90deg, #059669, #0284C7)' : p.status === 'PAUSED' ? '#F59E0B' : p.status === 'CLOSED' ? '#6B7280' : '#0284C7',
+                                    background: p.status === 'ON_SALE' ? '#059669' : p.status === 'PAUSED' ? '#F59E0B' : p.status === 'CLOSED' ? '#6B7280' : '#0284C7',
                                     borderRadius: 6 
                                   }} 
                                 />
                               </div>
                               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                                 <span>Mở bán</span>
-                                <span style={{ color: 'var(--daylight)', fontWeight: 700 }}>● HÔM NAY</span>
+                                <span style={{ color: 'var(--daylight)', fontWeight: 600 }}>● HÔM NAY</span>
                                 <span>Đóng bán</span>
                                 <span>Ngày diễn</span>
                               </div>
@@ -931,12 +923,12 @@ export default function SalesPage({ view, currentUser }) {
 
                           <td style={{ padding: '14px' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 700 }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 600 }}>
                                 <span>{p.soldQuantity.toLocaleString()} / {p.totalCapacity.toLocaleString()}</span>
-                                <span style={{ color: pctSold >= 80 ? '#10B981' : pctSold >= 50 ? '#00F0FF' : '#F59E0B' }}>{pctSold}%</span>
+                                <span style={{ color: pctSold >= 80 ? '#10B981' : pctSold >= 50 ? '#5EA3E0' : '#F59E0B' }}>{pctSold}%</span>
                               </div>
                               <div style={{ width: '100%', height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 4, overflow: 'hidden' }}>
-                                <div style={{ width: `${pctSold}%`, height: '100%', background: 'linear-gradient(90deg, #00F0FF, #10B981)', borderRadius: 4 }} />
+                                <div style={{ width: `${pctSold}%`, height: '100%', background: '#059669', borderRadius: 4 }} />
                               </div>
                               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                                 Giữ chỗ: {p.holdCount} | Đã hoàn: {p.refundCount}
@@ -983,11 +975,10 @@ export default function SalesPage({ view, currentUser }) {
                     {events.filter(e => (e.status === 'Approved' || e.status === 'Locked') && !ticketPosts.some(p => String(p.eventId) === String(e.id))).map(e => (
                       <tr key={`no-sched-${e.id}`} style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(245, 158, 11, 0.02)' }}>
                         <td style={{ padding: '14px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{e.title}</div>
-                          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                            📍 {e.location || 'Địa điểm đang cập nhật'}
+                          <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{e.title}</div>
+                          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>{e.location || 'Địa điểm đang cập nhật'}
                           </div>
-                          <span style={{ fontSize: '0.72rem', padding: '2px 6px', borderRadius: 4, background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 700 }}>
+                          <span style={{ fontSize: '0.72rem', padding: '2px 6px', borderRadius: 4, background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 600 }}>
                             Kế hoạch đã duyệt
                           </span>
                         </td>
@@ -995,8 +986,7 @@ export default function SalesPage({ view, currentUser }) {
                           <span style={{ color: '#F59E0B', fontSize: '0.8rem', fontStyle: 'italic' }}>
                             Chưa có lịch mở bán
                           </span>
-                          <div style={{ color: 'var(--text-muted)', fontSize: '0.74rem', marginTop: 4 }}>
-                            🏁 Ngày diễn: <strong>{e.date || 'Chưa định'}</strong>
+                          <div style={{ color: 'var(--text-muted)', fontSize: '0.74rem', marginTop: 4 }}>Ngày diễn: <strong>{e.date || 'Chưa định'}</strong>
                           </div>
                         </td>
                         <td style={{ padding: '14px' }}>
@@ -1011,7 +1001,7 @@ export default function SalesPage({ view, currentUser }) {
                         <td style={{ padding: '14px', textAlign: 'right' }}>
                           <button 
                             className="btn"
-                            style={{ padding: '6px 12px', fontSize: '0.78rem', background: 'linear-gradient(135deg, #0284C7, #0369A1)', color: '#FFFFFF', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                            style={{ padding: '6px 12px', fontSize: '0.78rem', background: '#2563EB', color: '#FFFFFF', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}
                             onClick={() => handleSelectEventForPublish(e.id)}
                           >
                             <Zap size={13} /> Lên Lịch Bán
@@ -1026,8 +1016,7 @@ export default function SalesPage({ view, currentUser }) {
           ) : scheduleViewMode === 'calendar' ? (
             /* DẠNG 2: XEM TIẾN TRÌNH LỊCH (CALENDAR BARS) */
             <div className="panel" style={{ padding: 20, marginBottom: 20 }}>
-              <div style={{ fontWeight: 700, marginBottom: 14, fontSize: '0.92rem', color: 'var(--text-headline)' }}>
-                📅 Biểu Đồ Tiến Trình Mở - Đóng Bán Vé Theo Sự Kiện:
+              <div style={{ fontWeight: 600, marginBottom: 14, fontSize: '0.92rem', color: 'var(--text-headline)' }}>Biểu Đồ Tiến Trình Mở - Đóng Bán Vé Theo Sự Kiện:
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {filteredPosts.map(p => {
@@ -1046,7 +1035,7 @@ export default function SalesPage({ view, currentUser }) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                         <span>Đăng: {formatDateTime(p.publishDate)}</span>
                         <ArrowRight size={14} />
-                        <span style={{ color: '#10B981', fontWeight: 700 }}>Mở bán: {formatDateTime(p.saleStartDate)}</span>
+                        <span style={{ color: '#10B981', fontWeight: 600 }}>Mở bán: {formatDateTime(p.saleStartDate)}</span>
                         <ArrowRight size={14} />
                         <span style={{ color: '#EF4444' }}>Đóng bán: {formatDateTime(p.saleEndDate)}</span>
                       </div>
@@ -1056,7 +1045,7 @@ export default function SalesPage({ view, currentUser }) {
                         <div style={{ flex: 1, height: 8, background: 'rgba(255,255,255,0.08)', borderRadius: 4, overflow: 'hidden' }}>
                           <div style={{ width: `${pctSold}%`, height: '100%', background: 'var(--spotlight)' }} />
                         </div>
-                        <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>{p.soldQuantity}/{p.totalCapacity} vé ({pctSold}%)</span>
+                        <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>{p.soldQuantity}/{p.totalCapacity} vé ({pctSold}%)</span>
                       </div>
                     </div>
                   );
@@ -1082,15 +1071,15 @@ export default function SalesPage({ view, currentUser }) {
                   {filteredPosts.map(p => (
                     <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                       <td style={{ padding: '14px' }}>
-                        <div style={{ fontWeight: 700, color: 'var(--text-headline)' }}>{p.eventTitle}</div>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>🏷️ {p.tierSummary}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{p.eventTitle}</div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{p.tierSummary}</div>
                       </td>
                       <td style={{ padding: '14px', whiteSpace: 'nowrap' }}>{formatDateTime(p.publishDate)}</td>
                       <td style={{ padding: '14px', whiteSpace: 'nowrap', color: '#10B981', fontWeight: 600 }}>{formatDateTime(p.saleStartDate)}</td>
                       <td style={{ padding: '14px', whiteSpace: 'nowrap', color: '#EF4444' }}>{formatDateTime(p.saleEndDate)}</td>
                       <td style={{ padding: '14px' }}>{statusBadge(p.status)}</td>
                       <td style={{ padding: '14px' }}>
-                        <div style={{ fontWeight: 700 }}>{p.soldQuantity} / {p.totalCapacity}</div>
+                        <div style={{ fontWeight: 600 }}>{p.soldQuantity} / {p.totalCapacity}</div>
                         <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Giữ: {p.holdCount} | Hoàn: {p.refundCount}</div>
                       </td>
                       <td style={{ padding: '14px', textAlign: 'right' }}>
@@ -1157,21 +1146,21 @@ export default function SalesPage({ view, currentUser }) {
             <div style={{ marginTop: 20 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, padding: '12px 18px', borderRadius: 12, background: 'rgba(2, 132, 199, 0.08)', border: '1.5px solid #0284C7', flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <div style={{ fontSize: '0.8rem', color: '#0284C7', fontWeight: 800, textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '0.8rem', color: '#0284C7', fontWeight: 600, textTransform: 'none' }}>
                     Sự kiện đang thiết lập bài đăng bán vé:
                   </div>
-                  <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--text-color, #0f172a)', marginTop: 2 }}>
+                  <div style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-color, #0f172a)', marginTop: 2 }}>
                     {selectedEventForPublish.title}
                   </div>
                   <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary, #475569)', marginTop: 4, display: 'flex', gap: 14, flexWrap: 'wrap', fontWeight: 600 }}>
-                    <span>📅 {selectedEventForPublish.date}</span>
-                    <span>📍 {selectedEventForPublish.location}</span>
-                    <span>👥 Sức chứa kế hoạch: {selectedEventForPublish.guestCount || selectedEventForPublish.venueCapacity || 500} người</span>
+                    <span>{selectedEventForPublish.date}</span>
+                    <span>{selectedEventForPublish.location}</span>
+                    <span>Sức chứa kế hoạch: {selectedEventForPublish.guestCount || selectedEventForPublish.venueCapacity || 500} người</span>
                   </div>
                 </div>
                 <button 
                   className="btn outline" 
-                  style={{ padding: '6px 14px', fontSize: '0.82rem', fontWeight: 700 }}
+                  style={{ padding: '6px 14px', fontSize: '0.82rem', fontWeight: 600 }}
                   onClick={() => setSelectedEventForPublish(null)}
                 >
                   ← Đổi Sự Kiện Khác
@@ -1212,7 +1201,7 @@ export default function SalesPage({ view, currentUser }) {
                   <option value="">-- Chọn sự kiện để mở bán --</option>
                   {events.map(e => (
                     <option key={e.id} value={e.id}>
-                      {e.status === 'Approved' ? '✅' : '⏳'} {e.title} ({e.status === 'Approved' ? 'Đã duyệt' : 'Chưa duyệt'})
+                      {e.status === 'Approved' ? '' : ''} {e.title} ({e.status === 'Approved' ? 'Đã duyệt' : 'Chưa duyệt'})
                     </option>
                   ))}
                 </select>
@@ -1249,7 +1238,7 @@ export default function SalesPage({ view, currentUser }) {
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: 'var(--spotlight)' }} />
               <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Tổng Vé Đã Bán</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-headline)', margin: '4px 0' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>
                 {ticketPosts.reduce((s, p) => s + (p.soldQuantity || 0), 0).toLocaleString('vi-VN')}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Từ đơn hàng & vé đã kích hoạt</div>
@@ -1258,7 +1247,7 @@ export default function SalesPage({ view, currentUser }) {
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: '#3B82F6' }} />
               <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Đang Giữ Chỗ (10 Phút)</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#3B82F6', margin: '4px 0' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#3B82F6', margin: '4px 0' }}>
                 {ticketPosts.reduce((s, p) => s + (p.holdCount || 0), 0).toLocaleString('vi-VN')}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Phiên thanh toán đang giữ chỗ</div>
@@ -1267,7 +1256,7 @@ export default function SalesPage({ view, currentUser }) {
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: '#10B981' }} />
               <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Vé Đã Soát (Check-in)</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#10B981', margin: '4px 0' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#10B981', margin: '4px 0' }}>
                 {ticketPosts.reduce((s, p) => s + (p.scannedCount || 0), 0).toLocaleString('vi-VN')}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Quét QR / Face ID hiện trường</div>
@@ -1276,7 +1265,7 @@ export default function SalesPage({ view, currentUser }) {
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: '#EF4444' }} />
               <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Vé Đã Hoàn Trả</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#EF4444', margin: '4px 0' }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#EF4444', margin: '4px 0' }}>
                 {ticketPosts.reduce((s, p) => s + (p.refundCount || 0), 0).toLocaleString('vi-VN')}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Đơn hủy theo quy định hoàn vé</div>
@@ -1284,7 +1273,7 @@ export default function SalesPage({ view, currentUser }) {
           </div>
 
           <div className="placard">
-            <h4 style={{ margin: '0 0 14px' }}>📋 Danh Sách Vé Chi Tiết</h4>
+            <h4 style={{ margin: '0 0 14px' }}>Danh Sách Vé Chi Tiết</h4>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
@@ -1302,10 +1291,10 @@ export default function SalesPage({ view, currentUser }) {
                   const fillPct = p.totalCapacity > 0 ? Math.round((p.soldQuantity / p.totalCapacity) * 100) : 0;
                   return (
                     <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <td style={{ padding: 10, fontWeight: 700 }}>{p.eventTitle}</td>
+                      <td style={{ padding: 10, fontWeight: 600 }}>{p.eventTitle}</td>
                       <td style={{ padding: 10 }}>{p.tierSummary}</td>
                       <td style={{ padding: 10 }}>{Number(p.totalCapacity || 0).toLocaleString('vi-VN')}</td>
-                      <td style={{ padding: 10, color: '#10B981', fontWeight: 700 }}>{Number(p.soldQuantity || 0).toLocaleString('vi-VN')}</td>
+                      <td style={{ padding: 10, color: '#10B981', fontWeight: 600 }}>{Number(p.soldQuantity || 0).toLocaleString('vi-VN')}</td>
                       <td style={{ padding: 10, color: 'var(--daylight)' }}>{Number(rem).toLocaleString('vi-VN')}</td>
                       <td style={{ padding: 10 }}>
                         <span className={`badge ${fillPct >= 80 ? 'success' : fillPct >= 50 ? 'blue' : 'warning'}`}>
@@ -1354,18 +1343,18 @@ export default function SalesPage({ view, currentUser }) {
               <tbody>
                 {bulkOrders.map(b => (
                   <tr key={b.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: 10, fontWeight: 700, color: 'var(--spotlight)' }}>{b.id}</td>
+                    <td style={{ padding: 10, fontWeight: 600, color: 'var(--spotlight)' }}>{b.id}</td>
                     <td style={{ padding: 10, fontWeight: 600 }}>{b.clientName}</td>
                     <td style={{ padding: 10 }}>
                       <div>{b.eventName}</div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>🏷️ {b.tierName}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{b.tierName}</div>
                     </td>
-                    <td style={{ padding: 10, fontWeight: 700 }}>{b.quantity} vé</td>
+                    <td style={{ padding: 10, fontWeight: 600 }}>{b.quantity} vé</td>
                     <td style={{ padding: 10, color: '#10B981' }}>{b.discountPercent}%</td>
-                    <td style={{ padding: 10, fontWeight: 700, color: 'var(--daylight)' }}>{formatMoney(b.totalAmount)}</td>
+                    <td style={{ padding: 10, fontWeight: 600, color: 'var(--daylight)' }}>{formatMoney(b.totalAmount)}</td>
                     <td style={{ padding: 10 }}>
                       <span className={`badge ${b.status === 'PAID' ? 'success' : 'warning'}`}>
-                        {b.status === 'PAID' ? '✅ Đã thanh toán' : '⏳ Chờ thanh toán'}
+                        {b.status === 'PAID' ? 'Đã thanh toán' : 'Chờ thanh toán'}
                       </span>
                     </td>
                   </tr>
@@ -1378,7 +1367,7 @@ export default function SalesPage({ view, currentUser }) {
           {showBulkModal && (
             <div className="modal-overlay" onClick={() => setShowBulkModal(false)}>
               <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 540, padding: 24 }}>
-                <h3 style={{ margin: '0 0 16px' }}>🏢 Tạo Đơn Đặt Vé Đoàn B2B</h3>
+                <h3 style={{ margin: '0 0 16px' }}>Tạo Đơn Đặt Vé Đoàn B2B</h3>
                 <form onSubmit={handleCreateBulkOrder}>
                   <div className="form-group" style={{ marginBottom: 12 }}>
                     <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Tên Doanh Nghiệp / Khách Đoàn *</label>
@@ -1499,7 +1488,7 @@ export default function SalesPage({ view, currentUser }) {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, paddingBottom: 12, borderBottom: '1px solid var(--border-default)' }}>
                 <div>
-                  <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10, fontSize: '1.3rem', fontWeight: 900 }}>
+                  <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10, fontSize: '1.3rem', fontWeight: 600 }}>
                     <Edit size={22} color="var(--spotlight)" /> Chỉnh Sửa Bài Đăng Bán Vé: "{selectedPostForEdit.eventTitle}"
                   </h3>
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 4 }}>

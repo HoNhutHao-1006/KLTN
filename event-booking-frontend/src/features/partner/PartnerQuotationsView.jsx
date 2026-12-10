@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  FileText, CheckCircle2, Sparkles, TrendingUp, AlertTriangle, 
-  HelpCircle, History, ArrowRight, MessageSquare, ShieldCheck, DollarSign, Download, Printer,
-  Clock, Lock, QrCode, CreditCard, Copy, Check, UploadCloud, XCircle, AlertCircle
-} from 'lucide-react';
+import { FileText, CheckCircle2, Cpu, TrendingUp, AlertTriangle, HelpCircle, History, ArrowRight, MessageSquare, ShieldCheck, DollarSign, Download, Printer, Clock, Lock, QrCode, CreditCard, Copy, Check, UploadCloud, XCircle, AlertCircle } from 'lucide-react';
 import { PartnerQuotationDocModal } from './PartnerDocumentModals';
 import { 
   isDemoPartnerAccount, 
@@ -265,7 +261,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
     if (isAccepted) {
       setInlineFeedback({
         type: 'warning',
-        message: '⚠️ Phương án đã được chốt và khóa theo quy định kiểm soát nội bộ. Muốn điều chỉnh vui lòng tạo Phụ Lục Hợp Đồng (Change Request).'
+        message: 'Phương án đã được chốt và khóa theo quy định kiểm soát nội bộ. Muốn điều chỉnh vui lòng tạo Phụ Lục Hợp Đồng (Change Request).'
       });
       return;
     }
@@ -404,7 +400,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
 
     setInlineFeedback({
       type: 'success',
-      message: `🎉 Đã chọn phương án "${planName}"! Hệ thống đã kích hoạt GIỮ CHỖ TẠM THỜI (48 giờ) trên lịch Nhà cung cấp. Vui lòng tiến hành thanh toán cọc để Kế toán duyệt và khóa lịch chính thức.`
+      message: `Đã chọn phương án "${planName}"! Hệ thống đã kích hoạt GIỮ CHỖ TẠM THỜI (48 giờ) trên lịch Nhà cung cấp. Vui lòng tiến hành thanh toán cọc để Kế toán duyệt và khóa lịch chính thức.`
     });
   };
 
@@ -454,7 +450,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
 
     setInlineFeedback({
       type: 'warning',
-      message: `🛑 Bạn đã từ chối bảng báo giá. Yêu cầu tổ chức sự kiện đã chính thức kết thúc tại đây (Trạng thái: REJECTED_BY_PARTNER).`
+      message: `Bạn đã từ chối bảng báo giá. Yêu cầu tổ chức sự kiện đã chính thức kết thúc tại đây (Trạng thái: REJECTED_BY_PARTNER).`
     });
   };
 
@@ -503,10 +499,10 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
 
         setInlineFeedback({
           type: 'success',
-          message: `📝 Đã gửi yêu cầu điều chỉnh báo giá (Lần ${currentRevisions + 1}/${maxRevisions}) đến Nhân viên tổ chức sự kiện thành công! Chuyên viên sẽ lập lại phương án sơ bộ và gửi phiên bản báo giá mới.`
+          message: `Đã gửi yêu cầu điều chỉnh báo giá (Lần ${currentRevisions + 1}/${maxRevisions}) đến Nhân viên tổ chức sự kiện thành công! Chuyên viên sẽ lập lại phương án sơ bộ và gửi phiên bản báo giá mới.`
         });
       } catch (err) {
-        alert('❌ Lỗi khi gửi yêu cầu sửa báo giá: ' + err.message);
+        alert('Lỗi khi gửi yêu cầu sửa báo giá: ' + err.message);
       }
     }
   };
@@ -552,7 +548,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
       {/* Tiêu đề & Phiên bản */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
             <DollarSign size={16} /> Bảng Báo Giá Chi Tiết Theo Hạng Mục (Catalog &amp; Margin)
           </div>
           <h2 className="page-title" style={{ margin: 0 }}>
@@ -568,7 +564,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <button 
               className="btn outline" 
-              style={{ fontSize: '0.8rem', padding: '6px 12px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}
+              style={{ fontSize: '0.8rem', padding: '6px 12px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}
               onClick={() => setShowQuoteDocModal(true)}
             >
               <Download size={14} /> Xem &amp; In Báo Giá (Có Mộc Đỏ)
@@ -616,7 +612,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
           <button 
             type="button" 
             onClick={() => setInlineFeedback(null)} 
-            style={{ background: 'none', border: 'none', color: 'var(--text-headline)', cursor: 'pointer', fontWeight: 800 }}
+            style={{ background: 'none', border: 'none', color: 'var(--text-headline)', cursor: 'pointer', fontWeight: 600 }}
           >
             ✕
           </button>
@@ -632,10 +628,10 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
           className="panel" 
           style={{ 
             padding: '24px 28px', 
-            background: 'linear-gradient(135deg, #064e3b 0%, #065f46 100%)', 
+            background: '#111827', 
             border: '2px solid #10B981', 
             borderRadius: 16,
-            boxShadow: '0 8px 32px rgba(16, 185, 129, 0.35)',
+            boxShadow: 'none',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -648,10 +644,10 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
               <CheckCircle2 size={32} color="#FFFFFF" />
             </div>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#A7F3D0', fontWeight: 900, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#A7F3D0', fontWeight: 600, fontSize: '0.85rem', textTransform: 'none', letterSpacing: '0.04em', marginBottom: 4 }}>
                 ✓ ĐỐI TÁC ĐÃ CHỐT PHƯƠNG ÁN BÁO GIÁ THÀNH CÔNG
               </div>
-              <h3 style={{ margin: 0, color: 'var(--text-headline)', fontSize: '1.4rem', fontWeight: 900 }}>
+              <h3 style={{ margin: 0, color: 'var(--text-headline)', fontSize: '1.4rem', fontWeight: 600 }}>
                 Phương Án Đã Chọn: <span style={{ color: '#6EE7B7' }}>{activeSelectedPlan?.name || 'Phương Án 2: Tiêu Chuẩn'}</span>
               </h3>
               <p style={{ margin: '6px 0 0', color: '#ECFDF5', fontSize: '0.92rem', lineHeight: 1.5, fontWeight: 500 }}>
@@ -666,7 +662,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             style={{ 
               background: '#FFFFFF', 
               color: '#064E3B', 
-              fontWeight: 900, 
+              fontWeight: 600, 
               padding: '13px 26px', 
               fontSize: '0.95rem', 
               borderRadius: 12,
@@ -692,17 +688,17 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             padding: 26,
             borderRadius: 16,
             border: '2px solid rgba(2, 132, 199, 0.4)',
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(16, 185, 129, 0.04) 100%)',
+            background: 'var(--raised)',
             boxShadow: '0 12px 36px rgba(0, 0, 0, 0.4)'
           }}
         >
           {/* Header Thẻ Cọc */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 16, marginBottom: 20 }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.78rem', fontWeight: 600, textTransform: 'none' }}>
                 <CreditCard size={15} /> Thẻ Thanh Toán Đặt Cọc Hợp Đồng (Theo Quy Định Hợp Đồng)
               </div>
-              <h3 style={{ margin: '4px 0 0', color: 'var(--text-headline)', fontSize: '1.25rem', fontWeight: 900 }}>
+              <h3 style={{ margin: '4px 0 0', color: 'var(--text-headline)', fontSize: '1.25rem', fontWeight: 600 }}>
                 Hợp Đồng #{contractId} • Cọc {depositRate}% Khóa Hội Trường &amp; Thiết Bị
               </h3>
             </div>
@@ -710,33 +706,30 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             {/* Trạng thái cọc Badge */}
             <div>
               {depositStatus === 'CONFIRMED' && (
-                <span className="badge" style={{ background: '#10B981', color: '#000', fontSize: '0.85rem', fontWeight: 900, padding: '6px 14px' }}>
+                <span className="badge" style={{ background: '#10B981', color: '#000', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px' }}>
                   ✓ ĐÃ XÁC NHẬN CỌC (ĐÃ MỞ KHÓA TRIỂN KHAI)
                 </span>
               )}
               {depositStatus === 'PENDING_CONFIRM' && (
-                <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.2)', color: '#F59E0B', border: '1px solid #F59E0B', fontSize: '0.85rem', fontWeight: 800, padding: '6px 14px' }}>
-                  ⏳ ĐÃ BÁO CHUYỂN — CHỜ KẾ TOÁN ĐỐI CHIẾU SAO KÊ
+                <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.2)', color: '#F59E0B', border: '1px solid #F59E0B', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px' }}>ĐÃ BÁO CHUYỂN — CHỜ KẾ TOÁN ĐỐI CHIẾU SAO KÊ
                 </span>
               )}
               {depositStatus === 'PARTIALLY_PAID' && (
-                <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.2)', color: '#EF4444', border: '1px solid #EF4444', fontSize: '0.85rem', fontWeight: 800, padding: '6px 14px' }}>
-                  ⚠️ CỌC THIẾU — CHƯA MỞ KHÓA TRIỂN KHAI
+                <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.2)', color: '#EF4444', border: '1px solid #EF4444', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px' }}>CỌC THIẾU — CHƯA MỞ KHÓA TRIỂN KHAI
                 </span>
               )}
               {depositStatus === 'OVER_PAID' && (
-                <span className="badge" style={{ background: '#10B981', color: '#000', fontSize: '0.85rem', fontWeight: 900, padding: '6px 14px' }}>
+                <span className="badge" style={{ background: '#10B981', color: '#000', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px' }}>
                   ✓ ĐÃ XÁC NHẬN CỌC (CHUYỂN THỪA)
                 </span>
               )}
               {depositStatus === 'REJECTED' && (
-                <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.25)', color: '#EF4444', border: '1px solid #EF4444', fontSize: '0.85rem', fontWeight: 800, padding: '6px 14px' }}>
+                <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.25)', color: '#EF4444', border: '1px solid #EF4444', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px' }}>
                   ✕ TỪ CHỐI CỌC (CẦN NỘP LẠI)
                 </span>
               )}
               {depositStatus === 'NOT_PAID' && (
-                <span className="badge" style={{ background: 'rgba(255, 255, 255, 0.08)', color: 'var(--text-body)', border: '1px solid rgba(255, 255, 255, 0.2)', fontSize: '0.85rem', fontWeight: 700, padding: '6px 14px' }}>
-                  ⏳ CHƯA THANH TOÁN CỌC
+                <span className="badge" style={{ background: 'rgba(255, 255, 255, 0.08)', color: 'var(--text-body)', border: '1px solid rgba(255, 255, 255, 0.2)', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px' }}>CHƯA THANH TOÁN CỌC
                 </span>
               )}
             </div>
@@ -750,8 +743,8 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
               background: currentContract?.signedDate ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255,255,255,0.03)',
               border: `1px solid ${currentContract?.signedDate ? '#10B981' : 'var(--border-subtle)'}`
             }}>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>Bước 1</div>
-              <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-headline)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Bước 1</div>
+              <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
                 {currentContract?.signedDate ? <CheckCircle2 size={16} color="#10B981" /> : <Clock size={16} color="#888" />}
                 Ký Hợp Đồng Điện Tử (E-Sign)
               </div>
@@ -766,8 +759,8 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
               background: (depositStatus === 'PENDING_CONFIRM' || depositStatus === 'CONFIRMED' || depositStatus === 'OVER_PAID') ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255,255,255,0.03)',
               border: `1px solid ${(depositStatus === 'PENDING_CONFIRM' || depositStatus === 'CONFIRMED' || depositStatus === 'OVER_PAID') ? '#10B981' : 'var(--border-subtle)'}`
             }}>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>Bước 2</div>
-              <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-headline)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Bước 2</div>
+              <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
                 {(depositStatus === 'PENDING_CONFIRM' || depositStatus === 'CONFIRMED' || depositStatus === 'OVER_PAID') ? <CheckCircle2 size={16} color="#10B981" /> : <Clock size={16} color="#888" />}
                 Chuyển Tiền Cọc
               </div>
@@ -782,8 +775,8 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
               background: depositStatus === 'CONFIRMED' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(255,255,255,0.03)',
               border: `1px solid ${depositStatus === 'CONFIRMED' ? '#10B981' : 'var(--border-subtle)'}`
             }}>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>Bước 3</div>
-              <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-headline)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'none', fontWeight: 600 }}>Bước 3</div>
+              <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
                 {depositStatus === 'CONFIRMED' ? <CheckCircle2 size={16} color="#10B981" /> : <Clock size={16} color="#888" />}
                 Lumina Kế Toán Xác Nhận
               </div>
@@ -796,8 +789,8 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
           {/* 4 Chỉ số tài chính của Thẻ cọc */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 20 }}>
             <div style={{ padding: 14, background: 'var(--raised)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Tổng Giá Trị Hợp Đồng</div>
-              <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--text-headline)', marginTop: 4 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'none' }}>Tổng Giá Trị Hợp Đồng</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 4 }}>
                 {grandTotal.toLocaleString('vi-VN')} ₫
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -806,8 +799,8 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             </div>
 
             <div style={{ padding: 14, background: 'var(--raised)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Tỷ Lệ Đặt Cọc Theo HĐ</div>
-              <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--spotlight)', marginTop: 4 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'none' }}>Tỷ Lệ Đặt Cọc Theo HĐ</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--spotlight)', marginTop: 4 }}>
                 {depositRate}% Giá Trị
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -816,18 +809,18 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             </div>
 
             <div style={{ padding: 14, background: 'rgba(16, 185, 129, 0.08)', borderRadius: 10, border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-              <div style={{ fontSize: '0.75rem', color: '#10B981', textTransform: 'uppercase', fontWeight: 800 }}>Số Tiền Cọc Cần Chuyển</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#10B981', marginTop: 4 }}>
+              <div style={{ fontSize: '0.75rem', color: '#10B981', textTransform: 'none', fontWeight: 600 }}>Số Tiền Cọc Cần Chuyển</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: '#10B981', marginTop: 4 }}>
                 {requiredDepositAmount.toLocaleString('vi-VN')} ₫
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#10B981', marginTop: 2, fontWeight: 700 }}>
+              <div style={{ fontSize: '0.72rem', color: '#10B981', marginTop: 2, fontWeight: 600 }}>
                 {grandTotal.toLocaleString('vi-VN')} x {depositRate}%
               </div>
             </div>
 
             <div style={{ padding: 14, background: 'var(--raised)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Hạn Chót Thanh Toán</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#F59E0B', marginTop: 4 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'none' }}>Hạn Chót Thanh Toán</div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#F59E0B', marginTop: 4 }}>
                 {depositDueDate}
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -839,11 +832,11 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
           {/* Chi tiết Tài khoản nhận & VietQR Code (Lấy từ cấu hình LUMINA_BANK_CONFIG, không hardcode) */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20, alignItems: 'center', background: 'var(--raised)', padding: 18, borderRadius: 14, border: '1px solid var(--border-subtle)' }}>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-body)', lineHeight: 1.8 }}>
-              <div style={{ fontWeight: 800, color: 'var(--spotlight)', textTransform: 'uppercase', fontSize: '0.8rem', marginBottom: 6 }}>
+              <div style={{ fontWeight: 600, color: 'var(--spotlight)', textTransform: 'none', fontSize: '0.8rem', marginBottom: 6 }}>
                 Thông Tin Tài Khoản Thụ Hưởng (Lumina EMS Chính Thức)
               </div>
               <div>Ngân hàng: <strong style={{ color: 'var(--text-headline)' }}>{LUMINA_BANK_CONFIG.bankName}</strong></div>
-              <div>Số tài khoản: <strong style={{ color: 'var(--spotlight)', fontSize: '1.15rem', letterSpacing: '1px' }}>{LUMINA_BANK_CONFIG.accountNumber}</strong></div>
+              <div>Số tài khoản: <strong style={{ color: 'var(--spotlight)', fontSize: '1.15rem', letterSpacing: '0.01em' }}>{LUMINA_BANK_CONFIG.accountNumber}</strong></div>
               <div>Chủ tài khoản: <strong style={{ color: 'var(--text-headline)' }}>{LUMINA_BANK_CONFIG.accountHolder}</strong></div>
               <div>Chi nhánh: <strong style={{ color: 'var(--text-secondary)' }}>{LUMINA_BANK_CONFIG.branch}</strong></div>
               <div style={{ marginTop: 6 }}>
@@ -888,7 +881,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <CheckCircle2 size={24} color="#34d399" />
                   <div>
-                    <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>Kế toán Lumina đã đối chiếu sao kê và xác nhận đủ cọc!</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>Kế toán Lumina đã đối chiếu sao kê và xác nhận đủ cọc!</div>
                     <div style={{ fontSize: '0.8rem', color: '#a7f3d0' }}>
                       Mã phiếu thu: <strong>{depositRequestInQueue?.reconcileRecord?.receiptNo || currentContract?.receiptNo || 'PT-2026-9812'}</strong> • Đã sinh bút toán Nợ TK 1121 / Có TK 131 • Sự kiện đã mở khóa sang giai đoạn Triển Khai (EXECUTING).
                     </div>
@@ -896,7 +889,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 </div>
                 <button 
                   className="btn" 
-                  style={{ background: '#10B981', color: '#000', fontWeight: 800, fontSize: '0.82rem' }}
+                  style={{ background: '#10B981', color: '#000', fontWeight: 600, fontSize: '0.82rem' }}
                   onClick={() => onNavigate('contracts')}
                 >
                   Xem Phiếu Thu Điện Tử →
@@ -909,7 +902,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <Clock size={24} color="#f59e0b" />
                   <div>
-                    <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>Đã gửi thông báo chuyển cọc — Chờ Kế toán đối chiếu sao kê ngân hàng</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>Đã gửi thông báo chuyển cọc — Chờ Kế toán đối chiếu sao kê ngân hàng</div>
                     <div style={{ fontSize: '0.8rem', color: '#fcd34d' }}>
                       Số tiền đã báo: <strong>{(depositRequestInQueue?.paidAmount || requiredDepositAmount).toLocaleString('vi-VN')} ₫</strong> • Mã giao dịch: <strong>{depositRequestInQueue?.bankTxRef || 'VCB-TX-PENDING'}</strong> • Chứng từ: {depositRequestInQueue?.proofFile || 'uy_nhiem_chi.pdf'}.
                     </div>
@@ -930,7 +923,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <AlertCircle size={24} color="#ef4444" />
                   <div>
-                    <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>Kế toán báo nhận cọc THIẾU — Sự kiện chưa được mở khóa</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>Kế toán báo nhận cọc THIẾU — Sự kiện chưa được mở khóa</div>
                     <div style={{ fontSize: '0.8rem', color: '#fca5a5' }}>
                       Thực nhận trên sao kê: <strong>{(depositRequestInQueue?.actualReceived || 0).toLocaleString('vi-VN')} ₫</strong> / Yêu cầu: <strong>{requiredDepositAmount.toLocaleString('vi-VN')} ₫</strong>. Còn thiếu: <strong>{(requiredDepositAmount - (depositRequestInQueue?.actualReceived || 0)).toLocaleString('vi-VN')} ₫</strong>.
                       {depositRequestInQueue?.reconcileRecord?.note && ` (Ghi chú Kế toán: ${depositRequestInQueue.reconcileRecord.note})`}
@@ -939,7 +932,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 </div>
                 <button 
                   className="btn" 
-                  style={{ background: '#ef4444', color: '#fff', fontWeight: 800, fontSize: '0.82rem' }}
+                  style={{ background: '#ef4444', color: '#fff', fontWeight: 600, fontSize: '0.82rem' }}
                   onClick={handleOpenDepositModal}
                 >
                   Chuyển Tiền Bổ Sung Ngay
@@ -952,7 +945,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <XCircle size={24} color="#ef4444" />
                   <div>
-                    <div style={{ fontWeight: 800, color: 'var(--text-headline)' }}>Lệnh chuyển cọc bị Kế toán từ chối</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>Lệnh chuyển cọc bị Kế toán từ chối</div>
                     <div style={{ fontSize: '0.8rem', color: '#fca5a5' }}>
                       Lý do: <strong>{depositRequestInQueue?.reconcileRecord?.note || 'Thông tin sao kê hoặc chứng từ không hợp lệ.'}</strong> Vui lòng kiểm tra lại lệnh chuyển tiền và nộp lại chứng từ.
                     </div>
@@ -960,7 +953,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 </div>
                 <button 
                   className="btn" 
-                  style={{ background: '#ef4444', color: '#fff', fontWeight: 800, fontSize: '0.82rem' }}
+                  style={{ background: '#ef4444', color: '#fff', fontWeight: 600, fontSize: '0.82rem' }}
                   onClick={handleOpenDepositModal}
                 >
                   Nộp Lại Chứng Từ Cọc
@@ -974,11 +967,11 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                   type="button"
                   className="btn"
                   style={{
-                    background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff',
-                    fontWeight: 800,
+                    background: '#059669', color: '#fff',
+                    fontWeight: 600,
                     fontSize: '0.92rem',
                     padding: '12px 24px',
-                    boxShadow: '0 4px 16px rgba(16, 185, 129, 0.4)'
+                    boxShadow: 'none'
                   }}
                   onClick={handleOpenDepositModal}
                 >
@@ -1005,7 +998,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             <XCircle size={24} color="#EF4444" />
           </div>
           <div>
-            <h3 style={{ margin: 0, color: '#EF4444', fontSize: '1.2rem', fontWeight: 900 }}>
+            <h3 style={{ margin: 0, color: '#EF4444', fontSize: '1.2rem', fontWeight: 600 }}>
               Yêu Cầu Tổ Chức Sự Kiện Đã Bị Từ Chối (REJECTED_BY_ORGANIZER)
             </h3>
             <p style={{ margin: '8px 0 0', color: 'var(--text-headline)', fontSize: '0.92rem', lineHeight: 1.5 }}>
@@ -1025,7 +1018,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             <AlertTriangle size={24} color="#EF4444" />
           </div>
           <div>
-            <h3 style={{ margin: 0, color: '#EF4444', fontSize: '1.2rem', fontWeight: 900 }}>
+            <h3 style={{ margin: 0, color: '#EF4444', fontSize: '1.2rem', fontWeight: 600 }}>
               Bạn Đã Từ Chối Bảng Báo Giá (REJECTED_BY_PARTNER)
             </h3>
             <p style={{ margin: '8px 0 0', color: 'var(--text-body)', fontSize: '0.92rem', lineHeight: 1.5 }}>
@@ -1043,10 +1036,10 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
         <div className="panel" style={{ padding: '20px 24px', background: 'rgba(2, 132, 199, 0.1)', border: '1px solid rgba(2, 132, 199, 0.3)', borderRadius: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(2, 132, 199, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Sparkles size={24} color="var(--spotlight)" />
+              <FileText size={20} strokeWidth={1.5} color="var(--text-secondary)" />
             </div>
             <div>
-              <h3 style={{ margin: 0, color: 'var(--text-headline)', fontSize: '1.15rem', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, color: 'var(--text-headline)', fontSize: '1.15rem', fontWeight: 600 }}>
                 3 Phương Án Báo Giá Đã Sẵn Sàng (QUOTED)
               </h3>
               <p style={{ margin: '4px 0 0', color: 'var(--text-body)', fontSize: '0.88rem', lineHeight: 1.5 }}>
@@ -1058,16 +1051,16 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             <button 
               type="button" 
               className="btn outline" 
-              style={{ color: '#F59E0B', borderColor: '#F59E0B', background: 'rgba(245, 158, 11, 0.12)', padding: '10px 18px', fontSize: '0.85rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}
+              style={{ color: '#F59E0B', borderColor: '#F59E0B', background: 'rgba(245, 158, 11, 0.12)', padding: '10px 18px', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}
               onClick={handleRequestRevisionQuotation}
               title="Yêu cầu điều chỉnh phương án hoặc giảm chi phí"
             >
-              <FileText size={16} /> 📝 Yêu Cầu Sửa Báo Giá {serverProposal?.revisionCount ? `(${serverProposal.revisionCount}/${serverProposal.maxRevisionsAllowed || 3})` : ''}
+              <FileText size={16} />Yêu Cầu Sửa Báo Giá {serverProposal?.revisionCount ? `(${serverProposal.revisionCount}/${serverProposal.maxRevisionsAllowed || 3})` : ''}
             </button>
             <button 
               type="button" 
               className="btn outline" 
-              style={{ color: '#EF4444', borderColor: '#EF4444', background: 'rgba(239, 68, 68, 0.1)', padding: '10px 18px', fontSize: '0.85rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}
+              style={{ color: '#EF4444', borderColor: '#EF4444', background: 'rgba(239, 68, 68, 0.1)', padding: '10px 18px', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}
               onClick={handleRejectQuotation}
             >
               <XCircle size={16} /> Từ Chối / Dừng Hồ Sơ
@@ -1083,7 +1076,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             <Clock size={24} color="#F59E0B" />
           </div>
           <div>
-            <h3 style={{ margin: 0, color: '#F59E0B', fontSize: '1.2rem', fontWeight: 900 }}>
+            <h3 style={{ margin: 0, color: '#F59E0B', fontSize: '1.2rem', fontWeight: 600 }}>
               Đang Chờ Chuyên Viên Điều Chỉnh Báo Giá (Lần {serverProposal?.revisionCount || 1}/{serverProposal?.maxRevisionsAllowed || 3})
             </h3>
             <p style={{ margin: '8px 0 0', color: 'var(--text-headline)', fontSize: '0.92rem', lineHeight: 1.5 }}>
@@ -1104,11 +1097,11 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
               <Clock size={24} color="#F59E0B" />
             </div>
             <div>
-              <h3 style={{ margin: 0, color: 'var(--text-headline)', fontSize: '1.15rem', fontWeight: 800 }}>
-                Hồ Sơ Yêu Cầu Đang Ở Trạng Thái: <span style={{ color: '#F59E0B' }}>ĐÃ GỬI (SUBMITTED)</span>
+              <h3 style={{ margin: 0, color: 'var(--text-headline)', fontSize: '1.15rem', fontWeight: 600 }}>
+                Hồ Sơ Yêu Cầu Đang Ở Trạng Thái: <span style={{ color: '#F59E0B' }}>Đã gửi (Submitted)</span>
               </h3>
               <p style={{ margin: '6px 0 0', color: 'var(--text-body)', fontSize: '0.88rem', lineHeight: 1.6 }}>
-                Chuyên viên tổ chức sự kiện Lumina chưa mở hồ sơ tiếp nhận và chưa duyệt báo giá. Bảng báo giá 3 phương án <strong>CHƯA ĐƯỢC THIẾT LẬP</strong>.
+                Chuyên viên tổ chức sự kiện Lumina chưa mở hồ sơ tiếp nhận và chưa duyệt báo giá. Bảng báo giá 3 phương án <strong>Chưa được thiết lập</strong>.
               </p>
             </div>
           </div>
@@ -1120,10 +1113,10 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
         <div className="panel" style={{ padding: 24, background: 'rgba(2, 132, 199, 0.1)', border: '1px solid rgba(2, 132, 199, 0.3)', borderRadius: 16 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
             <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(2, 132, 199, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Sparkles size={24} color="var(--spotlight)" />
+              <FileText size={20} strokeWidth={1.5} color="var(--text-secondary)" />
             </div>
             <div>
-              <h3 style={{ margin: 0, color: 'var(--text-headline)', fontSize: '1.15rem', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, color: 'var(--text-headline)', fontSize: '1.15rem', fontWeight: 600 }}>
                 Chuyên Viên Đang Khảo Sát &amp; Lập Dự Toán: <span style={{ color: 'var(--spotlight)' }}>UNDER_REVIEW</span>
               </h3>
               <p style={{ margin: '6px 0 0', color: 'var(--text-body)', fontSize: '0.88rem', lineHeight: 1.6 }}>
@@ -1143,11 +1136,9 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', border: '1px solid rgba(2, 132, 199, 0.3)', fontSize: '0.75rem', fontWeight: 800 }}>
-                      📋 BƯỚC 3 &amp; 4 CANONICAL
+                    <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', border: '1px solid rgba(2, 132, 199, 0.3)', fontSize: '0.75rem', fontWeight: 600 }}>BƯỚC 3 &amp; 4 CANONICAL
                     </span>
-                    <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                      📑 Kế Hoạch Sơ Bộ Của Sự Kiện (Do Chuyên Viên Lumina Thiết Lập)
+                    <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>Kế Hoạch Sơ Bộ Của Sự Kiện (Do Chuyên Viên Lumina Thiết Lập)
                     </h3>
                   </div>
                   <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--text-body)' }}>
@@ -1168,29 +1159,27 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   {/* Khối 1: Concept & Mục tiêu */}
                   <div style={{ background: 'var(--raised)', padding: 14, borderRadius: 10, border: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--spotlight)', marginBottom: 6 }}>
-                      🎯 1. Concept &amp; Định Hướng Tổ Chức Sơ Bộ:
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--spotlight)', marginBottom: 6 }}>1. Concept &amp; Định Hướng Tổ Chức Sơ Bộ:
                     </div>
                     <div style={{ fontSize: '0.85rem', color: 'var(--text-headline)', lineHeight: 1.5 }}>
                       {effectivePreliminaryPlan.concept}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <div>👥 <strong>Quy mô khán giả:</strong> {effectivePreliminaryPlan.guestCount || guestCount} người</div>
-                      <div>📍 <strong>Địa điểm khảo sát:</strong> {effectivePreliminaryPlan.location || eventLocation}</div>
-                      <div>📅 <strong>Ngày dự kiến:</strong> {effectivePreliminaryPlan.targetDate || '2027-01-26'}</div>
-                      <div>🏷️ <strong>Loại hình:</strong> {effectivePreliminaryPlan.eventType || 'PUBLIC'}</div>
+                      <div><strong>Quy mô khán giả:</strong> {effectivePreliminaryPlan.guestCount || guestCount} người</div>
+                      <div><strong>Địa điểm khảo sát:</strong> {effectivePreliminaryPlan.location || eventLocation}</div>
+                      <div><strong>Ngày dự kiến:</strong> {effectivePreliminaryPlan.targetDate || '2027-01-26'}</div>
+                      <div><strong>Loại hình:</strong> {effectivePreliminaryPlan.eventType || 'PUBLIC'}</div>
                     </div>
                   </div>
 
                   {/* Khối 2: Timeline 7 mốc */}
                   <div style={{ background: 'var(--raised)', padding: 14, borderRadius: 10, border: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--spotlight)', marginBottom: 8 }}>
-                      ⏱️ 2. Khung Thời Gian &amp; Các Mốc Triển Khai Sơ Bộ (Milestones Timeline):
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--spotlight)', marginBottom: 8 }}>2. Khung Thời Gian &amp; Các Mốc Triển Khai Sơ Bộ (Milestones Timeline):
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       {(effectivePreliminaryPlan.milestones || []).map((m, idx) => (
                         <div key={idx} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: '0.82rem', padding: '4px 0' }}>
-                          <span style={{ minWidth: 160, color: 'var(--limelight)', fontWeight: 800 }}>{m.phase}:</span>
+                          <span style={{ minWidth: 160, color: 'var(--limelight)', fontWeight: 600 }}>{m.phase}:</span>
                           <span style={{ color: 'var(--text-body)' }}>{m.task}</span>
                         </div>
                       ))}
@@ -1200,15 +1189,15 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                   {/* Khối 3: Mặt bằng & Kỹ thuật & Nhân sự */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
                     <div style={{ background: 'var(--raised)', padding: 12, borderRadius: 8, border: '1px solid rgba(255,255,255,0.05)', fontSize: '0.82rem' }}>
-                      <div style={{ fontWeight: 800, color: 'var(--spotlight)', marginBottom: 4 }}>🏛️ Mặt Bằng &amp; Bố Trí Không Gian:</div>
+                      <div style={{ fontWeight: 600, color: 'var(--spotlight)', marginBottom: 4 }}>Mặt Bằng &amp; Bố Trí Không Gian:</div>
                       <div style={{ color: 'var(--text-body)', lineHeight: 1.4 }}>{effectivePreliminaryPlan.venueLayout}</div>
                     </div>
                     <div style={{ background: 'var(--raised)', padding: 12, borderRadius: 8, border: '1px solid rgba(255,255,255,0.05)', fontSize: '0.82rem' }}>
-                      <div style={{ fontWeight: 800, color: 'var(--spotlight)', marginBottom: 4 }}>🔊 Cấu Hình Kỹ Thuật AV Sơ Bộ:</div>
+                      <div style={{ fontWeight: 600, color: 'var(--spotlight)', marginBottom: 4 }}>Cấu Hình Kỹ Thuật AV Sơ Bộ:</div>
                       <div style={{ color: 'var(--text-body)', lineHeight: 1.4 }}>{effectivePreliminaryPlan.technicalConfig}</div>
                     </div>
                     <div style={{ background: 'var(--raised)', padding: 12, borderRadius: 8, border: '1px solid rgba(255,255,255,0.05)', fontSize: '0.82rem' }}>
-                      <div style={{ fontWeight: 800, color: 'var(--spotlight)', marginBottom: 4 }}>🛡️ An Ninh &amp; Dự Phòng Rủi Ro:</div>
+                      <div style={{ fontWeight: 600, color: 'var(--spotlight)', marginBottom: 4 }}>An Ninh &amp; Dự Phòng Rủi Ro:</div>
                       <div style={{ color: 'var(--text-body)', lineHeight: 1.4 }}>{effectivePreliminaryPlan.contingencyPlan}</div>
                     </div>
                   </div>
@@ -1220,7 +1209,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
           {/* Tiêu đề phần 3 phương án báo giá */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <DollarSign size={18} color="var(--spotlight)" /> Bảng So Sánh 3 Phương Án Báo Giá (Bước 4: Đối Tác Quyết Định)
               </h3>
               <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -1264,17 +1253,17 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                     position: 'relative',
                     boxShadow: cardShadow,
                     opacity: 1, // Đảm bảo luôn rõ ràng, không bị mờ
-                    transition: 'all 0.3s ease'
+                    transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease'
                   }}
                 >
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
-                      <span className="badge" style={{ background: `${plan.color || 'var(--spotlight)'}20`, color: plan.color || 'var(--spotlight)', border: `1px solid ${plan.color || 'var(--spotlight)'}40`, fontSize: '0.72rem', fontWeight: 700 }}>
+                      <span className="badge" style={{ background: `${plan.color || 'var(--spotlight)'}20`, color: plan.color || 'var(--spotlight)', border: `1px solid ${plan.color || 'var(--spotlight)'}40`, fontSize: '0.72rem', fontWeight: 600 }}>
                         {plan.tag}
                       </span>
                       {isAccepted ? (
                         isSelected ? (
-                          <span className="badge" style={{ background: '#10B981', color: '#000', fontWeight: 900, fontSize: '0.75rem', padding: '3px 8px' }}>
+                          <span className="badge" style={{ background: '#10B981', color: '#000', fontWeight: 600, fontSize: '0.75rem', padding: '3px 8px' }}>
                             ✓ ĐÃ LỰA CHỌN
                           </span>
                         ) : (
@@ -1284,12 +1273,12 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                         )
                       ) : (
                         key === 'STANDARD' && (
-                          <span className="badge success" style={{ fontSize: '0.7rem' }}>⭐ Khuyên Dùng</span>
+                          <span className="badge success" style={{ fontSize: '0.7rem' }}>Khuyên Dùng</span>
                         )
                       )}
                     </div>
 
-                    <h3 style={{ margin: '0 0 6px', fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)' }}>
+                    <h3 style={{ margin: '0 0 6px', fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                       {plan.name}
                     </h3>
                     <p style={{ margin: '0 0 16px', fontSize: '0.84rem', color: 'var(--text-body)', minHeight: 40, lineHeight: 1.45 }}>
@@ -1299,17 +1288,17 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                     {/* Tổng tiền & Làm rõ thuế VAT */}
                     <div style={{ background: 'var(--raised)', padding: 14, borderRadius: 10, marginBottom: 16, border: '1px solid rgba(255,255,255,0.06)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Tổng Chi Phí Dịch Vụ</div>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--spotlight)', fontWeight: 700 }}>VAT 8%</div>
+                        <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'none' }}>Tổng Chi Phí Dịch Vụ</div>
+                        <div style={{ fontSize: '0.72rem', color: 'var(--spotlight)', fontWeight: 600 }}>VAT 8%</div>
                       </div>
-                      <div style={{ fontSize: '1.65rem', fontWeight: 900, color: isAccepted && isSelected ? '#10B981' : (plan.color || 'var(--spotlight)'), marginTop: 2 }}>
+                      <div style={{ fontSize: '1.65rem', fontWeight: 600, color: isAccepted && isSelected ? '#10B981' : (plan.color || 'var(--spotlight)'), marginTop: 2 }}>
                         {planGrandTotal.toLocaleString('vi-VN')} ₫
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                         Trước thuế: {planSubtotal.toLocaleString('vi-VN')} ₫ + Thuế: {planVat.toLocaleString('vi-VN')} ₫
                       </div>
 
-                      <div style={{ fontSize: '0.8rem', marginTop: 6, fontWeight: 700 }}>
+                      <div style={{ fontSize: '0.8rem', marginTop: 6, fontWeight: 600 }}>
                         {diffValue < 0 ? (
                           <span style={{ color: '#10B981' }}>✓ Thấp hơn ngân sách: {Math.abs(Number(diffValue) || 0).toLocaleString('vi-VN')} ₫</span>
                         ) : diffValue === 0 ? (
@@ -1322,7 +1311,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
 
                     {/* Danh mục rút gọn */}
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-body)', marginBottom: 16 }}>
-                      <div style={{ fontWeight: 800, color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: 6, fontSize: '0.72rem' }}>Bao gồm hạng mục chính:</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'none', marginBottom: 6, fontSize: '0.72rem' }}>Bao gồm hạng mục chính:</div>
                       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
                         {(plan.items || []).slice(0, 3).map((it, i) => (
                           <li key={i} style={{ color: 'var(--text-body)' }}>{it.name}</li>
@@ -1344,7 +1333,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                               width: '100%',
                               justifyContent: 'center',
                               padding: '11px',
-                              fontWeight: 900,
+                              fontWeight: 600,
                               background: 'rgba(16, 185, 129, 0.25)',
                               color: '#10B981',
                               border: '1px solid #10B981',
@@ -1362,9 +1351,9 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                               padding: '10px',
                               fontSize: '0.84rem',
                               marginTop: 8,
-                              background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff',
-                              fontWeight: 800,
-                              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)'
+                              background: '#059669', color: '#fff',
+                              fontWeight: 600,
+                              boxShadow: 'none'
                             }}
                             onClick={() => onNavigate('contracts')}
                           >
@@ -1406,10 +1395,10 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                             width: '100%',
                             justifyContent: 'center',
                             padding: '11px',
-                            fontWeight: 800,
-                            background: isSelected ? `linear-gradient(135deg, ${plan.color || 'var(--spotlight)'}, #0099FF)` : 'rgba(255,255,255,0.06)',
-                            color: isSelected ? (key === 'PREMIUM' ? '#fff' : '#000') : '#fff',
-                            border: isSelected ? 'none' : '1px solid var(--border-subtle)'
+                            fontWeight: 600,
+                            background: isSelected ? 'var(--spotlight)' : 'var(--raised)',
+                            color: isSelected ? '#141517' : 'var(--text-headline)',
+                            border: isSelected ? '1px solid transparent' : '1px solid var(--border-default)'
                           }}
                           onClick={() => handleAcceptPlan(key)}
                         >
@@ -1425,8 +1414,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                       </div>
                     ) : (
                       <div>
-                        <div style={{ textAlign: 'center', padding: '10px', background: 'var(--raised)', borderRadius: 8, fontSize: '0.8rem', color: 'var(--text-muted)', border: '1px dashed rgba(255,255,255,0.1)' }}>
-                          🔒 Báo giá chưa duyệt (Chờ nhân viên)
+                        <div style={{ textAlign: 'center', padding: '10px', background: 'var(--raised)', borderRadius: 8, fontSize: '0.8rem', color: 'var(--text-muted)', border: '1px dashed rgba(255,255,255,0.1)' }}>Báo giá chưa duyệt (Chờ nhân viên)
                         </div>
                         <button
                           className="btn outline"
@@ -1451,7 +1439,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
               <button
                 type="button"
                 className="btn outline"
-                style={{ fontSize: '0.8rem', padding: '5px 12px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 700 }}
+                style={{ fontSize: '0.8rem', padding: '5px 12px', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
                 onClick={() => onNavigate('change-requests')}
               >
                 Tạo Phụ Lục Điều Chỉnh (Change Request) →
@@ -1463,8 +1451,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
           <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-headline)' }}>
-                  📋 Bảng Bóc Tách Chi Tiết Theo Danh Mục: {activeSelectedPlan?.name || 'Phương án lựa chọn'}
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)' }}>Bảng Bóc Tách Chi Tiết Theo Danh Mục: {activeSelectedPlan?.name || 'Phương án lựa chọn'}
                 </h3>
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                   Đơn vị tính: VNĐ • Tính từ danh mục kỹ thuật + biên lãi (Bảo mật: Không lộ giá vốn &amp; tên NCC)
@@ -1498,11 +1485,11 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                     const calculatedTotal = unitP * q; // Đơn giá x Số lượng = Thành tiền chính xác
                     return (
                       <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)', fontSize: '0.85rem' }}>
-                        <td style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--spotlight)' }}>{item?.category || 'Hạng mục'}</td>
+                        <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--spotlight)' }}>{item?.category || 'Hạng mục'}</td>
                         <td style={{ padding: '12px 16px', color: 'var(--text-body)' }}>{item?.name || 'Chi tiết'}</td>
                         <td style={{ padding: '12px 16px', textAlign: 'right', color: 'var(--text-body)' }}>{unitP.toLocaleString('vi-VN')} ₫</td>
-                        <td style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 700, color: 'var(--text-headline)' }}>{q.toLocaleString('vi-VN')}</td>
-                        <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 800, color: 'var(--limelight)' }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 600, color: 'var(--text-headline)' }}>{q.toLocaleString('vi-VN')}</td>
+                        <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: 'var(--limelight)' }}>
                           {calculatedTotal.toLocaleString('vi-VN')} ₫
                         </td>
                       </tr>
@@ -1510,15 +1497,15 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                   })}
 
                   {/* Dòng Tổng trước thuế */}
-                  <tr style={{ borderTop: '2px solid var(--border-subtle)', background: 'var(--raised)', fontWeight: 800, fontSize: '0.9rem' }}>
-                    <td colSpan={4} style={{ padding: '12px 16px', textAlign: 'right', color: 'var(--text-body)' }}>TỔNG CỘNG TRƯỚC THUẾ:</td>
+                  <tr style={{ borderTop: '2px solid var(--border-subtle)', background: 'var(--raised)', fontWeight: 600, fontSize: '0.9rem' }}>
+                    <td colSpan={4} style={{ padding: '12px 16px', textAlign: 'right', color: 'var(--text-body)' }}>Tổng cộng trước thuế:</td>
                     <td style={{ padding: '12px 16px', textAlign: 'right', color: 'var(--text-headline)', fontSize: '1.05rem' }}>
                       {subtotalBeforeVat.toLocaleString('vi-VN')} ₫
                     </td>
                   </tr>
 
                   {/* Dòng Thuế GTGT VAT (Lấy từ cấu hình LUMINA_BANK_CONFIG.vatRate = 8%) */}
-                  <tr style={{ background: 'var(--raised)', fontWeight: 800, fontSize: '0.9rem' }}>
+                  <tr style={{ background: 'var(--raised)', fontWeight: 600, fontSize: '0.9rem' }}>
                     <td colSpan={4} style={{ padding: '10px 16px', textAlign: 'right', color: 'var(--text-body)' }}>
                       THUẾ GIÁ TRỊ GIA TĂNG (VAT {LUMINA_BANK_CONFIG.vatRate * 100}%):
                     </td>
@@ -1528,7 +1515,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                   </tr>
 
                   {/* Dòng Tổng thanh toán đã gồm VAT */}
-                  <tr style={{ background: 'rgba(2, 132, 199, 0.1)', fontWeight: 900, fontSize: '1rem' }}>
+                  <tr style={{ background: 'rgba(2, 132, 199, 0.1)', fontWeight: 600, fontSize: '1rem' }}>
                     <td colSpan={4} style={{ padding: '14px 16px', textAlign: 'right', color: 'var(--text-headline)' }}>
                       TỔNG THANH TOÁN (ĐÃ BAO GỒM THUẾ VAT):
                     </td>
@@ -1546,22 +1533,20 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             className="placard" 
             style={{ 
               padding: '20px 24px', 
-              background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(2, 132, 199, 0.04))', 
+              background: 'var(--raised)', 
               borderRadius: 14, 
               border: '1px solid rgba(139, 92, 246, 0.3)' 
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-              <Sparkles size={20} color="#C084FC" />
-              <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: '#C084FC' }}>
-                💡 AI Diễn Giải Báo Giá &amp; Cơ Chế Định Mức Ngành Âm Nhạc
+              <FileText size={18} strokeWidth={1.5} color="var(--text-secondary)" />
+              <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: '#64748B' }}>AI Diễn Giải Báo Giá &amp; Cơ Chế Định Mức Ngành Âm Nhạc
               </h4>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 }}>
               <div style={{ padding: 14, background: 'var(--raised)', borderRadius: 10, borderLeft: '3px solid var(--spotlight)' }}>
-                <div style={{ fontSize: '0.8rem', color: 'var(--spotlight)', fontWeight: 800, marginBottom: 4 }}>
-                  ❓ Cơ sở cấu thành đơn giá:
+                <div style={{ fontSize: '0.8rem', color: 'var(--spotlight)', fontWeight: 600, marginBottom: 4 }}>Cơ sở cấu thành đơn giá:
                 </div>
                 <div style={{ fontSize: '0.83rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
                   {activeSelectedPlan.aiExplanation || 'Báo giá được xây dựng dựa trên danh mục thiết bị thực tế (Line Array, Moving Beam, Sân khấu truss nhôm) bảo đảm chất lượng âm thanh và an toàn tuyệt đối cho người tham gia.'}
@@ -1569,8 +1554,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
               </div>
 
               <div style={{ padding: 14, background: 'var(--raised)', borderRadius: 10, borderLeft: '3px solid #10B981' }}>
-                <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 800, marginBottom: 4 }}>
-                  🛡️ Cam kết bảo mật &amp; Minh bạch:
+                <div style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 600, marginBottom: 4 }}>Cam kết bảo mật &amp; Minh bạch:
                 </div>
                 <div style={{ fontSize: '0.83rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
                   Đơn giá nhân số lượng khớp 100% thành tiền từng dòng. Lumina bảo mật chi phí nội bộ và cam kết trọn gói không phát sinh ngoài hợp đồng.
@@ -1585,7 +1569,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
       {showDepositModal && (
         <div className="modal-overlay" onClick={() => setShowDepositModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 520 }}>
-            <h3 style={{ margin: '0 0 10px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 900, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 10px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
               <CreditCard size={20} color="var(--spotlight)" /> Xác Nhận Lệnh Chuyển Tiền Cọc
             </h3>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 18 }}>
@@ -1603,7 +1587,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                   value={depositForm.paidAmount}
                   onChange={e => setDepositForm({ ...depositForm, paidAmount: e.target.value })}
                   placeholder={`Mặc định: ${requiredDepositAmount}`}
-                  style={{ fontWeight: 800, color: 'var(--limelight)', fontSize: '1.05rem' }}
+                  style={{ fontWeight: 600, color: 'var(--limelight)', fontSize: '1.05rem' }}
                 />
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                   Yêu cầu cọc theo HĐ: <strong>{requiredDepositAmount.toLocaleString('vi-VN')} ₫</strong> ({depositRate}% của {grandTotal.toLocaleString('vi-VN')} ₫)
@@ -1649,7 +1633,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                   cursor: 'pointer'
                 }}>
                   <UploadCloud size={24} color="var(--spotlight)" style={{ margin: '0 auto 6px' }} />
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-headline)', fontWeight: 700 }}>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-headline)', fontWeight: 600 }}>
                     {depositForm.proofFile || 'Bấm để chọn tệp chứng từ scan (PDF, PNG, JPG)'}
                   </div>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -1676,7 +1660,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
               <button
                 type="button"
                 className="btn"
-                style={{ flex: 1, justifyContent: 'center', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', fontWeight: 800 }}
+                style={{ flex: 1, justifyContent: 'center', background: '#059669', color: '#fff', fontWeight: 600 }}
                 onClick={handleSubmitDepositPayment}
               >
                 ✓ Xác Nhận &amp; Gửi Kế Toán
@@ -1698,8 +1682,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
       {showReviseModal && (
         <div className="modal-overlay" onClick={() => setShowReviseModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 540 }}>
-            <h3 style={{ margin: '0 0 12px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 800 }}>
-              📝 Gửi Yêu Cầu Chỉnh Sửa Báo Giá
+            <h3 style={{ margin: '0 0 12px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 600 }}>Gửi Yêu Cầu Chỉnh Sửa Báo Giá
             </h3>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
               Nhập chi tiết các hạng mục bạn muốn thêm, bớt hoặc đổi quy cách. Sales và chuyên viên kỹ thuật Lumina sẽ cập nhật phiên bản báo giá mới trong 4h làm việc.
@@ -1719,7 +1702,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 onClick={() => {
                   setInlineFeedback({
                     type: 'success',
-                    message: '✅ Đã gửi yêu cầu chỉnh sửa báo giá tới Sales Admin! Chuyên viên sẽ phản hồi trong 4h làm việc.'
+                    message: 'Đã gửi yêu cầu chỉnh sửa báo giá tới Sales Admin! Chuyên viên sẽ phản hồi trong 4h làm việc.'
                   });
                   setShowReviseModal(false);
                   setReviseNote('');

@@ -1,5 +1,6 @@
 import React from 'react';
 import { normalizeRole } from '../../utils/roleUtils';
+import LuminaBrand from '../common/LuminaBrand';
 import {
   BarChart3, CheckCircle, ClipboardList, FileText, MapPin, Server, Monitor,
   Users, Activity, Calendar, LayoutGrid, Clock, Settings, LogOut, Ticket,
@@ -82,31 +83,12 @@ export default function Sidebar({ currentUser, view, setView, onLogout, mobileOp
           borderBottom: '1px solid var(--border-subtle)',
           display: 'flex',
           alignItems: 'center',
+          justifyContent: 'space-between',
           gap: 10,
           flexShrink: 0
         }}
       >
-        <div style={{
-          width: 28,
-          height: 28,
-          borderRadius: 6,
-          background: 'var(--raised)',
-          border: '1px solid var(--border-default)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0
-        }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <polygon points="12,3 14.2,9.8 21,12 14.2,14.2 12,21 9.8,14.2 3,12 9.8,9.8" fill="var(--spotlight)" />
-            <circle cx="12" cy="12" r="2" fill="var(--surface-ground)" />
-          </svg>
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '1rem', color: 'var(--text-headline)', letterSpacing: '-0.01em' }}>
-            Lumina EMS
-          </span>
-        </div>
+        <LuminaBrand size="sm" />
         {onCloseMobile && (
           <button
             type="button"

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../api/axiosClient';
+import LuminaBrand from '../components/common/LuminaBrand';
 
 // Helper to validate MongoDB ObjectId
 const isValidObjectId = (id) => /^[0-9a-fA-F]{24}$/.test(id);
@@ -149,9 +150,9 @@ export default function RsvpPage({ eventId }) {
         <div style={{ width: '100%', maxWidth: '600px', background: '#fff', borderRadius: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.06)', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
           
           {/* Header Banner */}
-          <div style={{ height: '140px', background: '#111827', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#fff', textAlign: 'center', padding: '0 20px', borderBottom: '1px solid var(--border-subtle)' }}>
-            <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 600, letterSpacing: '0.01em' }}>Lumina EMS</h1>
-            <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: 'var(--text-secondary)', letterSpacing: '0.01em', textTransform: 'none' }}>Xác Nhận Tham Dự</p>
+          <div style={{ height: '140px', background: '#111827', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#fff', textAlign: 'center', padding: '0 20px', borderBottom: '1px solid var(--border-subtle)', gap: 8 }}>
+            <LuminaBrand size="md" showSubtitle={true} forceLightText={true} />
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)', letterSpacing: '0.01em' }}>Xác nhận tham dự sự kiện</p>
           </div>
 
           <div style={{ padding: '40px 30px', textAlign: 'center' }}>

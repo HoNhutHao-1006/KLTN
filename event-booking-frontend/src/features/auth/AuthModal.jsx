@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import LuminaBrand from '../../components/common/LuminaBrand';
 import { fetchGraphQL } from '../../api/axiosClient';
 import { 
   Mail, User, Lock, CheckCircle, ArrowRight, Loader, AlertCircle,
@@ -194,24 +195,8 @@ export default function AuthModal({ mode = 'login', onClose, onLogin }) {
 
           {/* Top Brand Identity */}
           <div style={{ position: 'relative', zIndex: 2 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-              <div style={{
-                width: 28,
-                height: 28,
-                borderRadius: 6,
-                background: 'rgba(255, 255, 255, 0.06)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                  <polygon points="12,3 14.2,9.8 21,12 14.2,14.2 12,21 9.8,14.2 3,12 9.8,9.8" fill="#E08A1E"/>
-                </svg>
-              </div>
-              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '1.08rem', color: '#EDEDEE' }}>
-                Lumina EMS
-              </span>
+            <div style={{ marginBottom: 18 }}>
+              <LuminaBrand size="md" showSubtitle={true} forceLightText={true} />
             </div>
 
             <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.35rem', fontWeight: 600, lineHeight: 1.3, margin: '8px 0', color: '#EDEDEE' }}>

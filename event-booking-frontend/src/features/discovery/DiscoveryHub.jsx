@@ -8,6 +8,7 @@ import { fetchGraphQL } from '../../api/axiosClient';
 import AuthModal from '../auth/AuthModal';
 import InfoModal from './InfoModal';
 import ThemeToggle from '../../components/common/ThemeToggle';
+import LuminaBrand from '../../components/common/LuminaBrand';
 import AboutCompanyModal from './AboutCompanyModal';
 
 const BANNERS = [
@@ -117,32 +118,10 @@ export default function DiscoveryHub({ currentUser, onLogin, onSelectEvent, setV
             }}
           >
             {/* Brand Mark */}
-            <div
-              style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, cursor: 'pointer' }}
+            <LuminaBrand
+              size="sm"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            >
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 6,
-                  background: 'var(--raised)',
-                  border: '1px solid var(--border-default)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                  <polygon points="12,3 14.2,9.8 21,12 14.2,14.2 12,21 9.8,14.2 3,12 9.8,9.8" fill="var(--spotlight)" />
-                  <circle cx="12" cy="12" r="2" fill="var(--ground)" />
-                </svg>
-              </div>
-              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-headline)', letterSpacing: '-0.01em' }}>
-                Lumina EMS
-              </span>
-            </div>
+            />
 
             {/* Links */}
             <div className="discovery-quick-links" style={{ display: 'flex', alignItems: 'center', gap: 20, flexShrink: 0 }}>
@@ -745,10 +724,8 @@ export default function DiscoveryHub({ currentUser, onLogin, onSelectEvent, setV
           }}
         >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: '1.15rem', color: 'var(--text-headline)' }}>
-                Lumina EMS
-              </span>
+            <div style={{ marginBottom: 14 }}>
+              <LuminaBrand size="md" showSubtitle={true} />
             </div>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.65, fontSize: '0.86rem', margin: '0 0 16px', maxWidth: 420 }}>
               Hệ thống quản lý tổ chức đại nhạc hội và đặt vé trực tuyến tích hợp đối soát VietQR SePay, sơ đồ chọn chỗ 3D và chấm công nhận diện khuôn mặt hiện trường.

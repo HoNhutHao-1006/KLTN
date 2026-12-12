@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { HEALTH_URL } from '../../api/config';
+import LuminaBrand from './LuminaBrand';
 
 const MAX_RETRIES = 6;
 const PER_ATTEMPT_TIMEOUT_MS = 12000;
@@ -102,8 +103,10 @@ export default function ServerWakeupGate({ children }) {
         border: '1px solid rgba(56, 189, 248, 0.35)',
         boxShadow: '0 16px 40px rgba(0, 0, 0, 0.45)'
       }}>
-        <span style={{ display: "none" }} />
-        <h2 style={{ margin: '0 0 10px', fontSize: '1.12rem', fontWeight: 600, color: '#38BDF8' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}>
+          <LuminaBrand size="md" showSubtitle={true} forceLightText={true} />
+        </div>
+        <h2 style={{ margin: '0 0 10px', fontSize: '1.08rem', fontWeight: 600, color: '#EDEDEE' }}>
           Đang đánh thức máy chủ, vui lòng chờ khoảng 1 phút…
         </h2>
 

@@ -3,6 +3,7 @@ import { Ticket, Calendar, MapPin, QrCode, CreditCard, Cpu, Mail, ChevronRight, 
 import { fetchGraphQL } from '../api/axiosClient';
 import { createAppSocket } from '../api/config';
 import ThemeToggle from '../components/common/ThemeToggle';
+import LuminaBrand from '../components/common/LuminaBrand';
 import DiscoveryHub from '../features/discovery/DiscoveryHub';
 import EventDetail from '../features/ticketing/EventDetail';
 import SettingsPage from './SettingsPage';
@@ -241,46 +242,11 @@ export default function MemberExperience({
            TOPBAR: THANH ĐIỀU HƯỚNG PHONG CÁCH FLOATING ISLAND BAR
           ═══════════════════════════════════════════════════════════════ */}
       <header className="customer-topbar" style={{ position: 'sticky', top: 0, zIndex: 1000 }}>
-        {/* Brand Logo with Glowing Sun */}
-        <div 
-          style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+        {/* Brand Logo */}
+        <LuminaBrand
+          size="sm"
           onClick={() => { setActiveTab('discovery'); setSelectedEventId(null); }}
-        >
-          <div style={{
-            width: 42,
-            height: 42,
-            borderRadius: 14,
-            background: '#D97706',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: 'none',
-            transition: 'transform 0.3s ease'
-          }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="10" stroke="#FFE3B3" strokeWidth="1.4" strokeDasharray="2,2"/>
-              <polygon points="12,3 14.5,9.5 21,12 14.5,14.5 12,21 9.5,14.5 3,12 9.5,9.5" fill="#FFF8E7"/>
-              <circle cx="12" cy="12" r="3" fill="#B91C1C"/>
-            </svg>
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ 
-                fontFamily: 'var(--font-heading)', 
-                fontWeight: 600, 
-                fontSize: '1.55rem', 
-                color: 'var(--text-headline)', 
-                letterSpacing: '-0.02em',
-                textShadow: '0 2px 10px rgba(0,0,0,0.3)'
-              }}>
-                Lu<span style={{ color: 'var(--spotlight)' }}>mina</span>
-              </span>
-              <span className="holographic-ribbon" style={{ fontSize: '0.62rem', padding: '2px 8px' }}>
-                VIP PASS
-              </span>
-            </div>
-          </div>
-        </div>
+        />
 
         {/* Navigation Tabs Lớn & Phát Sáng */}
         <nav className="customer-nav-tabs">

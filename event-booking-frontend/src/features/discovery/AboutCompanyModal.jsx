@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import LuminaBrand from '../../components/common/LuminaBrand';
 import {
   X, MapPin, Building2, Phone, Mail, Award, Users, ShieldCheck,
   Cpu, CheckCircle2, Compass, Layers, FileText, Lock, Ticket, CreditCard
@@ -83,8 +84,11 @@ export default function AboutCompanyModal({ isOpen, onClose }) {
             borderBottom: '1px solid var(--border-subtle)'
           }}
         >
-          <div style={{ fontSize: '0.78rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginBottom: 6 }}>
-            Hồ sơ hệ thống · Khóa luận tốt nghiệp Hệ thống Thông tin
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, marginBottom: 14, paddingRight: 44 }}>
+            <LuminaBrand size="lg" showSubtitle={true} />
+            <div style={{ fontSize: '0.76rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+              Hồ sơ hệ thống · Khóa luận tốt nghiệp Hệ thống Thông tin
+            </div>
           </div>
 
           <h2

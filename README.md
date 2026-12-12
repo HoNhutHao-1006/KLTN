@@ -47,7 +47,7 @@ Ngành công nghiệp biểu diễn âm nhạc, đại nhạc hội (Mega Concer
 
 ## 1.2 Mục Tiêu Nghiên Cứu & Đóng Góp Của Khóa Luận
 
-1. **Chuẩn hóa quy trình mua sắm & chuỗi cung ứng P2P (Procurement-to-Pay):** Thiết kế cổng thông tin riêng cho Nhà cung cấp (Supplier Portal), cho phép NCC tự niêm yết danh mục sân bãi / thiết bị, kiểm tra lịch bận thời gian thực, tự động gắn cờ giá bất thường và bắt buộc xác thực tài khoản ngân hàng nhận tiền thanh toán qua Kế toán (KT-06).
+1. **Chuẩn hóa quy trình mua sắm & chuỗi cung ứng P2P(Procurement-to-Pay):** Thiết kế cổng thông tin riêng cho Nhà cung cấp (Supplier Portal), cho phép NCC tự niêm yết danh mục sân bãi / thiết bị, kiểm tra lịch bận thời gian thực, tự động gắn cờ giá bất thường và bắt buộc xác thực tài khoản ngân hàng nhận tiền thanh toán qua Kế toán (KT-06).
 2. **Thuật toán đề xuất 3 phương án báo giá tối ưu:** Hệ thống tự động so khớp yêu cầu của đối tác với danh mục NCC bằng quy tắc thuần túy (Deterministic Rules); tích hợp Google Gemini AI để giải thích chuyên sâu lý do lựa chọn thay vì để AI tự sinh số liệu ảo.
 3. **Cơ chế kiểm soát tài chính 4 mắt (Four-Eyes Principle):** Cổng chặn bắt buộc Kế toán xác nhận nhận cọc từ đối tác mới cho phép Nhân viên tổ chức ký thuê chính thức NCC; đối soát 3-Way Match (Đơn mua PO - Biên bản giao nhận hàng hóa QC - Hóa đơn tài chính) trước khi chi tiền.
 4. **Hệ thống bán vé thông minh thời gian thực (Real-time Ticketing Engine):** Cơ chế giữ chỗ tạm thời (Hold Seat) 10 phút chống xung đột phiên, tạo vé điện tử E-ticket bảo mật với mã QR động và hỗ trợ bán vé đoàn B2B.

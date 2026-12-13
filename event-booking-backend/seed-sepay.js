@@ -26,21 +26,25 @@ async function seedSepayData() {
     return;
   }
 
-  // 1. Tạo tài khoản nhận tiền đã xác minh của Đối tác cho KOSMIK 2026
+  // 1. Tạo tài khoản nhận tiền đã xác minh của Đối tác cho KOSMIK 2026 (sử dụng tài khoản SePay thật hoặc biến môi trường)
+  const targetBank = (process.env.SEPAY_BANK_NAME || 'MBBank').trim();
+  const targetAcc = (process.env.SEPAY_SUB_ACCOUNT || process.env.SEPAY_ACCOUNT_NUMBER || '0974174376').trim();
+  const targetHolder = (process.env.SEPAY_ACCOUNT_HOLDER || 'HO NHUT HAO').trim().toUpperCase();
+
   let accVerified = await PartnerPaymentAccount.findOne({
     partnerId: partner._id,
-    soTaiKhoan: '9974174376'
+    soTaiKhoan: targetAcc
   });
 
   if (!accVerified) {
-    const rawKey = 'SP_KEY_KOSMIK_LIVE_SECRET_9974';
+    const rawKey = (process.env.SEPAY_API_KEY || 'SP_KEY_KOSMIK_LIVE_SECRET_9974').trim();
     accVerified = await PartnerPaymentAccount.create({
       partnerId: partner._id,
       loai: 'NGAN_HANG_SEPAY',
       moiTruong: 'THU_NGHIEM',
-      nganHang: 'Vietcombank',
-      soTaiKhoan: '9974174376',
-      tenChuTaiKhoan: 'TRAN NHAT HAO',
+      nganHang: targetBank,
+      soTaiKhoan: targetAcc,
+      tenChuTaiKhoan: targetHolder,
       maSoThue: '0316889988',
       trangThai: 'DA_XAC_MINH',
       ketNoi: {
@@ -48,7 +52,7 @@ async function seedSepayData() {
         lanKiemTraCuoi: new Date()
       },
       khoaThongBaoBam: hashApiKey(rawKey),
-      khoaThongBaoBon: '9974',
+      khoaThongBaoBon: rawKey.slice(-4),
       khoaThongBaoDoiLuc: new Date(),
       nguoiKhaiBao: partner._id,
       nguoiXacMinh: accountant?._id,

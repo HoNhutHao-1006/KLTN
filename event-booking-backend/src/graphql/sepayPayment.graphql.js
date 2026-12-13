@@ -15,8 +15,11 @@ const {
   generatePaymentCode,
   generateQrImageUrl,
   maskAccountNumber,
+  syncDefaultSepayAccountOnBoot,
+  processSepayWebhook,
   PAYMENT_HOLD_MINUTES,
-  PAYMENT_ENV
+  PAYMENT_ENV,
+  LEGACY_FAKE_SEED_ACCOUNT
 } = require('../services/sepayPayment.service');
 
 function requireAuth(context) {
@@ -26,8 +29,48 @@ function requireAuth(context) {
   return context.user;
 }
 
+/**
+ * Tự động xác định URL công khai của máy chủ Backend (Render) để cấu hình Webhook trên my.sepay.vn
+ * Tuyệt đối tránh trả về domain Frontend tĩnh (Vercel) hoặc localhost khi đang chạy trên Render
+ */
 function getBaseUrl(context) {
-  return process.env.PAYMENT_PUBLIC_BASE_URL || 'http://localhost:4000';
+  const clientOrigins = String(process.env.CLIENT_URL || '')
+    .split(',')
+    .map(s => s.trim().replace(/\/+$/, '').toLowerCase())
+    .filter(Boolean);
+
+  const isProd = process.env.NODE_ENV === 'production';
+  const configuredBase = String(process.env.PAYMENT_PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '');
+
+  if (configuredBase) {
+    const lowerCfg = configuredBase.toLowerCase();
+    const isLocalCfg = lowerCfg.includes('localhost') || lowerCfg.includes('127.0.0.1');
+    const isFrontendDomain = clientOrigins.includes(lowerCfg);
+    if ((!isProd || !isLocalCfg) && !isFrontendDomain) {
+      return configuredBase;
+    }
+  }
+
+  const renderUrl = String(process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '');
+  if (renderUrl) {
+    return renderUrl;
+  }
+
+  const req = context?.req;
+  if (req && req.headers) {
+    const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    if (rawHost) {
+      const rawProto = String(req.headers['x-forwarded-proto'] || req.protocol || (rawHost.includes('localhost') ? 'http' : 'https'))
+        .split(',')[0]
+        .trim();
+      const candidate = `${rawProto}://${rawHost}`.replace(/\/+$/, '');
+      if (!clientOrigins.includes(candidate.toLowerCase())) {
+        return candidate;
+      }
+    }
+  }
+
+  return configuredBase || 'http://localhost:4000';
 }
 
 const sepayPaymentTypeDefs = `#graphql
@@ -67,8 +110,11 @@ const sepayPaymentTypeDefs = `#graphql
     ketNoi: TrangThaiKetNoi!
     lanKiemTraCuoi: String
     diaChiNhanThongBao: String!
+    diaChiWebhookChung: String!
     coKhoaThongBao: Boolean!
     khoaThongBaoBon: String
+    khoaGoc: String
+    soTaiKhoanPhu: String
     partnerId: ID!
     partnerName: String
     thoiDiemXacMinh: String
@@ -152,6 +198,7 @@ const sepayPaymentTypeDefs = `#graphql
   input KhaiBaoTaiKhoanInput {
     nganHang: String!
     soTaiKhoan: String!
+    soTaiKhoanPhu: String
     tenChuTaiKhoan: String!
     maSoThue: String
     moiTruong: String
@@ -174,6 +221,7 @@ const sepayPaymentTypeDefs = `#graphql
     suaTaiKhoanNhanTien(id: ID!, input: KhaiBaoTaiKhoanInput!): TaiKhoanNhanTien!
     taoKhoaThongBao(id: ID!): KetQuaTaoKhoa!
     taoGiaoDichKiemTraKetNoi(id: ID!): ThongTinThanhToan!
+    giaLapWebhookKiemTraKetNoi(id: ID!): TaiKhoanNhanTien!
     guiDuyetTaiKhoan(id: ID!): TaiKhoanNhanTien!
     duyetTaiKhoan(id: ID!, ghiChu: String): TaiKhoanNhanTien!
     tuChoiTaiKhoan(id: ID!, lyDo: String!): TaiKhoanNhanTien!
@@ -189,13 +237,15 @@ const sepayPaymentTypeDefs = `#graphql
   }
 `;
 
-function mapAccountToGql(acc, baseUrl, viewer) {
+function mapAccountToGql(acc, baseUrl, viewer, extra = {}) {
   const isAccountantOrAdmin = viewer && ['accountant', 'admin', 'manager'].includes(String(viewer.role || '').toLowerCase());
+  const isOwner = viewer && String(acc.partnerId?._id || acc.partnerId || '') === String(viewer._id || viewer.id || '');
   return {
     id: acc._id.toString(),
     nganHang: acc.nganHang,
     soTaiKhoanChe: maskAccountNumber(acc.soTaiKhoan),
-    soTaiKhoanDayDu: isAccountantOrAdmin ? acc.soTaiKhoan : null,
+    soTaiKhoanDayDu: (isAccountantOrAdmin || isOwner) ? acc.soTaiKhoan : null,
+    soTaiKhoanPhu: acc.soTaiKhoanPhu || '',
     tenChuTaiKhoan: acc.tenChuTaiKhoan,
     maSoThue: acc.maSoThue || '',
     moiTruong: acc.moiTruong,
@@ -203,9 +253,11 @@ function mapAccountToGql(acc, baseUrl, viewer) {
     ketNoi: acc.ketNoi?.trangThai || 'CHUA_KIEM_TRA',
     lanKiemTraCuoi: acc.ketNoi?.lanKiemTraCuoi ? acc.ketNoi.lanKiemTraCuoi.toISOString() : null,
     diaChiNhanThongBao: `${baseUrl}/payments/sepay/webhook/${acc._id}`,
+    diaChiWebhookChung: `${baseUrl}/payments/sepay/webhook`,
     coKhoaThongBao: Boolean(acc.khoaThongBaoBam),
     khoaThongBaoBon: acc.khoaThongBaoBon || '',
-    partnerId: acc.partnerId ? acc.partnerId.toString() : '',
+    khoaGoc: extra.khoaGoc || null,
+    partnerId: acc.partnerId?._id ? acc.partnerId._id.toString() : (acc.partnerId ? acc.partnerId.toString() : ''),
     partnerName: acc.partnerId?.fullname || acc.partnerId?.username || '',
     thoiDiemXacMinh: acc.thoiDiemXacMinh ? acc.thoiDiemXacMinh.toISOString() : null,
     nguoiXacMinhTen: acc.nguoiXacMinh?.fullname || acc.nguoiXacMinh?.username || '',
@@ -476,7 +528,7 @@ const sepayPaymentResolvers = {
       }
 
       // Kiểm tra trùng tài khoản đang hoạt động
-      const env = input.moiTruong || PAYMENT_ENV === 'production' ? 'THAT' : 'THU_NGHIEM';
+      const env = input.moiTruong || (PAYMENT_ENV === 'production' ? 'THAT' : 'THU_NGHIEM');
       const existing = await PartnerPaymentAccount.findOne({
         partnerId: user._id,
         nganHang: input.nganHang.trim(),
@@ -489,7 +541,7 @@ const sepayPaymentResolvers = {
         throw new Error(`Tài khoản ${input.soTaiKhoan} tại ngân hàng ${input.nganHang} đã được khai báo trên hệ thống!`);
       }
 
-      // Tự động sinh Khóa xác thực API đầu tiên
+      // Tự động sinh Khóa xác thực API đầu tiên và trả khóa gốc ngay 1 lần cho người khai báo
       const rawApiKey = crypto.randomBytes(32).toString('hex');
       const hashedKey = hashApiKey(rawApiKey);
       const last4 = rawApiKey.slice(-4);
@@ -498,6 +550,7 @@ const sepayPaymentResolvers = {
         partnerId: user._id,
         nganHang: input.nganHang.trim(),
         soTaiKhoan: input.soTaiKhoan.trim(),
+        soTaiKhoanPhu: (input.soTaiKhoanPhu || '').trim(),
         tenChuTaiKhoan: input.tenChuTaiKhoan.trim().toUpperCase(),
         maSoThue: (input.maSoThue || '').trim(),
         moiTruong: env,
@@ -527,7 +580,7 @@ const sepayPaymentResolvers = {
       });
 
       const baseUrl = getBaseUrl(context);
-      return mapAccountToGql(account, baseUrl, user);
+      return mapAccountToGql(account, baseUrl, user, { khoaGoc: rawApiKey });
     },
 
     // Sửa tài khoản (chỉ khi ở trạng thái Nháp hoặc Từ chối)
@@ -597,12 +650,17 @@ const sepayPaymentResolvers = {
       const testCode = generatePaymentCode('LMNTEST');
       const testAmount = 2000; // 2.000 đồng thử nghiệm
 
-      account.ketNoi.trangThai = 'DANG_CHO_GIAO_DICH_THU';
+      account.maKiemTraKetNoi = testCode;
+      account.ketNoi = {
+        ...(account.ketNoi || {}),
+        trangThai: 'DANG_CHO_GIAO_DICH_THU',
+        maKiemTraKetNoi: testCode
+      };
       await account.save();
 
       const qrUrl = generateQrImageUrl({
         bank: account.nganHang,
-        accountNumber: account.soTaiKhoan,
+        accountNumber: account.soTaiKhoanPhu || account.soTaiKhoan,
         amount: testAmount,
         code: testCode,
         accountName: account.tenChuTaiKhoan
@@ -614,13 +672,51 @@ const sepayPaymentResolvers = {
         intentId: account._id.toString(),
         soTien: testAmount,
         nganHang: account.nganHang,
-        soTaiKhoan: account.soTaiKhoan,
+        soTaiKhoan: account.soTaiKhoanPhu || account.soTaiKhoan,
         tenChuTaiKhoan: account.tenChuTaiKhoan,
         noiDungChuyenKhoan: testCode,
         hetHanLuc: expireAt.toISOString(),
         duongDanAnhQr: qrUrl,
         trangThai: 'CHO_THANH_TOAN'
       };
+    },
+
+    // Giả lập bắn Webhook thử nghiệm ngay trên hệ thống để xác nhận luồng xử lý nội bộ (chế độ Thử nghiệm / kiểm tra nhanh)
+    giaLapWebhookKiemTraKetNoi: async (_, { id }, context) => {
+      const user = requireAuth(context);
+      const account = await PartnerPaymentAccount.findById(id);
+      if (!account) throw new Error('Không tìm thấy tài khoản nhận tiền!');
+
+      if (
+        String(account.partnerId) !== String(user._id) &&
+        !['admin', 'accountant', 'manager'].includes(String(user.role || '').toLowerCase())
+      ) {
+        throw new Error('Bạn không có quyền kiểm tra kết nối cho tài khoản này!');
+      }
+
+      const simCode = account.maKiemTraKetNoi || account.ketNoi?.maKiemTraKetNoi || generatePaymentCode('LMNTEST');
+      await processSepayWebhook({
+        accountId: String(account._id),
+        headers: {},
+        rawBody: {
+          id: Number(`${Date.now()}`.slice(-9)),
+          gateway: account.nganHang,
+          transactionDate: new Date().toISOString().slice(0, 19).replace('T', ' '),
+          accountNumber: account.soTaiKhoan,
+          subAccount: account.soTaiKhoanPhu || '',
+          code: simCode,
+          content: `GIA LAP SEPAY ${simCode}`,
+          transferType: 'in',
+          transferAmount: 2000,
+          referenceCode: `SIM_${Date.now()}`
+        },
+        clientIp: context.ip || '127.0.0.1',
+        io: context.io
+      });
+
+      const updated = await PartnerPaymentAccount.findById(id).populate('partnerId nguoiXacMinh');
+      const baseUrl = getBaseUrl(context);
+      return mapAccountToGql(updated, baseUrl, user);
     },
 
     // Gửi duyệt tài khoản (chỉ khi kết nối đã Đạt)
@@ -808,7 +904,7 @@ const sepayPaymentResolvers = {
         {
           $set: {
             eventId,
-            mohinhBanVe: 'A',
+            moHinhBanVe: 'A',
             accountId: account._id,
             thongTinChup: {
               nganHang: account.nganHang,
@@ -913,15 +1009,24 @@ const sepayPaymentResolvers = {
       const order = await Order.findById(orderId);
       if (!order) throw new Error('Không tìm thấy đơn hàng đặt vé!');
 
-      // Tìm cấu hình thanh toán của sự kiện (tự động gắn tài khoản xác minh mặc định nếu sự kiện mới chưa gắn)
+      // Tìm cấu hình thanh toán của sự kiện (tự động loại bỏ tài khoản mẫu giả 9974174376 & gắn tài khoản SePay thật)
       let config = await EventPaymentConfig.findOne({ eventId: order.eventId }).populate('accountId');
       let account = config?.accountId || null;
 
-      if (!account || account.trangThai !== 'DA_XAC_MINH' || account.daLuuTru) {
-        const fallbackAccount = await PartnerPaymentAccount.findOne({
+      const isInvalidOrFakeAccount =
+        !account ||
+        account.trangThai !== 'DA_XAC_MINH' ||
+        account.soTaiKhoan === LEGACY_FAKE_SEED_ACCOUNT;
+
+      if (isInvalidOrFakeAccount) {
+        let fallbackAccount = await PartnerPaymentAccount.findOne({
           trangThai: 'DA_XAC_MINH',
-          daLuuTru: { $ne: true }
+          soTaiKhoan: { $ne: LEGACY_FAKE_SEED_ACCOUNT }
         }).sort({ updatedAt: -1 });
+
+        if (!fallbackAccount) {
+          fallbackAccount = await syncDefaultSepayAccountOnBoot();
+        }
 
         if (!fallbackAccount) {
           throw new Error('Sự kiện chưa được cấu hình tài khoản nhận tiền của Ban tổ chức.');
@@ -933,10 +1038,10 @@ const sepayPaymentResolvers = {
           {
             $set: {
               accountId: fallbackAccount._id,
-              mohinhBanVe: config?.mohinhBanVe || 'A',
+              moHinhBanVe: config?.moHinhBanVe || 'A',
               thongTinChup: {
                 nganHang: fallbackAccount.nganHang,
-                soTaiKhoan: fallbackAccount.soTaiKhoan,
+                soTaiKhoan: fallbackAccount.soTaiKhoanPhu || fallbackAccount.soTaiKhoan,
                 tenChuTaiKhoan: fallbackAccount.tenChuTaiKhoan
               },
               ganLuc: new Date(),
@@ -947,12 +1052,24 @@ const sepayPaymentResolvers = {
         );
       }
 
+      const activeRecvAccNumber = account.soTaiKhoanPhu || account.soTaiKhoan;
+
       // Kiểm tra nếu đã có PaymentIntent đang chờ thanh toán
       let intent = await PaymentIntent.findOne({
         orderId: order._id,
         trangThai: 'CHO_THANH_TOAN',
         hetHanLuc: { $gt: new Date() }
       });
+
+      if (intent && (intent.thongTinChup?.soTaiKhoan === LEGACY_FAKE_SEED_ACCOUNT || String(intent.accountId) !== String(account._id))) {
+        intent.accountId = account._id;
+        intent.thongTinChup = {
+          nganHang: account.nganHang,
+          soTaiKhoan: activeRecvAccNumber,
+          tenChuTaiKhoan: account.tenChuTaiKhoan
+        };
+        await intent.save();
+      }
 
       if (!intent) {
         // Sinh mã thanh toán ngẫu nhiên duy nhất
@@ -978,7 +1095,7 @@ const sepayPaymentResolvers = {
           accountId: account._id,
           thongTinChup: {
             nganHang: account.nganHang,
-            soTaiKhoan: account.soTaiKhoan,
+            soTaiKhoan: activeRecvAccNumber,
             tenChuTaiKhoan: account.tenChuTaiKhoan
           },
           maThanhToan: code,
@@ -1034,20 +1151,38 @@ const sepayPaymentResolvers = {
       ex.xuLyLuc = new Date();
       await ex.save();
 
-      // Nếu hướng xử lý là xác nhận đơn hoặc hoàn tiền, ghi sổ cái bổ sung
-      if (huongXuLy === 'XAC_NHAN_DON' && ex.intentId) {
+      // Nếu hướng xử lý là xác nhận khớp đơn, phát hành vé & ghi sổ cái bổ sung
+      if (['XAC_NHAN_DON', 'XU_LY_THU_CONG_KHOP_DON'].includes(huongXuLy) && ex.intentId) {
         const intent = await PaymentIntent.findById(ex.intentId);
         if (intent) {
           intent.trangThai = 'DA_THANH_TOAN';
+          intent.daThanhToanLuc = new Date();
           await intent.save();
+
+          const order = await Order.findById(intent.orderId);
+          if (order && order.status !== 'Paid') {
+            order.status = 'Paid';
+            order.qrCode = order.qrCode || `EMS-${order._id}-${Date.now()}`;
+            await order.save();
+          }
+
+          if (context.io) {
+            context.io.emit('sepay-payment-confirmed', {
+              orderId: String(intent.orderId),
+              intentId: String(intent._id),
+              maThanhToan: intent.maThanhToan,
+              soTien: intent.soTien,
+              trangThai: 'DA_THANH_TOAN'
+            });
+          }
 
           await LedgerEntry.create({
             loai: 'THU_VE_TRUC_TIEP',
             eventId: intent.eventId,
-            partnerId: intent.memberId,
+            partnerId: ex.accountId ? (await PartnerPaymentAccount.findById(ex.accountId))?.partnerId || intent.memberId : intent.memberId,
             orderId: intent.orderId,
             intentId: intent._id,
-            soTien: intent.soTien,
+            soTien: ex.soTienNhan || intent.soTien,
             thamChieu: `XU_LY_LECH_${ex._id}`,
             trangThaiDoiSoat: 'CHUA_DOI_SOAT',
             ghiChu: `Kế toán xử lý ngoại lệ: ${ghiChu.trim()}`

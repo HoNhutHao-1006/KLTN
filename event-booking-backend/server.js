@@ -74,7 +74,19 @@ const uploadAvatar = multer({
 });
 const uploadContract = multer({ storage: contractStorage, limits: { fileSize: 20 * 1024 * 1024 } });
 
-// Middlewares
+// Middlewares cho SePay Webhook (đặt trước CORS CLIENT_URL để máy chủ SePay / my.sepay.vn không bị chặn bởi Origin)
+const sepayWebhookRoutes = require('./src/routes/sepayWebhook.routes.js');
+const { syncDefaultSepayAccountOnBoot } = require('./src/services/sepayPayment.service.js');
+app.use(
+  ['/payments/sepay', '/api/webhooks/sepay', '/webhooks/sepay'],
+  cors({ origin: true, methods: ['GET', 'POST', 'OPTIONS'] }),
+  morgan(envConfig.isProduction ? 'combined' : 'dev'),
+  express.json({ limit: '2mb' }),
+  express.urlencoded({ extended: true }),
+  sepayWebhookRoutes
+);
+
+// Middlewares chung
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 app.use(morgan(envConfig.isProduction ? 'combined' : 'dev'));
@@ -114,6 +126,7 @@ io.on('connection', (socket) => {
   console.log('[Socket] Kết nối mới:', socket.id);
 });
 setIo(io);
+app.set('io', io);
 
 // Serve uploaded files
 app.use('/uploads', express.static(uploadsDir));
@@ -153,16 +166,15 @@ app.post('/upload-contract', uploadContract.single('contract'), (req, res) => {
   res.json({ success: true, fileUrl, fileName: req.file.originalname });
 });
 
-// Routes thanh toán SePay
-const sepayWebhookRoutes = require('./src/routes/sepayWebhook.routes.js');
-app.use('/payments/sepay', sepayWebhookRoutes);
-
 app.get('/', (req, res) => {
   res.json({ status: 'ok', message: 'Dịch vụ API Lumina EMS đang hoạt động' });
 });
 
 const startServer = async () => {
   await connectDB();
+
+  // Tự động đồng bộ & gỡ bỏ tài khoản mẫu giả 9974174376 sang tài khoản SePay thật khi khởi động trên Render
+  await syncDefaultSepayAccountOnBoot();
 
   // Chạy đối soát tác vụ nền ngay khi thức dậy (an toàn khi Render ngủ & khởi động lại) và lặp lại mỗi 60s
   await reconcileBackgroundTasks(io);
@@ -229,7 +241,7 @@ const startServer = async () => {
           }
         } catch (_) {}
       }
-      return { user, userId: user ? (user._id || user.id) : null, ip: req.ip };
+      return { req, io, user, userId: user ? (user._id || user.id) : null, ip: req.ip };
     }
   }));
 

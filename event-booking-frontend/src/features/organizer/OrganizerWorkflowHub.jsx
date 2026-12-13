@@ -548,8 +548,9 @@ export function PermitsAndReadinessView({ currentUser, events = [] }) {
       }
     `, { eventId: selectedEventId })
       .then(res => {
-        if (res?.data?.kiemTraDieuKienMoBan) {
-          setBackendConditions(res.data.kiemTraDieuKienMoBan);
+        const conds = res?.kiemTraDieuKienMoBan || res?.data?.kiemTraDieuKienMoBan;
+        if (conds) {
+          setBackendConditions(conds);
         }
       })
       .catch(err => console.warn('Lỗi kiểm tra điều kiện mở bán:', err))

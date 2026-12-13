@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
+import { createAppSocket } from '../../api/config';
 import {
   CreditCard, CheckCircle2, Clock, AlertTriangle, ShieldCheck, 
   Copy, RefreshCw, Plus, Key, ArrowRight, ExternalLink, Info, Check, X
@@ -16,11 +17,12 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
 
   // Form State
   const [formData, setFormData] = useState({
-    nganHang: 'Vietcombank',
+    nganHang: 'MBBank',
     soTaiKhoan: '',
+    soTaiKhoanPhu: '',
     tenChuTaiKhoan: '',
     maSoThue: '',
-    moiTruong: 'THU_NGHIEM'
+    moiTruong: 'THAT'
   });
 
   const showNotification = (msg) => {
@@ -44,6 +46,8 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
             id
             nganHang
             soTaiKhoanChe
+            soTaiKhoanDayDu
+            soTaiKhoanPhu
             tenChuTaiKhoan
             maSoThue
             moiTruong
@@ -51,6 +55,7 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
             ketNoi
             lanKiemTraCuoi
             diaChiNhanThongBao
+            diaChiWebhookChung
             coKhoaThongBao
             khoaThongBaoBon
             thoiDiemXacMinh
@@ -71,6 +76,13 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
 
   useEffect(() => {
     loadAccounts();
+    const socket = createAppSocket();
+    socket.on('sepay-connection-tested', (payload) => {
+      showNotification(`Đã nhận Webhook kiểm tra kết nối SePay thành công (${payload?.code || 'Đạt'})!`);
+      setTestModalData(null);
+      loadAccounts();
+    });
+    return () => socket.disconnect();
   }, []);
 
   const handleCreateAccount = async (e) => {
@@ -87,19 +99,28 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
             nganHang
             soTaiKhoanChe
             trangThai
+            khoaGoc
           }
         }
       `, { input: formData });
 
-      if (res?.khaiBaoTaiKhoanNhanTien) {
-        showNotification('Khai báo tài khoản nhận tiền vé thành công! Hãy kiểm tra kết nối.');
+      const created = res?.khaiBaoTaiKhoanNhanTien;
+      if (created) {
+        showNotification('Khai báo tài khoản nhận tiền vé thành công! Hãy lưu khóa tích hợp và kiểm tra kết nối.');
         setShowAddModal(false);
+        if (created.khoaGoc) {
+          setNewKeyResult({
+            accountId: created.id,
+            key: created.khoaGoc
+          });
+        }
         setFormData({
-          nganHang: 'Vietcombank',
+          nganHang: 'MBBank',
           soTaiKhoan: '',
+          soTaiKhoanPhu: '',
           tenChuTaiKhoan: '',
           maSoThue: '',
-          moiTruong: 'THU_NGHIEM'
+          moiTruong: 'THAT'
         });
         loadAccounts();
       }
@@ -152,6 +173,26 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
           account: acc,
           testData: res.taoGiaoDichKiemTraKetNoi
         });
+        loadAccounts();
+      }
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const handleSimulateWebhookTest = async (accId) => {
+    try {
+      const res = await fetchGraphQL(`
+        mutation {
+          giaLapWebhookKiemTraKetNoi(id: "${accId}") {
+            id
+            ketNoi
+          }
+        }
+      `);
+      if (res?.giaLapWebhookKiemTraKetNoi?.ketNoi === 'DAT') {
+        showNotification('Giả lập Webhook SePay thành công! Trạng thái kết nối: Đạt.');
+        setTestModalData(null);
         loadAccounts();
       }
     } catch (err) {
@@ -329,12 +370,19 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
               <div>• Nội dung chuyển khoản: <strong style={{ color: '#F59E0B' }}>{testModalData.testData.noiDungChuyenKhoan}</strong></div>
             </div>
 
-            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'center', gap: 12 }}>
+            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
               <button className="btn btn-ghost" onClick={() => { setTestModalData(null); loadAccounts(); }}>
                 Đóng
               </button>
+              <button
+                className="btn outline"
+                onClick={() => handleSimulateWebhookTest(testModalData.account.id)}
+                style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+              >
+                <CheckCircle2 size={15} /> Giả lập Webhook thử
+              </button>
               <button className="btn btn-primary" onClick={loadAccounts} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <RefreshCw size={15} /> Kiểm Tra Trạng Thái Lại
+                <RefreshCw size={15} /> Kiểm tra trạng thái lại
               </button>
             </div>
           </div>
@@ -373,23 +421,38 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
               {/* Thông tin kỹ thuật tích hợp SePay */}
               <div style={{ background: 'rgba(0,0,0,0.2)', padding: '12px 14px', borderRadius: 8, fontSize: '0.8rem', lineHeight: 1.8, marginBottom: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Địa chỉ nhận thông báo:</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>Webhook URL chung (Khuyên dùng trên my.sepay.vn):</span>
                   <button
                     type="button"
                     className="btn btn-xs"
+                    onClick={() => copyToClipboard(acc.diaChiWebhookChung || acc.diaChiNhanThongBao, `url_uni_${acc.id}`)}
+                    style={{ fontSize: '0.72rem', padding: '2px 8px' }}
+                  >
+                    {copiedField === `url_uni_${acc.id}` ? <Check size={12} color="#10B981" /> : <Copy size={12} />} Sao chép URL
+                  </button>
+                </div>
+                <div style={{ fontFamily: 'monospace', wordBreak: 'break-all', color: '#38BDF8', fontWeight: 600, marginBottom: 6 }}>
+                  {acc.diaChiWebhookChung || acc.diaChiNhanThongBao}
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 6 }}>
+                  <span style={{ color: 'var(--text-secondary)' }}>Webhook riêng theo tài khoản:</span>
+                  <button
+                    type="button"
+                    className="btn btn-xs outline"
                     onClick={() => copyToClipboard(acc.diaChiNhanThongBao, `url_${acc.id}`)}
                     style={{ fontSize: '0.72rem', padding: '2px 8px' }}
                   >
-                    {copiedField === `url_${acc.id}` ? <Check size={12} color="#10B981" /> : <Copy size={12} />} Sao chép URL
+                    {copiedField === `url_${acc.id}` ? <Check size={12} color="#10B981" /> : <Copy size={12} />} Sao chép
                   </button>
                 </div>
-                <div style={{ fontFamily: 'monospace', wordBreak: 'break-all', color: 'var(--text-primary)', marginBottom: 6 }}>
+                <div style={{ fontFamily: 'monospace', wordBreak: 'break-all', color: 'var(--text-secondary)', fontSize: '0.74rem', marginBottom: 6 }}>
                   {acc.diaChiNhanThongBao}
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 6 }}>
                   <span style={{ color: 'var(--text-secondary)' }}>
-                    Khóa xác thực (Apikey): <strong>•••• {acc.khoaThongBaoBon || 'chưa tạo'}</strong>
+                    Xác thực SePay: <strong>Không chứng thực</strong> hoặc <strong>API Key (•••• {acc.khoaThongBaoBon || 'chưa tạo'})</strong>
                   </span>
                   <button
                     type="button"
@@ -474,14 +537,21 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
                   onChange={e => setFormData({ ...formData, nganHang: e.target.value })}
                   style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--input-bg)' }}
                 >
-                  <option value="Vietcombank">Vietcombank (Ngân hàng TMCP Ngoại thương Việt Nam)</option>
                   <option value="MBBank">MBBank (Ngân hàng Quân Đội)</option>
-                  <option value="Techcombank">Techcombank (Ngân hàng Kỹ Thương)</option>
-                  <option value="ACB">ACB (Ngân hàng Á Châu)</option>
+                  <option value="Vietcombank">Vietcombank (Ngân hàng TMCP Ngoại thương Việt Nam)</option>
                   <option value="BIDV">BIDV (Ngân hàng Đầu tư và Phát triển Việt Nam)</option>
                   <option value="VietinBank">VietinBank (Ngân hàng Công Thương Việt Nam)</option>
+                  <option value="ACB">ACB (Ngân hàng Á Châu)</option>
+                  <option value="Techcombank">Techcombank (Ngân hàng Kỹ Thương)</option>
+                  <option value="OCB">OCB (Ngân hàng Phương Đông)</option>
                   <option value="TPBank">TPBank (Ngân hàng Tiên Phong)</option>
                   <option value="VPBank">VPBank (Ngân hàng Việt Nam Thịnh Vượng)</option>
+                  <option value="Sacombank">Sacombank (Ngân hàng Sài Gòn Thương Tín)</option>
+                  <option value="Agribank">Agribank (Ngân hàng Nông nghiệp &amp; PTNT)</option>
+                  <option value="MSB">MSB (Ngân hàng Hàng Hải)</option>
+                  <option value="VIB">VIB (Ngân hàng Quốc Tế)</option>
+                  <option value="HDBank">HDBank (Ngân hàng Phát triển TP.HCM)</option>
+                  <option value="KienlongBank">KienlongBank (Ngân hàng Kiên Long)</option>
                 </select>
               </div>
 
@@ -491,10 +561,23 @@ export default function PartnerPaymentAccountView({ currentUser, onNavigate }) {
                 </label>
                 <input
                   type="text"
-                  placeholder="Ví dụ: 1017588888"
+                  placeholder="Ví dụ: 0974174376"
                   value={formData.soTaiKhoan}
                   onChange={e => setFormData({ ...formData, soTaiKhoan: e.target.value.replace(/\s+/g, '') })}
                   required
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--input-bg)' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
+                  Tài khoản ảo SePay VA / subAccount (Tùy chọn - nếu ngân hàng yêu cầu VA)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Để trống nếu chuyển trực tiếp vào STK chính (VD: VQRQ...)"
+                  value={formData.soTaiKhoanPhu || ''}
+                  onChange={e => setFormData({ ...formData, soTaiKhoanPhu: e.target.value.replace(/\s+/g, '') })}
                   style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--input-bg)' }}
                 />
               </div>

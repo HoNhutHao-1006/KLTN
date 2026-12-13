@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, MapPin, ExternalLink, Share2, FileText } from 'lucide-react';
+import { Calendar, MapPin, ExternalLink, Share2, FileText, Copy, Check, RefreshCw } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
+import { createAppSocket } from '../../api/config';
 import SeatMapUI from './SeatMapUI';
 import ThemeToggle from '../../components/common/ThemeToggle';
 import EventDetailInfoTab from './EventDetailInfoTab';
@@ -46,6 +47,8 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
   const [holdTimer, setHoldTimer] = useState(null);
   const [cart, setCart] = useState(null);
   const [sepayPayment, setSepayPayment] = useState(null);
+  const [copiedCode, setCopiedCode] = useState('');
+  const [paymentStatusMsg, setPaymentStatusMsg] = useState('');
   const [showPaymentQR, setShowPaymentQR] = useState(false);
   const [paying, setPaying] = useState(false);
   const [activeTab, setActiveTab] = useState('default');
@@ -86,10 +89,33 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
     return () => clearInterval(t);
   }, [holdTimer, cart]);
 
-  // Tự động lắng nghe xác nhận thanh toán SePay mỗi 3 giây khi có PaymentIntent
+  // Tự động lắng nghe xác nhận thanh toán SePay (kết hợp Socket.IO thời gian thực & đối soát 3 giây/lần)
   useEffect(() => {
     if (!showPaymentQR || !cart?.id || !sepayPayment) return;
     let stopped = false;
+
+    const finishSepaySuccess = () => {
+      if (stopped) return;
+      stopped = true;
+      setShowPaymentQR(false);
+      setCart(null);
+      setSepayPayment(null);
+      setPaymentStatusMsg('');
+      alert('SePay đã tự động xác nhận chuyển khoản thành công! Vé QR điện tử đã có trong Tủ vé và gửi về email của bạn.');
+      if (onPaymentSuccess) onPaymentSuccess();
+      else onBack();
+    };
+
+    const socket = createAppSocket();
+    socket.on('sepay-payment-confirmed', (payload) => {
+      if (
+        String(payload?.orderId) === String(cart.id) ||
+        (sepayPayment?.noiDungChuyenKhoan && payload?.maThanhToan === sepayPayment.noiDungChuyenKhoan)
+      ) {
+        finishSepaySuccess();
+      }
+    });
+
     const poll = setInterval(async () => {
       if (stopped) return;
       try {
@@ -99,26 +125,28 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
         );
         const st = res?.trangThaiThanhToanDon?.trangThai || res?.data?.trangThaiThanhToanDon?.trangThai;
         if (st === 'DA_THANH_TOAN') {
-          stopped = true;
           clearInterval(poll);
-          setShowPaymentQR(false);
-          setCart(null);
-          setSepayPayment(null);
-          alert('SePay đã tự động xác nhận chuyển khoản thành công! Vé QR điện tử đã có trong Tủ Vé và gửi về email của bạn.');
-          if (onPaymentSuccess) onPaymentSuccess();
-          else onBack();
+          finishSepaySuccess();
+        } else if (st === 'CAN_XU_LY') {
+          setPaymentStatusMsg('Hệ thống ghi nhận số tiền chuyển khoản chênh lệch so với đơn vé. Bộ phận Kế toán đang kiểm tra xử lý.');
         }
       } catch (_) {}
     }, 3000);
-    return () => { stopped = true; clearInterval(poll); };
+
+    return () => {
+      stopped = true;
+      clearInterval(poll);
+      socket.disconnect();
+    };
   }, [showPaymentQR, cart?.id, sepayPayment, onPaymentSuccess, onBack]);
 
   const handleOrderHeld = async (order) => {
     setCart(order);
     setSepayPayment(null);
+    setPaymentStatusMsg('');
     setShowPaymentQR(true);
     setHoldTimer(10 * 60);
-    // Thử tạo phiên thanh toán tự động SePay (nếu sự kiện dùng Mô hình A)
+    // Tạo phiên thanh toán VietQR động qua SePay
     try {
       const res = await fetchGraphQL(`
         mutation TaoThanhToan($orderId: ID!) {
@@ -144,17 +172,51 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
           setHoldTimer(remain);
         }
       }
-    } catch (_) {
-      // Sự kiện không bật SePay Mô hình A -> dùng VietQR chuẩn Vietcombank 9974174376
+    } catch (err) {
+      console.warn('[SePay Init Warning]:', err?.message);
     }
+  };
+
+  const handleCopyPaymentField = (value, key) => {
+    if (!value) return;
+    navigator.clipboard.writeText(String(value));
+    setCopiedCode(key);
+    setTimeout(() => setCopiedCode(''), 2000);
   };
 
   const confirmPayment = async () => {
     setPaying(true);
+    setPaymentStatusMsg('');
     try {
+      if (sepayPayment && cart?.id) {
+        const res = await fetchGraphQL(
+          `query KiemTraDon($orderId: ID!) { trangThaiThanhToanDon(orderId: $orderId) { trangThai } }`,
+          { orderId: cart.id }
+        );
+        const currentStatus = res?.trangThaiThanhToanDon?.trangThai || res?.data?.trangThaiThanhToanDon?.trangThai;
+        if (currentStatus === 'DA_THANH_TOAN') {
+          setShowPaymentQR(false);
+          setCart(null);
+          setSepayPayment(null);
+          setPaying(false);
+          alert('Thanh toán SePay thành công! Vé QR điện tử đã được lưu vào Tủ vé và gửi về email của bạn.');
+          if (onPaymentSuccess) onPaymentSuccess();
+          else onBack();
+          return;
+        }
+        if (currentStatus === 'CAN_XU_LY') {
+          setPaymentStatusMsg('Giao dịch có chênh lệch số tiền và đã chuyển vào hàng chờ Kế toán đối soát.');
+          setPaying(false);
+          return;
+        }
+        setPaymentStatusMsg(`Đang chờ thông báo biến động số dư từ SePay cho nội dung "${sepayPayment.noiDungChuyenKhoan}". Hệ thống sẽ tự động xuất vé ngay khi tiền vào tài khoản.`);
+        setPaying(false);
+        return;
+      }
+
       await fetchGraphQL(`mutation { checkoutOrder(orderId: "${cart.id}") { id qrCode } }`);
       setShowPaymentQR(false); setCart(null); setSepayPayment(null); setPaying(false);
-      alert('Thanh toán thành công! Vé QR điện tử đã được lưu vào Tủ Vé và gửi về email của bạn.');
+      alert('Thanh toán thành công! Vé QR điện tử đã được lưu vào Tủ vé và gửi về email của bạn.');
       if (onPaymentSuccess) onPaymentSuccess();
       else onBack();
     } catch (e) { alert('' + e.message); setPaying(false); }
@@ -352,17 +414,37 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
                 <div style={{ background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: 10, padding: '10px 12px', marginBottom: 14, fontSize: '0.82rem', color: '#34D399', fontWeight: 600 }}>Hệ thống đang tự động lắng nghe chuyển khoản SePay (mã nội dung: <span style={{ fontFamily: 'monospace', color: '#FDE68A' }}>{sepayPayment.noiDungChuyenKhoan}</span>)
                 </div>
               )}
-              <div className="qr-white-box" style={{ background: '#fff', borderRadius: 16, padding: 18, marginBottom: 16 }}>
+              <div className="qr-white-box" style={{ background: '#fff', borderRadius: 16, padding: 18, marginBottom: 14 }}>
                 <img src={sepayPayment?.duongDanAnhQr || vietQRUrl} alt="QR Thanh toán" style={{ width: '100%', maxWidth: 230, borderRadius: 8 }} />
-                <div style={{ color: '#0F172A', fontFamily: 'monospace', fontSize: '0.86rem', fontWeight: 600, marginTop: 8 }}>
-                  {(sepayPayment?.soTien || amount).toLocaleString('vi-VN')}đ — {sepayPayment?.nganHang || 'MBBank'} • {sepayPayment?.soTaiKhoan || '0974174376'}
+                <div style={{ color: '#0F172A', fontFamily: 'monospace', fontSize: '0.86rem', fontWeight: 600, marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <span>{(sepayPayment?.soTien || amount).toLocaleString('vi-VN')}đ — {sepayPayment?.nganHang || 'MBBank'} • {sepayPayment?.soTaiKhoan || '0974174376'}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyPaymentField(sepayPayment?.soTaiKhoan || '0974174376', 'stk')}
+                    style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#0369A1', borderRadius: 6, padding: '2px 7px', cursor: 'pointer', fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                  >
+                    {copiedCode === 'stk' ? <Check size={12} /> : <Copy size={12} />} STK
+                  </button>
                 </div>
-                <div style={{ color: '#334155', fontSize: '0.78rem', marginTop: 4 }}>
-                  Chủ TK: <strong>{sepayPayment?.tenChuTaiKhoan || 'HO NHUT HAO'}</strong> • Nội dung: <strong>{sepayPayment?.noiDungChuyenKhoan || description}</strong>
+                <div style={{ color: '#334155', fontSize: '0.78rem', marginTop: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <span>Chủ TK: <strong>{sepayPayment?.tenChuTaiKhoan || 'HO NHUT HAO'}</strong> • Nội dung: <strong>{sepayPayment?.noiDungChuyenKhoan || description}</strong></span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyPaymentField(sepayPayment?.noiDungChuyenKhoan || description, 'code')}
+                    style={{ background: '#FEF3C7', border: '1px solid #FCD34D', color: '#92400E', borderRadius: 6, padding: '2px 7px', cursor: 'pointer', fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                  >
+                    {copiedCode === 'code' ? <Check size={12} /> : <Copy size={12} />} Mã CK
+                  </button>
                 </div>
               </div>
-              <button className="btn" style={{ width: '100%', justifyContent: 'center', padding: 15, fontSize: '1rem' }} onClick={confirmPayment} disabled={paying}>
-                {paying ? 'Đang xử lý...' : 'Tôi đã chuyển xong! Xác nhận'}
+              {paymentStatusMsg && (
+                <div style={{ background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.35)', borderRadius: 10, padding: '10px 12px', marginBottom: 12, fontSize: '0.8rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>
+                  {paymentStatusMsg}
+                </div>
+              )}
+              <button className="btn" style={{ width: '100%', justifyContent: 'center', padding: 15, fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 8 }} onClick={confirmPayment} disabled={paying}>
+                <RefreshCw size={16} className={paying ? 'spin' : ''} />
+                {paying ? 'Đang kiểm tra trạng thái SePay...' : 'Tôi đã chuyển xong! Kiểm tra ngay'}
               </button>
               <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 10 }}>
                 Vé QR điện tử sẽ tự động xuất vào <strong>Tủ Vé Của Tôi</strong> và gửi về email tài khoản của bạn.

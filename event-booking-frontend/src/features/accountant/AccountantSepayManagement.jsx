@@ -21,7 +21,7 @@ export default function AccountantSepayManagement({ currentUser }) {
 
   // 2. Giao dịch lệch (Exceptions)
   const [exceptions, setExceptions] = useState([]);
-  const [exceptionFilter, setExceptionFilter] = useState('CHO_XU_LY'); // CHO_XU_LY, DA_XU_LY
+  const [exceptionFilter, setExceptionFilter] = useState('MO'); // MO, DA_XU_LY, ALL
   const [resolveModal, setResolveModal] = useState(null); // exception object
   const [resolveAction, setResolveAction] = useState('XU_LY_THU_CONG_KHOP_DON');
   const [resolveNote, setResolveNote] = useState('');
@@ -57,6 +57,7 @@ export default function AccountantSepayManagement({ currentUser }) {
               ketNoi
               lanKiemTraCuoi
               diaChiNhanThongBao
+              diaChiWebhookChung
               partnerId
               partnerName
               thoiDiemXacMinh
@@ -66,8 +67,9 @@ export default function AccountantSepayManagement({ currentUser }) {
             }
           }
         `);
-        if (res?.data?.tatCaTaiKhoanDoiTac) {
-          setAccounts(res.data.tatCaTaiKhoanDoiTac);
+        const accList = res?.tatCaTaiKhoanDoiTac || res?.data?.tatCaTaiKhoanDoiTac;
+        if (accList) {
+          setAccounts(accList);
         }
       } else if (activeSubTab === 'exceptions') {
         const res = await fetchGraphQL(`
@@ -93,8 +95,9 @@ export default function AccountantSepayManagement({ currentUser }) {
             }
           }
         `);
-        if (res?.data?.giaoDichCanXuLy) {
-          setExceptions(res.data.giaoDichCanXuLy);
+        const exList = res?.giaoDichCanXuLy || res?.data?.giaoDichCanXuLy;
+        if (exList) {
+          setExceptions(exList);
         }
       } else if (activeSubTab === 'ledger') {
         const res = await fetchGraphQL(`
@@ -117,8 +120,9 @@ export default function AccountantSepayManagement({ currentUser }) {
             }
           }
         `);
-        if (res?.data?.soCaiDongTienSuKien) {
-          setLedgerEntries(res.data.soCaiDongTienSuKien);
+        const ledgerList = res?.soCaiDongTienSuKien || res?.data?.soCaiDongTienSuKien;
+        if (ledgerList) {
+          setLedgerEntries(ledgerList);
         }
       } else if (activeSubTab === 'account_changes') {
         const res = await fetchGraphQL(`
@@ -144,8 +148,9 @@ export default function AccountantSepayManagement({ currentUser }) {
             }
           }
         `);
-        if (res?.data?.danhSachYeuCauDoiTaiKhoan) {
-          setAccountChanges(res.data.danhSachYeuCauDoiTaiKhoan);
+        const changeList = res?.danhSachYeuCauDoiTaiKhoan || res?.data?.danhSachYeuCauDoiTaiKhoan;
+        if (changeList) {
+          setAccountChanges(changeList);
         }
       }
     } catch (err) {
@@ -431,7 +436,7 @@ export default function AccountantSepayManagement({ currentUser }) {
             style={{ fontSize: '0.84rem', padding: '6px 14px' }}
             onClick={() => setActiveSubTab('exceptions')}
           >
-            <AlertTriangle size={15} /> 2. Hàng chờ giao dịch lệch ({exceptions.filter(e => e.trangThai === 'CHO_XU_LY').length})
+            <AlertTriangle size={15} /> 2. Hàng chờ giao dịch lệch ({exceptions.filter(e => e.trangThai === 'MO').length})
           </button>
           <button
             className={`btn ${activeSubTab === 'ledger' ? '' : 'outline'}`}
@@ -582,14 +587,14 @@ export default function AccountantSepayManagement({ currentUser }) {
               </p>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              {['CHO_XU_LY', 'DA_XU_LY', 'ALL'].map(st => (
+              {['MO', 'DA_XU_LY', 'ALL'].map(st => (
                 <button
                   key={st}
                   className={`btn ${exceptionFilter === st ? '' : 'outline'}`}
                   style={{ fontSize: '0.76rem', padding: '4px 10px' }}
                   onClick={() => setExceptionFilter(st)}
                 >
-                  {st === 'CHO_XU_LY' ? 'Cần xử lý' : st === 'DA_XU_LY' ? 'Đã giải quyết' : 'Tất cả'}
+                  {st === 'MO' ? 'Cần xử lý' : st === 'DA_XU_LY' ? 'Đã giải quyết' : 'Tất cả'}
                 </button>
               ))}
             </div>
@@ -636,12 +641,12 @@ export default function AccountantSepayManagement({ currentUser }) {
                         {ex.noiDungChuyenKhoan}
                       </td>
                       <td style={{ padding: '12px 8px' }}>
-                        <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 4, background: ex.trangThai === 'CHO_XU_LY' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(34, 197, 94, 0.15)', color: ex.trangThai === 'CHO_XU_LY' ? '#ef4444' : '#22c55e', fontWeight: 600 }}>
-                          {ex.trangThai === 'CHO_XU_LY' ? 'Chờ xử lý' : 'Đã xử lý'}
+                        <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 4, background: ex.trangThai === 'MO' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(34, 197, 94, 0.15)', color: ex.trangThai === 'MO' ? '#ef4444' : '#22c55e', fontWeight: 600 }}>
+                          {ex.trangThai === 'MO' ? 'Chờ xử lý' : 'Đã xử lý'}
                         </span>
                       </td>
                       <td style={{ padding: '12px 8px', textAlign: 'right' }}>
-                        {ex.trangThai === 'CHO_XU_LY' ? (
+                        {ex.trangThai === 'MO' ? (
                           <button
                             className="btn"
                             style={{ fontSize: '0.76rem', padding: '4px 10px' }}

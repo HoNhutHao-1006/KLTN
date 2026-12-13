@@ -16,8 +16,10 @@ const partnerPaymentAccountSchema = new mongoose.Schema({
   },
   nganHang: { type: String, required: true },
   soTaiKhoan: { type: String, required: true },
+  soTaiKhoanPhu: { type: String, default: '' }, // Tài khoản ảo SePay VA (subAccount) nếu có
   tenChuTaiKhoan: { type: String, required: true },
   maSoThue: { type: String, default: '' },
+  maKiemTraKetNoi: { type: String, default: '' }, // Lưu mã LMNTEST... gần nhất để khớp chính xác trên Universal Webhook
   trangThai: { 
     type: String, 
     enum: ['NHAP', 'CHO_DUYET', 'DA_XAC_MINH', 'TU_CHOI', 'TAM_NGUNG', 'DA_THAY_THE'], 
@@ -30,7 +32,8 @@ const partnerPaymentAccountSchema = new mongoose.Schema({
       enum: ['CHUA_KIEM_TRA', 'DANG_CHO_GIAO_DICH_THU', 'DAT', 'THAT_BAI'], 
       default: 'CHUA_KIEM_TRA' 
     },
-    lanKiemTraCuoi: { type: Date }
+    lanKiemTraCuoi: { type: Date },
+    maKiemTraKetNoi: { type: String, default: '' }
   },
   khoaThongBaoBam: { type: String, default: '' }, // SHA-256 kèm pepper, không lưu khóa gốc
   khoaThongBaoBon: { type: String, default: '' }, // 4 ký tự cuối của khóa

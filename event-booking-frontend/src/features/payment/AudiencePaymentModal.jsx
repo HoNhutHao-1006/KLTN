@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
+import { createAppSocket } from '../../api/config';
 import { 
   X, Copy, Check, Clock, AlertTriangle, CheckCircle2, 
   RefreshCw, Landmark, CreditCard, ShieldCheck 
@@ -118,8 +119,24 @@ export default function AudiencePaymentModal({ order, onClose, onSuccess }) {
 
     pollTimerRef.current = setInterval(checkStatus, 3000);
 
+    // Kết hợp Socket thời gian thực từ máy chủ Render ngay khi nhận Webhook SePay
+    const socket = createAppSocket();
+    socket.on('sepay-payment-confirmed', (payload) => {
+      if (
+        String(payload?.orderId) === String(order.id) ||
+        (paymentInfo?.noiDungChuyenKhoan && payload?.maThanhToan === paymentInfo.noiDungChuyenKhoan)
+      ) {
+        setIsSuccess(true);
+        if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+        setTimeout(() => {
+          if (onSuccess) onSuccess();
+        }, 1800);
+      }
+    });
+
     return () => {
       if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+      socket.disconnect();
     };
   }, [paymentInfo, isSuccess, timeLeftSeconds, order.id, onSuccess]);
 

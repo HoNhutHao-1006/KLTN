@@ -527,30 +527,44 @@ async function ensureTodayShiftForStaff(user, serverNow) {
   const roleNorm = String(user.role || '').toLowerCase();
   const nonStaffRoles = ['member', 'viewer', 'b2b', 'partner', 'supplier', 'vendor'];
   if (!caLam && !nonStaffRoles.includes(roleNorm)) {
-    let ev = await Event.findOne({ title: /KOSMIK/i }) || await Event.findOne();
-    if (!ev) {
-      ev = await Event.create({
-        title: 'Đại Nhạc Hội KOSMIK & Countdown 2026',
-        location: 'Sân Vận Động Quân Khu 7, TP.HCM',
-        status: 'ONGOING',
-        date: vnDateStr,
-        venueCoordinates: { latitude: 10.7997, longitude: 106.6667 }
+    try {
+      let ev = await Event.findOne({ title: /KOSMIK/i }) || await Event.findOne();
+      if (!ev) {
+        ev = await Event.create({
+          title: 'Đại Nhạc Hội KOSMIK & Countdown 2026',
+          location: 'Sân Vận Động Quân Khu 7, TP.HCM',
+          status: 'ONGOING',
+          date: vnDateStr,
+          venueCoordinates: { latitude: 10.7997, longitude: 106.6667 }
+        });
+      }
+      const assigner = await User.findOne({
+        role: { $in: ['hr', 'HR', 'manager', 'MANAGER', 'admin', 'ADMIN'] }
+      }).select('_id').lean();
+      const validViTriList = ['ky_thuat_am_thanh', 'ky_thuat_anh_sang', 'dung_san_khau', 'soat_ve', 'an_ninh', 'hau_dai'];
+      const chosenViTri = Array.isArray(user.viTri) && validViTriList.includes(user.viTri[0])
+        ? user.viTri[0]
+        : 'soat_ve';
+
+      const created = await CaLam.create({
+        suKien: ev._id,
+        nhanVien: user._id,
+        viTri: chosenViTri,
+        khuVuc: 'Khu vực điều hành trung tâm',
+        cong: 'Cổng 1',
+        gioVao: new Date(`${vnDateStr}T07:30:00+07:00`),
+        gioRa: new Date(`${vnDateStr}T22:30:00+07:00`),
+        donGia: 65000,
+        trangThai: 'da_nhan',
+        assignmentStatus: 'da_nhan',
+        taskStatus: 'chua_bat_dau',
+        phanCongBoi: assigner?._id || user._id,
+        ngayPhanCong: serverNow
       });
+      caLam = await CaLam.findById(created._id).populate('suKien');
+    } catch (shiftErr) {
+      console.warn('[ensureTodayShiftForStaff] Không thể tự động khởi tạo ca trực:', shiftErr.message);
     }
-    const created = await CaLam.create({
-      suKien: ev._id,
-      nhanVien: user._id,
-      viTri: 'soat_ve',
-      khuVuc: 'Khu vực chính',
-      cong: 'Cổng 1',
-      gioVao: new Date(`${vnDateStr}T07:30:00+07:00`),
-      gioRa: new Date(`${vnDateStr}T22:30:00+07:00`),
-      donGia: 65000,
-      trangThai: 'da_nhan',
-      assignmentStatus: 'da_nhan',
-      taskStatus: 'chua_bat_dau'
-    });
-    caLam = await CaLam.findById(created._id).populate('suKien');
   }
 
   return caLam;
@@ -565,7 +579,12 @@ async function getTodayShiftAndAttendance(actor) {
   if (!user) return null;
 
   const serverNow = new Date();
-  const caLam = await ensureTodayShiftForStaff(user, serverNow);
+  let caLam = null;
+  try {
+    caLam = await ensureTodayShiftForStaff(user, serverNow);
+  } catch (err) {
+    console.warn('[getTodayShiftAndAttendance] Shift lookup warning:', err.message);
+  }
 
   let inRecord = null;
   let outRecord = null;
@@ -583,9 +602,28 @@ async function getTodayShiftAndAttendance(actor) {
     });
   }
 
-  const isApproved = user.faceApprovalStatus === 'APPROVED';
+  let hasValidVector = Array.isArray(user.faceDescriptor) && user.faceDescriptor.length === 128;
+  if (!hasValidVector) {
+    const uFace = await UserFace.findOne({ userId: user._id }).select('faceDescriptor isActive').lean();
+    if (uFace && Array.isArray(uFace.faceDescriptor) && uFace.faceDescriptor.length === 128) {
+      hasValidVector = true;
+    }
+  }
+
+  const effectiveEnrolled = Boolean((user.faceEnrolled || user.daDangKyKhuonMat || hasValidVector) && hasValidVector);
+  let effectiveStatus = user.faceApprovalStatus || 'NONE';
+  if (effectiveEnrolled) {
+    if (user.khuonMatDaDuyet && !['REJECTED', 'RE_ENROLL_REQUIRED', 'DELETED'].includes(effectiveStatus)) {
+      effectiveStatus = 'APPROVED';
+    } else if (!effectiveStatus || effectiveStatus === 'NONE') {
+      effectiveStatus = 'PENDING';
+    }
+  }
+
+  const isApproved = effectiveEnrolled && effectiveStatus === 'APPROVED';
   const hasCheckedIn = !!inRecord;
   const hasCheckedOut = !!outRecord;
+  const consentGiven = Boolean(user.faceConsentGiven || user.daDongYSuDung || effectiveEnrolled);
 
   return {
     shift: caLam ? {
@@ -606,9 +644,9 @@ async function getTodayShiftAndAttendance(actor) {
     canCheckIn: !!caLam && isApproved && !hasCheckedIn,
     // Tan ca: Chỉ bật khi ĐÃ VÀO CA và CHƯA tan ca
     canCheckOut: !!caLam && isApproved && hasCheckedIn && !hasCheckedOut,
-    faceApprovalStatus: user.faceApprovalStatus || 'NONE',
-    faceConsentGiven: !!user.faceConsentGiven,
-    isEnrolled: !!user.faceEnrolled
+    faceApprovalStatus: effectiveStatus,
+    faceConsentGiven: consentGiven,
+    isEnrolled: effectiveEnrolled
   };
 }
 

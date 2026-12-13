@@ -273,25 +273,54 @@ export default function FaceCheckin({ eventId = 'all' }) {
       if (res?.getTodayShiftAndAttendance) {
         const data = res.getTodayShiftAndAttendance;
         setTodayShift(data.shift);
-        setHasCheckedIn(data.hasCheckedIn);
+        setHasCheckedIn(Boolean(data.hasCheckedIn));
         setCheckInTimeStr(data.checkInTime);
-        setHasCheckedOut(data.hasCheckedOut);
+        setHasCheckedOut(Boolean(data.hasCheckedOut));
         setCheckOutTimeStr(data.checkOutTime);
-        setCanCheckIn(data.canCheckIn);
-        setCanCheckOut(data.canCheckOut);
+        setCanCheckIn(Boolean(data.canCheckIn));
+        setCanCheckOut(Boolean(data.canCheckOut));
         setFaceApprovalStatus(data.faceApprovalStatus || 'NONE');
-        setIsEnrolled(data.isEnrolled);
+        setIsEnrolled(Boolean(data.isEnrolled));
+        setFaceConsentAgreed(Boolean(data.faceConsentGiven || data.isEnrolled));
+        if (data.shift?.venueCoordinates?.latitude && data.shift?.venueCoordinates?.longitude) {
+          setVenueCoords({
+            latitude: data.shift.venueCoordinates.latitude,
+            longitude: data.shift.venueCoordinates.longitude
+          });
+        }
 
         if (data.hasCheckedIn && !data.hasCheckedOut) {
           setAttendanceType('CHECK_OUT');
         } else {
           setAttendanceType('CHECK_IN');
         }
+        return;
       }
     } catch (e) {
       console.warn('Lỗi đồng bộ trạng thái ca làm:', e);
     }
-  }, []);
+
+    // Dự phòng: Nếu truy vấn ca trực gặp sự cố tạm thời, vẫn tải chính xác trạng thái đã đăng ký & duyệt khuôn mặt
+    try {
+      const fbRes = await fetchGraphQL(`
+        query GetFallbackFaceStatus($staffId: ID) {
+          getStaffFaceStatus(staffId: $staffId) {
+            isEnrolled
+            faceApprovalStatus
+            faceConsentGiven
+            faceRejectionReason
+          }
+        }
+      `, { staffId: currentUserId || null });
+      const fb = fbRes?.getStaffFaceStatus;
+      if (fb) {
+        setIsEnrolled(Boolean(fb.isEnrolled));
+        setFaceApprovalStatus(fb.faceApprovalStatus || (fb.isEnrolled ? 'APPROVED' : 'NONE'));
+        setFaceConsentAgreed(Boolean(fb.faceConsentGiven || fb.isEnrolled));
+        if (fb.faceRejectionReason) setRejectionReason(fb.faceRejectionReason);
+      }
+    } catch (_) {}
+  }, [currentUserId]);
 
   useEffect(() => {
     refreshAttendanceStatus();
@@ -1340,8 +1369,8 @@ export default function FaceCheckin({ eventId = 'all' }) {
 
           {/* ── B. KHUNG CAM KẾT & ĐỒNG Ý DỮ LIỆU SINH TRẮC HỌC ── */}
           <div style={{
-            background: '#1E1B4B',
-            border: '1px solid #0284C7',
+            background: 'var(--ground)',
+            border: '1px solid var(--border-default)',
             borderRadius: 12,
             padding: '14px 16px',
             marginBottom: 14,
@@ -1349,8 +1378,8 @@ export default function FaceCheckin({ eventId = 'all' }) {
             boxShadow: 'none'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, color: '#A5B4FC', fontSize: '0.86rem' }}>
-                <ShieldCheck size={17} /> CHÍNH SÁCH BẢO VỆ DỮ LIỆU SINH TRẮC HỌC
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, color: '#38BDF8', fontSize: '0.86rem' }}>
+                <ShieldCheck size={17} /> Chính sách bảo vệ dữ liệu sinh trắc học
               </div>
               {isEnrolled && (
                 <button
@@ -1386,11 +1415,11 @@ export default function FaceCheckin({ eventId = 'all' }) {
                 alignItems: 'center',
                 gap: 12,
                 cursor: 'pointer',
-                background: '#0F172A',
-                color: '#FFFFFF',
+                background: 'var(--canvas)',
+                color: 'var(--text-headline)',
                 padding: '12px 14px',
                 borderRadius: 8,
-                border: '1px solid #818CF8',
+                border: '1px solid var(--border-default)',
                 marginTop: 8
               }}>
                 <input

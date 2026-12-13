@@ -6,6 +6,7 @@ const ProviderTransaction = require('../models/ProviderTransaction');
 const PaymentException = require('../models/PaymentException');
 const LedgerEntry = require('../models/LedgerEntry');
 const PaymentAuditLog = require('../models/PaymentAuditLog');
+const PaymentWebhookLog = require('../models/PaymentWebhookLog');
 const AccountChangeRequest = require('../models/AccountChangeRequest');
 const Event = require('../models/Event');
 const Order = require('../models/Order');
@@ -15,11 +16,12 @@ const {
   generatePaymentCode,
   generateQrImageUrl,
   maskAccountNumber,
+  isLegacyFakeSeedAccount,
   syncDefaultSepayAccountOnBoot,
+  pollSepayUserApiForIntent,
   processSepayWebhook,
   PAYMENT_HOLD_MINUTES,
-  PAYMENT_ENV,
-  LEGACY_FAKE_SEED_ACCOUNT
+  PAYMENT_ENV
 } = require('../services/sepayPayment.service');
 
 function requireAuth(context) {
@@ -195,6 +197,17 @@ const sepayPaymentTypeDefs = `#graphql
     ngayYeuCau: String
   }
 
+  type NhatKyWebhookSepay {
+    id: ID!
+    accountId: ID
+    nhanLuc: String
+    ip: String
+    ketQuaXacThuc: String!
+    ketQuaXuLy: String
+    ghiChuLoi: String
+    rawBody: String
+  }
+
   input KhaiBaoTaiKhoanInput {
     nganHang: String!
     soTaiKhoan: String!
@@ -214,6 +227,8 @@ const sepayPaymentTypeDefs = `#graphql
     soCaiDongTienSuKien(eventId: ID): [BatToanSoCai!]!
     danhSachYeuCauDoiTaiKhoan: [YeuCauDoiTaiKhoan!]!
     cauHinhThanhToanSuKien(eventId: ID!): TaiKhoanNhanTien
+    nhatKyWebhookSepay(limit: Int): [NhatKyWebhookSepay!]!
+    danhSachYeuCauThanhToanGanDay(limit: Int): [ThongTinThanhToan!]!
   }
 
   extend type Mutation {
@@ -392,9 +407,13 @@ const sepayPaymentResolvers = {
     },
 
     trangThaiThanhToanDon: async (_, { orderId }, context) => {
-      const intent = await PaymentIntent.findOne({ orderId }).sort({ createdAt: -1 });
+      let intent = await PaymentIntent.findOne({ orderId }).sort({ createdAt: -1 });
       if (!intent) {
         throw new Error('Chưa có thông tin thanh toán cho đơn hàng này.');
+      }
+
+      if (intent.trangThai === 'CHO_THANH_TOAN') {
+        intent = await pollSepayUserApiForIntent(intent, context?.io);
       }
 
       const qrUrl = generateQrImageUrl({
@@ -510,6 +529,54 @@ const sepayPaymentResolvers = {
         trangThai: req.trangThai,
         nguoiYeuCau: req.nguoiYeuCau?.fullname || req.nguoiYeuCau?.username || '',
         ngayYeuCau: req.createdAt ? req.createdAt.toISOString() : null
+      }));
+    },
+
+    nhatKyWebhookSepay: async (_, { limit = 20 }, context) => {
+      const user = requireAuth(context);
+      const userRole = String(user.role || '').toLowerCase();
+      if (!['accountant', 'admin', 'manager'].includes(userRole)) {
+        throw new Error('Chỉ Kế toán hoặc Quản trị viên mới có quyền xem nhật ký Webhook SePay!');
+      }
+      const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
+      const logs = await PaymentWebhookLog.find().sort({ nhanLuc: -1 }).limit(safeLimit);
+      return logs.map(l => ({
+        id: l._id.toString(),
+        accountId: l.accountId ? l.accountId.toString() : null,
+        nhanLuc: l.nhanLuc ? l.nhanLuc.toISOString() : null,
+        ip: l.ip || '',
+        ketQuaXacThuc: l.ketQuaXacThuc,
+        ketQuaXuLy: l.ketQuaXuLy || '',
+        ghiChuLoi: l.ghiChuLoi || '',
+        rawBody: l.rawBody || ''
+      }));
+    },
+
+    danhSachYeuCauThanhToanGanDay: async (_, { limit = 15 }, context) => {
+      const user = requireAuth(context);
+      const userRole = String(user.role || '').toLowerCase();
+      if (!['accountant', 'admin', 'manager'].includes(userRole)) {
+        throw new Error('Chỉ Kế toán hoặc Quản trị viên mới có quyền xem danh sách yêu cầu thanh toán!');
+      }
+      const safeLimit = Math.min(Math.max(Number(limit) || 15, 1), 50);
+      const intents = await PaymentIntent.find().sort({ createdAt: -1 }).limit(safeLimit);
+      return intents.map(intent => ({
+        intentId: intent._id.toString(),
+        orderId: intent.orderId ? intent.orderId.toString() : null,
+        soTien: intent.soTien,
+        nganHang: intent.thongTinChup?.nganHang || '',
+        soTaiKhoan: intent.thongTinChup?.soTaiKhoan || '',
+        tenChuTaiKhoan: intent.thongTinChup?.tenChuTaiKhoan || '',
+        noiDungChuyenKhoan: intent.maThanhToan,
+        hetHanLuc: intent.hetHanLuc ? intent.hetHanLuc.toISOString() : new Date().toISOString(),
+        duongDanAnhQr: generateQrImageUrl({
+          bank: intent.thongTinChup?.nganHang,
+          accountNumber: intent.thongTinChup?.soTaiKhoan,
+          amount: intent.soTien,
+          code: intent.maThanhToan,
+          accountName: intent.thongTinChup?.tenChuTaiKhoan
+        }),
+        trangThai: intent.trangThai
       }));
     }
   },
@@ -1016,12 +1083,12 @@ const sepayPaymentResolvers = {
       const isInvalidOrFakeAccount =
         !account ||
         account.trangThai !== 'DA_XAC_MINH' ||
-        account.soTaiKhoan === LEGACY_FAKE_SEED_ACCOUNT;
+        isLegacyFakeSeedAccount(account);
 
       if (isInvalidOrFakeAccount) {
         let fallbackAccount = await PartnerPaymentAccount.findOne({
           trangThai: 'DA_XAC_MINH',
-          soTaiKhoan: { $ne: LEGACY_FAKE_SEED_ACCOUNT }
+          tenChuTaiKhoan: { $not: /TRAN\s+NHAT\s+HAO/i }
         }).sort({ updatedAt: -1 });
 
         if (!fallbackAccount) {
@@ -1061,7 +1128,7 @@ const sepayPaymentResolvers = {
         hetHanLuc: { $gt: new Date() }
       });
 
-      if (intent && (intent.thongTinChup?.soTaiKhoan === LEGACY_FAKE_SEED_ACCOUNT || String(intent.accountId) !== String(account._id))) {
+      if (intent && (isLegacyFakeSeedAccount(intent.thongTinChup) || String(intent.accountId) !== String(account._id))) {
         intent.accountId = account._id;
         intent.thongTinChup = {
           nganHang: account.nganHang,

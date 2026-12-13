@@ -174,7 +174,7 @@ const startServer = async () => {
   await connectDB();
 
   // Tự động đồng bộ & gỡ bỏ tài khoản mẫu giả 9974174376 sang tài khoản SePay thật khi khởi động trên Render
-  await syncDefaultSepayAccountOnBoot();
+  await syncDefaultSepayAccountOnBoot(io);
 
   // Chạy đối soát tác vụ nền ngay khi thức dậy (an toàn khi Render ngủ & khởi động lại) và lặp lại mỗi 60s
   await reconcileBackgroundTasks(io);

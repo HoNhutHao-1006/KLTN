@@ -7,8 +7,8 @@ const {
   extractApiKeyFromHeaders,
   verifyApiKey,
   isBankAccountMatch,
-  syncDefaultSepayAccountOnBoot,
-  LEGACY_FAKE_SEED_ACCOUNT
+  isLegacyFakeSeedAccount,
+  syncDefaultSepayAccountOnBoot
 } = require('../services/sepayPayment.service');
 const PaymentIntent = require('../models/PaymentIntent');
 const PartnerPaymentAccount = require('../models/PartnerPaymentAccount');
@@ -48,7 +48,7 @@ async function handleUniversalWebhook(req, res) {
       const intent = await PaymentIntent.findOne({ maThanhToan: code }).sort({ createdAt: -1 });
       if (intent?.accountId) {
         const intentAcc = await PartnerPaymentAccount.findById(intent.accountId);
-        if (intentAcc && intentAcc.trangThai !== 'DA_THAY_THE' && intentAcc.soTaiKhoan !== LEGACY_FAKE_SEED_ACCOUNT) {
+        if (intentAcc && intentAcc.trangThai !== 'DA_THAY_THE' && !isLegacyFakeSeedAccount(intentAcc)) {
           resolvedAccountId = String(intentAcc._id);
         }
       }
@@ -109,7 +109,7 @@ async function handleUniversalWebhook(req, res) {
     // 6. Fallback cuối: tài khoản DA_XAC_MINH thực tế hoặc tự đồng bộ tài khoản mặc định
     if (!resolvedAccountId) {
       const verifiedReal =
-        activeAccounts.find(a => a.trangThai === 'DA_XAC_MINH' && a.soTaiKhoan !== LEGACY_FAKE_SEED_ACCOUNT) ||
+        activeAccounts.find(a => a.trangThai === 'DA_XAC_MINH' && !isLegacyFakeSeedAccount(a)) ||
         activeAccounts[0] ||
         (await syncDefaultSepayAccountOnBoot());
       if (verifiedReal) {

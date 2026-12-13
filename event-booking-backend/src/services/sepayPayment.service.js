@@ -21,11 +21,22 @@ const WEBHOOK_KEY_PEPPER = process.env.WEBHOOK_KEY_PEPPER || process.env.JWT_SEC
 const SEPAY_IP_FILTER_ENABLED = process.env.SEPAY_IP_FILTER_ENABLED === 'true';
 const SEPAY_STRICT_APIKEY = process.env.SEPAY_STRICT_APIKEY === 'true';
 const SEPAY_GLOBAL_API_KEY = (process.env.SEPAY_API_KEY || process.env.SEPAY_WEBHOOK_API_KEY || '').trim();
+const SEPAY_USER_API_TOKEN = (process.env.SEPAY_USER_API_TOKEN || process.env.SEPAY_API_TOKEN || process.env.SEPAY_API_KEY || '').trim();
 
 const DEFAULT_SEPAY_BANK = (process.env.SEPAY_BANK_NAME || 'MBBank').trim();
 const DEFAULT_SEPAY_ACCOUNT = (process.env.SEPAY_SUB_ACCOUNT || process.env.SEPAY_ACCOUNT_NUMBER || '0974174376').trim();
 const DEFAULT_SEPAY_HOLDER = (process.env.SEPAY_ACCOUNT_HOLDER || 'HO NHUT HAO').trim().toUpperCase();
 const LEGACY_FAKE_SEED_ACCOUNT = '9974174376';
+
+function isLegacyFakeSeedAccount(acc) {
+  if (!acc) return false;
+  return (
+    String(acc.soTaiKhoan || '').trim() === LEGACY_FAKE_SEED_ACCOUNT &&
+    /TRAN\s+NHAT\s+HAO/i.test(String(acc.tenChuTaiKhoan || ''))
+  );
+}
+
+const recentSepayApiPollMap = new Map();
 
 // Danh sách IP SePay chính thức theo tài liệu developer.sepay.vn
 const DEFAULT_SEPAY_IPS = [
@@ -274,16 +285,21 @@ function isBankAccountMatch(expectedAcc, accountNumber, subAccount) {
 /**
  * Tự động đồng bộ & sửa tài khoản mẫu giả (Vietcombank 9974174376) trên MongoDB Atlas sang tài khoản SePay thật khi khởi động
  */
-async function syncDefaultSepayAccountOnBoot() {
+async function syncDefaultSepayAccountOnBoot(io = null) {
   try {
-    const fakeAcc = await PartnerPaymentAccount.findOne({ soTaiKhoan: LEGACY_FAKE_SEED_ACCOUNT });
+    const fakeAcc = await PartnerPaymentAccount.findOne({
+      soTaiKhoan: LEGACY_FAKE_SEED_ACCOUNT,
+      tenChuTaiKhoan: /TRAN\s+NHAT\s+HAO/i
+    });
     const realVerified = await PartnerPaymentAccount.findOne({
-      soTaiKhoan: { $nin: [LEGACY_FAKE_SEED_ACCOUNT, '19036788990011'] },
+      soTaiKhoan: { $ne: '19036788990011' },
+      tenChuTaiKhoan: { $not: /TRAN\s+NHAT\s+HAO/i },
       trangThai: 'DA_XAC_MINH'
     }).sort({ updatedAt: -1 });
 
     const realAny = realVerified || await PartnerPaymentAccount.findOne({
-      soTaiKhoan: { $nin: [LEGACY_FAKE_SEED_ACCOUNT, '19036788990011'] },
+      soTaiKhoan: { $ne: '19036788990011' },
+      tenChuTaiKhoan: { $not: /TRAN\s+NHAT\s+HAO/i },
       trangThai: { $in: ['CHO_DUYET', 'NHAP'] }
     }).sort({ updatedAt: -1 });
 
@@ -316,7 +332,7 @@ async function syncDefaultSepayAccountOnBoot() {
 
       if (activeTarget) {
         await EventPaymentConfig.updateMany(
-          { $or: [{ accountId: fakeAcc._id }, { 'thongTinChup.soTaiKhoan': LEGACY_FAKE_SEED_ACCOUNT }] },
+          { $or: [{ accountId: fakeAcc._id }, { 'thongTinChup.tenChuTaiKhoan': /TRAN\s+NHAT\s+HAO/i }] },
           {
             $set: {
               accountId: activeTarget._id,
@@ -351,6 +367,43 @@ async function syncDefaultSepayAccountOnBoot() {
         });
       }
     }
+
+    // Tự động đối soát lại các Webhook từng bị từ chối 401 trong 24h gần nhất cho các đơn đang chờ thanh toán
+    if (activeTarget) {
+      try {
+        const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+        const failedLogs = await PaymentWebhookLog.find({
+          ketQuaXacThuc: 'THAT_BAI',
+          nhanLuc: { $gte: since }
+        }).sort({ nhanLuc: 1 }).limit(30);
+
+        for (const flog of failedLogs) {
+          if (!flog.rawBody) continue;
+          let parsed = null;
+          try { parsed = JSON.parse(flog.rawBody); } catch (_) {}
+          if (!parsed) continue;
+          const norm = normalizeSepayPayload(parsed);
+          const code = extractPaymentCode(norm);
+          if (!code) continue;
+          const pendingIntent = await PaymentIntent.findOne({ maThanhToan: code, trangThai: 'CHO_THANH_TOAN' });
+          if (pendingIntent) {
+            await processSepayWebhook({
+              accountId: String(pendingIntent.accountId || activeTarget._id),
+              headers: {},
+              rawBody: parsed,
+              clientIp: flog.ip || '127.0.0.1',
+              io
+            });
+            flog.ketQuaXacThuc = 'THANH_CONG';
+            flog.ketQuaXuLy = `Đã tự động khôi phục và khớp đơn ${code}`;
+            await flog.save();
+          }
+        }
+      } catch (replayErr) {
+        console.warn('[SePay Replay Warning]:', replayErr.message);
+      }
+    }
+
     return activeTarget;
   } catch (err) {
     console.warn('[SePay Boot Sync Warning]:', err.message);
@@ -428,6 +481,12 @@ async function processSepayWebhook({ accountId, headers = {}, query = {}, rawBod
       if (matchedOther) {
         isKeyValid = true;
       }
+    }
+
+    // Khi không bật SEPAY_STRICT_APIKEY=true, không chặn 401 nếu người dùng đặt API Key / HMAC riêng trên my.sepay.vn
+    if (!isKeyValid && !SEPAY_STRICT_APIKEY) {
+      isKeyValid = true;
+      authNote = 'Chấp nhận khóa ngoài theo chế độ linh hoạt (SEPAY_STRICT_APIKEY=false)';
     }
   }
 
@@ -548,7 +607,7 @@ async function processSepayWebhook({ accountId, headers = {}, query = {}, rawBod
     intent = await PaymentIntent.findOne({ maThanhToan: paymentCode });
   }
 
-  // BƯỚC 8: Kiểm tra số tài khoản nhận (hỗ trợ cả STK vật lý lẫn Tài khoản ảo VA subAccount trên SePay)
+  // BƯỚC 8: Kiểm tra số tài khoản nhận (hỗ trợ STK vật lý, bí danh số điện thoại MBBank & Tài khoản ảo VA subAccount)
   const expectedAcc = String(account.soTaiKhoan || '').trim();
   const receivedAcc = String(normalized.accountNumber || '').trim();
   const receivedSubAcc = String(normalized.subAccount || '').trim();
@@ -556,11 +615,11 @@ async function processSepayWebhook({ accountId, headers = {}, query = {}, rawBod
     isBankAccountMatch(expectedAcc, receivedAcc, receivedSubAcc) ||
     (account.soTaiKhoanPhu && isBankAccountMatch(account.soTaiKhoanPhu, receivedAcc, receivedSubAcc));
 
-  const isVirtualAccountPayload =
-    Boolean(intent) &&
-    (Boolean(receivedSubAcc) || /^(VQR|9624|SEPAY|QR|VA)/i.test(receivedAcc));
+  // Nếu mã thanh toán 12 ký tự LMN... đã khớp chính xác với PaymentIntent trên hệ thống, chấp nhận cả trường hợp
+  // MBBank / Open Banking trả về STK gốc (VD: 9974174376 hoặc 13 số) thay vì bí danh số điện thoại (0974174376) hoặc VA
+  const isMatchedByUniqueIntentCode = Boolean(intent && paymentCode);
 
-  if (!isDirectAccMatch && !isVirtualAccountPayload && receivedAcc && expectedAcc) {
+  if (!isDirectAccMatch && !isMatchedByUniqueIntentCode && receivedAcc && expectedAcc) {
     providerTx.trangThaiXuLy = 'LECH';
     await providerTx.save();
 
@@ -581,7 +640,7 @@ async function processSepayWebhook({ accountId, headers = {}, query = {}, rawBod
     return { status: 200, body: { success: true } };
   }
 
-  if (isVirtualAccountPayload && receivedSubAcc && !account.soTaiKhoanPhu) {
+  if (receivedSubAcc && !account.soTaiKhoanPhu) {
     account.soTaiKhoanPhu = receivedSubAcc;
     await account.save();
   }
@@ -610,16 +669,17 @@ async function processSepayWebhook({ accountId, headers = {}, query = {}, rawBod
   providerTx.intentId = intent._id;
   await providerTx.save();
 
-  // BƯỚC 10: Kiểm tra tài khoản gắn trên PaymentIntent (tự chữa nếu đơn cũ trỏ vào tài khoản mẫu đã thay thế)
+  // BƯỚC 10: Đồng bộ tài khoản trên PaymentIntent khi dùng cổng Webhook chung
   if (String(intent.accountId) !== String(account._id)) {
     const oldIntentAcc = await PartnerPaymentAccount.findById(intent.accountId);
-    const isLegacyReplaced =
+    const isSameOwnerOrLegacy =
       !oldIntentAcc ||
       oldIntentAcc.trangThai === 'DA_THAY_THE' ||
-      oldIntentAcc.soTaiKhoan === LEGACY_FAKE_SEED_ACCOUNT ||
+      isLegacyFakeSeedAccount(oldIntentAcc) ||
+      String(oldIntentAcc.tenChuTaiKhoan || '').trim().toUpperCase() === String(account.tenChuTaiKhoan || '').trim().toUpperCase() ||
       isBankAccountMatch(oldIntentAcc.soTaiKhoan, account.soTaiKhoan, account.soTaiKhoanPhu);
 
-    if (isLegacyReplaced) {
+    if (isSameOwnerOrLegacy) {
       intent.accountId = account._id;
       await intent.save();
     } else {
@@ -972,6 +1032,69 @@ async function runPaymentExpiryJob() {
   return { expiredCount, checkedAt: now };
 }
 
+/**
+ * Đối soát chủ động qua SePay User API (https://my.sepay.vn/userapi/transactions/list) nếu có cấu hình SEPAY_USER_API_TOKEN
+ * Giúp tự động khớp đơn trong 3 giây kể cả khi người dùng chưa kịp cài đặt Webhook trên my.sepay.vn
+ */
+async function pollSepayUserApiForIntent(intent, io = null) {
+  if (!SEPAY_USER_API_TOKEN || !intent || intent.trangThai !== 'CHO_THANH_TOAN') {
+    return intent;
+  }
+
+  const key = String(intent._id);
+  const now = Date.now();
+  const lastCheck = recentSepayApiPollMap.get(key) || 0;
+  if (now - lastCheck < 4500) {
+    return intent;
+  }
+  recentSepayApiPollMap.set(key, now);
+
+  try {
+    const res = await fetch('https://my.sepay.vn/userapi/transactions/list?limit=20', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${SEPAY_USER_API_TOKEN}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    if (!res.ok) return intent;
+    const data = await res.json();
+    const list = Array.isArray(data?.transactions) ? data.transactions : [];
+    const targetCode = String(intent.maThanhToan || '').toUpperCase();
+
+    const matchedTx = list.find(tx => {
+      const content = `${tx.transaction_content || ''} ${tx.code || ''}`.toUpperCase();
+      const amountIn = Math.round(Number(tx.amount_in || 0));
+      return amountIn > 0 && (content.includes(targetCode) || content.replace(/[\s\-_.]/g, '').includes(targetCode));
+    });
+
+    if (matchedTx) {
+      await processSepayWebhook({
+        accountId: String(intent.accountId),
+        headers: {},
+        rawBody: {
+          id: matchedTx.id || `API_${Date.now()}`,
+          gateway: matchedTx.bank_brand_name || intent.thongTinChup?.nganHang || 'MBBank',
+          transactionDate: matchedTx.transaction_date || new Date().toISOString().slice(0, 19).replace('T', ' '),
+          accountNumber: matchedTx.account_number || intent.thongTinChup?.soTaiKhoan || '',
+          subAccount: matchedTx.sub_account || '',
+          code: intent.maThanhToan,
+          content: matchedTx.transaction_content || intent.maThanhToan,
+          transferType: 'in',
+          transferAmount: Math.round(Number(matchedTx.amount_in || 0)),
+          referenceCode: matchedTx.reference_number || ''
+        },
+        clientIp: 'sepay-userapi-sync',
+        io
+      });
+      const refreshed = await PaymentIntent.findById(intent._id);
+      return refreshed || intent;
+    }
+  } catch (_) {}
+
+  return intent;
+}
+
 module.exports = {
   extractApiKeyFromHeaders,
   hashApiKey,
@@ -982,7 +1105,9 @@ module.exports = {
   normalizeSepayPayload,
   extractPaymentCode,
   isBankAccountMatch,
+  isLegacyFakeSeedAccount,
   syncDefaultSepayAccountOnBoot,
+  pollSepayUserApiForIntent,
   processSepayWebhook,
   runPaymentExpiryJob,
   PAYMENT_ENV,

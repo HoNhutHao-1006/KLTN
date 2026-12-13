@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { fetchGraphQL } from '../api/axiosClient';
 import {
   similarityPercent,
+  computeNormalizedCentroid,
   DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT,
   DEFAULT_FACE_SIMILARITY_FORMULA
 } from '../utils/faceSimilarity';
@@ -140,11 +141,12 @@ export default function FaceCheckin({ eventId = 'all' }) {
   const [configuredFormula, setConfiguredFormula] = useState(DEFAULT_FACE_SIMILARITY_FORMULA);
   const [recordingFailure, setRecordingFailure] = useState(false);
 
-  // ── ĐỘ KHỚP KHUÔN MẶT THỜI GIAN THỰC (CHỈ CHO BẤM XÁC NHẬN KHI ≥ NGƯỠNG, MẶC ĐỊNH 89%) ──
+  // ── ĐỘ KHỚP KHUÔN MẶT THỜI GIAN THỰC (CHỈ CHO BẤM XÁC NHẬN KHI ≥ NGƯỠNG, MẶC ĐỊNH 75%) ──
   const [matchPreview, setMatchPreview] = useState(null); // { similarity, minSimilarity, passed, distance, checking }
   const previewInflightRef = useRef(false);
   const lastPreviewAtRef = useRef(0);
   const latestSimilarityRef = useRef(null);
+  const recentProbeVectorsRef = useRef([]);
   const approvalStatusRef = useRef('NONE');
 
   // ── A. ĐĂNG KÝ KHUÔN MẶT (CHỤP 4 KHUNG HÌNH CHUẨN SSD MOBILENET V1 -> 68 LANDMARKS -> 128D) ──
@@ -836,10 +838,16 @@ export default function FaceCheckin({ eventId = 'all' }) {
             }
           }
         } else if (!enrolling) {
-          // So khớp % độ giống khuôn mặt với hồ sơ đã duyệt (chỉ khi khung hình hợp lệ)
+          // So khớp % độ giống khuôn mặt với hồ sơ đã duyệt (làm mượt L2 trên 3 khung liên tiếp để khử nhiễu rung camera)
           if (frameValid && Array.isArray(activeDescriptor) && activeDescriptor.length === 128 && approvalStatusRef.current === 'APPROVED') {
-            requestSimilarityPreview(Array.from(activeDescriptor));
+            recentProbeVectorsRef.current.push(Array.from(activeDescriptor));
+            if (recentProbeVectorsRef.current.length > 3) {
+              recentProbeVectorsRef.current.shift();
+            }
+            const smoothedProbe = computeNormalizedCentroid(recentProbeVectorsRef.current);
+            requestSimilarityPreview(smoothedProbe);
           } else if (!frameValid) {
+            recentProbeVectorsRef.current = [];
             latestSimilarityRef.current = null;
             setMatchPreview(null);
           }
@@ -1063,7 +1071,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
       return;
     }
 
-    // 1b. Bắt buộc độ giống khuôn mặt đạt ngưỡng cấu hình (mặc định 89%) trước khi xác nhận
+    // 1b. Bắt buộc độ giống khuôn mặt đạt ngưỡng cấu hình (mặc định 75%) trước khi xác nhận
     if (!matchPreview?.passed) {
       setUiNotice({
         type: 'warning',
@@ -1092,11 +1100,13 @@ export default function FaceCheckin({ eventId = 'all' }) {
     setScanPrompt('Đang kiểm tra khung hình khuôn mặt và trích xuất vector 128 chiều…');
 
     try {
-      await new Promise(r => setTimeout(r, 350));
+      await new Promise(r => setTimeout(r, 250));
       const analysis = await analyzeSingleFaceFrame(videoRef.current, 0.5);
       if (!analysis.ok) {
         throw new Error(analysis.reason);
       }
+      const probePool = [...recentProbeVectorsRef.current.slice(-2), analysis.descriptor];
+      const finalProbeDescriptor = computeNormalizedCentroid(probePool);
 
       setScanPrompt('Đang đối chiếu 1:1 trên máy chủ kèm vị trí GPS…');
 
@@ -1127,7 +1137,7 @@ export default function FaceCheckin({ eventId = 'all' }) {
         }
       `, {
         input: {
-          descriptor: analysis.descriptor,
+          descriptor: finalProbeDescriptor,
           type: attendanceType,
           deviceInfo: navigator.userAgent || 'Web Terminal',
           viTriGPS: coords ? {

@@ -84,7 +84,7 @@ export const HISTORICAL_PARTNER_CONTRACTS = [
       },
       {
         installment: 2,
-        desc: 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật (Rehearsal)',
+        desc: 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật sân khấu',
         amount: 925000000,
         dueDate: '25/09/2026',
         status: 'PAID',
@@ -1058,5 +1058,265 @@ export function reconcileDepositByAccountant({ contractId, action, actualReceive
   }
 
   return { success: true, finalStatus, receiptNo, reconcileRecord };
+}
+
+export const LUMINA_CONTRACT_AUDIT_KEY = 'lumina_contract_payment_audit_logs';
+export const LUMINA_CONTRACT_LEDGER_KEY = 'lumina_contract_ledger_entries';
+
+export function getContractPaymentAuditLogs() {
+  try {
+    const raw = localStorage.getItem(LUMINA_CONTRACT_AUDIT_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+export function getContractLedgerEntriesLocal() {
+  try {
+    const raw = localStorage.getItem(LUMINA_CONTRACT_LEDGER_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+/**
+ * Quét toàn bộ hợp đồng đối tác B2B để Kế toán theo dõi và xác nhận từng đợt (cọc, tạm ứng, thanh toán cuối)
+ */
+export function getAllPartnerContractsForAccountant() {
+  const mapById = new Map();
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('partner_contracts_')) {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) continue;
+        const ownerKey = k.replace('partner_contracts_', '');
+        for (const c of arr) {
+          if (!c || !c.id) continue;
+          if (!mapById.has(c.id)) {
+            mapById.set(c.id, { ...c, _ownerKey: ownerKey });
+          }
+        }
+      }
+    }
+  } catch (_) {}
+
+  for (const hist of HISTORICAL_PARTNER_CONTRACTS) {
+    if (!mapById.has(hist.id)) {
+      mapById.set(hist.id, { ...hist, _ownerKey: 'historical' });
+    }
+  }
+  return Array.from(mapById.values());
+}
+
+/**
+ * Kế toán xác nhận đã nhận tiền cho một đợt thanh toán hợp đồng cụ thể (cọc / tạm ứng / thanh toán cuối).
+ * Đảm bảo mỗi đợt chỉ xác nhận một lần, đổi trạng thái sang "Đã thanh toán", ghi sổ cái, cấp phiếu thu,
+ * cập nhật công nợ, mở các bước phụ thuộc và ghi nhật ký (ai, lúc nào, số tiền).
+ */
+export function confirmInstallmentByAccountantLocal({
+  contractId,
+  installment = 1,
+  actualReceived,
+  receiptNo: serverReceiptNo,
+  ledgerEntryId: serverLedgerId,
+  confirmedAt: serverConfirmedAt,
+  accountantId = 'accountant',
+  accountantName = 'Kế toán Lumina',
+  note = ''
+}) {
+  const instNo = Number(installment) || 1;
+  const nowIso = serverConfirmedAt || new Date().toISOString();
+  const paidDateVN = new Date(nowIso).toLocaleDateString('vi-VN');
+  const receiptNo = serverReceiptNo || `PT-${new Date(nowIso).getFullYear()}-D${instNo}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const ledgerId = serverLedgerId || `GL-${new Date(nowIso).getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+
+  let updatedContractSnapshot = null;
+  let confirmedAmount = Number(actualReceived) || 0;
+  let targetOwnerKeys = [];
+
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('partner_contracts_')) {
+        targetOwnerKeys.push(k);
+      }
+    }
+  } catch (_) {}
+
+  for (const storageKey of targetOwnerKeys) {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) continue;
+      const list = JSON.parse(raw);
+      if (!Array.isArray(list)) continue;
+      let touched = false;
+
+      const nextList = list.map((c) => {
+        if (!c || (c.id !== contractId && c.rawId !== contractId)) return c;
+        const schedule = Array.isArray(c.paymentSchedule) && c.paymentSchedule.length > 0
+          ? c.paymentSchedule
+          : [
+              { installment: 1, desc: 'Đợt 1: Tiền đặt cọc 30% giá trị hợp đồng', amount: Math.round((Number(c.totalAmount) || 0) * 0.3), status: 'PENDING' },
+              { installment: 2, desc: 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật', amount: Math.round((Number(c.totalAmount) || 0) * 0.5), status: 'PENDING' },
+              { installment: 3, desc: 'Đợt 3: Thanh toán cuối 20% và quyết toán hợp đồng', amount: Math.max(0, (Number(c.totalAmount) || 0) - Math.round((Number(c.totalAmount) || 0) * 0.8)), status: 'PENDING' }
+            ];
+
+        const existingInst = schedule.find(p => Number(p.installment) === instNo);
+        if (existingInst && existingInst.status === 'PAID') {
+          throw new Error(`Đợt ${instNo} của hợp đồng #${c.id} đã được xác nhận thanh toán trước đó. Mỗi đợt chỉ được xác nhận một lần!`);
+        }
+
+        const nextSchedule = schedule.map((p) => {
+          if (Number(p.installment) !== instNo) return p;
+          const amt = confirmedAmount > 0 ? confirmedAmount : (Number(p.amount) || 0);
+          confirmedAmount = amt;
+          return {
+            ...p,
+            status: 'PAID',
+            statusLabel: 'Đã thanh toán',
+            depositStatus: 'CONFIRMED',
+            paidAmount: amt,
+            paidDate: paidDateVN,
+            receiptNo,
+            ledgerEntryId: ledgerId,
+            confirmedByName: accountantName,
+            confirmedAt: nowIso
+          };
+        });
+
+        const totalPaid = nextSchedule
+          .filter(p => p.status === 'PAID')
+          .reduce((s, p) => s + (Number(p.paidAmount || p.amount) || 0), 0);
+        const totalContract = Math.max(Number(c.totalAmount) || 0, totalPaid);
+        const remainingDebt = Math.max(0, totalContract - totalPaid);
+        const allPaid = nextSchedule.every(p => p.status === 'PAID') || remainingDebt === 0;
+
+        touched = true;
+        const nextContract = {
+          ...c,
+          totalAmount: totalContract,
+          totalPaid,
+          remainingDebt,
+          isFullyPaid: allPaid,
+          depositConfirmed: instNo === 1 ? true : Boolean(c.depositConfirmed),
+          depositStatus: instNo === 1 ? 'CONFIRMED' : (c.depositStatus || 'CONFIRMED'),
+          status: allPaid ? 'Completed' : 'Deposited',
+          statusLabel: allPaid ? 'Đã tất toán 100%' : 'Đang triển khai',
+          paymentSchedule: nextSchedule
+        };
+        updatedContractSnapshot = nextContract;
+        return nextContract;
+      });
+
+      if (touched) {
+        localStorage.setItem(storageKey, JSON.stringify(nextList));
+        const ownerKey = storageKey.replace('partner_contracts_', '');
+        const rawEvents = localStorage.getItem(`partner_events_${ownerKey}`);
+        if (rawEvents) {
+          const evs = JSON.parse(rawEvents);
+          if (Array.isArray(evs) && evs.length > 0) {
+            if (instNo === 1) {
+              evs[0].depositConfirmed = true;
+              evs[0].depositStatus = 'CONFIRMED';
+              evs[0].status = 'CLIENT_APPROVED';
+              evs[0].statusText = 'Đã xác nhận tiền cọc — Mở khóa đặt thuê nhà cung cấp & triển khai';
+              evs[0].statusColor = '#059669';
+            } else if (instNo === 2) {
+              evs[0].advanceConfirmed = true;
+              evs[0].statusText = 'Đã xác nhận tạm ứng đợt 2 — Mở khóa tổng duyệt kỹ thuật sân khấu';
+              evs[0].statusColor = '#059669';
+            } else if (instNo >= 3) {
+              evs[0].finalPaymentConfirmed = true;
+              evs[0].status = 'COMPLETED';
+              evs[0].statusText = 'Đã thanh toán đủ 100% hợp đồng — Mở khóa quyết toán & thanh lý';
+              evs[0].statusColor = '#059669';
+            }
+            localStorage.setItem(`partner_events_${ownerKey}`, JSON.stringify(evs));
+          }
+        }
+      }
+    } catch (err) {
+      if (String(err?.message || '').includes('Mỗi đợt chỉ được xác nhận một lần')) {
+        throw err;
+      }
+    }
+  }
+
+  // Ghi sổ cái và nhật ký kiểm toán cục bộ đồng bộ với máy chủ
+  try {
+    const ledgerList = getContractLedgerEntriesLocal();
+    ledgerList.unshift({
+      id: ledgerId,
+      contractId,
+      installment: instNo,
+      receiptNo,
+      debitAccount: '1121 - Tiền gửi ngân hàng',
+      creditAccount: '131 - Phải thu khách hàng hợp đồng',
+      amount: confirmedAmount,
+      confirmedBy: accountantName,
+      confirmedAt: nowIso,
+      note: note || `Thu tiền Đợt ${instNo} hợp đồng #${contractId}`
+    });
+    localStorage.setItem(LUMINA_CONTRACT_LEDGER_KEY, JSON.stringify(ledgerList));
+
+    const auditList = getContractPaymentAuditLogs();
+    auditList.unshift({
+      id: `AUD-${Date.now()}`,
+      contractId,
+      installment: instNo,
+      amount: confirmedAmount,
+      receiptNo,
+      ledgerEntryId: ledgerId,
+      actorId: accountantId,
+      actorName: accountantName,
+      actorRole: 'Kế toán',
+      confirmedAt: nowIso,
+      note: note || `Kế toán xác nhận đã nhận tiền Đợt ${instNo}`
+    });
+    localStorage.setItem(LUMINA_CONTRACT_AUDIT_KEY, JSON.stringify(auditList));
+  } catch (_) {}
+
+  // Đồng bộ hàng chờ cọc cũ nếu là Đợt 1
+  if (instNo === 1) {
+    const queue = getDepositRequests();
+    if (queue.some(r => r.contractId === contractId)) {
+      const nextQueue = queue.map(r => r.contractId === contractId ? {
+        ...r,
+        status: 'CONFIRMED',
+        actualReceived: confirmedAmount,
+        reconcileRecord: {
+          reconciledAt: nowIso,
+          reconciledBy: accountantName,
+          status: 'CONFIRMED',
+          actualReceived: confirmedAmount,
+          receiptNo
+        }
+      } : r);
+      saveDepositRequests(nextQueue);
+    } else if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('lumina_deposit_updated'));
+    }
+  } else if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('lumina_deposit_updated'));
+  }
+
+  return {
+    success: true,
+    contractId,
+    installment: instNo,
+    status: 'PAID',
+    statusLabel: 'Đã thanh toán',
+    amount: confirmedAmount,
+    receiptNo,
+    ledgerEntryId: ledgerId,
+    confirmedByName: accountantName,
+    confirmedAt: nowIso,
+    contract: updatedContractSnapshot
+  };
 }
 

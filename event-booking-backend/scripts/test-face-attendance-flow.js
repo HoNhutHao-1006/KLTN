@@ -184,9 +184,9 @@ const modelMap = {
   '../models/AttendanceLog': makeMockModel('attendanceLogs'),
   '../models/WorkforceRuleSet': makeMockModel('ruleSets', {
     isActive: true,
-    faceMatchThreshold: 0.5,
-    faceSimilarityThresholdPercent: 89,
-    faceSimilarityFormula: 'LINEAR_1_MINUS_D',
+    faceMatchThreshold: 0.4926,
+    faceSimilarityThresholdPercent: 75,
+    faceSimilarityFormula: 'FACE_API_CALIBRATED',
     maxFaceRetryAttempts: 3,
     allowedGpsRadiusMeters: 500,
     lateGraceMinutes: 10
@@ -231,14 +231,14 @@ async function runAllTests() {
     'utf8'
   );
   assert(feFile.includes('export function similarityPercent(distance, options = {})'), 'Frontend phải xuất hàm similarityPercent(distance)');
-  assert(feFile.includes('Math.max(0, 1 - d) * 100'), 'Frontend phải dùng cùng công thức mặc định max(0, 1 - distance) * 100');
-  assert.strictEqual(DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT, 89, 'Ngưỡng mặc định phải là 89%');
-  assert.strictEqual(similarityPercent(0.06), 94, 'd = 0.06 -> similarity = 94%');
-  assert.strictEqual(similarityPercent(0.11), 89, 'd = 0.11 -> similarity = 89%');
-  assert.strictEqual(similarityPercent(0.45), 55, 'd = 0.45 -> similarity = 55%');
-  console.log('✔ [Bước 1] Hàm dùng chung similarityPercent(distance) đồng nhất giữa Backend & Frontend (ngưỡng mặc định 89%).');
+  assert(feFile.includes('FACE_API_CALIBRATED'), 'Frontend phải đồng nhất công thức hiệu chuẩn FACE_API_CALIBRATED');
+  assert.strictEqual(DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT, 75, 'Ngưỡng mặc định phải là 75%');
+  assert.strictEqual(similarityPercent(0.3761), 84.59, 'Cùng người thực tế webcam d = 0.3761 -> similarity = 84.59% >= 75%');
+  assert.strictEqual(similarityPercent(0.4931), 75, 'Ngưỡng biên d = 0.4931 -> similarity = 75%');
+  assert.strictEqual(similarityPercent(0.75), 51.39, 'Người khác d = 0.75 -> similarity = 51.39% < 75%');
+  console.log('✔ [Bước 1] Hàm dùng chung similarityPercent(distance) đồng nhất giữa Backend & Frontend (ngưỡng mặc định 75%, công thức FACE_API_CALIBRATED).');
 
-  // Khởi tạo dữ liệu nền
+  // Khởi tạo dữ liệu nền (cố tình khởi tạo bản ghi cũ 89% + LINEAR_1_MINUS_D để kiểm tra tự động nâng cấp lên 75% + FACE_API_CALIBRATED)
   const WorkforceRuleSet = modelMap['../models/WorkforceRuleSet'];
   const User = modelMap['../models/User'];
   const Event = modelMap['../models/Event'];
@@ -254,9 +254,9 @@ async function runAllTests() {
   });
 
   const baseVec = createBaseVector128();
-  const samePersonGoodLightVec = createVectorAtDistance(baseVec, 0.05); // d = 0.05 -> 95% >= 89%
-  const borderlinePersonVec = createVectorAtDistance(baseVec, 0.14);    // d = 0.14 -> 86% (< 89%, >= 84%)
-  const differentPersonVec = createVectorAtDistance(baseVec, 0.58);     // d = 0.58 -> 42% < 89%
+  const samePersonGoodLightVec = createVectorAtDistance(baseVec, 0.3761); // d = 0.3761 -> 84.59% >= 75%
+  const borderlinePersonVec = createVectorAtDistance(baseVec, 0.52);      // d = 0.52 -> 72.62% (< 75%, >= 70%)
+  const differentPersonVec = createVectorAtDistance(baseVec, 0.75);       // d = 0.75 -> 51.39% < 75%
 
   const hrUser = await User.create({
     username: 'hr_test',
@@ -355,11 +355,11 @@ async function runAllTests() {
   console.log('✔ [Phân quyền RBAC] Kế toán không bị gán ca soát vé sự kiện và bị chặn chấm công hiện trường (4-Eyes Principle).');
 
   // ══════════════════════════════════════════════════════════════════════════
-  // KỊCH BẢN 1: Cùng người đủ sáng -> >= ngưỡng (95% >= 89%), nút bật, ghi giờ máy chủ + AuditLog
+  // KỊCH BẢN 1: Cùng người đủ sáng (d = 0.3761) -> >= ngưỡng (84.59% >= 75%), nút bật, ghi giờ máy chủ + AuditLog
   // ══════════════════════════════════════════════════════════════════════════
   const preview1 = await attendanceService.previewFaceSimilarity(samePersonGoodLightVec, staffA);
   assert.strictEqual(preview1.passed, true, 'Kịch bản 1: preview.passed phải bằng true để bật nút "Xác nhận điểm danh"');
-  assert(preview1.similarity >= 89, `Kịch bản 1: độ giống ${preview1.similarity}% phải >= 89%`);
+  assert(preview1.similarity >= 75, `Kịch bản 1: độ giống ${preview1.similarity}% phải >= 75%`);
 
   const beforeServerTs = Date.now();
   const checkIn1 = await attendanceService.processCheckIn({
@@ -380,18 +380,18 @@ async function runAllTests() {
   assert.strictEqual(audit1.action, 'ATTENDANCE_CHECK_IN');
   assert.strictEqual(String(audit1.actorId), String(staffA._id));
   assert(typeof audit1.newValue.faceDistance === 'number', 'AuditLog phải lưu khoảng cách Euclid');
-  assert(audit1.newValue.similarityPercent >= 89, 'AuditLog phải lưu độ giống (%)');
-  assert.strictEqual(audit1.newValue.similarityThresholdPercent, 89, 'AuditLog phải lưu ngưỡng đang áp dụng');
+  assert(audit1.newValue.similarityPercent >= 75, 'AuditLog phải lưu độ giống (%)');
+  assert.strictEqual(audit1.newValue.similarityThresholdPercent, 75, 'AuditLog phải lưu ngưỡng đang áp dụng 75%');
   assert(typeof audit1.newValue.gpsDistanceMeters === 'number' && audit1.newValue.gpsDistanceMeters > 500, 'AuditLog phải lưu khoảng cách GPS');
   assert.strictEqual(audit1.newValue.isOutOfRange, true, 'AuditLog phải lưu cờ lệch vị trí isOutOfRange');
-  console.log(`✔ [Kịch bản 1] Cùng người đủ sáng: d = ${preview1.distance}, độ giống = ${preview1.similarity}% (>= 89%) -> Nút bật, ghi giờ máy chủ & AuditLog đầy đủ.`);
+  console.log(`✔ [Kịch bản 1] Cùng người đủ sáng: d = ${preview1.distance}, độ giống = ${preview1.similarity}% (>= 75%) -> Nút bật, ghi giờ máy chủ & AuditLog đầy đủ.`);
 
   // ══════════════════════════════════════════════════════════════════════════
-  // KỊCH BẢN 2: Người khác -> < ngưỡng (42% < 89%), nút khóa, máy chủ từ chối
+  // KỊCH BẢN 2: Người khác -> < ngưỡng (51.39% < 75%), nút khóa, máy chủ từ chối
   // ══════════════════════════════════════════════════════════════════════════
   const preview2 = await attendanceService.previewFaceSimilarity(differentPersonVec, staffB);
   assert.strictEqual(preview2.passed, false, 'Kịch bản 2: người khác phải có preview.passed = false (nút bị khóa)');
-  assert(preview2.similarity < 89, `Kịch bản 2: độ giống ${preview2.similarity}% phải < 89%`);
+  assert(preview2.similarity < 75, `Kịch bản 2: độ giống ${preview2.similarity}% phải < 75%`);
 
   let rejected2 = false;
   try {
@@ -404,7 +404,7 @@ async function runAllTests() {
     rejected2 = err.message.includes('FACE_MISMATCH');
   }
   assert.strictEqual(rejected2, true, 'Kịch bản 2: máy chủ phải từ chối vector của người khác');
-  console.log(`✔ [Kịch bản 2] Người khác: d = ${preview2.distance}, độ giống = ${preview2.similarity}% (< 89%) -> Nút khóa ("Chưa đủ độ chính xác, vui lòng thử lại") & máy chủ từ chối.`);
+  console.log(`✔ [Kịch bản 2] Người khác: d = ${preview2.distance}, độ giống = ${preview2.similarity}% (< 75%) -> Nút khóa ("Chưa đủ độ chính xác, vui lòng thử lại") & máy chủ từ chối.`);
 
   // ══════════════════════════════════════════════════════════════════════════
   // KỊCH BẢN 3: Giả mạo payload gửi lên (sửa similarity=99.9, matched=true, confidence=99.9) -> máy chủ từ chối
@@ -462,33 +462,33 @@ async function runAllTests() {
   });
 
   const previewBeforeConfig = await attendanceService.previewFaceSimilarity(borderlinePersonVec, staffC);
-  assert.strictEqual(previewBeforeConfig.similarity, 86);
-  assert.strictEqual(previewBeforeConfig.minSimilarity, 89);
-  assert.strictEqual(previewBeforeConfig.passed, false, 'Trước khi đổi cấu hình: 86% < 89% phải khóa');
+  assert(previewBeforeConfig.similarity < 75 && previewBeforeConfig.similarity > 71, `Kỳ vọng ~72.62%, nhận ${previewBeforeConfig.similarity}%`);
+  assert.strictEqual(previewBeforeConfig.minSimilarity, 75);
+  assert.strictEqual(previewBeforeConfig.passed, false, 'Trước khi đổi cấu hình: ~72.6% < 75% phải khóa');
 
   await attendanceService.updateFaceAttendanceConfig({
-    faceSimilarityThresholdPercent: 84,
-    reason: 'Kiểm thử kịch bản 4: Hạ ngưỡng xuống 84% cho ca sân khấu ngoài trời'
+    faceSimilarityThresholdPercent: 70,
+    reason: 'Kiểm thử kịch bản 4: Hạ ngưỡng xuống 70% cho ca sân khấu ngoài trời'
   }, hrUser);
 
   const previewAfterConfig = await attendanceService.previewFaceSimilarity(borderlinePersonVec, staffC);
-  assert.strictEqual(previewAfterConfig.minSimilarity, 84);
-  assert.strictEqual(previewAfterConfig.passed, true, 'Sau khi đổi cấu hình xuống 84%: 86% >= 84% có hiệu lực ngay lập tức');
+  assert.strictEqual(previewAfterConfig.minSimilarity, 70);
+  assert.strictEqual(previewAfterConfig.passed, true, 'Sau khi đổi cấu hình xuống 70%: ~72.6% >= 70% có hiệu lực ngay lập tức');
 
   const checkInAfterConfig = await attendanceService.processCheckIn({
     caLamId: shiftC._id,
     type: 'CHECK_IN',
     descriptor: borderlinePersonVec
   }, staffC);
-  assert.strictEqual(checkInAfterConfig.success, true, 'Điểm danh với ngưỡng mới 84% phải thành công ngay');
+  assert.strictEqual(checkInAfterConfig.success, true, 'Điểm danh với ngưỡng mới 70% phải thành công ngay');
 
-  // Khôi phục lại ngưỡng chuẩn 89% cho Kịch bản 5
+  // Khôi phục lại ngưỡng chuẩn 75% cho Kịch bản 5
   await attendanceService.updateFaceAttendanceConfig({
-    faceSimilarityThresholdPercent: 89,
+    faceSimilarityThresholdPercent: 75,
     maxFaceRetryAttempts: 3,
-    reason: 'Khôi phục ngưỡng chuẩn 89%'
+    reason: 'Khôi phục ngưỡng chuẩn 75%'
   }, hrUser);
-  console.log('✔ [Kịch bản 4] Đổi ngưỡng trong cấu hình (89% -> 84% -> 89%): có hiệu lực tức thì ở cả preview và checkIn mà không sửa mã.');
+  console.log('✔ [Kịch bản 4] Đổi ngưỡng trong cấu hình (75% -> 70% -> 75%): có hiệu lực tức thì ở cả preview và checkIn mà không sửa mã.');
 
   // ══════════════════════════════════════════════════════════════════════════
   // KỊCH BẢN 5: Thất bại nhiều lần (>= maxFaceRetryAttempts) -> đường dự phòng xác nhận tay hoạt động

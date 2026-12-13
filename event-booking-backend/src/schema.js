@@ -27,6 +27,11 @@ const TicketLedger = require('./models/TicketLedger');
 const settlementClosureEngine = require('./services/settlementClosureEngine');
 const attendanceService = require('./services/attendance.service');
 const {
+  assertStrictlyAccountant,
+  ensurePaymentScheduleOnContract,
+  confirmContractInstallmentPayment
+} = require('./services/contractPayment.service');
+const {
   checkLaunchSalesReadiness,
   launchTicketSales,
   holdTicketSeat,
@@ -74,7 +79,7 @@ const SystemLog = require('./models/SystemLog');
 
 const { calculateBusinessHealthScore, calculateEventRiskScores, calculateAttendanceAndOperationalForecast, calculateRevenueForecast, calculateSystemHealth, calculateAcceptanceRate, runMonteCarloSimulation, calibrateRiskWeights, generateAutonomousRecoveryPlan, executeRecoveryPlanStep, executeAllRecoverySteps } = require('./services/business.engine');
 const { getMarketEvents } = require('./services/market.service');
-const { generateExecutiveSummaryAndActionsV2, analyzeContractNLP, generateEventPlanFromNL, parseRequirementsNLP } = require('./services/ai.service');
+const { generateExecutiveSummaryAndActionsV2, analyzeContractNLP, generateEventPlanFromNL, parseRequirementsNLP, generateTicketPostDraftAI } = require('./services/ai.service');
 const { runEventFeasibilityCheck, getEventFeasibilityCheck, runExecutionPlanFeasibilityCheck } = require('./services/feasibilityEngine');
 const EventExecutionPlan = require('./models/EventExecutionPlan');
 const { parseRequirements, findAndScoreVenues, allocateBudget, generateTimeline, validatePlan, optimizePlan, generateFullPlan, proactiveCheckinMonitor, detectTimelineDelays } = require('./services/planningPipeline');
@@ -208,6 +213,45 @@ const typeDefs = `#graphql
   type TimelineDelayResult { alerts: [TimelineAlert], hasDelays: Boolean }
   type EventBenchmarkType { id: ID!, eventType: String!, description: String, guestRange: GuestRange }
   type GuestRange { min: Int, max: Int }
+  type ContractInstallmentItem {
+    installment: Int!
+    percentage: Float
+    amount: Float
+    paidAmount: Float
+    description: String
+    dueDate: String
+    status: String
+    statusLabel: String
+    paidDate: String
+    receiptNo: String
+    ledgerEntryId: String
+    bankReference: String
+    transferContent: String
+    confirmedByName: String
+    confirmedAt: String
+  }
+
+  type ConfirmContractInstallmentPayload {
+    success: Boolean!
+    message: String!
+    contractId: ID!
+    eventId: ID
+    installment: Int!
+    status: String!
+    statusLabel: String!
+    amount: Float!
+    receiptNo: String!
+    ledgerEntryId: String!
+    confirmedById: ID!
+    confirmedByName: String!
+    confirmedAt: String!
+    totalAmount: Float!
+    totalPaid: Float!
+    remainingDebt: Float!
+    isFullyPaid: Boolean!
+    unlockedSteps: [String!]!
+  }
+
   type Contract { 
     id: ID!
     memberId: String!
@@ -216,6 +260,10 @@ const typeDefs = `#graphql
     eventId: String
     details: String
     totalAmount: Float
+    totalPaid: Float
+    remainingDebt: Float
+    isFullyPaid: Boolean
+    paymentSchedule: [ContractInstallmentItem]
     status: String
     createdAt: String
     fileUrl: String
@@ -4313,6 +4361,7 @@ const typeDefs = `#graphql
     sendEventPlanToPartner(eventId: ID!, planData: String, reason: String): ClientPlanViewPayload
     clientRespondPlan(planId: ID!, decision: String!, revisionNotes: String): ClientPlanResponsePayload!
     accountantConfirmDeposit(eventId: ID!, depositAmount: Float!, reason: String): Event!
+    confirmContractInstallmentPayment(contractId: ID, eventId: ID, installment: Int!, amount: Float, bankReference: String, note: String): ConfirmContractInstallmentPayload!
     partnerSignAcceptanceCertificate(eventId: ID!, rating: Int, feedback: String, signature: String): Event!
     accountantConfirmFinalPayment(eventId: ID!, paymentAmount: Float!, reason: String): Event!
     accountantAuditAndPayoutVendor(poId: ID!, invoiceNumber: String, actualAmount: Float, notes: String): ProcurementPO!
@@ -4411,6 +4460,7 @@ const typeDefs = `#graphql
     submitEventForApproval(eventId: ID!): Event
     updateEventTargetGoals(eventId: ID!, targetGoals: String!): Event
     updateEventSalesPost(eventId: ID!, salesPostContent: String!, description: String, coverImg: String, tiersJson: String): Event
+    generateTicketPostDraftAI(eventId: ID, eventTitle: String!, location: String, eventDate: String, capacity: Int, keyArtists: String, genre: String, coreNote: String, startTime: String): String!
 
     # ── 10 GIAI ĐOẠN & 2 LUỒNG SONG SONG MUTATIONS ──
     advanceEventStage(eventId: ID!, targetStageIndex: Int!, reason: String): Event
@@ -5021,6 +5071,48 @@ const resolvers = {
       if (!p.memberId) return '';
       const u = await User.findById(p.memberId);
       return u ? (u.fullname || u.username) : '';
+    },
+    paymentSchedule: (p) => {
+      const copy = p.toObject ? p.toObject() : { ...p };
+      const list = ensurePaymentScheduleOnContract(copy) || [];
+      return list.map(item => ({
+        installment: item.installment,
+        percentage: item.percentage || (item.installment === 1 ? 30 : item.installment === 2 ? 50 : 20),
+        amount: item.amount || 0,
+        paidAmount: item.paidAmount || (item.status === 'PAID' ? item.amount : 0),
+        description: item.description || '',
+        dueDate: item.dueDate instanceof Date ? item.dueDate.toISOString() : (item.dueDate || ''),
+        status: item.status || 'PENDING',
+        statusLabel: item.status === 'PAID' ? 'Đã thanh toán' : 'Chờ thanh toán',
+        paidDate: item.paidDate instanceof Date ? item.paidDate.toISOString() : (item.paidDate || ''),
+        receiptNo: item.receiptNo || '',
+        ledgerEntryId: item.ledgerEntryId || '',
+        bankReference: item.bankReference || '',
+        transferContent: item.transferContent || `LUMINA ${String(p._id || p.id || '').slice(-6).toUpperCase()} DOT${item.installment}`,
+        confirmedByName: item.confirmedByName || '',
+        confirmedAt: item.confirmedAt instanceof Date ? item.confirmedAt.toISOString() : (item.confirmedAt || '')
+      }));
+    },
+    totalPaid: (p) => {
+      if (typeof p.totalPaid === 'number' && p.totalPaid > 0) return p.totalPaid;
+      const copy = p.toObject ? p.toObject() : { ...p };
+      const list = ensurePaymentScheduleOnContract(copy) || [];
+      return list.filter(i => i.status === 'PAID').reduce((s, i) => s + (Number(i.paidAmount || i.amount) || 0), 0);
+    },
+    remainingDebt: (p) => {
+      const total = Number(p.totalAmount) || 0;
+      const copy = p.toObject ? p.toObject() : { ...p };
+      const list = ensurePaymentScheduleOnContract(copy) || [];
+      const paid = (typeof p.totalPaid === 'number' && p.totalPaid > 0)
+        ? p.totalPaid
+        : list.filter(i => i.status === 'PAID').reduce((s, i) => s + (Number(i.paidAmount || i.amount) || 0), 0);
+      return Math.max(0, total - paid);
+    },
+    isFullyPaid: (p) => {
+      if (typeof p.isFullyPaid === 'boolean' && p.isFullyPaid) return true;
+      const copy = p.toObject ? p.toObject() : { ...p };
+      const list = ensurePaymentScheduleOnContract(copy) || [];
+      return list.length > 0 && list.every(i => i.status === 'PAID');
     }
   },
   EventSettlementRecord: {
@@ -7167,7 +7259,22 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       return await clientRespondPlan({ planId, decision, revisionNotes, actor: context.user });
     },
     accountantConfirmDeposit: async (_, { eventId, depositAmount, reason }, context) => {
+      // Kiểm tra trực tiếp tại resolver: chỉ vai trò Kế toán mới được xác nhận đã nhận tiền hợp đồng
+      assertStrictlyAccountant(context?.user);
       return await accountantConfirmDeposit({ eventId, depositAmount, actor: context.user, reason });
+    },
+    confirmContractInstallmentPayment: async (_, { contractId, eventId, installment, amount, bankReference, note }, context) => {
+      // Kiểm tra trực tiếp tại resolver: chỉ vai trò Kế toán được xác nhận, mỗi đợt chỉ xác nhận một lần
+      assertStrictlyAccountant(context?.user);
+      return await confirmContractInstallmentPayment({
+        contractId,
+        eventId,
+        installment,
+        amount,
+        bankReference,
+        note,
+        actor: context.user
+      });
     },
     partnerSignAcceptanceCertificate: async (_, { eventId, rating, feedback, signature }, context) => {
       const user = context.user;
@@ -7199,36 +7306,16 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       return awaitingPayment;
     },
     accountantConfirmFinalPayment: async (_, { eventId, paymentAmount, reason }, context) => {
-      const user = context.user;
-      const { enforceRole, ROLES } = require('./middleware/authGuard');
-      // Thẩm quyền chuẩn duy nhất: Kế toán
-      enforceRole(user, [ROLES.ACCOUNTANT, ROLES.BIZADMIN, ROLES.ADMIN], 'xác nhận thanh toán đợt cuối');
-
-      const event = await Event.findById(eventId);
-      if (!event) throw new Error('Không tìm thấy sự kiện.');
-
-      const amt = Number(paymentAmount);
-      if (!amt || amt <= 0) throw new Error('Bước 12 quy định: Số tiền thanh toán đợt cuối phải lớn hơn 0.');
-
-      event.finalPaymentConfirmed = true;
-      event.finalPaymentConfirmedAt = new Date();
-      event.finalPaymentAmount = amt;
-      event.finalPaymentConfirmedBy = user?._id || user?.id;
-      await event.save();
-
-      // BƯỚC 12: Kế toán xác nhận thanh toán đợt cuối (FULLY_PAID)
-      const paidEvent = await transitionEventStatus(eventId, EVENT_STATUS.FULLY_PAID, {
-        user,
-        reason: reason || `Kế toán xác nhận thu đủ 100% thanh toán đợt cuối (${amt.toLocaleString('vi-VN')} đ)`
+      // Kiểm tra trực tiếp tại resolver: chỉ duy nhất vai trò Kế toán được xác nhận đợt cuối, mỗi đợt chỉ 1 lần
+      assertStrictlyAccountant(context?.user);
+      const res = await confirmContractInstallmentPayment({
+        eventId,
+        installment: 3,
+        amount: paymentAmount,
+        note: reason || 'Kế toán xác nhận đã nhận đủ thanh toán đợt cuối hợp đồng',
+        actor: context.user
       });
-
-      // Tự động chuyển sang BƯỚC 13: Kế toán kiểm tra, đối soát hóa đơn NCC
-      const auditEvent = await transitionEventStatus(eventId, EVENT_STATUS.SETTLEMENT_AUDIT, {
-        user,
-        reason: 'Chuyển sang bước Kế toán đối soát hóa đơn nhà cung cấp với đơn đặt thuê đã xác nhận'
-      });
-
-      return auditEvent;
+      return res.event;
     },
     accountantAuditAndPayoutVendor: async (_, { poId, invoiceNumber, actualAmount, notes }, context) => {
       const user = context.user;
@@ -8549,6 +8636,10 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       }
 
       return updated;
+    },
+
+    generateTicketPostDraftAI: async (_, args) => {
+      return generateTicketPostDraftAI(args);
     },
 
     createEvent: async (_, args) => {

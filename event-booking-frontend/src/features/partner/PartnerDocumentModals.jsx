@@ -482,14 +482,25 @@ export function PartnerContractFullModal({ contract, currentUser, onClose }) {
 }
 
 // ══════════════════════════════════════════════════════════════════
-// 3. MODAL HÓA ĐƠN ĐIỆN TỬ GIÁ TRỊ GIA TĂNG (VAT E-INVOICE TT 78/2021/TT-BTC)
+// 3. MODAL HÓA ĐƠN GIÁ TRỊ GIA TĂNG & THÔNG TIN CHUYỂN KHOẢN ĐỢT HỢP ĐỒNG
 // ══════════════════════════════════════════════════════════════════
-export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose }) {
+export function PartnerVatInvoiceModal({ payment, contract, currentUser, bankConfig, transferContent, displayDueDate, onClose }) {
   if (!payment) return null;
 
   const invoiceNo = `000148${payment.installment || 1}9`;
-  const subtotal = Math.round(payment.amount / 1.08);
-  const vatAmount = payment.amount - subtotal;
+  const amountNum = Number(payment.amount) || 0;
+  const subtotal = Math.round(amountNum / 1.08);
+  const vatAmount = amountNum - subtotal;
+  const activeBank = bankConfig || {
+    bankName: 'Ngân hàng TMCP Quân Đội (MBBank)',
+    accountNumber: '0974174376',
+    accountHolder: 'HO NHUT HAO',
+    branch: 'Chi nhánh TP.HCM'
+  };
+  const cleanContractCode = contract?.id || 'HD-2026';
+  const finalTransferContent = transferContent || payment.transferContent || `LUMINA ${cleanContractCode} DOT${payment.installment || 1}`;
+  const finalDueDate = displayDueDate || payment.dueDate || 'Theo hợp đồng';
+  const isPaid = payment.status === 'PAID';
 
   const handlePrintInvoice = () => {
     const printContent = document.getElementById('b2b-vat-invoice-content');
@@ -499,7 +510,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Hóa Đơn Điện Tử VAT - Số ${invoiceNo}</title>
+          <title>Hóa đơn thanh toán đợt ${payment.installment || 1} - Số ${invoiceNo}</title>
           <style>
             body { font-family: 'Times New Roman', serif; padding: 30px; color: #111; line-height: 1.5; background: #fff; }
             table { width: 100%; border-collapse: collapse; margin: 12px 0; }
@@ -510,7 +521,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
         </head>
         <body>
           <div style="text-align: right; margin-bottom: 12px;" class="no-print">
-            <button onclick="window.print()" style="padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">In Hóa Đơn Điện Tử</button>
+            <button onclick="window.print()" style="padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">In hóa đơn</button>
           </div>
           ${printContent.innerHTML}
         </body>
@@ -545,10 +556,10 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-                Hóa Đơn Giá Trị Gia Tăng Điện Tử (VAT E-Invoice)
+                Hóa đơn giá trị gia tăng — Đợt {payment.installment || 1}
               </h3>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Ký hiệu: <strong>1C26TAA</strong> • Số HĐ: <strong style={{ color: 'var(--limelight)' }}>#{invoiceNo}</strong> • Thông tư 78/2021/TT-BTC
+                Ký hiệu: <strong>1C26TAA</strong> • Số hóa đơn: <strong style={{ color: 'var(--limelight)' }}>#{invoiceNo}</strong> • Trạng thái: <strong style={{ color: isPaid ? '#059669' : '#D97706' }}>{isPaid ? 'Đã thanh toán' : 'Chờ chuyển khoản'}</strong>
               </div>
             </div>
           </div>
@@ -559,7 +570,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
               style={{ background: '#059669', color: '#fff', fontWeight: 600, fontSize: '0.82rem', padding: '8px 16px' }}
               onClick={handlePrintInvoice}
             >
-              <Printer size={15} style={{ marginRight: 6 }} /> In Hóa Đơn (Print / PDF)
+              <Printer size={15} style={{ marginRight: 6 }} /> In hóa đơn
             </button>
             <button
               className="btn outline"
@@ -594,17 +605,17 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #059669', paddingBottom: 16, marginBottom: 16 }}>
               <div>
                 <div style={{ fontSize: '18px', fontWeight: 600, color: '#059669', letterSpacing: '0.5px' }}>
-                  LUMINA EMS CORPORATION
+                  CÔNG TY CỔ PHẦN CÔNG NGHỆ VÀ TỔ CHỨC SỰ KIỆN LUMINA EMS
                 </div>
-                <div style={{ fontSize: '12px', color: '#444' }}>Hệ thống Quản lý Sự kiện & Hóa đơn Điện tử Doanh Nghiệp</div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: 4 }}>Website: lumina.vn • Tra cứu HĐ: hoadon.lumina.vn</div>
+                <div style={{ fontSize: '12px', color: '#444' }}>Hệ thống quản lý sự kiện và chứng từ điện tử doanh nghiệp</div>
+                <div style={{ fontSize: '11px', color: '#555', marginTop: 4 }}>Cổng thông tin: lumina-ems.id.vn • Mã số thuế: 0317898989</div>
               </div>
 
               <div style={{ textAlign: 'right', fontSize: '12.5px' }}>
-                <div>Mẫu số (Form): <strong>1C26TAA</strong></div>
-                <div>Ký hiệu (Serial): <strong>C26TLM</strong></div>
-                <div>Số (No.): <strong style={{ color: '#dc2626', fontSize: '15px' }}>{invoiceNo}</strong></div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: 2 }}>Mã CQT: <strong>00-26-CQT-{invoiceNo}-LM</strong></div>
+                <div>Mẫu số: <strong>1C26TAA</strong></div>
+                <div>Ký hiệu: <strong>C26TLM</strong></div>
+                <div>Số hóa đơn: <strong style={{ color: '#dc2626', fontSize: '15px' }}>{invoiceNo}</strong></div>
+                <div style={{ fontSize: '11px', color: '#555', marginTop: 2 }}>Mã cơ quan thuế: <strong>00-26-CQT-{invoiceNo}-LM</strong></div>
               </div>
             </div>
 
@@ -614,28 +625,40 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
                 HÓA ĐƠN GIÁ TRỊ GIA TĂNG
               </h2>
               <div style={{ fontSize: '12.5px', fontStyle: 'italic' }}>
-                (BẢN THỂ HIỆN CỦA HÓA ĐƠN ĐIỆN TỬ THEO NGHỊ ĐỊNH 123/2020/NĐ-CP)
+                (Bản thể hiện của hóa đơn điện tử theo Nghị định 123/2020/NĐ-CP)
               </div>
               <div style={{ fontSize: '13px', marginTop: 4 }}>
-                Ngày 19 tháng 09 năm 2026
+                Hạn thanh toán đợt {payment.installment || 1}: <strong>{finalDueDate}</strong>
+                {isPaid && payment.paidDate ? ` • Đã thanh toán ngày ${payment.paidDate}` : ''}
               </div>
             </div>
 
             {/* Thông tin Bên Bán */}
             <div style={{ borderBottom: '1px solid #ccc', paddingBottom: 10, marginBottom: 10 }}>
-              <div><strong>Đơn vị bán hàng (Seller):</strong> CÔNG TY CỔ PHẦN CÔNG NGHỆ VÀ TỔ CHỨC SỰ KIỆN LUMINA EMS</div>
-              <div><strong>Mã số thuế (Tax Code):</strong> <span style={{ color: '#b91c1c', fontWeight: 600 }}>0317898989</span></div>
-              <div><strong>Địa chỉ (Address):</strong> Tầng 18, Tòa nhà Landmark 81, 720A Điện Biên Phủ, Phường 22, Q. Bình Thạnh, TP.HCM</div>
-              <div><strong>Số tài khoản (Bank A/C):</strong> 0974174376 tại Ngân hàng TMCP Quân Đội (MBBank)</div>
+              <div><strong>Đơn vị cung cấp dịch vụ:</strong> CÔNG TY CỔ PHẦN CÔNG NGHỆ VÀ TỔ CHỨC SỰ KIỆN LUMINA EMS</div>
+              <div><strong>Mã số thuế:</strong> <span style={{ color: '#b91c1c', fontWeight: 600 }}>0317898989</span></div>
+              <div><strong>Địa chỉ:</strong> Tầng 18, Tòa nhà Landmark 81, 720A Điện Biên Phủ, Phường 22, Quận Bình Thạnh, TP.HCM</div>
+              <div><strong>Tài khoản nhận thanh toán:</strong> <strong>{activeBank.accountNumber}</strong> — <strong>{activeBank.accountHolder}</strong> tại <strong>{activeBank.bankName}</strong> ({activeBank.branch})</div>
             </div>
 
             {/* Thông tin Bên Mua */}
             <div style={{ borderBottom: '1px solid #ccc', paddingBottom: 10, marginBottom: 16 }}>
-              <div><strong>Tên người mua hàng (Buyer):</strong> {contract?.signedBy ? contract.signedBy.split('(')[0].trim() : (currentUser?.fullname || currentUser?.username || 'Khách hàng B2B')}</div>
-              <div><strong>Tên đơn vị (Company):</strong> {currentUser?.companyName || 'CÔNG TY CP ĐỐI TÁC KHÁCH HÀNG'}</div>
-              <div><strong>Mã số thuế (Tax Code):</strong> <span style={{ color: '#b91c1c', fontWeight: 600 }}>0108999888</span></div>
-              <div><strong>Địa chỉ (Address):</strong> 58 Trúc Khê, Phường Láng Hạ, Quận Đống Đa, TP. Hà Nội</div>
-              <div><strong>Hình thức thanh toán (Payment Method):</strong> Chuyển khoản qua ngân hàng (TM/CK)</div>
+              <div><strong>Người đại diện bên thuê:</strong> {contract?.signedBy ? contract.signedBy.split('(')[0].trim() : (currentUser?.fullname || currentUser?.username || 'Đại diện đối tác')}</div>
+              <div><strong>Tên đơn vị đối tác:</strong> {contract?.clientName || currentUser?.companyName || 'Đơn vị đối tác thuê tổ chức sự kiện'}</div>
+              <div><strong>Mã số thuế:</strong> <span style={{ color: '#b91c1c', fontWeight: 600 }}>0108999888</span></div>
+              <div><strong>Hình thức thanh toán:</strong> Chuyển khoản ngân hàng (đối chiếu sao kê bởi Kế toán Lumina)</div>
+            </div>
+
+            {/* Khung thông tin chuyển khoản bắt buộc của đợt */}
+            <div style={{ background: '#f8fafc', border: '1px solid #94a3b8', borderRadius: 6, padding: '12px 14px', marginBottom: 16, fontSize: '13px' }}>
+              <div style={{ fontWeight: 600, color: '#0f172a', marginBottom: 6 }}>Thông tin chuyển khoản thanh toán Đợt {payment.installment || 1}:</div>
+              <div>• <strong>Số tiền cần chuyển:</strong> <span style={{ color: '#b91c1c', fontWeight: 600 }}>{amountNum.toLocaleString('vi-VN')} ₫</span></div>
+              <div>• <strong>Hạn thanh toán:</strong> <strong>{finalDueDate}</strong></div>
+              <div>• <strong>Tài khoản nhận:</strong> <strong>{activeBank.bankName}</strong> — Số TK: <strong>{activeBank.accountNumber}</strong> — Chủ TK: <strong>{activeBank.accountHolder}</strong> ({activeBank.branch})</div>
+              <div>• <strong>Nội dung chuyển khoản:</strong> <strong style={{ color: '#0369a1' }}>{finalTransferContent}</strong></div>
+              {payment.receiptNo && (
+                <div>• <strong>Trạng thái xác nhận của Kế toán:</strong> <strong style={{ color: '#059669' }}>Đã thanh toán (Mã phiếu thu: {payment.receiptNo})</strong></div>
+              )}
             </div>
 
             {/* Bảng kê hàng hóa dịch vụ */}
@@ -643,19 +666,19 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
               <thead>
                 <tr style={{ background: '#f8fafc' }}>
                   <th style={{ border: '1px solid #444', padding: '6px', textAlign: 'center', width: 40 }}>STT</th>
-                  <th style={{ border: '1px solid #444', padding: '6px' }}>Tên Hàng Hóa, Dịch Vụ</th>
+                  <th style={{ border: '1px solid #444', padding: '6px' }}>Nội dung đợt thanh toán dịch vụ</th>
                   <th style={{ border: '1px solid #444', padding: '6px', textAlign: 'center', width: 60 }}>ĐVT</th>
                   <th style={{ border: '1px solid #444', padding: '6px', textAlign: 'center', width: 50 }}>SL</th>
-                  <th style={{ border: '1px solid #444', padding: '6px', textAlign: 'right', width: 110 }}>Đơn Giá</th>
-                  <th style={{ border: '1px solid #444', padding: '6px', textAlign: 'right', width: 130 }}>Thành Tiền (VNĐ)</th>
+                  <th style={{ border: '1px solid #444', padding: '6px', textAlign: 'right', width: 110 }}>Đơn giá</th>
+                  <th style={{ border: '1px solid #444', padding: '6px', textAlign: 'right', width: 130 }}>Thành tiền (VNĐ)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>1</td>
                   <td style={{ border: '1px solid #666', padding: '8px' }}>
-                    <strong>{payment.desc}</strong><br />
-                    <small style={{ color: '#555' }}>Căn cứ theo Hợp đồng kinh tế số #{contract.id}/2026/HĐKT-LUMINA</small>
+                    <strong>{payment.desc || payment.description || `Thanh toán Đợt ${payment.installment || 1}`}</strong><br />
+                    <small style={{ color: '#555' }}>Căn cứ theo Hợp đồng kinh tế số #{cleanContractCode}/2026/HĐKT-LUMINA</small>
                   </td>
                   <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>Đợt</td>
                   <td style={{ border: '1px solid #666', padding: '8px', textAlign: 'center' }}>1</td>
@@ -664,62 +687,56 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
                 </tr>
 
                 <tr>
-                  <td colSpan={5} style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right' }}>Cộng tiền hàng (Subtotal):</td>
+                  <td colSpan={5} style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right' }}>Cộng tiền dịch vụ trước thuế:</td>
                   <td style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>{subtotal.toLocaleString('vi-VN')} ₫</td>
                 </tr>
                 <tr>
                   <td colSpan={5} style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right' }}>
-                    Thuế suất GTGT (VAT Rate): <strong>8%</strong> (Nghị quyết kích cầu kinh tế) &nbsp;|&nbsp; Tiền thuế GTGT:
+                    Thuế suất GTGT: <strong>8%</strong> &nbsp;|&nbsp; Tiền thuế GTGT:
                   </td>
                   <td style={{ border: '1px solid #666', padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>{vatAmount.toLocaleString('vi-VN')} ₫</td>
                 </tr>
                 <tr style={{ background: '#fef2f2' }}>
                   <td colSpan={5} style={{ border: '1px solid #444', padding: '8px', textAlign: 'right', fontWeight: 600, fontSize: '14px' }}>
-                    TỔNG CỘNG TIỀN THANH TOÁN (TOTAL):
+                    Tổng cộng tiền thanh toán đợt này:
                   </td>
                   <td style={{ border: '1px solid #444', padding: '8px', textAlign: 'right', fontWeight: 600, color: '#b91c1c', fontSize: '15px' }}>
-                    {payment.amount.toLocaleString('vi-VN')} ₫
+                    {amountNum.toLocaleString('vi-VN')} ₫
                   </td>
                 </tr>
               </tbody>
             </table>
 
             <div style={{ fontStyle: 'italic', marginBottom: 20 }}>
-              <strong>Số tiền viết bằng chữ:</strong> {payment.amount === 555000000 ? 'Năm trăm năm mươi lăm triệu đồng chẵn.' : `${payment.amount.toLocaleString('vi-VN')} đồng.`}
+              <strong>Số tiền ghi trên hóa đơn:</strong> {amountNum.toLocaleString('vi-VN')} đồng (đã bao gồm thuế GTGT 8%).
             </div>
 
             {/* Chữ ký số điện tử của Tổng cục Thuế & Đơn vị bán */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 20, paddingTop: 16, borderTop: '1px solid #eee' }}>
               <div style={{ textAlign: 'center', width: '45%' }}>
-                <div style={{ fontWeight: 600, fontSize: '13px' }}>NGƯỜI MUA HÀNG (BUYER)</div>
-                <div style={{ fontStyle: 'italic', fontSize: '11px', color: 'var(--text-muted)' }}>(Ký, ghi rõ họ tên hoặc xác nhận E-Sign)</div>
+                <div style={{ fontWeight: 600, fontSize: '13px' }}>ĐẠI DIỆN BÊN MUA</div>
+                <div style={{ fontStyle: 'italic', fontSize: '11px', color: '#666' }}>(Ký, ghi rõ họ tên)</div>
                 <div style={{ height: 70, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284c7', fontWeight: 600 }}>
-                  Đã Ký Xác Nhận Thanh Toán
+                  {isPaid ? 'Đã hoàn tất thanh toán' : 'Xác nhận đề nghị thanh toán'}
                 </div>
-                <div style={{ fontWeight: 600, fontSize: '12px' }}>Nguyễn Hoàng</div>
+                <div style={{ fontWeight: 600, fontSize: '12px' }}>{contract?.signedBy ? contract.signedBy.split('(')[0].trim() : 'Đại diện đối tác'}</div>
               </div>
 
               <div style={{ textAlign: 'center', width: '48%' }}>
-                <div style={{ fontWeight: 600, fontSize: '13px' }}>NGƯỜI BÁN HÀNG (SELLER)</div>
-                <div style={{ fontStyle: 'italic', fontSize: '11px', color: 'var(--text-muted)', marginBottom: 8 }}>(Chữ ký số, chứng thư số điện tử hợp lệ)</div>
+                <div style={{ fontWeight: 600, fontSize: '13px' }}>ĐẠI DIỆN ĐƠN VỊ PHÁT HÀNH</div>
+                <div style={{ fontStyle: 'italic', fontSize: '11px', color: '#666', marginBottom: 8 }}>(Chữ ký số pháp nhân hợp lệ)</div>
 
-                {/* Box chữ ký số điện tử chuẩn cơ quan thuế */}
                 <div style={{ border: '2px solid #dc2626', background: '#fef2f2', padding: '8px 12px', borderRadius: 6, textAlign: 'left', fontSize: '11.5px', color: '#991b1b' }}>
                   <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
-                    ✓ KÝ BỞI: CÔNG TY CP CÔNG NGHỆ LUMINA EMS
+                    Ký số bởi: CÔNG TY CP CÔNG NGHỆ LUMINA EMS
                   </div>
                   <div>Đại diện pháp luật: Lê Hoàng Nam (Tổng Giám Đốc)</div>
-                  <div>MST: 0317898989</div>
-                  <div>Ngày ký: 19/09/2026 10:20:15 +07:00</div>
-                  <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: 2 }}>
-                    Chứng thư số: Viettel-CA SHA-256 • Trạng thái: Hợp lệ
+                  <div>Mã số thuế: 0317898989</div>
+                  <div style={{ fontSize: '10px', color: '#666', marginTop: 2 }}>
+                    Chứng thư số doanh nghiệp hợp lệ
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div style={{ textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)', marginTop: 24, borderTop: '1px dashed #ccc', paddingTop: 8 }}>
-              Tra cứu hóa đơn điện tử tại địa chỉ: https://hoadon.lumina.vn • Mã tra cứu: <strong>LM26-{invoiceNo}</strong>
             </div>
           </div>
         </div>
@@ -732,7 +749,7 @@ export function PartnerVatInvoiceModal({ payment, contract, currentUser, onClose
 // 4. MODAL CHỨNG TỪ THANH TOÁN: GIẤY BÁO CÓ NGÂN HÀNG & PHIẾU THU
 // ══════════════════════════════════════════════════════════════════
 export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }) {
-  const [docTab, setDocTab] = useState('bank'); // bank | receipt
+  const [docTab, setDocTab] = useState('receipt');
 
   if (!payment) return null;
 
@@ -817,20 +834,6 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
         {/* Tab switch */}
         <div style={{ display: 'flex', background: 'var(--surface-subtle)', borderBottom: '1px solid var(--border-subtle)', padding: '0 24px' }}>
           <button
-            onClick={() => setDocTab('bank')}
-            style={{
-              padding: '12px 18px',
-              background: 'transparent',
-              border: 'none',
-              borderBottom: docTab === 'bank' ? '2px solid var(--spotlight)' : '2px solid transparent',
-              color: docTab === 'bank' ? 'var(--spotlight)' : 'var(--text-secondary)',
-              fontWeight: docTab === 'bank' ? 800 : 500,
-              fontSize: '0.85rem',
-              cursor: 'pointer'
-            }}
-          >Giấy Báo Có MB Bank (Bank Credit Advice)
-          </button>
-          <button
             onClick={() => setDocTab('receipt')}
             style={{
               padding: '12px 18px',
@@ -838,11 +841,25 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
               border: 'none',
               borderBottom: docTab === 'receipt' ? '2px solid var(--spotlight)' : '2px solid transparent',
               color: docTab === 'receipt' ? 'var(--spotlight)' : 'var(--text-secondary)',
-              fontWeight: docTab === 'receipt' ? 800 : 500,
+              fontWeight: docTab === 'receipt' ? 600 : 500,
               fontSize: '0.85rem',
               cursor: 'pointer'
             }}
-          >Phiếu Thu Tiền Doanh Nghiệp (Mẫu 01-TT)
+          >Phiếu thu tiền doanh nghiệp (Mẫu 01-TT)
+          </button>
+          <button
+            onClick={() => setDocTab('bank')}
+            style={{
+              padding: '12px 18px',
+              background: 'transparent',
+              border: 'none',
+              borderBottom: docTab === 'bank' ? '2px solid var(--spotlight)' : '2px solid transparent',
+              color: docTab === 'bank' ? 'var(--spotlight)' : 'var(--text-secondary)',
+              fontWeight: docTab === 'bank' ? 600 : 500,
+              fontSize: '0.85rem',
+              cursor: 'pointer'
+            }}
+          >Giấy báo có ngân hàng
           </button>
         </div>
 
@@ -951,7 +968,7 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
                   <div style={{ textAlign: 'right', fontSize: '12px' }}>
                     <div style={{ fontWeight: 600 }}>Mẫu số: 01 - TT</div>
                     <div>(Ban hành theo TT số 200/2014/TT-BTC)</div>
-                    <div>Số: <strong style={{ color: '#b91c1c' }}>PT-2026-09-0142</strong></div>
+                    <div>Số: <strong style={{ color: '#b91c1c' }}>{payment.receiptNo || 'PT-2026-09-0142'}</strong></div>
                   </div>
                 </div>
 
@@ -959,16 +976,16 @@ export function PartnerBankSlipModal({ payment, contract, currentUser, onClose }
                   <h2 style={{ fontSize: '20px', fontWeight: 600, margin: '0 0 4px', textTransform: 'none' }}>
                     PHIẾU THU TIỀN ĐIỆN TỬ
                   </h2>
-                  <div style={{ fontSize: '13px' }}>Ngày 19 tháng 09 năm 2026</div>
+                  <div style={{ fontSize: '13px' }}>{payment.paidDate ? `Ngày xác nhận: ${payment.paidDate}` : 'Chứng từ xác nhận bởi Phòng Kế toán'}</div>
                 </div>
 
                 <div style={{ fontSize: '13.5px', lineHeight: 1.8 }}>
-                  <div>- Họ và tên người nộp tiền: <strong>{contract?.signedBy ? contract.signedBy.split('(')[0].trim() : (currentUser?.fullname || currentUser?.username || 'Nguyễn Hoàng')}</strong></div>
-                  <div>- Địa chỉ: {currentUser?.companyName || 'CÔNG TY ĐỐI TÁC KHÁCH HÀNG'}</div>
-                  <div>- Lý do thu: <strong>Thanh toán Đợt 1 (Cọc 30%) Hợp đồng tổ chức #{contract?.id}</strong></div>
-                  <div>- Số tiền: <strong style={{ color: '#b91c1c', fontSize: '16px' }}>{(payment?.amount || 0).toLocaleString('vi-VN')} VNĐ</strong></div>
-                  <div>- Bằng chữ: <em>Theo giá trị thực tế thanh toán.</em></div>
-                  <div>- Kèm theo: 01 Giấy báo có ngân hàng MB Bank và 01 Hợp đồng kinh tế.</div>
+                  <div>- Họ và tên người nộp tiền: <strong>{contract?.signedBy ? contract.signedBy.split('(')[0].trim() : (currentUser?.fullname || currentUser?.username || 'Đại diện đối tác')}</strong></div>
+                  <div>- Địa chỉ: {contract?.clientName || currentUser?.companyName || 'Đơn vị đối tác khách hàng'}</div>
+                  <div>- Lý do thu: <strong>{payment.desc || payment.description || `Thanh toán Đợt ${payment.installment || 1}`} — Hợp đồng #{contract?.id}</strong></div>
+                  <div>- Số tiền: <strong style={{ color: '#b91c1c', fontSize: '16px' }}>{(Number(payment?.paidAmount || payment?.amount) || 0).toLocaleString('vi-VN')} VNĐ</strong></div>
+                  <div>- Người xác nhận hạch toán: <strong>{payment.confirmedByName || 'Trần Thị Thu Thảo (Kế toán)'}</strong></div>
+                  <div>- Kèm theo: Sao kê chuyển khoản ngân hàng và Hợp đồng kinh tế #{contract?.id}.</div>
                 </div>
 
                 {/* Chữ ký phiếu thu */}

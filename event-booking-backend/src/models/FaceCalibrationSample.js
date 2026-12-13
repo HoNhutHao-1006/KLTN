@@ -15,7 +15,7 @@ const FaceCalibrationSampleSchema = new mongoose.Schema({
   },
   distance: { type: Number, required: true },
   similarityAtRecord: { type: Number, required: true },
-  formulaAtRecord: { type: String, default: 'LINEAR_1_MINUS_D' },
+  formulaAtRecord: { type: String, default: 'FACE_API_CALIBRATED' },
   lightingCondition: { type: String, default: 'Đủ sáng tiêu chuẩn' },
   note: { type: String, default: '' },
   recordedById: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },

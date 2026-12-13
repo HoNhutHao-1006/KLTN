@@ -793,6 +793,175 @@ const parseRequirementsNLP = async ({ freeText = '', currentParsedFields = [] })
     return finalFields;
 };
 
+/**
+ * Sinh bản nháp bài đăng bán vé hoàn chỉnh bằng AI (Gemini + bộ khung chuẩn tiếng Việt theo dòng nhạc)
+ * Giúp nhân viên bán vé chỉ cần nhập vài ý chính (tên sự kiện, nghệ sĩ, điểm nhấn, giờ bắt đầu), AI tự điền toàn bộ nội dung dài.
+ */
+function buildDeterministicTicketPostDraft({
+    eventTitle = 'Đại Nhạc Hội Âm Nhạc Lumina Live 2026',
+    location = 'Trung tâm Hội nghị & Biểu diễn TP.HCM',
+    capacity = 1500,
+    keyArtists = '',
+    genre = '',
+    coreNote = '',
+    startTime = '19:30'
+}) {
+    const titleNorm = String(eventTitle || '').toLowerCase();
+    const detectedGenre = genre || (
+        /edm|rave|ultra|dj|electro/.test(titleNorm) ? 'EDM & Lễ hội âm nhạc điện tử'
+        : /rap|hiphop|hip-hop|all-star/.test(titleNorm) ? 'Rap & Hip-Hop Live Concert'
+        : /hà anh tuấn|acoustic|ballad|giao hưởng|chân trời|symphony|indie/.test(titleNorm) ? 'Đêm nhạc Nghệ thuật & Live Band'
+        : /k-pop|kpop|idol|fancon/.test(titleNorm) ? 'Đại nhạc hội Thần tượng & Trình diễn Sân khấu'
+        : 'Đại nhạc hội Âm nhạc Trực tiếp'
+    );
+
+    let artistNames = String(keyArtists || '')
+        .split(/[,;|\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+    if (artistNames.length === 0) {
+        const dashMatch = String(eventTitle || '').split(/[-–—]/).map(s => s.trim()).filter(Boolean);
+        if (dashMatch.length >= 2 && dashMatch[dashMatch.length - 1].length <= 35 && !/\d{4}/.test(dashMatch[dashMatch.length - 1])) {
+            artistNames = [dashMatch[dashMatch.length - 1], 'Dàn nhạc Live Band & Khách mời đặc biệt'];
+        } else {
+            artistNames = ['Nghệ sĩ Headliner tâm điểm', 'Dàn khách mời đặc biệt & Giám đốc âm nhạc'];
+        }
+    }
+
+    const lineup = artistNames.map((name, idx) => ({
+        name,
+        role: idx === 0 ? 'Nghệ sĩ tâm điểm (Headliner)' : idx === 1 ? 'Nghệ sĩ khách mời đặc biệt' : 'Nghệ sĩ trình diễn'
+    }));
+
+    const [stH, stM] = String(startTime || '19:30').split(':').map(n => Number(n) || 0);
+    const pad2 = (n) => String(((n % 24) + 24) % 24).padStart(2, '0');
+    const doorsOpenTime = `${pad2(Math.max(6, stH - 2))}:${String(stM).padStart(2, '0')}`;
+    const warmupTime = `${pad2(Math.max(7, stH - 1))}:${String((stM + 15) % 60).padStart(2, '0')}`;
+    const mainStart = `${pad2(stH)}:${String(stM).padStart(2, '0')}`;
+    const climaxTime = `${pad2(Math.min(23, stH + 1))}:${String((stM + 15) % 60).padStart(2, '0')}`;
+    const endHour = Math.min(23, stH + 3);
+    const endTime = `${pad2(endHour)}:${endHour === 23 ? '30' : String(stM).padStart(2, '0')}`;
+
+    const customHighlight = String(coreNote || '').trim();
+    const artistHeadline = artistNames.slice(0, 3).join(', ');
+
+    const summary = `${eventTitle} quy tụ ${artistHeadline} tại ${location}, mang đến không gian ${detectedGenre.toLowerCase()} với âm thanh ánh sáng chuẩn quốc tế.${customHighlight ? ' ' + customHighlight : ''}`.slice(0, 218);
+
+    const fullDescription = [
+        `${eventTitle} là sự kiện ${detectedGenre.toLowerCase()} được đầu tư bài bản tại ${location} với quy mô dự kiến ${Number(capacity || 1500).toLocaleString('vi-VN')} khán giả. Chương trình hứa hẹn mang lại hành trình cảm xúc bùng nổ với sự góp mặt của ${artistHeadline}.`,
+        customHighlight
+            ? `Điểm nhấn đặc biệt của đêm diễn: ${customHighlight}. Toàn bộ hệ thống âm thanh Line Array, màn hình LED đa tầng và kịch bản ánh sáng Timecode được thiết kế riêng cho từng tiết mục biểu diễn trực tiếp.`
+            : `Toàn bộ không gian sân khấu được dàn dựng với hệ thống âm thanh Line Array công suất lớn, màn hình LED chuẩn 4K đa lớp và hiệu ứng ánh sáng Timecode đồng bộ từng giai điệu, giúp khán giả ở mọi khu vực đều tận hưởng trọn vẹn từng khoảnh khắc.`,
+        `Khán giả đặt vé trực tuyến qua hệ thống Lumina EMS được chọn vị trí nhanh chóng, nhận vé điện tử mã QR bảo mật tức thì và hỗ trợ soát vé vào cổng thông minh không cần chờ đợi.`
+    ].join('\n\n');
+
+    const highlights = [
+        `Dàn nghệ sĩ biểu diễn trực tiếp ấn tượng: ${artistHeadline}`,
+        customHighlight || 'Hệ thống sân khấu, âm thanh Line Array và hiệu ứng ánh sáng LED Timecode hiện đại',
+        `Tổ chức tại ${location} với phân khu khán đài rõ ràng, tầm nhìn tối ưu`,
+        'Vé điện tử QR bảo mật chống giả mạo, check-in nhanh tại cổng sự kiện'
+    ];
+
+    const program = [
+        { time: doorsOpenTime, title: 'Mở cổng soát vé QR điện tử, đón khách & chụp ảnh check-in khu vực sự kiện' },
+        { time: warmupTime, title: 'Khởi động không khí sân khấu & ổn định vị trí các phân khu khán đài' },
+        { time: mainStart, title: `Khai mạc chính thức ${eventTitle} & chuỗi tiết mục mở màn` },
+        { time: climaxTime, title: `Phần trình diễn tâm điểm của ${artistNames[0]} cùng hiệu ứng sân khấu đặc biệt` },
+        { time: endTime, title: 'Tiết mục kết màn, giao lưu cảm ơn khán giả & hướng dẫn ra về an toàn' }
+    ];
+
+    const ageLimit = /edm|rave|18\+/.test(titleNorm)
+        ? 'Từ 18 tuổi trở lên (kiểm tra CCCD)'
+        : 'Từ 13 tuổi trở lên';
+
+    return {
+        summary,
+        fullDescription,
+        highlights,
+        lineup,
+        program,
+        doorsOpenTime,
+        startTime: mainStart,
+        endTime,
+        ageLimit,
+        dressCode: 'Trang phục lịch sự, năng động, ưu tiên giày bệt/giày thể thao thuận tiện di chuyển',
+        maxTicketsPerOrder: 4,
+        refundPolicy: 'Vé đã thanh toán thành công không hỗ trợ hoàn hủy theo nhu cầu cá nhân. Trường hợp sự kiện dời lịch hoặc hủy do bất khả kháng từ Ban Tổ Chức, khách hàng được hoàn 100% giá trị vé trong vòng 7 ngày làm việc.',
+        transferPolicy: 'Hỗ trợ sang nhượng vé điện tử 01 lần duy nhất qua hệ thống Lumina EMS tối thiểu 24 giờ trước giờ mở cổng sự kiện.',
+        entryRules: 'Khán giả xuất trình mã QR vé điện tử hợp lệ trên hệ thống Lumina EMS để quét tại cổng kiểm soát. Mỗi mã QR chỉ có giá trị sử dụng một lần cho một người; vui lòng bảo mật mã vé và có mặt trước giờ diễn 45–60 phút.',
+        prohibitedItems: 'Vũ khí, vật sắc nhọn, pháo sáng, chất dễ cháy nổ, chất kích thích trái phép, đồ ăn thức uống mang từ bên ngoài, gậy chụp ảnh dài trên 30cm và thiết bị bay flycam chưa đăng ký.',
+        parkingInfo: `Bãi giữ xe ô tô và xe máy bố trí ngay trong khuôn viên / cổng phụ của ${location} có nhân sự điều phối hướng dẫn.`,
+        transportInfo: `Khuyến khích sử dụng taxi công nghệ, xe buýt hoặc phương tiện công cộng đến điểm trả khách chính tại ${location} để tránh ùn tắc giờ cao điểm.`,
+        organizerName: 'Ban Tổ Chức Sự Kiện Lumina EMS',
+        hotline: '0974174376',
+        supportEmail: 'Lumina102.event@gmail.com',
+        sponsors: 'Lumina Event Management, Đối tác Âm thanh Ánh sáng & Truyền thông',
+        tags: [detectedGenre.split(' ')[0].toLowerCase(), 'concert', 'lumina', String(location).split(',')[0].trim().toLowerCase()].filter(Boolean).join(', ')
+    };
+}
+
+async function generateTicketPostDraftAI(args = {}) {
+    const baseDraft = buildDeterministicTicketPostDraft(args);
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+        return JSON.stringify({ content: baseDraft, aiSource: 'LUMINA_SMART_TEMPLATE' });
+    }
+
+    try {
+        const genAI = new GoogleGenerativeAI(apiKey);
+        const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+        const prompt = `Bạn là chuyên gia truyền thông bán vé sự kiện âm nhạc tại Việt Nam.
+Hãy viết nội dung bài đăng bán vé bằng tiếng Việt tự nhiên, cuốn hút, súc tích cho sự kiện:
+- Tên sự kiện: ${args.eventTitle}
+- Địa điểm: ${args.location || 'TP.HCM'}
+- Ngày diễn: ${args.eventDate || '2026'}
+- Quy mô: ${args.capacity || 1500} khách
+- Dòng nhạc/Chủ đề: ${args.genre || 'Đại nhạc hội'}
+- Nghệ sĩ chính: ${args.keyArtists || 'Dàn nghệ sĩ khách mời'}
+- Ý chính/Điểm nhấn nhân viên yêu cầu: ${args.coreNote || 'Sân khấu âm thanh ánh sáng hiện đại'}
+
+Trả về ĐÚNG JSON hợp lệ (không bọc markdown) gồm:
+{
+  "summary": "Đoạn mô tả ngắn 90-190 ký tự hiển thị thẻ sự kiện",
+  "fullDescription": "Bài giới thiệu chi tiết 3 đoạn (320-650 ký tự, ngăn cách bằng \\n\\n)",
+  "highlights": ["Điểm nổi bật 1", "Điểm nổi bật 2", "Điểm nổi bật 3", "Điểm nổi bật 4"],
+  "dressCode": "Gợi ý trang phục ngắn gọn",
+  "tags": "4 từ khóa cách nhau dấu phẩy"
+}`;
+
+        const aiResult = await Promise.race([
+            model.generateContent(prompt),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('AI_TIMEOUT')), 5500))
+        ]);
+        const rawText = aiResult?.response?.text?.() || '';
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (typeof parsed.summary === 'string' && parsed.summary.trim().length >= 50) {
+                baseDraft.summary = parsed.summary.trim().slice(0, 218);
+            }
+            if (typeof parsed.fullDescription === 'string' && parsed.fullDescription.trim().length >= 200) {
+                baseDraft.fullDescription = parsed.fullDescription.trim();
+            }
+            if (Array.isArray(parsed.highlights) && parsed.highlights.filter(x => String(x || '').trim()).length >= 3) {
+                baseDraft.highlights = parsed.highlights.map(x => String(x).trim()).filter(Boolean).slice(0, 5);
+            }
+            if (typeof parsed.dressCode === 'string' && parsed.dressCode.trim()) {
+                baseDraft.dressCode = parsed.dressCode.trim();
+            }
+            if (typeof parsed.tags === 'string' && parsed.tags.trim()) {
+                baseDraft.tags = parsed.tags.trim();
+            }
+            return JSON.stringify({ content: baseDraft, aiSource: 'GEMINI_AI' });
+        }
+    } catch (_) {
+        // Tự động chuyển sang bản thảo thông minh nội bộ nếu Gemini quá thời gian hoặc hết hạn mức
+    }
+
+    return JSON.stringify({ content: baseDraft, aiSource: 'LUMINA_SMART_TEMPLATE' });
+}
+
 module.exports = { 
     generateExecutiveSummaryAndActionsV2,
     chatWithAssistant,
@@ -802,7 +971,8 @@ module.exports = {
     auditSupplierPerformance,
     analyzeContractNLP,
     generateEventPlanFromNL,
-    parseRequirementsNLP
+    parseRequirementsNLP,
+    generateTicketPostDraftAI
 };
 
 

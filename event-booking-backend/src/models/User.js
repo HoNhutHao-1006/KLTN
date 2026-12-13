@@ -77,6 +77,7 @@ const userSchema = new mongoose.Schema({
     businessAddress: { type: String, default: '' },
     eInvoiceEmail: { type: String, default: '' },
     faceDescriptor: { type: [Number], default: [] },
+    faceDescriptors: { type: [[Number]], default: [] },
     faceEnrolled: { type: Boolean, default: false },
     faceEnrolledAt: { type: Date },
     faceConsentGiven: { type: Boolean, default: false },

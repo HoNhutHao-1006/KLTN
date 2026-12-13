@@ -1,21 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, ShieldCheck, CheckCircle2, Clock, DollarSign, Download, Eye, Cpu, AlertTriangle, Key, ExternalLink, QrCode, Receipt, CreditCard, Printer, AlertCircle, XCircle, ArrowRight, ShieldAlert, Check, Copy, UploadCloud } from 'lucide-react';
-import { 
-  PartnerContractFullModal, 
-  PartnerVatInvoiceModal, 
-  PartnerBankSlipModal, 
-  PartnerPaymentNoticeModal 
+import {
+  FileText, ShieldCheck, CheckCircle2, Clock, DollarSign, Download,
+  Eye, Cpu, AlertTriangle, Key, Receipt, CreditCard, Printer,
+  AlertCircle, ArrowRight, ShieldAlert, Check, Copy, Landmark
+} from 'lucide-react';
+import { fetchGraphQL } from '../../api/axiosClient';
+import {
+  PartnerContractFullModal,
+  PartnerVatInvoiceModal,
+  PartnerBankSlipModal,
+  PartnerPaymentNoticeModal
 } from './PartnerDocumentModals';
-import { 
-  isDemoPartnerAccount, 
-  getPartnerStorageKey, 
-  getPartnerEvents, 
-  getPartnerContracts,
-  savePartnerContracts,
-  getPartnerMilestones, 
-  savePartnerMilestones,
-  submitPartnerDepositPayment,
-  getDepositRequests
+import {
+  getPartnerStorageKey,
+  getPartnerEvents,
+  getPartnerContracts
 } from './partnerDataService';
 import { LUMINA_BANK_CONFIG } from './partnerPricingEngine';
 
@@ -24,22 +23,10 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
   const [showSignModal, setShowSignModal] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [isSigned, setIsSigned] = useState(false);
-  const [showQrModal, setShowQrModal] = useState(false);
-  const [selectedPayment, setSelectedPayment] = useState(null);
-  const [transferConfirmed, setTransferConfirmed] = useState(false);
-  const [copiedBankInfo, setCopiedBankInfo] = useState(false);
+  const [copiedFieldKey, setCopiedFieldKey] = useState('');
   const [inlineNotice, setInlineNotice] = useState(null);
 
-  // States form nộp chứng từ chuyển tiền
-  const [paymentForm, setPaymentForm] = useState({
-    amount: '',
-    date: new Date().toISOString().split('T')[0],
-    bankTxRef: '',
-    proofFile: 'uy_nhiem_chi_thanh_toan.pdf',
-    note: ''
-  });
-
-  // States mở các văn bản & chứng từ tài chính chính thức
+  // Mở các văn bản & chứng từ tài chính chính thức
   const [showFullContractModal, setShowFullContractModal] = useState(false);
   const [contractToView, setContractToView] = useState(null);
   const [showVatModal, setShowVatModal] = useState(false);
@@ -49,46 +36,136 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
   const [showNoticeModal, setShowNoticeModal] = useState(false);
   const [paymentForNotice, setPaymentForNotice] = useState(null);
 
-  const isDemo = isDemoPartnerAccount(currentUser);
   const userKey = getPartnerStorageKey(currentUser);
-
-  // Danh sách hợp đồng phân lập theo từng tài khoản đối tác (Bảo toàn lịch sử đã thanh toán)
   const [contracts, setContracts] = useState(() => getPartnerContracts(currentUser));
 
-  // Đồng bộ realtime khi Kế toán hoặc trang Báo giá cập nhật
+  // Đồng bộ dữ liệu hợp đồng từ cả kho cục bộ và GraphQL máy chủ khi Kế toán xác nhận thanh toán
   useEffect(() => {
-    const syncContracts = () => {
-      const refreshed = getPartnerContracts(currentUser);
-      if (Array.isArray(refreshed) && refreshed.length > 0) {
-        setContracts(refreshed);
+    let mounted = true;
+
+    const syncContracts = async () => {
+      let localList = getPartnerContracts(currentUser);
+      const memberId = currentUser?.id || currentUser?._id;
+      if (memberId && /^[0-9a-fA-F]{24}$/.test(String(memberId))) {
+        try {
+          const res = await fetchGraphQL(`
+            query SyncPartnerContracts($memberId: ID!) {
+              getMyContracts(memberId: $memberId) {
+                id
+                eventId
+                proposalId
+                proposalTitle
+                totalAmount
+                totalPaid
+                remainingDebt
+                isFullyPaid
+                status
+                createdAt
+                paymentSchedule {
+                  installment
+                  percentage
+                  amount
+                  paidAmount
+                  description
+                  dueDate
+                  status
+                  statusLabel
+                  paidDate
+                  receiptNo
+                  ledgerEntryId
+                  transferContent
+                  confirmedByName
+                  confirmedAt
+                }
+              }
+            }
+          `, { memberId });
+
+          const serverContracts = res?.getMyContracts || [];
+          if (Array.isArray(serverContracts) && serverContracts.length > 0) {
+            localList = localList.map((lc) => {
+              const matched = serverContracts.find(
+                sc =>
+                  String(sc.id) === String(lc.rawId || lc.id) ||
+                  (sc.eventId && lc.eventId && String(sc.eventId) === String(lc.eventId)) ||
+                  (sc.proposalId && lc.proposalId && String(sc.proposalId) === String(lc.proposalId))
+              );
+              if (!matched || !Array.isArray(matched.paymentSchedule)) return lc;
+
+              const mergedSchedule = (lc.paymentSchedule || []).map((lp) => {
+                const sp = matched.paymentSchedule.find(x => Number(x.installment) === Number(lp.installment));
+                if (!sp) return lp;
+                const isPaid = sp.status === 'PAID' || lp.status === 'PAID';
+                return {
+                  ...lp,
+                  status: isPaid ? 'PAID' : lp.status,
+                  paidDate: sp.paidDate ? new Date(sp.paidDate).toLocaleDateString('vi-VN') : lp.paidDate,
+                  receiptNo: sp.receiptNo || lp.receiptNo,
+                  ledgerEntryId: sp.ledgerEntryId || lp.ledgerEntryId,
+                  confirmedByName: sp.confirmedByName || lp.confirmedByName,
+                  confirmedAt: sp.confirmedAt || lp.confirmedAt
+                };
+              });
+
+              return {
+                ...lc,
+                rawId: matched.id,
+                isFullyPaid: Boolean(matched.isFullyPaid || lc.isFullyPaid),
+                status: matched.isFullyPaid ? 'Completed' : (matched.status || lc.status),
+                paymentSchedule: mergedSchedule
+              };
+            });
+          }
+        } catch (_) {}
+      }
+
+      if (mounted && Array.isArray(localList) && localList.length > 0) {
+        setContracts(localList);
+        setSelectedContract((prev) => {
+          if (!prev) return null;
+          return localList.find(c => c.id === prev.id) || prev;
+        });
       }
     };
+
+    syncContracts();
     window.addEventListener('lumina_deposit_updated', syncContracts);
     window.addEventListener('storage', syncContracts);
     return () => {
+      mounted = false;
       window.removeEventListener('lumina_deposit_updated', syncContracts);
       window.removeEventListener('storage', syncContracts);
     };
   }, [userKey, currentUser]);
 
-  // Tự động rà soát & khắc phục dữ liệu cũ bị dính mã HD-SS2026 hoặc hạn cũ 20/09/2026
+  // Rà soát hạn thanh toán hợp lệ cho hợp đồng mới
   useEffect(() => {
     let needsUpdate = false;
     const sanitizedList = contracts.map(c => {
       const isContaminated = c.id === 'HD-SS2026' && Number(c.totalAmount) !== 1850000000;
       const hasStaleDueDate = c.status !== 'Completed' && (c.paymentSchedule || []).some(p => (p.dueDate === '20/09/2026' || !p.dueDate) && p.status !== 'PAID');
-      
+
       if (isContaminated || hasStaleDueDate) {
         needsUpdate = true;
         const freshId = isContaminated ? `HD-${(c.proposalId || 'FM2026').slice(-6).toUpperCase()}` : c.id;
         return {
           ...c,
           id: freshId,
-          title: c.title?.includes('SpaceSpeakers National Tour 2026') ? 'Hợp Đồng Dịch Vụ: Fan meeting mắt nhắm mắt mở' : c.title,
+          title: c.title?.includes('SpaceSpeakers National Tour 2026') ? 'Hợp đồng dịch vụ: Fan meeting mắt nhắm mắt mở' : c.title,
           paymentSchedule: (c.paymentSchedule || []).map((p, idx) => ({
             ...p,
-            desc: p.desc || p.description || (idx === 0 ? 'Đợt 1: Tiền cọc đầu (30% giá trị HĐ) - Khóa hội trường & giữ thiết bị' : idx === 1 ? 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật' : 'Đợt 3: Quyết toán 20% còn lại sau nghiệm thu'),
-            dueDate: idx === 0 ? (p.dueDate === '20/09/2026' || !p.dueDate ? '26/11/2026' : p.dueDate) : idx === 1 ? (p.dueDate || '03/12/2026') : (p.dueDate || '13/12/2026')
+            desc: (p.desc || p.description || (
+              idx === 0
+                ? 'Đợt 1: Tiền đặt cọc 30% giá trị hợp đồng — Khóa hội trường và giữ thiết bị'
+                : idx === 1
+                  ? 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật sân khấu'
+                  : 'Đợt 3: Thanh toán cuối 20% còn lại và quyết toán hợp đồng sau sự kiện'
+            )).replace(/\s*\(Rehearsal\)/gi, ''),
+            dueDate: idx === 0
+              ? (p.dueDate === '20/09/2026' || !p.dueDate ? '26/11/2026' : p.dueDate)
+              : idx === 1
+                ? (p.dueDate || '03/12/2026')
+                : (p.dueDate || '13/12/2026')
           }))
         };
       }
@@ -105,17 +182,42 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
   }, [userKey, contracts]);
 
   const partnerEvents = getPartnerEvents(currentUser);
-  // Danh sách sự kiện đang trong giai đoạn tiền khả thi (chưa có báo giá hoặc chưa chốt phương án)
-  const pendingReviewEvents = partnerEvents.filter(e => 
+  const pendingReviewEvents = partnerEvents.filter(e =>
     e && ['SUBMITTED', 'UNDER_REVIEW', 'QUOTED'].includes(e.status)
   );
 
-  // Ưu tiên hiển thị hợp đồng đang chờ ký/cọc của sự kiện mới nhất, nếu không có mới hiện hợp đồng đầu tiên
   const currentViewContract = selectedContract || (
-    contracts.length > 0 
-      ? (contracts.find(c => c.status !== 'Completed' && !c.isFullyPaid) || contracts[0]) 
+    contracts.length > 0
+      ? (contracts.find(c => c.status !== 'Completed' && !c.isFullyPaid) || contracts[0])
       : null
   );
+
+  const getCleanContractCode = (c) => {
+    if (!c) return 'HD-LUMINA';
+    return c.id === 'HD-SS2026' && Number(c.totalAmount) !== 1850000000 ? 'HD-FM2026' : c.id;
+  };
+
+  const getInstallmentDisplayDueDate = (p) => {
+    if (!p) return 'Theo hợp đồng';
+    if (p.status === 'PAID') return p.dueDate || '20/09/2026';
+    let isPast = true;
+    if (p.dueDate && typeof p.dueDate === 'string' && p.dueDate.includes('/')) {
+      const parts = p.dueDate.split('/');
+      if (parts.length === 3) {
+        const d = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        isPast = d < now;
+      }
+    }
+    if (!isPast && p.dueDate && !p.dueDate.includes('09/2026')) return p.dueDate;
+    return p.installment === 1 ? '26/11/2026' : p.installment === 2 ? '03/12/2026' : '13/12/2026';
+  };
+
+  const getInstallmentTransferContent = (contractObj, p) => {
+    const code = getCleanContractCode(contractObj);
+    return p?.transferContent || `LUMINA ${code} DOT${p?.installment || 1}`;
+  };
 
   const handleOpenContractDetails = (c) => {
     setSelectedContract(c);
@@ -123,9 +225,25 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
     setShowFullContractModal(true);
   };
 
+  const handleOpenPrintInvoice = (payment) => {
+    setPaymentForVat({
+      ...payment,
+      dueDate: getInstallmentDisplayDueDate(payment),
+      transferContent: getInstallmentTransferContent(currentViewContract, payment)
+    });
+    setShowVatModal(true);
+  };
+
+  const handleCopyText = (key, text) => {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(text);
+    setCopiedFieldKey(key);
+    setTimeout(() => setCopiedFieldKey(''), 2000);
+  };
+
   const handleEsign = () => {
     if (otpCode !== '123456' && otpCode !== '999999' && otpCode.length !== 6) {
-      setInlineNotice({ type: 'warning', message: 'Vui lòng nhập mã OTP xác thực 6 số (mã thử nghiệm: 123456)' });
+      setInlineNotice({ type: 'warning', message: 'Vui lòng nhập mã xác thực 6 chữ số (mã thử nghiệm: 123456).' });
       return;
     }
     const signerName = currentUser?.fullname || currentUser?.username || 'Nguyễn Hoàng (Đại diện đối tác)';
@@ -154,7 +272,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
 
       const events = getPartnerEvents(currentUser);
       if (events.length > 0) {
-        events[0].statusText = 'Đã ký hợp đồng điện tử — Vui lòng nộp tiền cọc';
+        events[0].statusText = 'Đã ký hợp đồng điện tử — Chờ chuyển khoản tiền cọc đợt 1';
         localStorage.setItem(`partner_events_${userKey}`, JSON.stringify(events));
       }
 
@@ -164,32 +282,23 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
     }
     setInlineNotice({
       type: 'success',
-      message: `✓ Ký hợp đồng điện tử E-Sign thành công bởi ${signerName}! Dấu thời gian điện tử đã được xác thực bảo mật.`
+      message: `Ký hợp đồng điện tử thành công bởi ${signerName}. Quý đối tác có thể in hóa đơn và chuyển khoản theo thông tin từng đợt bên dưới.`
     });
   };
 
-  // Tính trạng thái hạn thanh toán: DUE_SOON (<= 5 ngày), OVERDUE, PAID, PENDING_CONFIRM, PARTIALLY_PAID
   const getInstallmentDueStatus = (p) => {
-    if (p.status === 'PAID') return { code: 'PAID', label: '✓ Đã Thanh Toán', color: '#10B981', badgeClass: 'success' };
-    if (p.depositStatus === 'PENDING_CONFIRM' || p.status === 'PENDING_CONFIRM') {
-      return { code: 'PENDING_CONFIRM', label: 'Chờ Kế Toán Đối Chiếu', color: '#F59E0B', badgeClass: 'warning' };
-    }
+    if (p.status === 'PAID') return { code: 'PAID', label: 'Đã thanh toán', color: '#059669', badgeClass: 'success' };
     if (p.depositStatus === 'PARTIALLY_PAID' || p.status === 'PARTIALLY_PAID') {
-      return { code: 'PARTIALLY_PAID', label: 'Báo Thiếu Tiền', color: '#EF4444', badgeClass: 'danger' };
+      return { code: 'PARTIALLY_PAID', label: 'Thiếu số tiền theo hợp đồng', color: '#DC2626', badgeClass: 'danger' };
     }
 
     const isDeposit = p.installment === 1 || p.desc?.includes('cọc') || p.description?.includes('cọc');
     if (isDeposit && p.status !== 'PAID') {
-      return { code: 'DUE_SOON', label: 'Chờ Chuyển Tiền Cọc Đầu', color: 'var(--daylight)', badgeClass: 'info' };
+      return { code: 'DUE_SOON', label: 'Chờ Kế toán xác nhận tiền cọc', color: 'var(--daylight)', badgeClass: 'info' };
     }
 
     try {
-      let dueDateStr = p.dueDate;
-      // Khắc phục triệt để lỗi dính ngày cũ 20/09/2026 của tour lịch sử cho sự kiện mới
-      if ((dueDateStr === '20/09/2026' || !dueDateStr) && p.status !== 'PAID') {
-        dueDateStr = p.installment === 1 ? '26/11/2026' : p.installment === 2 ? '03/12/2026' : '13/12/2026';
-      }
-
+      const dueDateStr = getInstallmentDisplayDueDate(p);
       let due = null;
       if (typeof dueDateStr === 'string' && dueDateStr.includes('/')) {
         const parts = dueDateStr.split('/');
@@ -202,180 +311,103 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
 
       if (due && !isNaN(due.getTime())) {
         const today = new Date();
-        today.setHours(0,0,0,0);
+        today.setHours(0, 0, 0, 0);
         const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
-
         if (diffDays < 0) {
-          // BẢO VỆ CHẶT CHẼ: Sự kiện mới đăng ký không bao giờ bị báo quá hạn quá khứ
-          if (p.status !== 'PAID') {
-            return { code: 'DUE_SOON', label: 'Sắp đến hạn', color: '#F59E0B', badgeClass: 'warning' };
-          }
-          return { code: 'OVERDUE', label: `Quá hạn ${Math.abs(diffDays)} ngày`, color: '#EF4444', badgeClass: 'danger' };
+          return { code: 'DUE_SOON', label: 'Chờ thanh toán & đối soát', color: '#D97706', badgeClass: 'warning' };
         }
         if (diffDays <= 5) {
-          return { code: 'DUE_SOON', label: `Sắp đến hạn (${diffDays} ngày)`, color: '#F59E0B', badgeClass: 'warning' };
+          return { code: 'DUE_SOON', label: `Sắp đến hạn (${diffDays} ngày)`, color: '#D97706', badgeClass: 'warning' };
         }
-        return { code: 'PENDING', label: `Còn ${diffDays} ngày`, color: 'var(--daylight)', badgeClass: 'info' };
+        return { code: 'PENDING', label: `Chờ thanh toán (còn ${diffDays} ngày)`, color: 'var(--daylight)', badgeClass: 'info' };
       }
     } catch (_) {}
 
-    return { code: 'DUE_SOON', label: 'Sắp đến hạn', color: '#F59E0B', badgeClass: 'warning' };
-  };
-
-  // Mở modal chuyển tiền
-  const handleOpenPayModal = (payment) => {
-    setSelectedPayment(payment);
-    setPaymentForm({
-      amount: payment.amount,
-      date: new Date().toISOString().split('T')[0],
-      bankTxRef: `VCB-TX-${Math.floor(1000000 + Math.random() * 9000000)}`,
-      proofFile: 'uy_nhiem_chi_thanh_toan.pdf',
-      note: `Thanh toán ${payment.desc} hợp đồng #${currentViewContract?.id || 'HD-2026'}`
-    });
-    setTransferConfirmed(false);
-    setShowQrModal(true);
-  };
-
-  // Xác nhận chuyển khoản & tạo mục chờ cho Kế toán đối soát
-  const handleConfirmTransfer = () => {
-    if (!currentViewContract || !selectedPayment) return;
-
-    const isDeposit = selectedPayment.installment === 1 || selectedPayment.desc?.includes('Đợt 1') || selectedPayment.desc?.includes('cọc');
-    const transferAmount = Number(paymentForm.amount) || selectedPayment.amount;
-
-    // Gửi vào hàng chờ Kế toán
-    submitPartnerDepositPayment(currentUser, {
-      contractId: currentViewContract.id,
-      eventId: currentViewContract.proposalId,
-      eventTitle: currentViewContract.title,
-      totalAmount: currentViewContract.totalAmount,
-      requiredDeposit: selectedPayment.amount,
-      depositRate: currentViewContract.depositRate || 30,
-      paidAmount: transferAmount,
-      transferDate: paymentForm.date,
-      bankTxRef: paymentForm.bankTxRef,
-      proofFile: paymentForm.proofFile,
-      note: paymentForm.note
-    });
-
-    // Cập nhật trạng thái đợt thanh toán sang PENDING_CONFIRM
-    const updatedSchedule = (currentViewContract.paymentSchedule || []).map(p => {
-      if (p.installment === selectedPayment.installment) {
-        return {
-          ...p,
-          status: 'PENDING_CONFIRM',
-          depositStatus: 'PENDING_CONFIRM',
-          reportedAmount: transferAmount,
-          bankTxRef: paymentForm.bankTxRef,
-          transferDate: paymentForm.date
-        };
-      }
-      return p;
-    });
-
-    const updatedContract = {
-      ...currentViewContract,
-      depositStatus: isDeposit ? 'PENDING_CONFIRM' : currentViewContract.depositStatus,
-      paymentSchedule: updatedSchedule
-    };
-
-    const updatedList = contracts.map(c => c.id === currentViewContract.id ? updatedContract : c);
-    setContracts(updatedList);
-    setSelectedContract(updatedContract);
-    localStorage.setItem(`partner_contracts_${userKey}`, JSON.stringify(updatedList));
-
-    setTransferConfirmed(true);
-    setInlineNotice({
-      type: 'success',
-      message: `✓ Đã gửi lệnh thanh toán (${transferAmount.toLocaleString('vi-VN')} ₫) đến Kế toán Lumina! Kế toán sẽ đối chiếu sao kê ngân hàng và xác nhận.`
-    });
-  };
-
-  const handleCopyBankInfo = () => {
-    const textToCopy = `Ngân hàng: ${LUMINA_BANK_CONFIG.bankName}\nSố tài khoản: ${LUMINA_BANK_CONFIG.accountNumber}\nChủ tài khoản: ${LUMINA_BANK_CONFIG.accountHolder}\nChi nhánh: ${LUMINA_BANK_CONFIG.branch}`;
-    navigator.clipboard.writeText(textToCopy);
-    setCopiedBankInfo(true);
-    setTimeout(() => setCopiedBankInfo(false), 2500);
+    return { code: 'PENDING', label: 'Chờ Kế toán xác nhận', color: '#D97706', badgeClass: 'warning' };
   };
 
   const statusBadge = (c) => {
     const isCurrent = currentViewContract && (currentViewContract.id === c?.id || (currentViewContract.proposalId && currentViewContract.proposalId === c?.proposalId));
     const contractSigned = c?.signedDate || c?.isSigned || (isCurrent && isSigned);
     const st = typeof c === 'string' ? c : c?.status;
-    const isPaid = c?.isFullyPaid || st === 'Completed';
+    const allPaid = c?.isFullyPaid || st === 'Completed' || st === 'Paid' || ((c?.paymentSchedule || []).length > 0 && (c?.paymentSchedule || []).every(p => p.status === 'PAID'));
 
-    if (isPaid) return <span className="badge success" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', border: '1px solid rgba(16,185,129,0.3)', fontWeight: 600 }}>✓ Đã Tất Toán (100%)</span>;
-    if (st === 'Deposited' || st === 'Paid' || c?.depositConfirmed) return <span className="badge success">✓ Đã Cọc (Kế toán đã xác nhận)</span>;
-    if (c?.depositStatus === 'PENDING_CONFIRM') return <span className="badge warning" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B', border: '1px solid rgba(245, 158, 11, 0.4)', fontWeight: 600 }}>Đã Báo Cọc (Chờ Đối Chiếu)</span>;
-    if (contractSigned) return <span className="badge info" style={{ background: 'var(--daylight-soft)', color: 'var(--daylight)', border: '1px solid rgba(2, 132, 199, 0.4)', fontWeight: 600 }}>Đã Ký E-Sign (Chờ Nộp Cọc Đầu)</span>;
-    if (st === 'Pending') return <span className="badge warning">Chờ Ký &amp; Cọc</span>;
-    return <span className="badge outline">{st || 'Chưa Ký'}</span>;
+    if (allPaid) return <span className="badge success" style={{ background: 'rgba(5,150,105,0.15)', color: '#059669', border: '1px solid rgba(5,150,105,0.3)', fontWeight: 600 }}>Đã tất toán (100%)</span>;
+    if (st === 'Deposited' || c?.depositConfirmed || (c?.paymentSchedule || [])[0]?.status === 'PAID') return <span className="badge success">Đã xác nhận tiền cọc</span>;
+    if (contractSigned) return <span className="badge info" style={{ background: 'var(--daylight-soft)', color: 'var(--daylight)', border: '1px solid rgba(2, 132, 199, 0.4)', fontWeight: 600 }}>Đã ký điện tử (Chờ nộp cọc)</span>;
+    if (st === 'Pending') return <span className="badge warning">Chờ ký &amp; đặt cọc</span>;
+    return <span className="badge outline">Chưa ký</span>;
   };
 
-  // Tính toán công nợ còn lại
   const contractTotal = Number(currentViewContract?.totalAmount) || 0;
   const scheduleList = currentViewContract?.paymentSchedule || [];
   const paidTotalAmount = scheduleList
     .filter(p => p.status === 'PAID')
-    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    .reduce((sum, p) => sum + (Number(p.paidAmount || p.amount) || 0), 0);
   const remainingTotalAmount = Math.max(0, contractTotal - paidTotalAmount);
   const paidPercentage = contractTotal > 0 ? Math.round((paidTotalAmount / contractTotal) * 100) : 0;
   const paidCount = scheduleList.filter(p => p.status === 'PAID').length;
   const totalInstallments = scheduleList.length;
 
-  // Lấy các khoản cảnh báo hạn (Chỉ áp dụng cho hợp đồng chưa tất toán)
   const isContractCompleted = currentViewContract?.isFullyPaid || currentViewContract?.status === 'Completed' || remainingTotalAmount === 0;
-  const overdueItems = !isContractCompleted ? scheduleList.filter(p => getInstallmentDueStatus(p).code === 'OVERDUE') : [];
-  const dueSoonItems = !isContractCompleted ? scheduleList.filter(p => getInstallmentDueStatus(p).code === 'DUE_SOON') : [];
+  const dueSoonItems = !isContractCompleted ? scheduleList.filter(p => p.status !== 'PAID') : [];
+  const activeContractCode = getCleanContractCode(currentViewContract);
 
   return (
     <div className="curtain-reveal" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Tiêu đề */}
       <div>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'none', marginBottom: 4 }}>
-          <ShieldCheck size={16} /> Quản Trị Hợp Đồng &amp; Tiến Độ Thanh Toán B2B
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', fontSize: '0.8rem', fontWeight: 600, marginBottom: 4 }}>
+          <ShieldCheck size={16} /> Quản trị hợp đồng &amp; tiến độ thanh toán đối tác
         </div>
         <h2 className="page-title" style={{ margin: 0 }}>
-          Hồ Sơ Hợp Đồng &amp; Lịch Thanh Toán Đợt
+          Hợp đồng &amp; Thanh toán theo đợt
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '4px 0 0' }}>
-          Toàn văn hợp đồng kinh tế có giá trị pháp lý, tóm tắt nghĩa vụ AI, lịch thanh toán từng đợt kèm phiếu thu &amp; hóa đơn điện tử chính thức.
+          Toàn văn hợp đồng dịch vụ, đối soát công nợ, thông tin tài khoản nhận chuyển khoản, in hóa đơn và tải phiếu thu của từng đợt thanh toán.
         </p>
       </div>
 
-      {/* ══ BẢNG CẢNH BÁO TIẾN TRÌNH: SỰ KIỆN ĐANG KHẢO SÁT / CHƯA CHỐT PHƯƠNG ÁN ══ */}
+      {/* Cảnh báo sự kiện đang khảo sát / chưa chốt phương án */}
       {pendingReviewEvents.length > 0 && (
-        <div 
-          className="panel" 
-          style={{ 
-            padding: '18px 22px', 
-            background: 'var(--raised)', 
-            border: '1px solid rgba(245, 158, 11, 0.35)', 
-            borderRadius: 14,
-            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)'
+        <div
+          className="panel"
+          style={{
+            padding: '18px 22px',
+            background: 'var(--raised)',
+            border: '1px solid rgba(217, 119, 6, 0.35)',
+            borderRadius: 14
           }}
         >
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-              <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(245, 158, 11, 0.18)', color: '#F59E0B', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+              <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(217, 119, 6, 0.14)', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: '1px solid rgba(217, 119, 6, 0.3)' }}>
                 <Clock size={22} />
               </div>
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '2px 8px', borderRadius: 4, background: 'rgba(245, 158, 11, 0.2)', color: '#F59E0B', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-                    QUY TẮC KIỂM SOÁT HỢP ĐỒNG B2B
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '2px 8px', borderRadius: 4, background: 'rgba(217, 119, 6, 0.16)', color: '#D97706' }}>
+                    Quy tắc kiểm soát hợp đồng
                   </span>
                   <span style={{ fontSize: '0.94rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-                    Hồ Sơ Yêu Cầu Đang Khảo Sát / Chưa Chốt Phương Án Báo Giá ({pendingReviewEvents.length})
+                    Hồ sơ yêu cầu đang khảo sát / chưa chốt phương án báo giá ({pendingReviewEvents.length})
                   </span>
                 </div>
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                   {pendingReviewEvents.map((pEv, idx) => (
                     <div key={pEv.id || idx} style={{ marginTop: 4 }}>
-                      • Sự kiện <strong>"{pEv.title}"</strong>: Hiện đang ở bước <span style={{ color: '#F59E0B', fontWeight: 600 }}>{pEv.status === 'UNDER_REVIEW' ? 'UNDER_REVIEW (Đang khảo sát thực tế)' : pEv.status === 'QUOTED' ? 'QUOTED (Đã có báo giá, chờ đối tác chọn)' : 'SUBMITTED (Đã gửi yêu cầu)'}</span>.
+                      • Sự kiện <strong>"{pEv.title}"</strong>: Đang ở trạng thái{' '}
+                      <span style={{ color: '#D97706', fontWeight: 600 }}>
+                        {pEv.status === 'UNDER_REVIEW'
+                          ? 'Đang khảo sát thực tế'
+                          : pEv.status === 'QUOTED'
+                            ? 'Đã có báo giá, chờ đối tác chọn phương án'
+                            : 'Đã gửi yêu cầu tổ chức'}
+                      </span>.
                     </div>
                   ))}
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6, fontStyle: 'italic' }}>Lưu ý nghiệp vụ: Hợp đồng kinh tế và lịch thanh toán đợt chỉ được thiết lập sau khi Chuyên viên Lumina phát hành bảng báo giá và Quý đối tác tiến hành <strong>"Chọn Phương Án Này"</strong> tại mục Báo giá.
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6 }}>
+                    Hợp đồng kinh tế và lịch thanh toán từng đợt sẽ được khởi tạo ngay sau khi Quý đối tác chọn phương án tại mục Báo giá.
                   </div>
                 </div>
               </div>
@@ -383,10 +415,10 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
             <button
               type="button"
               className="btn"
-              style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600, padding: '10px 18px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, alignSelf: 'center' }}
+              style={{ background: '#0284C7', color: '#FFFFFF', fontWeight: 600, padding: '10px 18px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, alignSelf: 'center' }}
               onClick={() => onNavigate ? onNavigate('quotations') : null}
             >
-              <ArrowRight size={15} /> Đến Mục Báo Giá 3 Phương Án
+              <ArrowRight size={15} /> Đến mục Báo giá &amp; 3 phương án
             </button>
           </div>
         </div>
@@ -400,66 +432,47 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: inlineNotice.type === 'success' ? '#064e3b' : '#78350f',
-          border: `1px solid ${inlineNotice.type === 'success' ? '#10b981' : '#f59e0b'}`,
-          color: '#ffffff',
+          background: inlineNotice.type === 'success' ? 'rgba(5, 150, 105, 0.14)' : 'rgba(217, 119, 6, 0.14)',
+          border: `1px solid ${inlineNotice.type === 'success' ? '#059669' : '#D97706'}`,
+          color: inlineNotice.type === 'success' ? '#059669' : '#B45309',
           fontWeight: 600,
-          fontSize: '0.88rem'
+          fontSize: '0.86rem'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {inlineNotice.type === 'success' ? <CheckCircle2 size={18} color="#10b981" /> : <AlertTriangle size={18} color="#f59e0b" />}
+            {inlineNotice.type === 'success' ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
             <span>{inlineNotice.message}</span>
           </div>
-          <button 
-            type="button" 
-            onClick={() => setInlineNotice(null)} 
-            style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600 }}
+          <button
+            type="button"
+            onClick={() => setInlineNotice(null)}
+            style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 600 }}
           >
-            ✕
+            Đóng
           </button>
         </div>
       )}
 
-      {/* CẢNH BÁO SẮP ĐẾN HẠN / QUÁ HẠN (Requirement B.6) */}
-      {(overdueItems.length > 0 || dueSoonItems.length > 0) && (
+      {/* Nhắc hạn các đợt chưa thanh toán — dẫn trực tiếp sang In hóa đơn */}
+      {dueSoonItems.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {overdueItems.map(it => {
-            const itTitle = it.desc || it.description || it.title || (it.installment === 1 ? 'Đợt 1: Tiền cọc đầu giữ sảnh & thiết bị' : `Đợt ${it.installment}`);
+          {dueSoonItems.slice(0, 1).map(it => {
+            const itTitle = (it.desc || it.description || it.title || `Đợt ${it.installment}`).replace(/\s*\(Rehearsal\)/gi, '');
+            const itDue = getInstallmentDisplayDueDate(it);
             return (
-              <div key={it.installment} style={{ padding: '12px 18px', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #ef4444', borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#fca5a5', fontSize: '0.88rem' }}>
-                  <AlertCircle size={20} color="#ef4444" />
+              <div key={it.installment} style={{ padding: '12px 18px', background: 'rgba(217, 119, 6, 0.10)', border: '1px solid #D97706', borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-headline)', fontSize: '0.86rem' }}>
+                  <AlertCircle size={20} color="#D97706" />
                   <span>
-                    <strong>CẢNH BÁO QUÁ HẠN:</strong> {itTitle} (Số tiền: <strong style={{ color: 'var(--text-headline)' }}>{(Number(it.amount) || 0).toLocaleString('vi-VN')} ₫</strong>) đã quá hạn thanh toán ngày <strong>{it.dueDate}</strong>.
+                    <strong>Đợt cần chuyển khoản tiếp theo:</strong> {itTitle} — Số tiền: <strong>{(Number(it.amount) || 0).toLocaleString('vi-VN')} ₫</strong> (Hạn thanh toán: <strong>{itDue}</strong>). Sau khi chuyển khoản, bộ phận Kế toán sẽ kiểm tra sao kê và xác nhận trên hệ thống.
                   </span>
                 </div>
-                <button 
-                  className="btn" 
-                  style={{ background: '#ef4444', color: '#fff', fontSize: '0.8rem', padding: '6px 14px', fontWeight: 600 }}
-                  onClick={() => handleOpenPayModal(it)}
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ background: '#0284C7', color: '#FFFFFF', fontSize: '0.8rem', padding: '7px 14px', fontWeight: 600 }}
+                  onClick={() => handleOpenPrintInvoice(it)}
                 >
-                  Thanh Toán Ngay
-                </button>
-              </div>
-            );
-          })}
-
-          {dueSoonItems.map(it => {
-            const itTitle = it.desc || it.description || it.title || (it.installment === 1 ? 'Đợt 1: Tiền cọc đầu giữ sảnh & thiết bị' : `Đợt ${it.installment}`);
-            return (
-              <div key={it.installment} style={{ padding: '12px 18px', background: 'rgba(245, 158, 11, 0.12)', border: '1px solid #f59e0b', borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#fcd34d', fontSize: '0.88rem' }}>
-                  <Clock size={20} color="#f59e0b" />
-                  <span>
-                    <strong>NHẮC HẸN THANH TOÁN:</strong> {itTitle} (Số tiền: <strong style={{ color: 'var(--text-headline)' }}>{(Number(it.amount) || 0).toLocaleString('vi-VN')} ₫</strong>) sắp đến hạn thanh toán vào ngày <strong>{it.dueDate}</strong>.
-                  </span>
-                </div>
-                <button 
-                  className="btn" 
-                  style={{ background: '#f59e0b', color: '#000', fontSize: '0.8rem', padding: '6px 14px', fontWeight: 600 }}
-                  onClick={() => handleOpenPayModal(it)}
-                >
-                  Chuyển Khoản Ngay
+                  <Printer size={14} style={{ marginRight: 5 }} /> In hóa đơn
                 </button>
               </div>
             );
@@ -467,52 +480,52 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
         </div>
       )}
 
-      {/* ══ 1. DANH SÁCH TOÀN BỘ HỢP ĐỒNG (CẢ LỊCH SỬ VÀ ĐANG CHẠY) ══ */}
+      {/* 1. DANH SÁCH TOÀN BỘ HỢP ĐỒNG */}
       <div className="placard" style={{ padding: 0, overflowX: 'auto' }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <div>
             <div style={{ fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-              Danh Sách Hợp Đồng Dịch Vụ Của Bạn ({contracts.length})
+              Danh sách hợp đồng dịch vụ của đối tác ({contracts.length})
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              Nhấp vào hợp đồng để xem chi tiết tiến độ đợt, đối soát công nợ, tải phiếu thu và hóa đơn VAT.
+              Chọn hợp đồng để xem thông tin chuyển khoản từng đợt, đối soát công nợ, in hóa đơn và tải phiếu thu.
             </div>
           </div>
           {currentViewContract && (
             <span style={{ fontSize: '0.8rem', color: 'var(--spotlight)', fontWeight: 600 }}>
-              Đang chọn xem: #{currentViewContract.id === 'HD-SS2026' && Number(currentViewContract.totalAmount) !== 1850000000 ? 'HD-FM2026' : currentViewContract.id}
+              Đang xem: #{activeContractCode}
             </span>
           )}
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.02)', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
-              <th style={{ padding: '12px 16px' }}>Mã HĐ</th>
-              <th style={{ padding: '12px 16px' }}>Tên Hợp Đồng Dịch Vụ</th>
-              <th style={{ padding: '12px 16px' }}>Tổng Giá Trị (Đã VAT)</th>
-              <th style={{ padding: '12px 16px' }}>Đã Thanh Toán</th>
-              <th style={{ padding: '12px 16px' }}>Công Nợ Còn Lại</th>
-              <th style={{ padding: '12px 16px' }}>Ngày Tạo</th>
-              <th style={{ padding: '12px 16px' }}>Trạng Thái HĐ</th>
-              <th style={{ padding: '12px 16px', textAlign: 'right' }}>Thao Tác</th>
+            <tr style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--ground)', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
+              <th style={{ padding: '12px 16px' }}>Mã hợp đồng</th>
+              <th style={{ padding: '12px 16px' }}>Tên hợp đồng dịch vụ</th>
+              <th style={{ padding: '12px 16px' }}>Tổng giá trị (đã gồm thuế)</th>
+              <th style={{ padding: '12px 16px' }}>Đã thanh toán</th>
+              <th style={{ padding: '12px 16px' }}>Công nợ còn lại</th>
+              <th style={{ padding: '12px 16px' }}>Ngày lập</th>
+              <th style={{ padding: '12px 16px' }}>Trạng thái</th>
+              <th style={{ padding: '12px 16px', textAlign: 'right' }}>Thao tác</th>
             </tr>
           </thead>
           <tbody>
             {contracts.map(c => {
               const cPaid = (c.paymentSchedule || [])
                 .filter(p => p.status === 'PAID')
-                .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+                .reduce((sum, p) => sum + (Number(p.paidAmount || p.amount) || 0), 0);
               const cTotal = Number(c.totalAmount) || 0;
               const cRemaining = Math.max(0, cTotal - cPaid);
               const isSelected = currentViewContract?.id === c.id;
-              const displayContractId = c.id === 'HD-SS2026' && cTotal !== 1850000000 ? 'HD-FM2026' : c.id;
+              const displayContractId = getCleanContractCode(c);
 
               return (
-                <tr 
-                  key={c.id} 
-                  style={{ 
-                    borderBottom: '1px solid var(--border-subtle)', 
-                    background: isSelected ? 'rgba(2, 132, 199, 0.06)' : 'transparent',
+                <tr
+                  key={c.id}
+                  style={{
+                    borderBottom: '1px solid var(--border-subtle)',
+                    background: isSelected ? 'rgba(2, 132, 199, 0.08)' : 'transparent',
                     cursor: 'pointer'
                   }}
                   onClick={() => setSelectedContract(c)}
@@ -526,10 +539,10 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                   <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--limelight)' }}>
                     {cTotal.toLocaleString('vi-VN')} ₫
                   </td>
-                  <td style={{ padding: '12px 16px', fontWeight: 600, color: '#10B981' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 600, color: '#059669' }}>
                     {cPaid.toLocaleString('vi-VN')} ₫
                   </td>
-                  <td style={{ padding: '12px 16px', fontWeight: 600, color: cRemaining > 0 ? '#F59E0B' : '#10B981' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 600, color: cRemaining > 0 ? '#D97706' : '#059669' }}>
                     {cRemaining > 0 ? `${cRemaining.toLocaleString('vi-VN')} ₫` : '0 ₫ (Hết nợ)'}
                   </td>
                   <td style={{ padding: '12px 16px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -539,15 +552,16 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                     {statusBadge(c)}
                   </td>
                   <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                    <button 
-                      className="btn outline" 
-                      style={{ padding: '6px 14px', fontSize: '0.78rem', background: isSelected ? 'var(--daylight-soft)' : 'transparent', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
-                      onClick={(e) => { 
-                        e.stopPropagation(); 
+                    <button
+                      type="button"
+                      className="btn outline"
+                      style={{ padding: '6px 14px', fontSize: '0.78rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
+                      onClick={(e) => {
+                        e.stopPropagation();
                         handleOpenContractDetails(c);
                       }}
                     >
-                      <Eye size={14} style={{ marginRight: 4 }} /> Xem Toàn Văn HĐ
+                      <Eye size={14} style={{ marginRight: 4 }} /> Xem toàn văn
                     </button>
                   </td>
                 </tr>
@@ -557,288 +571,343 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
         </table>
       </div>
 
-      {/* ══ 2. AI TÓM TẮT ĐIỀU KHOẢN & E-SIGN ══ */}
-      <div 
-        className="panel" 
-        style={{ 
-          padding: '20px 24px', 
-          background: 'var(--raised)', 
-          borderRadius: 14, 
-          border: '1px solid rgba(139, 92, 246, 0.3)' 
+      {/* 2. TÓM TẮT NGHĨA VỤ HỢP ĐỒNG & KÝ ĐIỆN TỬ */}
+      <div
+        className="panel"
+        style={{
+          padding: '20px 24px',
+          background: 'var(--raised)',
+          borderRadius: 14,
+          border: '1px solid var(--border-default)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <Cpu size={20} color="#64748B" />
-          <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: '#64748B' }}>AI Tóm Tắt Nghĩa Vụ Hợp Đồng (#{currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-LUMINA')})
+          <Cpu size={20} color="var(--spotlight)" />
+          <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+            Tóm tắt nghĩa vụ hợp đồng (#{activeContractCode})
           </h4>
         </div>
-        <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-body)', lineHeight: 1.6 }}>
+        <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
           {currentViewContract?.aiSummary || 'Hợp đồng dịch vụ tổ chức sự kiện âm nhạc trọn gói Lumina EMS.'}
         </p>
 
         <div style={{ display: 'flex', gap: 12, marginTop: 14, flexWrap: 'wrap', alignItems: 'center' }}>
-          {/* S4: Hiển thị rõ mô hình kinh doanh bán vé của hợp đồng */}
-          <div style={{ 
-            padding: '4px 10px', 
-            borderRadius: 6, 
-            background: 'rgba(2, 132, 199, 0.1)', 
-            border: '1px solid rgba(2, 132, 199, 0.3)', 
-            color: 'var(--spotlight)', 
-            fontSize: '0.8rem', 
-            fontWeight: 600 
+          <div style={{
+            padding: '4px 10px',
+            borderRadius: 6,
+            background: 'rgba(2, 132, 199, 0.1)',
+            border: '1px solid rgba(2, 132, 199, 0.3)',
+            color: 'var(--spotlight)',
+            fontSize: '0.8rem',
+            fontWeight: 600
           }}>
             {currentViewContract?.salesModel === 'B' || currentViewContract?.salesModelSelected === 'B'
-              ? 'Mô Hình B (Lumina bán vé hộ): Thu tiền cọc tạm ứng, Lumina giữ tiền vé và chi trả Net Payout cho Đối tác'
+              ? 'Mô hình B (Lumina bán vé hộ): Thu tiền cọc theo hợp đồng, đối soát và chi trả doanh thu ròng cho Đối tác'
               : currentViewContract?.salesModel === 'C' || currentViewContract?.salesModelSelected === 'C'
-              ? 'Mô Hình C (Lumina tự sản xuất): Lumina chịu toàn bộ chi phí và hưởng 100% doanh thu'
-              : 'Mô Hình A (Đối tác tự bán vé riêng): Lumina thu phí dịch vụ tổ chức trọn gói theo hợp đồng'}
+                ? 'Mô hình C (Lumina tự sản xuất): Lumina chịu toàn bộ chi phí và hưởng 100% doanh thu'
+                : 'Mô hình A (Đối tác tự phân phối vé): Lumina thu phí dịch vụ tổ chức trọn gói theo 3 đợt hợp đồng'}
           </div>
 
           {(!currentViewContract?.signedDate && !isSigned && !currentViewContract?.isFullyPaid && currentViewContract?.status !== 'Completed') ? (
-            <button 
-              className="btn" 
-              style={{ background: '#D97706', color: '#000', fontWeight: 600 }}
+            <button
+              type="button"
+              className="btn"
+              style={{ background: '#D97706', color: '#FFFFFF', fontWeight: 600 }}
               onClick={() => setShowSignModal(true)}
-            >Ký Điện Tử E-Sign Ngay
+            >
+              Ký hợp đồng điện tử
             </button>
           ) : (
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#10B981', fontWeight: 600, fontSize: '0.85rem' }}>
-              <CheckCircle2 size={18} /> Đã Ký Xác Nhận Bởi: {currentViewContract?.signedBy || currentUser?.fullname || 'Nguyễn Hoàng (Tổng Giám Đốc SpaceSpeakers Group)'} (Ngày {currentViewContract?.signedDate || '19/09/2026'})
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#059669', fontWeight: 600, fontSize: '0.85rem' }}>
+              <CheckCircle2 size={18} /> Đã ký xác nhận bởi: {currentViewContract?.signedBy || currentUser?.fullname || 'Nguyễn Hoàng (Đại diện đối tác)'} (Ngày {currentViewContract?.signedDate || '19/09/2026'})
             </div>
           )}
 
-          <button 
-            className="btn outline" 
-            style={{ fontSize: '0.82rem', borderColor: 'rgba(2, 132, 199, 0.4)', color: 'var(--text-headline)' }} 
+          <button
+            type="button"
+            className="btn outline"
+            style={{ fontSize: '0.82rem', borderColor: 'var(--border-default)', color: 'var(--text-headline)' }}
             onClick={() => handleOpenContractDetails(currentViewContract)}
           >
-            <Download size={14} style={{ marginRight: 6 }} /> Xem &amp; In Toàn Văn HĐ (Có Mộc Đỏ)
+            <Download size={14} style={{ marginRight: 6 }} /> Xem &amp; in toàn văn hợp đồng
           </button>
         </div>
       </div>
 
-      {/* ══ 3. ĐỐI SOÁT CÔNG NỢ CÒN LẠI & TIẾN ĐỘ ══ */}
+      {/* 3. ĐỐI SOÁT CÔNG NỢ CÒN LẠI & TIẾN ĐỘ */}
       <div className="panel" style={{ padding: 22, borderRadius: 14, background: 'var(--raised)', border: '1px solid var(--border-subtle)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <CreditCard size={20} color="var(--spotlight)" />
             <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-              Đối Soát Tài Chính &amp; Công Nợ Còn Lại (#{currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-LUMINA')})
+              Đối soát tài chính &amp; công nợ còn lại (#{activeContractCode})
             </h4>
           </div>
 
           {remainingTotalAmount === 0 && (
-            <span className="badge success" style={{ fontSize: '0.82rem', padding: '6px 12px', fontWeight: 600 }}>Hợp Đồng Đã Được Tất Toán 100%
+            <span className="badge success" style={{ fontSize: '0.82rem', padding: '6px 12px', fontWeight: 600 }}>
+              Hợp đồng đã được tất toán 100%
             </span>
           )}
         </div>
 
-        {/* 3 Thẻ thống kê tài chính trực quan */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 18 }}>
           <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'none', marginBottom: 4 }}>Tổng Giá Trị Hợp Đồng</div>
+            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 4 }}>Tổng giá trị hợp đồng</div>
             <div style={{ fontSize: '1.45rem', fontWeight: 600, color: 'var(--text-headline)' }}>
               {contractTotal.toLocaleString('vi-VN')} ₫
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-              Đã gồm VAT 8% ({totalInstallments} đợt thanh toán)
+              Đã gồm thuế GTGT 8% ({totalInstallments} đợt thanh toán)
             </div>
           </div>
 
-          <div style={{ padding: 14, background: 'rgba(16, 185, 129, 0.08)', borderRadius: 10, border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-            <div style={{ fontSize: '0.75rem', color: '#10B981', textTransform: 'none', fontWeight: 600, marginBottom: 4 }}>Đã Thanh Toán Thành Công</div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 600, color: '#10B981' }}>
+          <div style={{ padding: 14, background: 'rgba(5, 150, 105, 0.08)', borderRadius: 10, border: '1px solid rgba(5, 150, 105, 0.3)' }}>
+            <div style={{ fontSize: '0.76rem', color: '#059669', fontWeight: 600, marginBottom: 4 }}>Đã thanh toán thành công</div>
+            <div style={{ fontSize: '1.45rem', fontWeight: 600, color: '#059669' }}>
               {paidTotalAmount.toLocaleString('vi-VN')} ₫
             </div>
-            <div style={{ fontSize: '0.78rem', color: '#10B981', marginTop: 4, fontWeight: 600 }}>
-              ✓ Đã xong {paidCount}/{totalInstallments} đợt ({paidPercentage}%)
+            <div style={{ fontSize: '0.78rem', color: '#059669', marginTop: 4, fontWeight: 600 }}>
+              Đã xác nhận {paidCount}/{totalInstallments} đợt ({paidPercentage}%)
             </div>
           </div>
 
-          <div style={{ padding: 14, background: remainingTotalAmount > 0 ? 'rgba(245, 158, 11, 0.08)' : 'rgba(255,255,255,0.02)', borderRadius: 10, border: remainingTotalAmount > 0 ? '1px solid rgba(245, 158, 11, 0.3)' : '1px solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '0.75rem', color: remainingTotalAmount > 0 ? '#F59E0B' : '#888', textTransform: 'none', fontWeight: 600, marginBottom: 4 }}>
-              Công Nợ Còn Lại
+          <div style={{ padding: 14, background: remainingTotalAmount > 0 ? 'rgba(217, 119, 6, 0.08)' : 'var(--canvas)', borderRadius: 10, border: remainingTotalAmount > 0 ? '1px solid rgba(217, 119, 6, 0.35)' : '1px solid var(--border-subtle)' }}>
+            <div style={{ fontSize: '0.76rem', color: remainingTotalAmount > 0 ? '#D97706' : 'var(--text-muted)', fontWeight: 600, marginBottom: 4 }}>
+              Công nợ còn lại
             </div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 600, color: remainingTotalAmount > 0 ? 'var(--limelight)' : '#10B981' }}>
+            <div style={{ fontSize: '1.45rem', fontWeight: 600, color: remainingTotalAmount > 0 ? 'var(--limelight)' : '#059669' }}>
               {remainingTotalAmount.toLocaleString('vi-VN')} ₫
             </div>
-            <div style={{ fontSize: '0.78rem', color: remainingTotalAmount > 0 ? '#F59E0B' : '#10B981', marginTop: 4 }}>
-              {remainingTotalAmount > 0 ? `Còn lại ${totalInstallments - paidCount} đợt (${100 - paidPercentage}%)` : '✓ Đã hết dư nợ'}
+            <div style={{ fontSize: '0.78rem', color: remainingTotalAmount > 0 ? '#D97706' : '#059669', marginTop: 4, fontWeight: 600 }}>
+              {remainingTotalAmount > 0 ? `Còn lại ${totalInstallments - paidCount} đợt (${100 - paidPercentage}%)` : 'Đã hết dư nợ'}
             </div>
           </div>
         </div>
 
-        {/* Thanh tiến độ hoàn tất nghĩa vụ tài chính */}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 6 }}>
-            <span style={{ color: '#aaa' }}>Tiến độ hoàn tất nghĩa vụ tài chính:</span>
-            <strong style={{ color: paidPercentage === 100 ? '#10B981' : 'var(--spotlight)' }}>
+            <span style={{ color: 'var(--text-secondary)' }}>Tiến độ hoàn tất nghĩa vụ tài chính:</span>
+            <strong style={{ color: paidPercentage === 100 ? '#059669' : 'var(--spotlight)', fontWeight: 600 }}>
               {paidPercentage}% ({paidTotalAmount.toLocaleString('vi-VN')} / {contractTotal.toLocaleString('vi-VN')} ₫)
             </strong>
           </div>
-          <div style={{ width: '100%', height: 10, background: 'rgba(255,255,255,0.08)', borderRadius: 6, overflow: 'hidden' }}>
-            <div 
-              style={{ 
-                width: `${paidPercentage}%`, 
-                height: '100%', 
-                background: '#059669', 
+          <div style={{ width: '100%', height: 10, background: 'var(--border-default)', borderRadius: 6, overflow: 'hidden' }}>
+            <div
+              style={{
+                width: `${paidPercentage}%`,
+                height: '100%',
+                background: '#059669',
                 borderRadius: 6,
                 transition: 'width 0.4s ease'
-              }} 
+              }}
             />
           </div>
         </div>
       </div>
 
-      {/* ══ 4. LỊCH THANH TOÁN TỪNG ĐỢT (CỌC, ĐỢT 2, TẤT TOÁN, PHÁT SINH PHỤ LỤC) ══ */}
+      {/* 4. LỊCH THANH TOÁN TỪNG ĐỢT (CỌC, TẠM ỨNG, THANH TOÁN CUỐI) — HIỂN THỊ THÔNG TIN CHUYỂN KHOẢN & NÚT IN HÓA ĐƠN (KHÔNG DÙNG QR/WEBHOOK) */}
       <div className="panel" style={{ padding: 24, borderRadius: 14 }}>
-        <h3 style={{ margin: '0 0 16px', fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <DollarSign size={20} color="var(--limelight)" /> Lịch Thanh Toán Từng Đợt &amp; Trạng Thái Hạn (#{currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-LUMINA')})
-        </h3>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+          <div>
+            <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 10 }}>
+              <DollarSign size={20} color="var(--limelight)" /> Lịch thanh toán từng đợt &amp; thông tin chuyển khoản (#{activeContractCode})
+            </h3>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+              Thanh toán hợp đồng doanh nghiệp thực hiện qua chuyển khoản ngân hàng theo thông tin bên dưới. Bộ phận Kế toán đối chiếu sao kê, xác nhận thanh toán, ghi sổ cái và phát hành phiếu thu.
+            </div>
+          </div>
+        </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {scheduleList.map(p => {
             const dueStatus = getInstallmentDueStatus(p);
             const isDeposit = p.installment === 1 || p.desc?.includes('cọc') || p.description?.includes('cọc');
-            const installmentTitle = p.desc || p.description || p.title || (
-              p.installment === 1 
-                ? 'Đợt 1: Tiền cọc đầu (30% giá trị HĐ) - Khóa hội trường & giữ thiết bị'
-                : p.installment === 2 
-                ? 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật (Rehearsal)'
-                : 'Đợt 3: Thanh toán tất toán 20% còn lại & quyết toán hợp đồng sau sự kiện'
-            );
+            const installmentTitle = (p.desc || p.description || p.title || (
+              p.installment === 1
+                ? 'Đợt 1: Tiền đặt cọc 30% giá trị hợp đồng — Khóa hội trường và giữ thiết bị'
+                : p.installment === 2
+                  ? 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật sân khấu'
+                  : 'Đợt 3: Thanh toán cuối 20% còn lại và quyết toán hợp đồng sau sự kiện'
+            )).replace(/\s*\(Rehearsal\)/gi, '');
 
-            // Đảm bảo hạn thanh toán luôn hiển thị ngày hợp lệ (không bao giờ dính hạn cũ trong quá khứ)
-            const isPastDue = (() => {
-              if (!p.dueDate) return true;
-              const parts = p.dueDate.split('/');
-              if (parts.length === 3) {
-                const d = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
-                const now = new Date();
-                now.setHours(0,0,0,0);
-                return d < now;
-              }
-              return false;
-            })();
-
-            const displayDueDate = (p.status === 'PAID') 
-              ? (p.dueDate || '20/09/2026')
-              : (!isPastDue && p.dueDate && !p.dueDate.includes('09/2026'))
-              ? p.dueDate 
-              : (p.installment === 1 ? '26/11/2026' : p.installment === 2 ? '03/12/2026' : '13/12/2026');
+            const displayDueDate = getInstallmentDisplayDueDate(p);
+            const transferContent = getInstallmentTransferContent(currentViewContract, p);
+            const amountFormatted = `${(Number(p.amount) || 0).toLocaleString('vi-VN')} ₫`;
+            const receivingAccountSummary = `${LUMINA_BANK_CONFIG.bankName} • STK: ${LUMINA_BANK_CONFIG.accountNumber} • Chủ TK: ${LUMINA_BANK_CONFIG.accountHolder} (${LUMINA_BANK_CONFIG.branch})`;
 
             return (
-              <div 
+              <div
                 key={p.installment}
-                style={{ 
-                  padding: '16px 20px', 
-                  borderRadius: 12, 
-                  background: p.status === 'PAID' ? 'rgba(16, 185, 129, 0.05)' : isDeposit ? 'rgba(2, 132, 199, 0.06)' : 'var(--raised)',
-                  border: p.status === 'PAID' ? '1px solid rgba(16, 185, 129, 0.3)' : isDeposit ? '1px solid rgba(2, 132, 199, 0.4)' : `1px solid ${dueStatus.code === 'OVERDUE' ? 'var(--redlight)' : dueStatus.code === 'DUE_SOON' ? 'var(--warmlight)' : 'var(--border-subtle)'}`,
+                style={{
+                  padding: '18px 20px',
+                  borderRadius: 12,
+                  background: p.status === 'PAID' ? 'rgba(5, 150, 105, 0.06)' : isDeposit ? 'rgba(2, 132, 199, 0.05)' : 'var(--raised)',
+                  border: p.status === 'PAID' ? '1px solid rgba(5, 150, 105, 0.35)' : isDeposit ? '1px solid rgba(2, 132, 199, 0.35)' : '1px solid var(--border-default)',
                   display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 12
+                  flexDirection: 'column',
+                  gap: 14
                 }}
               >
-                <div style={{ flex: 1, minWidth: 260 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
-                    <span style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.98rem' }}>{installmentTitle}</span>
-                    {isDeposit && (
-                      <span style={{ 
-                        padding: '3px 10px', 
-                        borderRadius: 6, 
-                        background: 'var(--daylight-soft)', 
-                        border: '1px solid var(--daylight)', 
-                        color: 'var(--daylight)', 
-                        fontSize: '0.74rem', 
-                        fontWeight: 600,
-                        letterSpacing: '0.5px'
-                      }}>TIỀN CỌC ĐẦU
+                {/* Hàng tiêu đề đợt + số tiền + nút In hóa đơn / Phiếu thu */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
+                  <div style={{ flex: 1, minWidth: 260 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
+                      <span style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.98rem' }}>{installmentTitle}</span>
+                      {isDeposit && (
+                        <span style={{
+                          padding: '2px 10px',
+                          borderRadius: 6,
+                          background: 'var(--daylight-soft)',
+                          border: '1px solid var(--daylight)',
+                          color: 'var(--daylight)',
+                          fontSize: '0.74rem',
+                          fontWeight: 600
+                        }}>
+                          Tiền đặt cọc
+                        </span>
+                      )}
+                      <span className={`badge ${dueStatus.badgeClass}`} style={{ fontSize: '0.74rem', fontWeight: 600 }}>
+                        {dueStatus.label}
                       </span>
-                    )}
-                    <span className={`badge ${dueStatus.badgeClass}`} style={{ fontSize: '0.72rem', fontWeight: 600 }}>
-                      {dueStatus.label}
-                    </span>
+                    </div>
+
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Hạn thanh toán: <strong style={{ color: 'var(--text-headline)', fontWeight: 600 }}>{displayDueDate}</strong>
+                      {p.status === 'PAID' && p.paidDate && ` • Đã thanh toán ngày ${p.paidDate}`}
+                      {p.status === 'PAID' && p.receiptNo && ` • Mã phiếu thu: ${p.receiptNo}`}
+                      {p.status === 'PAID' && p.confirmedByName && ` • Kế toán xác nhận: ${p.confirmedByName}`}
+                    </div>
                   </div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Hạn chốt thanh toán: <strong style={{ color: dueStatus.code === 'OVERDUE' ? 'var(--redlight)' : 'var(--text-headline)', fontWeight: 600 }}>{displayDueDate}</strong> 
-                    {p.paidDate && ` (Đã thanh toán ngày ${p.paidDate})`}
-                    {p.receiptNo && ` • Mã phiếu thu: ${p.receiptNo}`}
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Số tiền đợt {p.installment}</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 600, color: p.status === 'PAID' ? '#059669' : (isDeposit ? 'var(--daylight)' : 'var(--limelight)') }}>
+                        {amountFormatted}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className={p.status === 'PAID' ? 'btn outline' : 'btn'}
+                        style={p.status === 'PAID'
+                          ? { fontSize: '0.8rem', borderColor: '#059669', color: '#059669', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }
+                          : { fontSize: '0.82rem', background: '#0284C7', color: '#FFFFFF', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
+                        onClick={() => handleOpenPrintInvoice(p)}
+                      >
+                        <Printer size={14} /> In hóa đơn
+                      </button>
+
+                      {p.status === 'PAID' ? (
+                        <button
+                          type="button"
+                          className="btn outline"
+                          style={{ fontSize: '0.8rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
+                          onClick={() => {
+                            setPaymentForBankSlip(p);
+                            setShowBankSlipModal(true);
+                          }}
+                        >
+                          <Receipt size={14} /> Phiếu thu
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn outline"
+                          style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}
+                          onClick={() => {
+                            setPaymentForNotice({ ...p, dueDate: displayDueDate });
+                            setShowNoticeModal(true);
+                          }}
+                        >
+                          <FileText size={14} /> Đề nghị thanh toán
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'none' }}>Số Tiền</div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 600, color: isDeposit ? 'var(--daylight)' : 'var(--limelight)' }}>
-                      {(Number(p.amount) || 0).toLocaleString('vi-VN')} ₫
+                {/* Khung thông tin chuyển khoản ngân hàng của từng đợt (Số tiền, Hạn, Nội dung chuyển khoản, Tài khoản nhận) */}
+                <div style={{
+                  padding: '12px 14px',
+                  borderRadius: 10,
+                  background: 'var(--canvas)',
+                  border: '1px solid var(--border-default)',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                  gap: 10,
+                  fontSize: '0.8rem'
+                }}>
+                  <div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.73rem', marginBottom: 2 }}>Số tiền &amp; hạn chuyển khoản</div>
+                    <div style={{ color: 'var(--text-headline)', fontWeight: 600 }}>
+                      {amountFormatted} • Hạn: {displayDueDate}
                     </div>
                   </div>
 
-                  {p.status === 'PAID' ? (
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                      <button 
-                        className="btn outline" 
-                        style={{ fontSize: '0.78rem', borderColor: '#10B981', color: '#10B981', display: 'flex', alignItems: 'center', gap: 5 }} 
-                        onClick={() => {
-                          setPaymentForVat(p);
-                          setShowVatModal(true);
-                        }}
-                      >
-                        <Receipt size={14} /> Hóa Đơn VAT
-                      </button>
-                      <button 
-                        className="btn outline" 
-                        style={{ fontSize: '0.78rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 5 }} 
-                        onClick={() => {
-                          setPaymentForBankSlip(p);
-                          setShowBankSlipModal(true);
-                        }}
-                      >
-                        <CreditCard size={14} /> Phiếu Thu (Mộc Đỏ)
-                      </button>
-                    </div>
-                  ) : (currentViewContract?.salesModel === 'B' || currentViewContract?.salesModelSelected === 'B') && !isDeposit ? (
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 600 }}>Lumina EMS đối soát &amp; chi trả Net Payout cho Đối tác
-                      </span>
-                      <button 
+                  <div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.73rem', marginBottom: 2 }}>Nội dung chuyển khoản</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <code style={{
+                        padding: '2px 8px',
+                        borderRadius: 4,
+                        background: 'var(--ground)',
+                        border: '1px solid var(--border-default)',
+                        color: 'var(--spotlight)',
+                        fontWeight: 600,
+                        fontSize: '0.8rem'
+                      }}>
+                        {transferContent}
+                      </code>
+                      <button
                         type="button"
-                        className="btn" 
-                        style={{ background: '#2563EB', color: '#FFFFFF', fontWeight: 600, fontSize: '0.8rem', padding: '6px 14px' }}
-                        onClick={() => onNavigate && onNavigate('revenue')}
-                      >
-                        Xem Đối Soát Doanh Thu Vé →
-                      </button>
-                    </div>
-                  ) : (
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                      <button 
-                        className="btn outline" 
-                        style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }} 
-                        onClick={() => {
-                          setPaymentForNotice(p);
-                          setShowNoticeModal(true);
+                        onClick={() => handleCopyText(`content_${p.installment}`, transferContent)}
+                        style={{
+                          background: 'none',
+                          border: '1px solid var(--border-default)',
+                          borderRadius: 4,
+                          padding: '2px 7px',
+                          fontSize: '0.72rem',
+                          color: 'var(--text-secondary)',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4
                         }}
                       >
-                        <FileText size={14} /> Giấy Đề Nghị Tạm Ứng
-                      </button>
-                      <button 
-                        className="btn" 
-                        style={{ 
-                          background: isDeposit ? '#2563EB' : '#059669', 
-                          color: '#FFFFFF', 
-                          fontWeight: 600, 
-                          fontSize: '0.82rem' 
-                        }}
-                        onClick={() => handleOpenPayModal(p)}
-                      >
-                        <QrCode size={14} style={{ marginRight: 4 }} /> {isDeposit ? 'Chuyển Tiền Cọc Đầu / QR' : 'Chuyển Khoản / QR'}
+                        {copiedFieldKey === `content_${p.installment}` ? <Check size={12} color="#059669" /> : <Copy size={12} />}
+                        {copiedFieldKey === `content_${p.installment}` ? 'Đã chép' : 'Sao chép'}
                       </button>
                     </div>
-                  )}
+                  </div>
+
+                  <div style={{ gridColumn: '1 / -1', borderTop: '1px dashed var(--border-subtle)', paddingTop: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)' }}>
+                      <Landmark size={14} color="var(--spotlight)" />
+                      <span>Tài khoản nhận: <strong style={{ color: 'var(--text-headline)', fontWeight: 600 }}>{receivingAccountSummary}</strong></span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(`acc_${p.installment}`, LUMINA_BANK_CONFIG.accountNumber)}
+                      style={{
+                        background: 'none',
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 4,
+                        padding: '2px 8px',
+                        fontSize: '0.72rem',
+                        color: 'var(--text-secondary)',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4
+                      }}
+                    >
+                      {copiedFieldKey === `acc_${p.installment}` ? <Check size={12} color="#059669" /> : <Copy size={12} />}
+                      {copiedFieldKey === `acc_${p.installment}` ? 'Đã chép số TK' : 'Chép số tài khoản'}
+                    </button>
+                  </div>
                 </div>
               </div>
             );
@@ -846,63 +915,63 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
         </div>
       </div>
 
-      {/* ══ 5. CHÍNH SÁCH HOÀN / HỦY HỢP ĐỒNG THEO ĐIỀU KHOẢN (Requirement B.8) ══ */}
-      <div 
-        className="panel" 
-        style={{ 
-          padding: 22, 
-          borderRadius: 14, 
-          background: 'var(--raised)', 
-          border: '1px solid var(--border-subtle)' 
+      {/* 5. CHÍNH SÁCH HOÀN & HỦY DỊCH VỤ THEO HỢP ĐỒNG */}
+      <div
+        className="panel"
+        style={{
+          padding: 22,
+          borderRadius: 14,
+          background: 'var(--raised)',
+          border: '1px solid var(--border-subtle)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
           <ShieldAlert size={20} color="var(--spotlight)" />
           <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-            Chính Sách Hoàn &amp; Hủy Dịch Vụ Theo Hợp Đồng (#{currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-LUMINA')})
+            Chính sách hoàn &amp; hủy dịch vụ theo hợp đồng (#{activeContractCode})
           </h4>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
-          <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid #10B981', border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontWeight: 600, color: '#10B981', fontSize: '0.85rem', marginBottom: 4 }}>
-              Hủy Trước 30 Ngày Diễn Ra:
+          <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid #059669', border: '1px solid var(--border-subtle)' }}>
+            <div style={{ fontWeight: 600, color: '#059669', fontSize: '0.85rem', marginBottom: 4 }}>
+              Hủy trước 30 ngày diễn ra:
             </div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
-              Đối tác chịu phí phạt hủy tương đương <strong>10% tổng giá trị hợp đồng</strong>. Khoản cọc còn lại sau khi khấu trừ 10% sẽ được Lumina hoàn trả qua chuyển khoản ngân hàng trong 05 ngày làm việc.
-            </div>
-          </div>
-
-          <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid #F59E0B', border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontWeight: 600, color: '#F59E0B', fontSize: '0.85rem', marginBottom: 4 }}>
-              Hủy Từ 15 Đến 29 Ngày Trước Ngày Diễn:
-            </div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
-              Phạt <strong>30% tiền đặt cọc đợt 1</strong> để bù đắp chi phí đặt cọc giữ địa điểm và khóa lịch đội ngũ nhân sự kỹ thuật AV, ánh sáng.
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              Đối tác chịu phí hủy tương đương <strong>10% tổng giá trị hợp đồng</strong>. Khoản cọc còn lại sau khi khấu trừ 10% sẽ được hoàn trả qua chuyển khoản ngân hàng trong 05 ngày làm việc.
             </div>
           </div>
 
-          <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid #EF4444', border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontWeight: 600, color: '#EF4444', fontSize: '0.85rem', marginBottom: 4 }}>
-              Hủy Dưới 15 Ngày Trước Ngày Diễn:
+          <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid #D97706', border: '1px solid var(--border-subtle)' }}>
+            <div style={{ fontWeight: 600, color: '#D97706', fontSize: '0.85rem', marginBottom: 4 }}>
+              Hủy từ 15 đến 29 ngày trước ngày diễn:
             </div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
-              Phạt <strong>100% tiền đặt cọc</strong> do toàn bộ vật tư sân khấu, màn LED và nhân công đã bước vào giai đoạn tiền kỳ sản xuất hiện trường.
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              Khấu trừ <strong>30% tiền đặt cọc đợt 1</strong> để bù đắp chi phí giữ địa điểm và khóa lịch đội ngũ nhân sự kỹ thuật âm thanh, ánh sáng.
+            </div>
+          </div>
+
+          <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid #DC2626', border: '1px solid var(--border-subtle)' }}>
+            <div style={{ fontWeight: 600, color: '#DC2626', fontSize: '0.85rem', marginBottom: 4 }}>
+              Hủy dưới 15 ngày trước ngày diễn:
+            </div>
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              Không hoàn lại <strong>100% tiền đặt cọc</strong> do toàn bộ vật tư sân khấu, màn hình LED và nhân sự kỹ thuật đã bước vào giai đoạn sản xuất hiện trường.
             </div>
           </div>
 
           <div style={{ padding: 14, background: 'var(--canvas)', borderRadius: 10, borderLeft: '3px solid var(--spotlight)', border: '1px solid var(--border-subtle)' }}>
             <div style={{ fontWeight: 600, color: 'var(--spotlight)', fontSize: '0.85rem', marginBottom: 4 }}>
-              Trường Hợp Bất Khả Kháng (Thiên Tai / Dịch Bệnh):
+              Trường hợp bất khả kháng (thiên tai, dịch bệnh):
             </div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
-              Có văn bản xác nhận từ cơ quan nhà nước có thẩm quyền: Hai bên cùng dời ngày biểu diễn mà không phạt cọc, hoặc hoàn cọc sau khi trừ chi phí gia công thực tế đã phát sinh có chứng từ hợp lệ.
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              Có văn bản xác nhận của cơ quan nhà nước có thẩm quyền: Hai bên thống nhất dời ngày biểu diễn không tính phí phạt hoặc đối soát theo chứng từ thực tế.
             </div>
           </div>
         </div>
       </div>
 
-      {/* Modal Ký E-Sign OTP */}
+      {/* Modal ký hợp đồng điện tử */}
       {showSignModal && (
         <div className="modal-overlay" onClick={() => setShowSignModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 480, textAlign: 'center' }}>
@@ -910,178 +979,79 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
               <Key size={30} color="var(--spotlight)" />
             </div>
             <h3 style={{ margin: '0 0 8px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 600 }}>
-              Xác Thực Ký Hợp Đồng Điện Tử (E-Sign)
+              Xác thực ký hợp đồng điện tử
             </h3>
-            <p style={{ fontSize: '0.84rem', color: '#aaa', marginBottom: 20 }}>
-              Mã OTP đã được gửi đến email đại diện doanh nghiệp (Nhập mã thử nghiệm: <strong style={{ color: 'var(--spotlight)' }}>123456</strong>).
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 20 }}>
+              Mã xác thực 6 chữ số đã được gửi đến hộp thư đại diện doanh nghiệp (Mã thử nghiệm: <strong style={{ color: 'var(--spotlight)' }}>123456</strong>).
             </p>
-            <input 
+            <input
               className="form-control"
-              placeholder="Nhập 6 số OTP (VD: 123456)"
+              placeholder="Nhập mã xác thực 6 chữ số (ví dụ: 123456)"
               value={otpCode}
               onChange={e => setOtpCode(e.target.value)}
-              style={{ textAlign: 'center', fontSize: '1.2rem', letterSpacing: '0.01em', fontWeight: 600, marginBottom: 20 }}
+              style={{ textAlign: 'center', fontSize: '1.2rem', fontWeight: 600, marginBottom: 20 }}
               maxLength={6}
             />
             <div style={{ display: 'flex', gap: 10 }}>
-              <button 
-                className="btn" 
-                style={{ flex: 1, justifyContent: 'center', background: '#D97706', color: '#000', fontWeight: 600 }}
+              <button
+                type="button"
+                className="btn"
+                style={{ flex: 1, justifyContent: 'center', background: '#D97706', color: '#FFFFFF', fontWeight: 600 }}
                 onClick={handleEsign}
               >
-                Xác Nhận Ký Hợp Đồng
+                Xác nhận ký hợp đồng
               </button>
-              <button 
-                className="btn outline" 
+              <button
+                type="button"
+                className="btn outline"
                 style={{ flex: 1, justifyContent: 'center' }}
                 onClick={() => setShowSignModal(false)}
               >
-                Hủy
+                Hủy bỏ
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Modal QR Chuyển Khoản Thanh Toán & Nộp Chứng Từ (LUMINA_BANK_CONFIG - Vietcombank) */}
-      {showQrModal && selectedPayment && (
-        <div className="modal-overlay" onClick={() => setShowQrModal(false)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 520, textAlign: 'center' }}>
-            {!transferConfirmed ? (
-              <>
-                <h3 style={{ margin: '0 0 6px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 600 }}>
-                  Thông Tin Chuyển Khoản: {selectedPayment.desc}
-                </h3>
-                <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 16 }}>
-                  Hợp đồng #{currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-2026')} • Tài khoản thụ hưởng chính thức của Lumina EMS
-                </p>
-
-                {/* Mã VietQR động từ LUMINA_BANK_CONFIG */}
-                <div style={{ background: '#fff', padding: 14, borderRadius: 12, display: 'inline-block', marginBottom: 14, boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-                  <img 
-                    src={`https://img.vietqr.io/image/${LUMINA_BANK_CONFIG.bankId}-${LUMINA_BANK_CONFIG.accountNumber}-compact2.png?amount=${selectedPayment.amount}&addInfo=${encodeURIComponent(`LUMINA ${currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-2026')} DOT${selectedPayment.installment}`)}&accountName=${encodeURIComponent(LUMINA_BANK_CONFIG.accountHolder)}`} 
-                    alt="VietQR Chuyển Khoản" 
-                    style={{ width: 170, height: 170, display: 'block' }} 
-                  />
-                </div>
-
-                <div style={{ background: 'var(--canvas)', padding: 14, borderRadius: 10, textAlign: 'left', fontSize: '0.84rem', color: 'var(--text-body)', marginBottom: 16, lineHeight: 1.7, border: '1px solid var(--border-subtle)' }}>
-                  <div>Ngân hàng: <strong style={{ color: 'var(--text-headline)' }}>{LUMINA_BANK_CONFIG.bankName}</strong></div>
-                  <div>Số tài khoản: <strong style={{ color: 'var(--spotlight)', fontSize: '1.05rem', letterSpacing: '0.01em' }}>{LUMINA_BANK_CONFIG.accountNumber}</strong></div>
-                  <div>Chủ tài khoản: <strong style={{ color: 'var(--text-headline)' }}>{LUMINA_BANK_CONFIG.accountHolder}</strong></div>
-                  <div>Chi nhánh: <strong style={{ color: 'var(--text-secondary)' }}>{LUMINA_BANK_CONFIG.branch}</strong></div>
-                  <div>Số tiền: <strong style={{ color: 'var(--limelight)', fontSize: '1.1rem' }}>{(Number(selectedPayment?.amount) || 0).toLocaleString('vi-VN')} ₫</strong></div>
-                  <div>Nội dung CK: <strong style={{ color: 'var(--text-headline)', background: 'var(--raised)', padding: '2px 8px', borderRadius: 4, border: '1px solid var(--border-subtle)' }}>LUMINA {currentViewContract?.id === 'HD-SS2026' && Number(currentViewContract?.totalAmount) !== 1850000000 ? 'HD-FM2026' : (currentViewContract?.id || 'HD-2026')} DOT{selectedPayment.installment}</strong></div>
-                </div>
-
-                <div style={{ textAlign: 'left', marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div>
-                    <label style={{ fontSize: '0.78rem', color: '#bbb', display: 'block', marginBottom: 3 }}>
-                      Mã giao dịch ngân hàng (TxRef):
-                    </label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={paymentForm.bankTxRef}
-                      onChange={e => setPaymentForm({ ...paymentForm, bankTxRef: e.target.value })}
-                      placeholder="VD: VCB-TX-9988214"
-                    />
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '0.78rem', color: '#bbb', display: 'block', marginBottom: 3 }}>
-                      Tải lên chứng từ / ủy nhiệm chi:
-                    </label>
-                    <div style={{ padding: '8px 12px', borderRadius: 6, border: '1px dashed var(--spotlight)', fontSize: '0.8rem', color: '#ccc' }}>
-                      <UploadCloud size={16} style={{ display: 'inline', marginRight: 6 }} />
-                      {paymentForm.proofFile}
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <button 
-                    className="btn" 
-                    style={{ flex: 1, justifyContent: 'center', background: '#10B981', color: '#fff', fontWeight: 600 }}
-                    onClick={handleConfirmTransfer}
-                  >
-                    Tôi Đã Hoàn Tất Chuyển Khoản
-                  </button>
-                  <button 
-                    className="btn outline" 
-                    style={{ flex: 1, justifyContent: 'center' }}
-                    onClick={() => setShowQrModal(false)}
-                  >
-                    Đóng
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div style={{ textAlign: 'center', padding: '10px 0' }}>
-                <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'rgba(16, 185, 129, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-                  <CheckCircle2 size={32} color="#10B981" />
-                </div>
-                <h3 style={{ margin: '0 0 8px', color: 'var(--text-headline)', fontSize: '1.2rem', fontWeight: 600 }}>
-                  Đã Ghi Nhận Lệnh Chuyển Khoản!
-                </h3>
-                <p style={{ fontSize: '0.84rem', color: '#aaa', marginBottom: 20, lineHeight: 1.5 }}>
-                  Mã giao dịch: <strong style={{ color: 'var(--spotlight)' }}>{paymentForm.bankTxRef || 'VCB-TX-PENDING'}</strong>.<br/>
-                  Bộ phận Kế toán Lumina sẽ đối soát ngân hàng và cấp Phiếu thu điện tử có mộc đỏ chính thức.
-                </p>
-
-                <div style={{ background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 10, textAlign: 'left', fontSize: '0.82rem', color: '#ccc', marginBottom: 20 }}>
-                  <div>Hạng mục: <strong>{selectedPayment.desc}</strong></div>
-                  <div>Số tiền: <strong style={{ color: 'var(--limelight)' }}>{(Number(selectedPayment?.amount) || 0).toLocaleString('vi-VN')} ₫</strong></div>
-                  <div>Tình trạng: <span className="badge warning" style={{ fontSize: '0.72rem' }}>Đang Đối Soát Ngân Hàng</span></div>
-                </div>
-
-                <button 
-                  className="btn" 
-                  style={{ width: '100%', justifyContent: 'center', background: 'var(--spotlight)', color: '#000', fontWeight: 600 }}
-                  onClick={() => setShowQrModal(false)}
-                >
-                  Hoàn Tất &amp; Đóng
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ══ MODAL TOÀN VĂN HỢP ĐỒNG ══ */}
+      {/* Modal toàn văn hợp đồng */}
       {showFullContractModal && contractToView && (
-        <PartnerContractFullModal 
-          contract={contractToView} 
-          currentUser={currentUser} 
-          onClose={() => setShowFullContractModal(false)} 
+        <PartnerContractFullModal
+          contract={contractToView}
+          currentUser={currentUser}
+          onClose={() => setShowFullContractModal(false)}
         />
       )}
 
-      {/* ══ MODAL HÓA ĐƠN GTGT (VAT) ══ */}
+      {/* Modal in hóa đơn GTGT kèm thông tin chuyển khoản của đợt */}
       {showVatModal && paymentForVat && (
-        <PartnerVatInvoiceModal 
-          payment={paymentForVat} 
-          contract={currentViewContract} 
-          currentUser={currentUser} 
-          onClose={() => setShowVatModal(false)} 
+        <PartnerVatInvoiceModal
+          payment={paymentForVat}
+          contract={{ ...currentViewContract, id: activeContractCode }}
+          currentUser={currentUser}
+          bankConfig={LUMINA_BANK_CONFIG}
+          transferContent={paymentForVat.transferContent}
+          displayDueDate={paymentForVat.dueDate}
+          onClose={() => setShowVatModal(false)}
         />
       )}
 
-      {/* ══ MODAL GIẤY BÁO CÓ & PHIẾU THU ĐIỆN TỬ (MỘC ĐỎ LUMINA) ══ */}
+      {/* Modal phiếu thu điện tử */}
       {showBankSlipModal && paymentForBankSlip && (
-        <PartnerBankSlipModal 
-          payment={paymentForBankSlip} 
-          contract={currentViewContract} 
-          currentUser={currentUser} 
-          onClose={() => setShowBankSlipModal(false)} 
+        <PartnerBankSlipModal
+          payment={paymentForBankSlip}
+          contract={{ ...currentViewContract, id: activeContractCode }}
+          currentUser={currentUser}
+          onClose={() => setShowBankSlipModal(false)}
         />
       )}
 
-      {/* ══ MODAL GIẤY ĐỀ NGHỊ THANH TOÁN TẠM ỨNG ══ */}
+      {/* Modal giấy đề nghị thanh toán */}
       {showNoticeModal && paymentForNotice && (
-        <PartnerPaymentNoticeModal 
-          payment={paymentForNotice} 
-          contract={currentViewContract} 
-          onClose={() => setShowNoticeModal(false)} 
+        <PartnerPaymentNoticeModal
+          payment={paymentForNotice}
+          contract={{ ...currentViewContract, id: activeContractCode }}
+          onClose={() => setShowNoticeModal(false)}
         />
       )}
     </div>

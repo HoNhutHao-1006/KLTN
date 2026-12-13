@@ -1,7 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../api/axiosClient';
 import EventBrainDashboard from '../components/EventBrainDashboard';
-import { getDepositRequests, reconcileDepositByAccountant } from '../features/partner/partnerDataService';
+import {
+  getDepositRequests,
+  reconcileDepositByAccountant,
+  getAllPartnerContractsForAccountant,
+  confirmInstallmentByAccountantLocal,
+  getContractPaymentAuditLogs
+} from '../features/partner/partnerDataService';
 import AccountantSepayManagement from '../features/accountant/AccountantSepayManagement';
 import { DollarSign, TrendingUp, BarChart3, FileText, CheckCircle, AlertTriangle, ArrowUpRight, ArrowDownRight, CreditCard, Wallet, Users, UserCheck, AlertCircle, RefreshCw, ShieldAlert, Check, Eye, Calculator, Cpu, Banknote, Clock, Send, Filter, Receipt, Printer, XCircle, ChevronRight, ShieldCheck, Lock, Building2, Search, Download, Layers, Table, Calendar, PieChart, HelpCircle, Info, Sliders, Mail, Phone, Shield, Award, MessageSquare, CalendarRange, ChevronDown, CheckCheck, FileCheck, ExternalLink, Bell } from 'lucide-react';
 
@@ -10,11 +16,14 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
   const [events, setEvents] = useState([]);
   const [selectedEventId, setSelectedEventId] = useState('');
 
-  // States modal đối soát sao kê tiền cọc KT-01
+  // States modal đối soát sao kê & xác nhận từng đợt hợp đồng (Đợt 1 cọc, Đợt 2 tạm ứng, Đợt 3 thanh toán cuối)
   const [reconcileModalTarget, setReconcileModalTarget] = useState(null);
+  const [reconcileInstallmentNo, setReconcileInstallmentNo] = useState(1);
+  const [reconcileBankRef, setReconcileBankRef] = useState('');
   const [reconcileActualAmount, setReconcileActualAmount] = useState('');
   const [reconcileNote, setReconcileNote] = useState('');
   const [reconcileSuccessRecord, setReconcileSuccessRecord] = useState(null);
+  const [contractAuditLogs, setContractAuditLogs] = useState(() => getContractPaymentAuditLogs());
   const [inlineNotice, setInlineNotice] = useState(null);
 
   // ── KT-15: QUẢN TRỊ QUYẾT TOÁN P&L THEO TỪNG SỰ KIỆN CỤ THỂ ──
@@ -962,6 +971,26 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
             eventId
             proposalTitle
             totalAmount
+            totalPaid
+            remainingDebt
+            isFullyPaid
+            paymentSchedule {
+              installment
+              percentage
+              amount
+              paidAmount
+              description
+              dueDate
+              status
+              statusLabel
+              paidDate
+              receiptNo
+              ledgerEntryId
+              bankReference
+              transferContent
+              confirmedByName
+              confirmedAt
+            }
             status
             createdAt
           }
@@ -1053,93 +1082,182 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
         if (stored) localConfirmedMap = JSON.parse(stored);
       } catch (_) {}
 
-      // Default sample contracts as baseline
-      // 1. Hồ sơ Hợp đồng chuẩn từ Database (chỉ lấy hợp đồng hợp lệ có tiêu đề/nội dung)
+      const buildStandardSchedule = (total, isDepPaid = false, isAllPaid = false, rawSchedule = null, contractCode = 'HD-2026') => {
+        if (Array.isArray(rawSchedule) && rawSchedule.length > 0) {
+          return rawSchedule.map((item, idx) => {
+            const instNo = Number(item.installment) || (idx + 1);
+            const paid = item.status === 'PAID' || isAllPaid || (instNo === 1 && isDepPaid);
+            return {
+              installment: instNo,
+              desc: (item.desc || item.description || (
+                instNo === 1
+                  ? 'Đợt 1: Tiền đặt cọc 30% giá trị hợp đồng'
+                  : instNo === 2
+                    ? 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật'
+                    : 'Đợt 3: Thanh toán cuối 20% và quyết toán hợp đồng'
+              )).replace(/\s*\(Rehearsal\)/gi, ''),
+              amount: Number(item.amount) || 0,
+              paidAmount: paid ? (Number(item.paidAmount || item.amount) || 0) : 0,
+              dueDate: item.dueDate ? (String(item.dueDate).includes('T') ? new Date(item.dueDate).toLocaleDateString('vi-VN') : item.dueDate) : '',
+              status: paid ? 'PAID' : 'PENDING',
+              statusLabel: paid ? 'Đã thanh toán' : 'Chờ xác nhận',
+              paidDate: item.paidDate ? (String(item.paidDate).includes('T') ? new Date(item.paidDate).toLocaleDateString('vi-VN') : item.paidDate) : '',
+              receiptNo: item.receiptNo || '',
+              ledgerEntryId: item.ledgerEntryId || '',
+              transferContent: item.transferContent || `LUMINA ${contractCode} DOT${instNo}`,
+              confirmedByName: item.confirmedByName || '',
+              confirmedAt: item.confirmedAt || ''
+            };
+          });
+        }
+        const d1 = Math.round(total * 0.3);
+        const d2 = Math.round(total * 0.5);
+        const d3 = Math.max(0, total - d1 - d2);
+        return [
+          { installment: 1, desc: 'Đợt 1: Tiền đặt cọc 30% giá trị hợp đồng', amount: d1, paidAmount: (isDepPaid || isAllPaid) ? d1 : 0, dueDate: '26/11/2026', status: (isDepPaid || isAllPaid) ? 'PAID' : 'PENDING', statusLabel: (isDepPaid || isAllPaid) ? 'Đã thanh toán' : 'Chờ xác nhận', transferContent: `LUMINA ${contractCode} DOT1`, receiptNo: '' },
+          { installment: 2, desc: 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật', amount: d2, paidAmount: isAllPaid ? d2 : 0, dueDate: '03/12/2026', status: isAllPaid ? 'PAID' : 'PENDING', statusLabel: isAllPaid ? 'Đã thanh toán' : 'Chờ xác nhận', transferContent: `LUMINA ${contractCode} DOT2`, receiptNo: '' },
+          { installment: 3, desc: 'Đợt 3: Thanh toán cuối 20% và quyết toán hợp đồng', amount: d3, paidAmount: isAllPaid ? d3 : 0, dueDate: '13/12/2026', status: isAllPaid ? 'PAID' : 'PENDING', statusLabel: isAllPaid ? 'Đã thanh toán' : 'Chờ xác nhận', transferContent: `LUMINA ${contractCode} DOT3`, receiptNo: '' }
+        ];
+      };
+
+      // 1. Hồ sơ Hợp đồng từ Database máy chủ
       const dynamicFromContracts = dbContracts
         .filter(c => {
           const hasTitle = c.proposalTitle || (c.details && c.details.trim().length > 0);
-          return hasTitle && (c.totalAmount > 0 || c.status === 'Approved' || c.status === 'Pending' || c.status === 'Deposited' || c.status === 'Paid');
+          return hasTitle && (c.totalAmount > 0 || c.status === 'Approved' || c.status === 'Pending' || c.status === 'Deposited' || c.status === 'Paid' || c.status === 'Completed');
         })
         .map(c => {
           const ev = dbEvents.find(e => String(e.id) === String(c.eventId) || e.title === c.proposalTitle);
           const total = c.totalAmount || 350000000;
           const depReq = Math.round(total * 0.3);
           const isLocallyConfirmed = localConfirmedMap[c.id] || (ev && localConfirmedMap[ev.id]);
-          const isConfirmed = isLocallyConfirmed || c.status === 'Deposited' || c.status === 'Paid' || ev?.depositConfirmed;
-          const isPending = !isConfirmed && (c.status === 'Pending' || c.status === 'MemberConfirmed' || ev?.contractSigned);
-
+          const isAllPaid = Boolean(c.isFullyPaid || c.status === 'Paid' || c.status === 'Completed');
+          const isConfirmed = Boolean(isLocallyConfirmed || c.status === 'Deposited' || isAllPaid || ev?.depositConfirmed);
+          const code = `CT-${c.id.slice(-6).toUpperCase()}`;
+          const schedule = buildStandardSchedule(total, isConfirmed, isAllPaid, c.paymentSchedule, code);
+          const paidSum = schedule.filter(s => s.status === 'PAID').reduce((acc, s) => acc + (Number(s.paidAmount || s.amount) || 0), 0);
+          const remDebt = Math.max(0, total - paidSum);
           const eventTitle = c.proposalTitle || ev?.title || (c.details ? c.details.split('\n')[0].replace(/^[#=─\s]+/, '').trim() : `Hợp đồng #${c.id.slice(-6)}`);
 
           return {
-            id: `CT-${c.id.slice(-6).toUpperCase()}`,
+            id: code,
             rawId: c.id,
             eventId: ev?.id || c.eventId,
-            eventTitle: eventTitle,
-            partnerName: c.memberName || 'SpaceSpeakers Entertainment (Đối tác B2B)',
+            eventTitle,
+            partnerName: c.memberName || 'Đối tác doanh nghiệp Lumina',
             totalAmount: total,
+            totalPaid: paidSum,
+            remainingDebt: remDebt,
+            isFullyPaid: remDebt === 0,
+            paymentSchedule: schedule,
             depositRequired: depReq,
-            depositPaid: isConfirmed ? depReq : 0,
-            bankTxRef: isConfirmed ? (localConfirmedMap[c.id]?.bankTxRef || 'VCB-TX-' + c.id.slice(-7).toUpperCase()) : (isPending ? 'VCB-TX-CHỜ-ĐỐI-SOÁT' : ''),
-            depositStatus: isConfirmed ? 'CONFIRMED' : (isPending ? 'PENDING_CONFIRM' : 'NOT_PAID'),
-            eventStatus: isConfirmed ? 'EXECUTING' : 'PLANNING_LOCKED',
-            date: ev?.date || (c.createdAt ? new Date(c.createdAt).toLocaleDateString('vi-VN') : '2027-02-12')
+            depositPaid: schedule[0]?.status === 'PAID' ? schedule[0].amount : 0,
+            bankTxRef: schedule[0]?.bankReference || '',
+            depositStatus: remDebt === 0 ? 'CONFIRMED' : (schedule[0]?.status === 'PAID' ? 'CONFIRMED' : 'PENDING_CONFIRM'),
+            eventStatus: schedule[0]?.status === 'PAID' ? 'EXECUTING' : 'PLANNING_LOCKED',
+            date: ev?.date || (c.createdAt ? new Date(c.createdAt).toLocaleDateString('vi-VN') : '26/11/2026')
           };
         });
 
-      // 2. Yêu cầu nộp cọc từ cổng Đối tác B2B (Queue đối tác gửi lệnh chuyển khoản)
+      // 2. Hợp đồng từ Cổng Đối tác B2B (đầy đủ 3 đợt cọc, tạm ứng, thanh toán cuối)
+      const partnerPortalContracts = getAllPartnerContractsForAccountant().map(pc => {
+        const total = Number(pc.totalAmount) || 350000000;
+        const depReq = Number(pc.depositAmount) || Math.round(total * 0.3);
+        const isAllPaid = Boolean(pc.isFullyPaid || pc.status === 'Completed' || pc.status === 'Paid');
+        const isDepPaid = Boolean(pc.depositConfirmed || pc.status === 'Deposited' || isAllPaid || (pc.paymentSchedule || [])[0]?.status === 'PAID');
+        const schedule = buildStandardSchedule(total, isDepPaid, isAllPaid, pc.paymentSchedule, pc.id);
+        const paidSum = schedule.filter(s => s.status === 'PAID').reduce((acc, s) => acc + (Number(s.paidAmount || s.amount) || 0), 0);
+        const remDebt = Math.max(0, total - paidSum);
+
+        return {
+          id: pc.id,
+          rawId: pc.rawId || null,
+          eventId: pc.eventId || pc.proposalId || null,
+          eventTitle: pc.title || 'Hợp đồng dịch vụ tổ chức sự kiện',
+          partnerName: pc.clientName || 'Đối tác doanh nghiệp',
+          totalAmount: total,
+          totalPaid: paidSum,
+          remainingDebt: remDebt,
+          isFullyPaid: remDebt === 0,
+          paymentSchedule: schedule,
+          depositRate: pc.depositRate || 30,
+          depositRequired: depReq,
+          depositPaid: schedule[0]?.status === 'PAID' ? schedule[0].amount : 0,
+          bankTxRef: schedule[0]?.bankTxRef || '',
+          depositStatus: schedule[0]?.status === 'PAID' ? 'CONFIRMED' : 'PENDING_CONFIRM',
+          eventStatus: schedule[0]?.status === 'PAID' ? 'EXECUTING' : 'PLANNING_LOCKED',
+          date: pc.createdAt || '20/11/2026'
+        };
+      });
+
+      // 3. Hàng chờ báo chuyển khoản từ đối tác (nếu có)
       const partnerDepositQueue = getDepositRequests();
       const dynamicFromPartnerQueue = partnerDepositQueue.map(req => {
         const isConfirmed = req.status === 'CONFIRMED' || req.status === 'OVER_PAID';
         const total = req.totalAmount || (req.requiredDeposit ? Math.round(req.requiredDeposit / 0.3) : 350000000);
         const depReq = req.requiredDeposit || Math.round(total * 0.3);
+        const cid = req.contractId || `CT-${(req.id || Date.now()).toString().slice(-6).toUpperCase()}`;
+        const schedule = buildStandardSchedule(total, isConfirmed, false, null, cid);
+        const paidSum = schedule.filter(s => s.status === 'PAID').reduce((acc, s) => acc + (Number(s.paidAmount || s.amount) || 0), 0);
 
         return {
-          id: req.contractId || `CT-${(req.id || Date.now()).toString().slice(-6).toUpperCase()}`,
+          id: cid,
           rawId: req.contractId,
           eventId: req.eventId,
           eventTitle: req.eventTitle || 'Sự kiện đối tác Lumina',
-          partnerName: req.partnerName || 'SpaceSpeakers Entertainment (Đối tác B2B)',
+          partnerName: req.partnerName || 'Đối tác doanh nghiệp',
           totalAmount: total,
+          totalPaid: paidSum,
+          remainingDebt: Math.max(0, total - paidSum),
+          isFullyPaid: paidSum >= total,
+          paymentSchedule: schedule,
           depositRate: req.depositRate || 30,
           depositRequired: depReq,
           depositPaid: req.paidAmount || (isConfirmed ? depReq : 0),
           actualReceived: req.actualReceived || (isConfirmed ? (req.paidAmount || depReq) : 0),
-          bankTxRef: req.bankTxRef || (isConfirmed ? 'VCB-TX-9988214' : ''),
+          bankTxRef: req.bankTxRef || '',
           depositStatus: req.status || 'PENDING_CONFIRM',
           eventStatus: isConfirmed ? 'EXECUTING' : 'PLANNING_LOCKED',
-          proofFile: req.proofFile || 'uy_nhiem_chi_scan.pdf',
+          proofFile: req.proofFile || '',
           note: req.note || '',
           date: req.transferDate || new Date().toISOString().split('T')[0]
         };
       });
 
-      // 3. Hợp nhất dữ liệu: Loại bỏ hoàn toàn việc biến toàn bộ sự kiện chung thành cọc ảo.
-      // Ưu tiên hàng chờ từ đối tác, sau đó bổ sung các hợp đồng thật trong DB chưa có trong hàng chờ.
       const normalizeStr = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const merged = [
-        ...dynamicFromPartnerQueue,
-        ...dynamicFromContracts.filter(c => 
-          !dynamicFromPartnerQueue.some(p => p.id === c.id || (p.rawId && c.rawId && p.rawId === c.rawId) || normalizeStr(p.eventTitle) === normalizeStr(c.eventTitle))
-        )
-      ];
+      const merged = [];
+      for (const item of [...dynamicFromContracts, ...partnerPortalContracts, ...dynamicFromPartnerQueue]) {
+        const dup = merged.find(
+          m => m.id === item.id || (m.rawId && item.rawId && String(m.rawId) === String(item.rawId)) || normalizeStr(m.eventTitle) === normalizeStr(item.eventTitle)
+        );
+        if (!dup) {
+          merged.push(item);
+        }
+      }
 
-      // Nếu hệ thống hoàn toàn chưa có hợp đồng nào, giữ 1 hợp đồng mẫu chuẩn duy nhất
       if (merged.length === 0) {
+        const sampleTotal = 1850000000;
+        const sampleSchedule = buildStandardSchedule(sampleTotal, true, false, null, 'CT-2026-001');
         merged.push({
           id: 'CT-2026-001',
           eventTitle: 'Siêu Nhạc Hội KOSMIK 2026',
           partnerName: 'SpaceSpeakers Entertainment Group',
-          totalAmount: 1850000000,
+          totalAmount: sampleTotal,
+          totalPaid: 555000000,
+          remainingDebt: 1295000000,
+          isFullyPaid: false,
+          paymentSchedule: sampleSchedule,
           depositRequired: 555000000,
           depositPaid: 555000000,
           bankTxRef: 'VCB-TX-9988214',
           depositStatus: 'CONFIRMED',
           eventStatus: 'EXECUTING',
-          date: '2026-11-15'
+          date: '15/11/2026'
         });
       }
 
       setContracts(merged);
+      setContractAuditLogs(getContractPaymentAuditLogs());
     } catch (e) {
       console.warn('Lỗi tải contracts:', e);
     }
@@ -1148,114 +1266,202 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
 
   const loadEvents = loadContractsAndEvents;
 
-  // ═══ KT-01: MỞ MODAL ĐỐI SOÁT SAO KÊ & XÁC NHẬN TIỀN CỌC ═══
-  const handleOpenReconcileModal = (targetContract) => {
+  // ═══ KT-01: MỞ HỘP THOẠI ĐỐI SOÁT SAO KÊ & XÁC NHẬN TỪNG ĐỢT HỢP ĐỒNG (CỌC / TẠM ỨNG / THANH TOÁN CUỐI) ═══
+  const handleOpenReconcileModal = (targetContract, installmentNo = 1) => {
+    const schedule = targetContract.paymentSchedule || [];
+    const targetInst = schedule.find(p => Number(p.installment) === Number(installmentNo)) || schedule[0];
     setReconcileModalTarget(targetContract);
-    setReconcileActualAmount(targetContract.actualReceived || targetContract.depositPaid || targetContract.depositRequired || '');
-    setReconcileNote(targetContract.note || '');
+    setReconcileInstallmentNo(Number(installmentNo) || 1);
+    setReconcileActualAmount(targetInst ? targetInst.amount : (targetContract.depositRequired || ''));
+    setReconcileBankRef(targetInst?.bankReference || targetContract.bankTxRef || '');
+    setReconcileNote('');
     setReconcileSuccessRecord(null);
   };
 
-  // KẾ TOÁN THỰC HIỆN ĐỐI SOÁT (XÁC NHẬN ĐỦ / BÁO THIẾU / BÁO THỪA / TỪ CHỐI)
-  const handleExecuteReconcile = async (chosenAction) => {
+  // KẾ TOÁN XÁC NHẬN ĐÃ NHẬN TIỀN ĐỢT HỢP ĐỒNG (MỖI ĐỢT CHỈ XÁC NHẬN 1 LẦN, KIỂM TRA QUYỀN TẠI RESOLVER MÁY CHỦ)
+  const handleExecuteReconcile = async (chosenAction = 'CONFIRMED') => {
     if (!reconcileModalTarget) return;
 
     const target = reconcileModalTarget;
-    const actualReceived = Number(reconcileActualAmount) || 0;
-    const required = Number(target.depositRequired) || 0;
+    const instNo = Number(reconcileInstallmentNo) || 1;
+    const schedule = target.paymentSchedule || [];
+    const targetInst = schedule.find(p => Number(p.installment) === instNo);
 
-    let finalAction = chosenAction;
-    if (chosenAction === 'AUTO') {
-      if (actualReceived >= required) {
-        finalAction = actualReceived > required ? 'OVER_PAID' : 'CONFIRMED';
-      } else if (actualReceived > 0) {
-        finalAction = 'PARTIALLY_PAID';
-      } else {
-        finalAction = 'REJECTED';
-      }
+    if (chosenAction === 'CONFIRMED' && targetInst?.status === 'PAID') {
+      setInlineNotice({
+        type: 'warning',
+        message: `Đợt ${instNo} của hợp đồng #${target.id} đã được xác nhận thanh toán trước đó. Mỗi đợt chỉ xác nhận một lần!`
+      });
+      return;
     }
 
-    const txRef = target.bankTxRef || `VCB-TX-${Math.floor(1000000 + Math.random() * 9000000)}`;
+    const required = Number(targetInst?.amount || target.depositRequired) || 0;
+    const actualReceived = Number(reconcileActualAmount) || required;
+    const txRef = reconcileBankRef.trim() || `NH-${Date.now().toString().slice(-7)}`;
     const accountantName = currentUser?.fullname || 'Trần Thị Thu Thảo (Kế toán)';
+    const accountantId = currentUser?.id || currentUser?._id || 'accountant';
 
-    // 1. Gọi hàm dịch vụ dữ liệu để cập nhật localStorage, hàng chờ & phát event đồng bộ realtime
-    const reconcileResult = reconcileDepositByAccountant({
-      contractId: target.id,
-      action: finalAction,
-      actualReceived,
-      note: reconcileNote,
-      accountantName
-    });
+    if (chosenAction !== 'CONFIRMED') {
+      reconcileDepositByAccountant({
+        contractId: target.id,
+        action: chosenAction,
+        actualReceived,
+        note: reconcileNote,
+        accountantName
+      });
+      setInlineNotice({
+        type: 'warning',
+        message: chosenAction === 'PARTIALLY_PAID'
+          ? `Đã ghi nhận chuyển thiếu cho Đợt ${instNo} (${formatMoney(actualReceived)} / ${formatMoney(required)}). Đợt này chưa chuyển sang Đã thanh toán.`
+          : `Đã từ chối xác nhận Đợt ${instNo} cho hợp đồng #${target.id}.`
+      });
+      return;
+    }
 
-    const isConfirmed = finalAction === 'CONFIRMED' || finalAction === 'OVER_PAID';
+    let serverPayload = null;
+    const isMongoContractId = target.rawId && /^[0-9a-fA-F]{24}$/.test(String(target.rawId));
+    const isMongoEventId = target.eventId && /^[0-9a-fA-F]{24}$/.test(String(target.eventId));
 
-    // 2. Gửi Mutation lên máy chủ GraphQL nếu xác nhận đủ cọc
-    if (isConfirmed && target.eventId) {
+    if (isMongoContractId || isMongoEventId) {
       try {
-        await fetchGraphQL(`
-          mutation ConfirmDeposit($eventId: ID!, $amount: Float!, $reason: String!) {
-            accountantConfirmDeposit(eventId: $eventId, depositAmount: $amount, reason: $reason) {
-              id
-              depositConfirmed
-              depositAmount
+        const gqlRes = await fetchGraphQL(`
+          mutation ConfirmContractInstallment(
+            $contractId: ID
+            $eventId: ID
+            $installment: Int!
+            $amount: Float
+            $bankReference: String
+            $note: String
+          ) {
+            confirmContractInstallmentPayment(
+              contractId: $contractId
+              eventId: $eventId
+              installment: $installment
+              amount: $amount
+              bankReference: $bankReference
+              note: $note
+            ) {
+              success
+              message
+              contractId
+              eventId
+              installment
+              status
+              statusLabel
+              amount
+              receiptNo
+              ledgerEntryId
+              confirmedById
+              confirmedByName
+              confirmedAt
+              totalAmount
+              totalPaid
+              remainingDebt
+              isFullyPaid
+              unlockedSteps
             }
           }
         `, {
-          eventId: target.eventId,
-          amount: actualReceived || target.depositRequired,
-          reason: `Kế toán xác nhận nhận đủ tiền cọc hợp đồng (${txRef})`
+          contractId: isMongoContractId ? target.rawId : null,
+          eventId: isMongoEventId ? target.eventId : null,
+          installment: instNo,
+          amount: actualReceived,
+          bankReference: txRef,
+          note: reconcileNote || `Kế toán đối chiếu sao kê xác nhận Đợt ${instNo}`
         });
 
-        await fetchGraphQL(`
-          mutation Transition($eventId: ID!, $toStatus: String!, $reason: String!) {
-            transitionEventLifecycle(eventId: $eventId, toStatus: $toStatus, reason: $reason) {
-              id
-              lifecycleStatus
-            }
-          }
-        `, {
-          eventId: target.eventId,
-          toStatus: 'EXECUTING',
-          reason: 'Mở khóa chuyển sang giai đoạn triển khai sau khi Kế toán xác nhận nhận cọc'
-        });
+        serverPayload = gqlRes?.confirmContractInstallmentPayment || null;
       } catch (err) {
-        console.warn('Lỗi gọi accountantConfirmDeposit GraphQL:', err);
+        setInlineNotice({
+          type: 'warning',
+          message: err?.message || 'Máy chủ từ chối xác nhận đợt thanh toán hợp đồng.'
+        });
+        return;
       }
     }
 
-    // 3. Cập nhật state contracts cục bộ
+    let localSync;
+    try {
+      localSync = confirmInstallmentByAccountantLocal({
+        contractId: target.id,
+        installment: instNo,
+        actualReceived,
+        receiptNo: serverPayload?.receiptNo,
+        ledgerEntryId: serverPayload?.ledgerEntryId,
+        confirmedAt: serverPayload?.confirmedAt,
+        accountantId,
+        accountantName: serverPayload?.confirmedByName || accountantName,
+        note: reconcileNote || `Xác nhận đã nhận tiền Đợt ${instNo} (${txRef})`
+      });
+    } catch (dupErr) {
+      setInlineNotice({
+        type: 'warning',
+        message: dupErr?.message || 'Mỗi đợt thanh toán chỉ được xác nhận một lần!'
+      });
+      return;
+    }
+
+    const finalReceiptNo = serverPayload?.receiptNo || localSync.receiptNo;
+    const finalLedgerId = serverPayload?.ledgerEntryId || localSync.ledgerEntryId;
+    const finalConfirmedAt = serverPayload?.confirmedAt || localSync.confirmedAt;
+    const finalUnlockedSteps = serverPayload?.unlockedSteps || (
+      instNo === 1
+        ? ['Mở cổng đặt mua hàng & ký thuê Nhà cung cấp', 'Khóa giữ lịch Nhà cung cấp & mở triển khai sự kiện']
+        : instNo === 2
+          ? ['Mở khóa tổng duyệt kỹ thuật sân khấu trước ngày diễn']
+          : ['Tất toán 100% công nợ hợp đồng, mở khóa quyết toán lãi lỗ sự kiện']
+    );
+
     setContracts(prev => prev.map(c => {
-      if (c.id === target.id) {
+      if (c.id !== target.id) return c;
+      const nextSchedule = (c.paymentSchedule || []).map(p => {
+        if (Number(p.installment) !== instNo) return p;
         return {
-          ...c,
-          depositStatus: finalAction,
-          eventStatus: isConfirmed ? 'EXECUTING' : 'PLANNING_LOCKED',
-          depositPaid: actualReceived,
-          actualReceived: actualReceived,
-          bankTxRef: txRef,
-          receiptNo: isConfirmed ? reconcileResult.receiptNo : null
+          ...p,
+          status: 'PAID',
+          statusLabel: 'Đã thanh toán',
+          paidAmount: actualReceived,
+          paidDate: new Date(finalConfirmedAt).toLocaleDateString('vi-VN'),
+          receiptNo: finalReceiptNo,
+          ledgerEntryId: finalLedgerId,
+          bankReference: txRef,
+          confirmedByName: serverPayload?.confirmedByName || accountantName,
+          confirmedAt: finalConfirmedAt
         };
-      }
-      return c;
+      });
+      const paidSum = nextSchedule.filter(s => s.status === 'PAID').reduce((acc, s) => acc + (Number(s.paidAmount || s.amount) || 0), 0);
+      const remDebt = Math.max(0, (Number(c.totalAmount) || 0) - paidSum);
+      return {
+        ...c,
+        paymentSchedule: nextSchedule,
+        totalPaid: paidSum,
+        remainingDebt: remDebt,
+        isFullyPaid: remDebt === 0,
+        depositStatus: nextSchedule[0]?.status === 'PAID' ? 'CONFIRMED' : c.depositStatus,
+        eventStatus: nextSchedule[0]?.status === 'PAID' ? 'EXECUTING' : c.eventStatus,
+        receiptNo: finalReceiptNo
+      };
     }));
+
+    setContractAuditLogs(getContractPaymentAuditLogs());
 
     setReconcileSuccessRecord({
       contractId: target.id,
       eventTitle: target.eventTitle,
-      action: finalAction,
+      installment: instNo,
+      action: 'CONFIRMED',
       actualReceived,
       required,
-      receiptNo: reconcileResult.receiptNo,
-      accountingEntry: reconcileResult.reconcileRecord?.accountingEntry
+      receiptNo: finalReceiptNo,
+      ledgerEntryId: finalLedgerId,
+      confirmedByName: serverPayload?.confirmedByName || accountantName,
+      confirmedAt: finalConfirmedAt,
+      unlockedSteps: finalUnlockedSteps
     });
 
     setInlineNotice({
-      type: isConfirmed ? 'success' : 'warning',
-      message: isConfirmed 
-        ? `✓ Đã xác nhận đủ cọc cho ${target.eventTitle} (${formatMoney(actualReceived)}). Phiếu thu: ${reconcileResult.receiptNo}. Sự kiện đã MỞ KHÓA triển khai (EXECUTING)!`
-        : finalAction === 'PARTIALLY_PAID'
-        ? `Đã ghi nhận cọc THIẾU (${formatMoney(actualReceived)} / ${formatMoney(required)}). Sự kiện CHƯA MỞ KHÓA.`
-        : `✕ Đã từ chối cọc cho hợp đồng #${target.id}.`
+      type: 'success',
+      message: `Đã xác nhận Đợt ${instNo} (${formatMoney(actualReceived)}) cho "${target.eventTitle}" — Đổi sang Đã thanh toán, ghi Sổ cái (#${finalLedgerId}), phát hành Phiếu thu (${finalReceiptNo}) và mở khóa bước tiếp theo.`
     });
   };
 
@@ -1966,14 +2172,13 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
           </div>
         </div>
       )}
-{/* ══ 2. CHỨC NĂNG 2: THU TIỀN HỢP ĐỒNG & ĐẶT CỌC ══ */}
+{/* ══ 2. CHỨC NĂNG 2: THU TIỀN HỢP ĐỒNG & XÁC NHẬN TỪNG ĐỢT (CỌC, TẠM ỨNG, THANH TOÁN CUỐI) ══ */}
       {view === 'deposit-confirm' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div style={{ padding: '12px 18px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 10, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-            <strong>Quy tắc luồng liên kết:</strong> Nhận hợp đồng đã ký từ Nhân viên tổ chức và thông báo nộp tiền từ Khách hàng. Kế toán đối chiếu sao kê ngân hàng ➔ Xác nhận đủ cọc thì hợp đồng mở khóa ➔ Nhân viên tổ chức mới chuyển sự kiện sang giai đoạn triển khai (EXECUTING). Khách hàng nhận phiếu thu điện tử.
+          <div style={{ padding: '12px 18px', background: 'rgba(5, 150, 105, 0.10)', border: '1px solid rgba(5, 150, 105, 0.3)', borderRadius: 10, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            <strong style={{ color: 'var(--text-headline)' }}>Quy tắc kiểm soát thu tiền hợp đồng:</strong> Đối tác chuyển khoản theo hóa đơn từng đợt (cọc, tạm ứng, thanh toán cuối). Chỉ duy nhất vai trò <strong style={{ color: 'var(--text-headline)' }}>Kế toán</strong> đối chiếu sao kê và bấm xác nhận đã nhận tiền (mỗi đợt chỉ xác nhận một lần) ➔ Hệ thống tự động đổi đợt sang <strong style={{ color: '#059669' }}>Đã thanh toán</strong>, ghi Sổ cái bất biến, phát hành Phiếu thu, cập nhật Công nợ còn lại và mở khóa các bước nghiệp vụ phụ thuộc.
           </div>
 
-          {/* Thông báo kết quả đối soát */}
           {inlineNotice && (
             <div style={{
               padding: '12px 18px',
@@ -1981,363 +2186,429 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              background: inlineNotice.type === 'success' ? '#064e3b' : '#78350f',
-              border: `1px solid ${inlineNotice.type === 'success' ? '#10b981' : '#f59e0b'}`,
-              color: '#ffffff',
+              background: inlineNotice.type === 'success' ? 'rgba(5, 150, 105, 0.14)' : 'rgba(217, 119, 6, 0.14)',
+              border: `1px solid ${inlineNotice.type === 'success' ? '#059669' : '#D97706'}`,
+              color: inlineNotice.type === 'success' ? '#059669' : '#B45309',
               fontWeight: 600,
-              fontSize: '0.88rem',
-              marginBottom: 16
+              fontSize: '0.86rem'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                {inlineNotice.type === 'success' ? <CheckCircle size={18} color="#10b981" /> : <AlertTriangle size={18} color="#f59e0b" />}
+                {inlineNotice.type === 'success' ? <CheckCircle size={18} /> : <AlertTriangle size={18} />}
                 <span>{inlineNotice.message}</span>
               </div>
-              <button 
-                type="button" 
-                onClick={() => setInlineNotice(null)} 
-                style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600 }}
+              <button
+                type="button"
+                onClick={() => setInlineNotice(null)}
+                style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 600 }}
               >
-                ✕
+                Đóng
               </button>
             </div>
           )}
 
-          <div className="placard" style={{ marginBottom: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <CheckCircle size={18} /> Lập Phiếu Thu Tiền Đặt Cọc
-                </h3>
-                <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', fontSize: '0.72rem', fontWeight: 600 }}>
-                  Nghiệp Vụ KT-01
-                </span>
+          <div className="placard" style={{ marginBottom: 4 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--spotlight)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <CheckCircle size={18} /> Xác nhận thu tiền hợp đồng theo đợt &amp; phát hành phiếu thu
+                  </h3>
+                  <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', fontSize: '0.72rem', fontWeight: 600 }}>
+                    Nghiệp vụ KT-01
+                  </span>
+                </div>
+                <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  Đợt 1 (Đặt cọc) mở khóa đặt thuê nhà cung cấp &amp; triển khai sự kiện • Đợt 2 (Tạm ứng) mở khóa tổng duyệt kỹ thuật • Đợt 3 (Thanh toán cuối) mở khóa quyết toán lãi lỗ.
+                </p>
               </div>
-              <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Quy tắc chặn: Chưa xác nhận cọc thì không sang EXECUTING. Nhận hợp đồng từ NT-07; Chuyển Nhân viên tổ chức mở triển khai và đối tác nhận xác nhận.
-              </p>
+              <button
+                type="button"
+                className="btn outline"
+                style={{ padding: '6px 14px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', borderColor: 'var(--spotlight)' }}
+                onClick={loadContractsAndEvents}
+              >
+                <RefreshCw size={14} className={loading ? 'spin' : ''} /> Làm mới dữ liệu hợp đồng
+              </button>
             </div>
-            <button 
-              className="btn outline"
-              style={{ padding: '6px 14px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6, color: 'var(--spotlight)', borderColor: 'var(--spotlight)' }}
-              onClick={loadContractsAndEvents}
-            >
-              <RefreshCw size={14} className={loading ? 'spin' : ''} /> Đồng Bộ Dữ Liệu HĐ &amp; Cọc
-            </button>
-          </div>
 
-          {/* Bộ lọc trạng thái cọc */}
-          <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-            <button
-              type="button"
-              onClick={() => setDepositFilter('ALL')}
-              style={{
-                padding: '6px 14px',
-                borderRadius: 8,
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                border: '1px solid',
-                cursor: 'pointer',
-                background: depositFilter === 'ALL' ? 'var(--spotlight)' : 'transparent',
-                borderColor: depositFilter === 'ALL' ? 'var(--spotlight)' : 'var(--border-subtle)',
-                color: depositFilter === 'ALL' ? '#000' : 'var(--text-secondary)'
-              }}
-            >
-              Tất Cả ({contracts.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setDepositFilter('PENDING')}
-              style={{
-                padding: '6px 14px',
-                borderRadius: 8,
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                border: '1px solid',
-                cursor: 'pointer',
-                background: depositFilter === 'PENDING' ? '#F59E0B' : 'transparent',
-                borderColor: depositFilter === 'PENDING' ? '#F59E0B' : 'var(--border-subtle)',
-                color: depositFilter === 'PENDING' ? '#000' : 'var(--text-secondary)'
-              }}
-            >Chờ Đối Soát &amp; Xác Nhận ({contracts.filter(c => c.depositStatus === 'PENDING_CONFIRM' || c.depositStatus === 'PARTIALLY_PAID').length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setDepositFilter('CONFIRMED')}
-              style={{
-                padding: '6px 14px',
-                borderRadius: 8,
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                border: '1px solid',
-                cursor: 'pointer',
-                background: depositFilter === 'CONFIRMED' ? '#10B981' : 'transparent',
-                borderColor: depositFilter === 'CONFIRMED' ? '#10B981' : 'var(--border-subtle)',
-                color: depositFilter === 'CONFIRMED' ? '#000' : 'var(--text-secondary)'
-              }}
-            >
-              ✓ Đã Xác Nhận Cọc ({contracts.filter(c => c.depositStatus === 'CONFIRMED' || c.depositStatus === 'OVER_PAID').length})
-            </button>
-          </div>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setDepositFilter('ALL')}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 8,
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  border: '1px solid',
+                  cursor: 'pointer',
+                  background: depositFilter === 'ALL' ? 'var(--spotlight)' : 'transparent',
+                  borderColor: depositFilter === 'ALL' ? 'var(--spotlight)' : 'var(--border-subtle)',
+                  color: depositFilter === 'ALL' ? '#FFFFFF' : 'var(--text-secondary)'
+                }}
+              >
+                Tất cả hợp đồng ({contracts.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setDepositFilter('PENDING')}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 8,
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  border: '1px solid',
+                  cursor: 'pointer',
+                  background: depositFilter === 'PENDING' ? '#D97706' : 'transparent',
+                  borderColor: depositFilter === 'PENDING' ? '#D97706' : 'var(--border-subtle)',
+                  color: depositFilter === 'PENDING' ? '#FFFFFF' : 'var(--text-secondary)'
+                }}
+              >
+                Còn đợt chờ xác nhận ({contracts.filter(c => (c.remainingDebt ?? 1) > 0).length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setDepositFilter('CONFIRMED')}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 8,
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  border: '1px solid',
+                  cursor: 'pointer',
+                  background: depositFilter === 'CONFIRMED' ? '#059669' : 'transparent',
+                  borderColor: depositFilter === 'CONFIRMED' ? '#059669' : 'var(--border-subtle)',
+                  color: depositFilter === 'CONFIRMED' ? '#FFFFFF' : 'var(--text-secondary)'
+                }}
+              >
+                Đã tất toán 100% ({contracts.filter(c => (c.remainingDebt ?? 1) === 0 || c.isFullyPaid).length})
+              </button>
+            </div>
 
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
-                <th style={{ padding: 12 }}>Mã HĐ</th>
-                <th style={{ padding: 12 }}>Sự Kiện &amp; Đối Tác</th>
-                <th style={{ padding: 12, textAlign: 'right' }}>Giá Trị HĐ</th>
-                <th style={{ padding: 12, textAlign: 'right' }}>Tiền Cọc Quy Định (Theo HĐ)</th>
-                <th style={{ padding: 12 }}>Mã Giao Dịch Ngân Hàng</th>
-                <th style={{ padding: 12, textAlign: 'center' }}>Trạng Thái Vận Hành</th>
-                <th style={{ padding: 12, textAlign: 'right' }}>Thao Tác Kế Toán</th>
-              </tr>
-            </thead>
-            <tbody>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               {contracts
                 .filter(c => {
-                  if (depositFilter === 'PENDING') return c.depositStatus === 'PENDING_CONFIRM' || c.depositStatus === 'PARTIALLY_PAID';
-                  if (depositFilter === 'CONFIRMED') return c.depositStatus === 'CONFIRMED' || c.depositStatus === 'OVER_PAID';
+                  if (depositFilter === 'PENDING') return (c.remainingDebt ?? 1) > 0 && !c.isFullyPaid;
+                  if (depositFilter === 'CONFIRMED') return (c.remainingDebt ?? 1) === 0 || c.isFullyPaid;
                   return true;
                 })
                 .map(c => {
-                const depRateText = c.depositRate ? `${c.depositRate}%` : '30%';
-                return (
-                  <tr key={c.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: 12, fontWeight: 600, color: 'var(--spotlight)' }}>{c.id}</td>
-                    <td style={{ padding: 12 }}>
-                      <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{c.eventTitle}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{c.partnerName} • Ngày: {c.date}</div>
-                    </td>
-                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 600 }}>{formatMoney(c.totalAmount)}</td>
-                    <td style={{ padding: 12, textAlign: 'right', fontWeight: 600, color: '#F59E0B' }}>
-                      {formatMoney(c.depositRequired)}
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>({depRateText})</div>
-                    </td>
-                    <td style={{ padding: 12, fontFamily: 'monospace', color: c.bankTxRef ? 'var(--spotlight)' : '#888' }}>
-                      {c.bankTxRef ? (
+                  const schedule = c.paymentSchedule || [];
+                  const paidSum = schedule.filter(s => s.status === 'PAID').reduce((acc, s) => acc + (Number(s.paidAmount || s.amount) || 0), 0);
+                  const totalVal = Number(c.totalAmount) || 0;
+                  const remDebt = Math.max(0, totalVal - paidSum);
+                  const depositPaid = schedule[0]?.status === 'PAID';
+
+                  return (
+                    <div
+                      key={c.id}
+                      style={{
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 12,
+                        padding: '16px 18px',
+                        background: 'var(--ground)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 12
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                         <div>
-                          <span style={{ color: '#10B981', fontWeight: 600 }}>{c.bankTxRef}</span>
-                          {c.actualReceived > 0 && c.actualReceived !== c.depositRequired && (
-                            <div style={{ fontSize: '0.72rem', color: '#F59E0B' }}>
-                              Thực nhận: {formatMoney(c.actualReceived)}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'monospace' }}>#{c.id}</span>
+                            <strong style={{ fontSize: '0.96rem', color: 'var(--text-headline)' }}>{c.eventTitle}</strong>
+                            <span className={`badge ${remDebt === 0 ? 'success' : depositPaid ? 'info' : 'warning'}`} style={{ fontSize: '0.74rem', fontWeight: 600 }}>
+                              {remDebt === 0 ? 'Đã tất toán 3/3 đợt' : depositPaid ? 'Đã mở khóa triển khai sự kiện' : 'Đang khóa triển khai (chờ xác nhận cọc)'}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 3 }}>
+                            Đối tác: <strong style={{ color: 'var(--text-headline)', fontWeight: 600 }}>{c.partnerName}</strong> • Ngày lập: {c.date}
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: '0.82rem' }}>
+                          <div>
+                            <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>Tổng giá trị hợp đồng</div>
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{formatMoney(totalVal)}</div>
+                          </div>
+                          <div>
+                            <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>Đã thanh toán</div>
+                            <div style={{ fontWeight: 600, color: '#059669' }}>{formatMoney(paidSum)}</div>
+                          </div>
+                          <div>
+                            <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>Công nợ còn lại</div>
+                            <div style={{ fontWeight: 600, color: remDebt > 0 ? '#D97706' : '#059669' }}>{formatMoney(remDebt)}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Danh sách từng đợt thanh toán hợp đồng */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {schedule.map(inst => {
+                          const isPaid = inst.status === 'PAID';
+                          return (
+                            <div
+                              key={inst.installment}
+                              style={{
+                                padding: '10px 14px',
+                                borderRadius: 8,
+                                background: isPaid ? 'rgba(5, 150, 105, 0.07)' : 'var(--canvas)',
+                                border: `1px solid ${isPaid ? 'rgba(5, 150, 105, 0.3)' : 'var(--border-default)'}`,
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                gap: 10,
+                                fontSize: '0.82rem'
+                              }}
+                            >
+                              <div style={{ flex: 1, minWidth: 240 }}>
+                                <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>
+                                  {inst.desc}
+                                </div>
+                                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                                  Nội dung chuyển khoản: <code style={{ color: 'var(--spotlight)', fontWeight: 600 }}>{inst.transferContent || `LUMINA ${c.id} DOT${inst.installment}`}</code>
+                                  {inst.dueDate ? ` • Hạn: ${inst.dueDate}` : ''}
+                                  {isPaid && inst.receiptNo ? ` • Phiếu thu: ${inst.receiptNo}` : ''}
+                                  {isPaid && inst.confirmedByName ? ` • Người xác nhận: ${inst.confirmedByName}` : ''}
+                                </div>
+                              </div>
+
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                                <strong style={{ fontSize: '0.92rem', color: isPaid ? '#059669' : 'var(--text-headline)' }}>
+                                  {formatMoney(inst.amount)}
+                                </strong>
+
+                                {isPaid ? (
+                                  <span
+                                    className="badge success"
+                                    style={{ padding: '5px 10px', fontSize: '0.75rem', fontWeight: 600 }}
+                                    title="Mỗi đợt thanh toán chỉ được xác nhận một lần"
+                                  >
+                                    Đã thanh toán {inst.paidDate ? `(${inst.paidDate})` : ''}
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="btn"
+                                    style={{ padding: '6px 14px', fontSize: '0.78rem', background: '#059669', color: '#FFFFFF', fontWeight: 600 }}
+                                    onClick={() => handleOpenReconcileModal(c, inst.installment)}
+                                  >
+                                    Xác nhận đã nhận tiền
+                                  </button>
+                                )}
+                              </div>
                             </div>
-                          )}
-                        </div>
-                      ) : (
-                        <span style={{ color: '#F59E0B' }}>Chờ chuyển khoản</span>
-                      )}
-                    </td>
-                    <td style={{ padding: 12, textAlign: 'center' }}>
-                      <span className={`badge ${c.eventStatus === 'EXECUTING' ? 'success' : 'warning'}`}>
-                        {c.eventStatus === 'EXECUTING' ? '✓ EXECUTING (Đang chạy)' : 'Bị Khóa (Chờ cọc)'}
-                      </span>
-                    </td>
-                    <td style={{ padding: 12, textAlign: 'right' }}>
-                      {c.depositStatus === 'CONFIRMED' || c.depositStatus === 'OVER_PAID' ? (
-                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }}>
-                          <span className="badge success">✓ Đã xác nhận cọc</span>
-                          <button
-                            className="btn outline"
-                            style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                            onClick={() => handleOpenReconcileModal(c)}
-                          >
-                            Xem Phiếu Thu
-                          </button>
-                        </div>
-                      ) : c.depositStatus === 'PARTIALLY_PAID' ? (
-                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }}>
-                          <span className="badge" style={{ background: 'rgba(239,68,68,0.2)', color: '#EF4444' }}>Báo Thiếu</span>
-                          <button
-                            className="btn outline"
-                            style={{ padding: '4px 10px', fontSize: '0.75rem', borderColor: '#F59E0B', color: '#F59E0B' }}
-                            onClick={() => handleOpenReconcileModal(c)}
-                          >
-                            Đối Soát Lại
-                          </button>
-                        </div>
-                      ) : c.depositStatus === 'REJECTED' ? (
-                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }}>
-                          <span className="badge" style={{ background: 'rgba(239,68,68,0.25)', color: '#EF4444' }}>✕ Đã Từ Chối</span>
-                          <button
-                            className="btn outline"
-                            style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                            onClick={() => handleOpenReconcileModal(c)}
-                          >
-                            Đối Soát Lại
-                          </button>
-                        </div>
-                      ) : c.depositStatus === 'PENDING_CONFIRM' ? (
-                        <button 
-                          className="btn" 
-                          style={{ padding: '6px 14px', fontSize: '0.8rem', background: '#059669', color: '#fff', fontWeight: 600, boxShadow: 'none' }}
-                          onClick={() => handleOpenReconcileModal(c)}
-                        >
-                          ✓ Đối Soát &amp; Xác Nhận
-                        </button>
-                      ) : (
-                        <button 
-                          className="btn outline" 
-                          style={{ padding: '6px 12px', fontSize: '0.78rem' }}
-                          onClick={() => handleOpenReconcileModal(c)}
-                        >
-                          Đối Soát Thủ Công
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        {/* ══ MODAL ĐỐI SOÁT SAO KÊ & XÁC NHẬN TIỀN CỌC KT-01 ══ */}
-        {reconcileModalTarget && (
-          <div className="modal-overlay" onClick={() => setReconcileModalTarget(null)}>
-            <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 620, maxWidth: '95vw' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 12, marginBottom: 16 }}>
-                <div>
-                  <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', fontSize: '0.72rem', fontWeight: 600 }}>
-                    NGHIỆP VỤ KT-01: ĐỐI SOÁT SAO KÊ &amp; LẬP PHIẾU THU CỌC
-                  </span>
-                  <h3 style={{ margin: '4px 0 0', color: 'var(--text-headline)', fontSize: '1.25rem', fontWeight: 600 }}>
-                    Hợp Đồng #{reconcileModalTarget.id} • {reconcileModalTarget.eventTitle}
-                  </h3>
-                  <div style={{ fontSize: '0.82rem', color: '#aaa', marginTop: 2 }}>
-                    Đối tác: <strong style={{ color: 'var(--text-headline)' }}>{reconcileModalTarget.partnerName}</strong>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setReconcileModalTarget(null)}
-                  style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: '1.2rem' }}
-                >
-                  ✕
-                </button>
-              </div>
-
-              {/* Thông tin đối chiếu */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, background: 'rgba(255,255,255,0.02)', padding: 14, borderRadius: 10, marginBottom: 16, fontSize: '0.84rem' }}>
-                <div>
-                  <div style={{ color: 'var(--text-muted)' }}>Tổng giá trị hợp đồng:</div>
-                  <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{formatMoney(reconcileModalTarget.totalAmount)}</div>
-                </div>
-                <div>
-                  <div style={{ color: 'var(--text-muted)' }}>Tiền cọc quy định theo HĐ:</div>
-                  <div style={{ fontWeight: 600, color: 'var(--limelight)', fontSize: '1.05rem' }}>
-                    {formatMoney(reconcileModalTarget.depositRequired)} ({reconcileModalTarget.depositRate || 30}%)
-                  </div>
-                </div>
-                <div>
-                  <div style={{ color: 'var(--text-muted)' }}>Mã giao dịch đối tác khai báo:</div>
-                  <div style={{ fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'monospace' }}>
-                    {reconcileModalTarget.bankTxRef || 'Chưa cung cấp'}
-                  </div>
-                </div>
-                <div>
-                  <div style={{ color: 'var(--text-muted)' }}>Chứng từ đính kèm:</div>
-                  <div style={{ color: '#ddd' }}>
-                    {reconcileModalTarget.proofFile || 'uy_nhiem_chi_chuyen_khoan.pdf'}
-                  </div>
-                </div>
-              </div>
-
-              {/* Form nhập sao kê thực tế */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 18 }}>
-                <div>
-                  <label style={{ fontSize: '0.82rem', color: '#bbb', display: 'block', marginBottom: 4 }}>
-                    Số tiền thực nhận trên sao kê Ngân hàng Vietcombank (VND):
-                  </label>
-                  <input
-                    type="number"
-                    className="form-control"
-                    value={reconcileActualAmount}
-                    onChange={e => setReconcileActualAmount(e.target.value)}
-                    placeholder={`VD: ${reconcileModalTarget.depositRequired}`}
-                    style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--limelight)' }}
-                  />
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 3 }}>
-                    <span>Cọc quy định: {formatMoney(reconcileModalTarget.depositRequired)}</span>
-                    {Number(reconcileActualAmount) > 0 && (
-                      <span style={{ color: Number(reconcileActualAmount) >= Number(reconcileModalTarget.depositRequired) ? '#10B981' : '#EF4444', fontWeight: 600 }}>
-                        {Number(reconcileActualAmount) === Number(reconcileModalTarget.depositRequired)
-                          ? '✓ Khớp chính xác 100%'
-                          : Number(reconcileActualAmount) > Number(reconcileModalTarget.depositRequired)
-                          ? `✓ Chuyển thừa ${formatMoney(Number(reconcileActualAmount) - Number(reconcileModalTarget.depositRequired))}`
-                          : `Chuyển thiếu ${formatMoney(Number(reconcileModalTarget.depositRequired) - Number(reconcileActualAmount))}`}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <label style={{ fontSize: '0.82rem', color: '#bbb', display: 'block', marginBottom: 4 }}>
-                    Ghi chú đối soát / Lý do (nếu thiếu hoặc từ chối):
-                  </label>
-                  <textarea
-                    className="form-control"
-                    rows={2}
-                    value={reconcileNote}
-                    onChange={e => setReconcileNote(e.target.value)}
-                    placeholder="Ghi chú đối chiếu sao kê hoặc nguyên nhân báo thiếu..."
-                  />
-                </div>
-              </div>
-
-              {/* Kết quả đối soát thành công (Bút toán & Phiếu thu) */}
-              {reconcileSuccessRecord && (
-                <div style={{ padding: 14, background: '#064e3b', borderRadius: 10, border: '1px solid #10b981', marginBottom: 16 }}>
-                  <div style={{ fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <CheckCircle size={18} color="#34d399" />
-                    Đã lập Phiếu Thu Điện Tử #{reconcileSuccessRecord.receiptNo}
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#a7f3d0', marginTop: 4, lineHeight: 1.6 }}>
-                    <div>• Bút toán: <strong>Nợ TK 1121</strong> (Tiền gửi VCB) / <strong>Có TK 131</strong> (Phải thu KH): {formatMoney(reconcileSuccessRecord.actualReceived)}</div>
-                    <div>• Trạng thái hợp đồng: <strong>Mở Khóa</strong> • Vận hành: <strong>EXECUTING (Đang triển khai)</strong></div>
-                  </div>
-                </div>
-              )}
-
-              {/* 4 Nút hành động chuẩn nghiệp vụ */}
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', borderTop: '1px solid var(--border-subtle)', paddingTop: 14 }}>
-                <button
-                  type="button"
-                  className="btn"
-                  style={{ background: '#059669', color: '#fff', fontWeight: 600, fontSize: '0.84rem' }}
-                  onClick={() => handleExecuteReconcile('CONFIRMED')}
-                >
-                  ✓ Xác Nhận Đủ Cọc (CONFIRMED)
-                </button>
-
-                <button
-                  type="button"
-                  className="btn"
-                  style={{ background: 'rgba(245,158,11,0.2)', color: '#F59E0B', border: '1px solid #F59E0B', fontWeight: 600, fontSize: '0.84rem' }}
-                  onClick={() => handleExecuteReconcile('PARTIALLY_PAID')}
-                >Báo Thiếu Tiền (Khóa)
-                </button>
-
-                <button
-                  type="button"
-                  className="btn outline"
-                  style={{ borderColor: '#EF4444', color: '#EF4444', fontSize: '0.84rem' }}
-                  onClick={() => handleExecuteReconcile('REJECTED')}
-                >
-                  ✕ Từ Chối Nhận Cọc
-                </button>
-
-                <button
-                  type="button"
-                  className="btn outline"
-                  style={{ fontSize: '0.84rem' }}
-                  onClick={() => setReconcileModalTarget(null)}
-                >
-                  Đóng
-                </button>
-              </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
             </div>
           </div>
-        )}
+
+          {/* Bảng Nhật ký kiểm toán xác nhận các đợt thanh toán hợp đồng (Ai, Lúc nào, Số tiền) */}
+          <div className="placard">
+            <h3 style={{ margin: '0 0 12px', fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <FileCheck size={18} color="var(--spotlight)" /> Nhật ký xác nhận thanh toán hợp đồng (Ai xác nhận • Thời điểm • Số tiền)
+            </h3>
+            {contractAuditLogs.length === 0 ? (
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', padding: '10px 0' }}>
+                Chưa phát sinh lượt xác nhận mới trong phiên làm việc này. Khi Kế toán bấm xác nhận đợt thanh toán, hệ thống sẽ ghi vết người thực hiện, thời điểm máy chủ, số tiền, mã phiếu thu và mã bút toán sổ cái.
+              </div>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid var(--border-default)', textAlign: 'left', color: 'var(--text-secondary)' }}>
+                      <th style={{ padding: '8px 10px' }}>Thời điểm xác nhận</th>
+                      <th style={{ padding: '8px 10px' }}>Kế toán thực hiện</th>
+                      <th style={{ padding: '8px 10px' }}>Hợp đồng &amp; Đợt</th>
+                      <th style={{ padding: '8px 10px', textAlign: 'right' }}>Số tiền</th>
+                      <th style={{ padding: '8px 10px' }}>Phiếu thu &amp; Sổ cái</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {contractAuditLogs.slice(0, 15).map(log => (
+                      <tr key={log.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <td style={{ padding: '8px 10px', color: 'var(--text-secondary)' }}>
+                          {new Date(log.confirmedAt).toLocaleString('vi-VN')}
+                        </td>
+                        <td style={{ padding: '8px 10px', fontWeight: 600, color: 'var(--text-headline)' }}>
+                          {log.actorName} ({log.actorRole})
+                        </td>
+                        <td style={{ padding: '8px 10px' }}>
+                          <strong style={{ color: 'var(--spotlight)' }}>#{log.contractId}</strong> • Đợt {log.installment}
+                        </td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 600, color: '#059669' }}>
+                          {formatMoney(log.amount)}
+                        </td>
+                        <td style={{ padding: '8px 10px', fontFamily: 'monospace', fontSize: '0.76rem' }}>
+                          {log.receiptNo} • {log.ledgerEntryId}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {/* Hộp thoại đối chiếu sao kê & xác nhận đã nhận tiền cho từng đợt hợp đồng */}
+          {reconcileModalTarget && (() => {
+            const modalInst = (reconcileModalTarget.paymentSchedule || []).find(p => Number(p.installment) === Number(reconcileInstallmentNo)) || {};
+            const instAmount = Number(modalInst.amount || reconcileModalTarget.depositRequired) || 0;
+            const isAlreadyConfirmed = modalInst.status === 'PAID';
+
+            return (
+              <div className="modal-overlay" onClick={() => setReconcileModalTarget(null)}>
+                <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 620, maxWidth: '95vw' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 12, marginBottom: 16 }}>
+                    <div>
+                      <span className="badge" style={{ background: 'rgba(2, 132, 199, 0.15)', color: 'var(--spotlight)', fontSize: '0.72rem', fontWeight: 600 }}>
+                        Xác nhận thu tiền hợp đồng — Đợt {reconcileInstallmentNo}
+                      </span>
+                      <h3 style={{ margin: '4px 0 0', color: 'var(--text-headline)', fontSize: '1.15rem', fontWeight: 600 }}>
+                        Hợp đồng #{reconcileModalTarget.id} • {reconcileModalTarget.eventTitle}
+                      </h3>
+                      <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                        Đối tác: <strong style={{ color: 'var(--text-headline)' }}>{reconcileModalTarget.partnerName}</strong>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setReconcileModalTarget(null)}
+                      style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '1rem', fontWeight: 600 }}
+                    >
+                      Đóng
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, background: 'var(--ground)', border: '1px solid var(--border-default)', padding: 14, borderRadius: 10, marginBottom: 16, fontSize: '0.84rem' }}>
+                    <div>
+                      <div style={{ color: 'var(--text-muted)' }}>Hạng mục đợt thanh toán:</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{modalInst.desc || `Đợt ${reconcileInstallmentNo}`}</div>
+                    </div>
+                    <div>
+                      <div style={{ color: 'var(--text-muted)' }}>Số tiền theo hợp đồng:</div>
+                      <div style={{ fontWeight: 600, color: 'var(--limelight)', fontSize: '1.05rem' }}>
+                        {formatMoney(instAmount)}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ color: 'var(--text-muted)' }}>Nội dung chuyển khoản đối chiếu:</div>
+                      <div style={{ fontWeight: 600, color: 'var(--spotlight)', fontFamily: 'monospace' }}>
+                        {modalInst.transferContent || `LUMINA ${reconcileModalTarget.id} DOT${reconcileInstallmentNo}`}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ color: 'var(--text-muted)' }}>Công nợ hợp đồng hiện tại:</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>
+                        {formatMoney(reconcileModalTarget.remainingDebt ?? instAmount)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 16 }}>
+                    <div>
+                      <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600, display: 'block', marginBottom: 4 }}>
+                        Số tiền thực nhận trên sao kê ngân hàng (VNĐ):
+                      </label>
+                      <input
+                        type="number"
+                        className="form-control"
+                        value={reconcileActualAmount}
+                        disabled={isAlreadyConfirmed}
+                        onChange={e => setReconcileActualAmount(e.target.value)}
+                        style={{ fontSize: '1.05rem', fontWeight: 600 }}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600, display: 'block', marginBottom: 4 }}>
+                        Mã tham chiếu giao dịch sao kê ngân hàng:
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={reconcileBankRef}
+                        disabled={isAlreadyConfirmed}
+                        onChange={e => setReconcileBankRef(e.target.value)}
+                        placeholder="Ví dụ: FT263480012345"
+                      />
+                    </div>
+
+                    <div>
+                      <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600, display: 'block', marginBottom: 4 }}>
+                        Ghi chú hạch toán sổ cái:
+                      </label>
+                      <textarea
+                        className="form-control"
+                        rows={2}
+                        value={reconcileNote}
+                        disabled={isAlreadyConfirmed}
+                        onChange={e => setReconcileNote(e.target.value)}
+                        placeholder="Ghi chú đối chiếu sao kê ngân hàng..."
+                      />
+                    </div>
+                  </div>
+
+                  {reconcileSuccessRecord && (
+                    <div style={{ padding: 14, background: 'rgba(5, 150, 105, 0.12)', borderRadius: 10, border: '1px solid #059669', marginBottom: 16 }}>
+                      <div style={{ fontWeight: 600, color: '#059669', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <CheckCircle size={18} />
+                        Đã xác nhận Đợt {reconcileSuccessRecord.installment} — Phiếu thu #{reconcileSuccessRecord.receiptNo}
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 6, lineHeight: 1.6 }}>
+                        <div>• Bút toán sổ cái (#{reconcileSuccessRecord.ledgerEntryId}): <strong>Nợ TK 1121</strong> (Tiền gửi ngân hàng) / <strong>Có TK 131</strong> (Phải thu khách hàng): <strong>{formatMoney(reconcileSuccessRecord.actualReceived)}</strong></div>
+                        <div>• Nhật ký: <strong>{reconcileSuccessRecord.confirmedByName}</strong> xác nhận lúc <strong>{new Date(reconcileSuccessRecord.confirmedAt).toLocaleString('vi-VN')}</strong></div>
+                        <div>• Bước phụ thuộc đã mở: <strong>{(reconcileSuccessRecord.unlockedSteps || []).join(' • ')}</strong></div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', borderTop: '1px solid var(--border-subtle)', paddingTop: 14 }}>
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={isAlreadyConfirmed}
+                      style={{
+                        background: isAlreadyConfirmed ? 'var(--raised)' : '#059669',
+                        color: isAlreadyConfirmed ? 'var(--text-muted)' : '#FFFFFF',
+                        fontWeight: 600,
+                        fontSize: '0.84rem',
+                        cursor: isAlreadyConfirmed ? 'not-allowed' : 'pointer'
+                      }}
+                      onClick={() => handleExecuteReconcile('CONFIRMED')}
+                    >
+                      {isAlreadyConfirmed ? 'Đợt này đã thanh toán (Chỉ xác nhận 1 lần)' : 'Xác nhận đã nhận tiền'}
+                    </button>
+
+                    {!isAlreadyConfirmed && (
+                      <button
+                        type="button"
+                        className="btn outline"
+                        style={{ borderColor: '#D97706', color: '#D97706', fontWeight: 600, fontSize: '0.84rem' }}
+                        onClick={() => handleExecuteReconcile('PARTIALLY_PAID')}
+                      >
+                        Báo chuyển thiếu tiền
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      className="btn outline"
+                      style={{ fontSize: '0.84rem' }}
+                      onClick={() => setReconcileModalTarget(null)}
+                    >
+                      Đóng
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 {/* ══ 3. CHỨC NĂNG 3: CHI TIỀN (MUA SẮM NCC & TẠM ỨNG/HOÀN ỨNG) ══ */}

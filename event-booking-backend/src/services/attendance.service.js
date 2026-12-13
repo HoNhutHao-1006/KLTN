@@ -15,7 +15,9 @@ const {
   DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT,
   DEFAULT_FACE_SIMILARITY_FORMULA,
   SUPPORTED_SIMILARITY_FORMULAS,
+  computeNormalizedCentroid,
   euclideanDistance,
+  bestEuclideanDistance,
   similarityPercent,
   maxDistanceForThreshold
 } = require('../utils/faceSimilarity');
@@ -81,6 +83,23 @@ async function getWorkforceConfig() {
     let ruleSet = await WorkforceRuleSet.findOne({ isActive: true }).sort({ updatedAt: -1 });
     if (!ruleSet) ruleSet = await WorkforceRuleSet.findOne().sort({ updatedAt: -1 });
     if (ruleSet) {
+      // Tự động nâng cấp bản ghi cấu hình mặc định cũ (89% + LINEAR_1_MINUS_D chưa qua hiệu chuẩn) sang chuẩn 75% + FACE_API_CALIBRATED
+      const hasManualOverrideHistory = Array.isArray(ruleSet.history) && ruleSet.history.some(
+        h => String(h?.changesSummary || '').includes('Ngưỡng độ giống:')
+      );
+      if (
+        !hasManualOverrideHistory &&
+        Number(ruleSet.faceSimilarityThresholdPercent) === 89 &&
+        (!ruleSet.faceSimilarityFormula || ruleSet.faceSimilarityFormula === 'LINEAR_1_MINUS_D')
+      ) {
+        ruleSet.faceSimilarityThresholdPercent = DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT;
+        ruleSet.faceSimilarityFormula = DEFAULT_FACE_SIMILARITY_FORMULA;
+        ruleSet.faceMatchThreshold = maxDistanceForThreshold(DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT, DEFAULT_FACE_SIMILARITY_FORMULA);
+        try {
+          if (typeof ruleSet.save === 'function') await ruleSet.save();
+        } catch (_) {}
+      }
+
       let thresholdPct = DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT;
       if (typeof ruleSet.faceSimilarityThresholdPercent === 'number' && Number.isFinite(ruleSet.faceSimilarityThresholdPercent)) {
         thresholdPct = Math.max(0, Math.min(100, ruleSet.faceSimilarityThresholdPercent));
@@ -147,10 +166,14 @@ async function previewFaceSimilarity(descriptor, actor) {
   const formula = config.faceSimilarityFormula;
 
   let registeredFace = user.faceDescriptor;
+  let registeredMultiFaces = Array.isArray(user.faceDescriptors) ? user.faceDescriptors : [];
   if (!Array.isArray(registeredFace) || registeredFace.length !== 128) {
     const uFace = await UserFace.findOne({ userId: user._id });
     if (uFace && Array.isArray(uFace.faceDescriptor) && uFace.faceDescriptor.length === 128) {
       registeredFace = uFace.faceDescriptor;
+      if (Array.isArray(uFace.faceDescriptors) && uFace.faceDescriptors.length > 0) {
+        registeredMultiFaces = uFace.faceDescriptors;
+      }
     }
   }
 
@@ -171,7 +194,7 @@ async function previewFaceSimilarity(descriptor, actor) {
     };
   }
 
-  const dist = euclideanDistance(descriptor, registeredFace);
+  const dist = bestEuclideanDistance(descriptor, registeredFace, registeredMultiFaces);
   const simPct = similarityPercent(dist, { formula });
   return {
     similarity: simPct,
@@ -306,18 +329,14 @@ async function enrollStaffFaceMultiAngle(input = {}, actor) {
     if (isValid128(rightDescriptor)) validVectors.push(rightDescriptor);
   }
 
-  // Tính trung bình cộng chuẩn hóa trên toàn bộ 3–5 vector 128 chiều
-  const masterDescriptor = [];
-  for (let i = 0; i < 128; i++) {
-    let sum = 0;
-    for (const vec of validVectors) {
-      sum += vec[i];
-    }
-    masterDescriptor.push(Number((sum / validVectors.length).toFixed(6)));
-  }
+  // Tính tâm chuẩn hóa L2 có trọng số (ưu tiên khung chính diện 1 & 2 trọng số 1.5, góc nghiêng 1.0) + lưu kèm từng góc mẫu
+  const frameWeights = validVectors.map((_, idx) => (idx <= 1 ? 1.5 : 1.0));
+  const masterDescriptor = computeNormalizedCentroid(validVectors, frameWeights);
+  const normalizedMultiFrames = validVectors.map(vec => vec.map(v => Number(Number(v).toFixed(6))));
 
   const now = new Date();
   user.faceDescriptor = masterDescriptor;
+  user.faceDescriptors = normalizedMultiFrames;
   user.faceEnrolled = true;
   user.faceEnrolledAt = now;
   user.daDangKyKhuonMat = true;
@@ -341,6 +360,7 @@ async function enrollStaffFaceMultiAngle(input = {}, actor) {
     await UserFace.collection.insertOne({
       userId: user._id,
       faceDescriptor: masterDescriptor,
+      faceDescriptors: normalizedMultiFrames,
       quality: input.quality || 0.95,
       isActive: false,
       enrolledAt: now,
@@ -764,10 +784,14 @@ async function processCheckIn(input = {}, actor) {
   }
 
   let registeredFace = user.faceDescriptor;
+  let registeredMultiFaces = Array.isArray(user.faceDescriptors) ? user.faceDescriptors : [];
   if (!registeredFace || registeredFace.length !== 128) {
     const uFace = await UserFace.findOne({ userId: user._id, isActive: true });
     if (uFace && uFace.faceDescriptor && uFace.faceDescriptor.length === 128) {
       registeredFace = uFace.faceDescriptor;
+      if (Array.isArray(uFace.faceDescriptors) && uFace.faceDescriptors.length > 0) {
+        registeredMultiFaces = uFace.faceDescriptors;
+      }
     }
   }
 
@@ -824,7 +848,7 @@ async function processCheckIn(input = {}, actor) {
     input.similarity !== undefined
   );
 
-  const dist = euclideanDistance(scannedDescriptor, registeredFace);
+  const dist = bestEuclideanDistance(scannedDescriptor, registeredFace, registeredMultiFaces);
   const similarityPct = similarityPercent(dist, { formula: config.faceSimilarityFormula });
   const minSimilarityPct = config.faceSimilarityThresholdPercent;
   const preVenueLat = caLam.suKien?.venueCoordinates?.latitude ?? 10.7997;
@@ -1983,10 +2007,14 @@ async function recordFailedFaceAttempt(input = {}, actor) {
   const checkType = String(input.type || 'CHECK_IN').toUpperCase();
 
   let registeredFace = user.faceDescriptor;
+  let registeredMultiFaces = Array.isArray(user.faceDescriptors) ? user.faceDescriptors : [];
   if (!Array.isArray(registeredFace) || registeredFace.length !== 128) {
     const uFace = await UserFace.findOne({ userId: user._id });
     if (uFace && Array.isArray(uFace.faceDescriptor) && uFace.faceDescriptor.length === 128) {
       registeredFace = uFace.faceDescriptor;
+      if (Array.isArray(uFace.faceDescriptors) && uFace.faceDescriptors.length > 0) {
+        registeredMultiFaces = uFace.faceDescriptors;
+      }
     }
   }
 
@@ -1998,7 +2026,7 @@ async function recordFailedFaceAttempt(input = {}, actor) {
     Array.isArray(registeredFace) &&
     registeredFace.length === 128
   ) {
-    dist = euclideanDistance(input.descriptor, registeredFace);
+    dist = bestEuclideanDistance(input.descriptor, registeredFace, registeredMultiFaces);
     simPct = similarityPercent(dist, { formula: config.faceSimilarityFormula });
   }
 
@@ -2162,10 +2190,14 @@ async function recordFaceCalibrationTrial(input = {}, actor) {
   if (!targetUser) throw new Error('Không tìm thấy nhân sự đích để đối chiếu hiệu chỉnh!');
 
   let registeredFace = targetUser.faceDescriptor;
+  let registeredMultiFaces = Array.isArray(targetUser.faceDescriptors) ? targetUser.faceDescriptors : [];
   if (!Array.isArray(registeredFace) || registeredFace.length !== 128) {
     const uFace = await UserFace.findOne({ userId: targetUser._id });
     if (uFace && Array.isArray(uFace.faceDescriptor) && uFace.faceDescriptor.length === 128) {
       registeredFace = uFace.faceDescriptor;
+      if (Array.isArray(uFace.faceDescriptors) && uFace.faceDescriptors.length > 0) {
+        registeredMultiFaces = uFace.faceDescriptors;
+      }
     }
   }
   if (!Array.isArray(registeredFace) || registeredFace.length !== 128) {
@@ -2177,7 +2209,7 @@ async function recordFaceCalibrationTrial(input = {}, actor) {
   }
 
   const cfg = await getWorkforceConfig();
-  const dist = Number(euclideanDistance(descriptor, registeredFace).toFixed(4));
+  const dist = Number(bestEuclideanDistance(descriptor, registeredFace, registeredMultiFaces).toFixed(4));
   const simPct = similarityPercent(dist, { formula: cfg.faceSimilarityFormula });
 
   const sample = await FaceCalibrationSample.create({

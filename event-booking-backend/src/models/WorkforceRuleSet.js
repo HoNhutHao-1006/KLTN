@@ -39,13 +39,13 @@ const WorkforceRuleSetSchema = new mongoose.Schema({
   defaultHourlyRate: { type: Number, default: 65000 }, // Mức chi phí ca tiêu chuẩn (VNĐ/giờ)
 
   // Tham số cấu hình nhận diện khuôn mặt & GPS (Không hardcode — công thức và ngưỡng độ giống đặt trong cấu hình)
-  faceSimilarityThresholdPercent: { type: Number, default: 89 }, // Ngưỡng độ giống tối thiểu (%), mặc định 89%
+  faceSimilarityThresholdPercent: { type: Number, default: 75 }, // Ngưỡng độ giống tối thiểu (%), mặc định 75% (d <= 0.4926)
   faceSimilarityFormula: {
     type: String,
-    enum: ['LINEAR_1_MINUS_D', 'LINEAR_HALF_D', 'GAUSSIAN_EXP'],
-    default: 'LINEAR_1_MINUS_D' // Mặc định: similarity = max(0, 1 - distance) * 100
+    enum: ['FACE_API_CALIBRATED', 'LINEAR_1_MINUS_D', 'LINEAR_HALF_D', 'GAUSSIAN_EXP'],
+    default: 'FACE_API_CALIBRATED' // Mặc định hiệu chuẩn ResNet-34 128D: exp(-d^2 / (2 * 0.65^2)) * 100
   },
-  faceMatchThreshold: { type: Number, default: 0.11 }, // Đồng bộ với ngưỡng khoảng cách theo công thức hiện hành
+  faceMatchThreshold: { type: Number, default: 0.4931 }, // Đồng bộ với ngưỡng khoảng cách theo công thức hiện hành
   faceLivenessThreshold: { type: Number, default: 0.70 }, // Ngưỡng chống giả mạo liveness
   maxGpsDistanceMeters: { type: Number, default: 500 }, // Bán kính chấm công hợp lệ quanh sự kiện (mét)
   maxFaceRetryAttempts: { type: Number, default: 3 }, // Số lần thử Face ID thất bại tối đa trước khi chuyển xác nhận tay

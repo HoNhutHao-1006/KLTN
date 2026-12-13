@@ -601,6 +601,17 @@ async function processSepayWebhook({ accountId, headers = {}, query = {}, rawBod
     return { status: 200, body: { success: true } };
   }
 
+  // BƯỚC 6b: Các đợt thanh toán hợp đồng B2B (cọc, tạm ứng, thanh toán cuối) KHÔNG xử lý tự động qua Webhook.
+  // Chỉ vai trò Kế toán đối chiếu sao kê và xác nhận thủ công trên hệ thống (bán vé cho khán giả vẫn dùng VietQR/Webhook bình thường).
+  const rawUpperContent = `${normalized.content || ''} ${normalized.description || ''}`.toUpperCase();
+  if (!paymentCode && /\b(HD[-_A-Z0-9]+)\b.*\bDOT\s*[123]\b/.test(rawUpperContent)) {
+    providerTx.trangThaiXuLy = 'BO_QUA';
+    await providerTx.save();
+    webhookLog.ketQuaXuLy = 'Bỏ qua tự động: Đợt thanh toán hợp đồng B2B chỉ do Kế toán xác nhận thủ công';
+    await webhookLog.save();
+    return { status: 200, body: { success: true, message: 'Đợt hợp đồng B2B chờ Kế toán xác nhận' } };
+  }
+
   // BƯỚC 7: Tra cứu PaymentIntent theo mã thanh toán LMN...
   let intent = null;
   if (paymentCode) {

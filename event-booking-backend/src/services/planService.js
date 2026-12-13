@@ -506,85 +506,19 @@ async function getMyClientPlans({ actor }) {
 }
 
 /**
- * 7. Kế toán xác nhận tiền cọc đợt 1 -> Chuyển sang CLIENT_APPROVED và KHÓA MÔ HÌNH VÉ (modelLockedAt)
+ * 7. Kế toán xác nhận tiền cọc đợt 1 -> Ủy quyền qua dịch vụ chuẩn hóa đợt thanh toán hợp đồng
+ *    (Chỉ vai trò Kế toán, mỗi đợt xác nhận đúng 1 lần, ghi Sổ cái, phát hành Phiếu thu, cập nhật Công nợ, mở cổng phụ thuộc & ghi AuditLog).
  */
-async function accountantConfirmDeposit({ eventId, depositAmount, actor, reason = 'Kế toán xác nhận nhận cọc thành công và xuất hóa đơn GTGT' }) {
-  const Event = require('../models/Event');
-  const EventProposal = require('../models/EventProposal');
-  const Contract = require('../models/Contract');
-  const { EVENT_STATUS } = require('./eventLifecycleEngine');
-
-  const event = await Event.findById(eventId);
-  if (!event) throw new Error('Sự kiện không tồn tại.');
-
-  // Quy tắc phân quyền cứng: Chỉ Kế toán (hoặc Quản trị viên hệ thống) mới được xác nhận tiền
-  enforceRole(actor, [ROLES.ACCOUNTANT, ROLES.BIZADMIN, ROLES.ADMIN], 'xác nhận tiền đặt cọc và xuất hóa đơn chứng từ');
-
-  const amount = Number(depositAmount);
-  if (!amount || amount <= 0) {
-    throw new Error('Bước 6 quy định: Kế toán xác nhận cọc bắt buộc số tiền cọc thực nhận phải lớn hơn 0.');
-  }
-
-  // Cập nhật trạng thái cọc vào Event
-  event.depositConfirmed = true;
-  event.depositAmount = amount;
-  event.depositConfirmedAt = new Date();
-  event.depositConfirmedBy = actor?._id || actor?.id;
-  await event.save();
-
-  // Chuyển trạng thái sang DEPOSITED_CONFIRMED (CỔNG CHẶN KẾ TOÁN MỞ BƯỚC 7 & 8)
-  const updatedEvent = await transitionEventStatus({
-    eventId: event._id,
-    nextStatus: EVENT_STATUS.DEPOSITED_CONFIRMED,
-    reason,
+async function accountantConfirmDeposit({ eventId, depositAmount, actor, reason = 'Kế toán xác nhận nhận cọc thành công và phát hành phiếu thu' }) {
+  const { confirmContractInstallmentPayment } = require('./contractPayment.service');
+  const res = await confirmContractInstallmentPayment({
+    eventId,
+    installment: 1,
+    amount: depositAmount,
+    note: reason,
     actor
   });
-
-  // Đồng bộ sang EventProposal nếu có
-  if (event.proposalId) {
-    try {
-      const prop = await EventProposal.findById(event.proposalId);
-      if (prop) {
-        prop.status = 'DEPOSITED_CONFIRMED';
-        if (!prop.statusHistory) prop.statusHistory = [];
-        prop.statusHistory.push({
-          fromStatus: prop.status,
-          toStatus: 'DEPOSITED_CONFIRMED',
-          changedBy: actor?._id || actor?.id,
-          changedByName: actor?.fullname || actor?.username || 'Kế toán viên',
-          changedByRole: 'ACCOUNTANT',
-          changedAt: new Date(),
-          note: reason
-        });
-        await prop.save();
-      }
-    } catch (propErr) {
-      console.warn('[accountantConfirmDeposit] Lỗi cập nhật proposal:', propErr);
-    }
-  }
-
-  // Đồng bộ sang Contract nếu có
-  try {
-    const contract = await Contract.findOne({ 
-      $or: [
-        { proposalId: event.proposalId },
-        { eventId: event._id }
-      ]
-    });
-    if (contract) {
-      contract.status = 'Deposited';
-      if (Array.isArray(contract.paymentSchedule) && contract.paymentSchedule.length > 0) {
-        contract.paymentSchedule[0].status = 'PAID';
-        contract.paymentSchedule[0].depositStatus = 'CONFIRMED';
-        contract.paymentSchedule[0].paidDate = new Date();
-      }
-      await contract.save();
-    }
-  } catch (contractErr) {
-    console.warn('[accountantConfirmDeposit] Lỗi cập nhật hợp đồng:', contractErr);
-  }
-
-  return updatedEvent;
+  return res.event;
 }
 
 module.exports = {

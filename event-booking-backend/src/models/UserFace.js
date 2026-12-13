@@ -13,6 +13,10 @@ const userFaceSchema = new mongoose.Schema({
       message: 'Face descriptor phải có đúng 128 chiều'
     }
   },
+  faceDescriptors: {
+    type: [[Number]],
+    default: []
+  },
   quality: { type: Number, min: 0, max: 1, default: 0.8 },
   isActive: { type: Boolean, default: true },
   enrolledAt: { type: Date, default: Date.now }

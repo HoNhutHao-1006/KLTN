@@ -40,6 +40,14 @@ export default function SalesPage({ view, currentUser }) {
     changeReason: ''
   });
   const [selectedEventForPublish, setSelectedEventForPublish] = useState(null);
+  const [salesNotice, setSalesNotice] = useState(null);
+
+  const isEventApprovedForSales = (evt) => {
+    const st = String(evt?.status || '').trim();
+    const lc = String(evt?.lifecycleStatus || '').trim();
+    const allowed = ['Approved', 'Locked', 'PLAN_APPROVED', 'PLAN_APPROVED_INTERNAL', 'DEPOSITED_CONFIRMED', 'OPERATING', 'READY', 'ONGOING'];
+    return allowed.includes(st) || allowed.includes(lc);
+  };
 
   // State cho Bán vé đoàn B2B
   const [bulkOrders, setBulkOrders] = useState(() => {
@@ -524,11 +532,15 @@ export default function SalesPage({ view, currentUser }) {
 
   // Xử lý tạo bài bán vé mới
   const handleSelectEventForPublish = (eventId) => {
+    setSalesNotice(null);
     const evt = events.find(e => e.id === eventId);
     if (!evt) return;
 
-    if (evt.status !== 'Approved' && evt.status !== 'Locked') {
-      alert('QUY TẮC BẮT BUỘC Ở BACKEND:\nChỉ sự kiện có kế hoạch ở trạng thái "Đã duyệt" hoặc "Đã chốt" mới được đăng bài bán vé!');
+    if (!isEventApprovedForSales(evt)) {
+      setSalesNotice({
+        type: 'warning',
+        text: 'Chỉ sự kiện có kế hoạch ở trạng thái "Đã duyệt" hoặc "Đã chốt" mới được đăng bài mở bán vé!'
+      });
       return;
     }
 
@@ -610,7 +622,10 @@ export default function SalesPage({ view, currentUser }) {
     };
 
     savePostsAndLogs([newPost, ...ticketPosts], newLog);
-    alert('Đã tạo và lên lịch đăng bài bán vé thành công! Toàn bộ nội dung giới thiệu đã được cập nhật.');
+    setSalesNotice({
+      type: 'success',
+      text: `✓ Đã tạo và lên lịch đăng bài bán vé cho "${selectedEventForPublish.title}" thành công!`
+    });
     setSelectedEventForPublish(null);
   };
 
@@ -1138,9 +1153,24 @@ export default function SalesPage({ view, currentUser }) {
           <h3 style={{ margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
             <Tag color="var(--spotlight)" size={22} /> Đăng Bài Bán Vé Cho Sự Kiện Mới
           </h3>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', marginBottom: 20 }}>
-            Chỉ những sự kiện có kế hoạch ở trạng thái <strong>"Đã duyệt"</strong> hoặc <strong>"Đã chốt"</strong> mới được đăng bài. Sức chứa và giá vé lấy mặc định từ kế hoạch đã duyệt.
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', marginBottom: 16 }}>
+            Chỉ những sự kiện có kế hoạch <strong>"Đã duyệt"</strong> mới được mở bán. <strong>Trợ lý AI</strong> sẽ tự động điền toàn bộ mô tả dài, kịch bản giờ diễn và chính sách quy định — nhân viên chỉ cần kiểm tra/chỉnh lại vài ý chính quan trọng.
           </p>
+
+          {salesNotice && (
+            <div style={{
+              padding: '10px 14px',
+              borderRadius: 10,
+              marginBottom: 16,
+              background: salesNotice.type === 'success' ? 'rgba(5, 150, 105, 0.12)' : 'rgba(245, 158, 11, 0.14)',
+              border: `1px solid ${salesNotice.type === 'success' ? '#059669' : '#D97706'}`,
+              color: salesNotice.type === 'success' ? '#059669' : '#B45309',
+              fontSize: '0.85rem',
+              fontWeight: 600
+            }}>
+              {salesNotice.text}
+            </div>
+          )}
 
           {selectedEventForPublish ? (
             <div style={{ marginTop: 20 }}>
@@ -1201,7 +1231,7 @@ export default function SalesPage({ view, currentUser }) {
                   <option value="">-- Chọn sự kiện để mở bán --</option>
                   {events.map(e => (
                     <option key={e.id} value={e.id}>
-                      {e.status === 'Approved' ? '' : ''} {e.title} ({e.status === 'Approved' ? 'Đã duyệt' : 'Chưa duyệt'})
+                      {e.title} ({isEventApprovedForSales(e) ? 'Đã duyệt — Sẵn sàng mở bán' : 'Chưa duyệt'})
                     </option>
                   ))}
                 </select>

@@ -14,9 +14,10 @@ import {
 import { Sliders, Camera, Download, RefreshCw, CheckCircle, AlertTriangle, Save, UserCheck, Users } from 'lucide-react';
 
 const FORMULA_OPTIONS = [
-  { value: 'LINEAR_1_MINUS_D', label: 'Mặc định: max(0, 1 - d) × 100' },
-  { value: 'LINEAR_HALF_D', label: 'Tuyến tính mở rộng: max(0, 1 - d/2) × 100' },
-  { value: 'GAUSSIAN_EXP', label: 'Hàm mũ Gaussian: exp(-d² / 0.5) × 100' }
+  { value: 'FACE_API_CALIBRATED', label: 'Mặc định hiệu chuẩn Face-API (128D): exp(-d² / (2 × 0.65²)) × 100' },
+  { value: 'LINEAR_1_MINUS_D', label: 'Tuyến tính cơ bản: max(0, 1 - d) × 100' },
+  { value: 'LINEAR_HALF_D', label: 'Tuyến tính mặt cầu L2: max(0, 1 - d/2) × 100' },
+  { value: 'GAUSSIAN_EXP', label: 'Hàm mũ Gaussian hẹp: exp(-d² / (2 × 0.35²)) × 100' }
 ];
 
 export default function FaceThresholdCalibrationPanel({ onConfigUpdated }) {
@@ -407,7 +408,7 @@ export default function FaceThresholdCalibrationPanel({ onConfigUpdated }) {
               style={{ background: 'var(--canvas)', color: 'var(--text-headline)', border: '1px solid var(--border-default)', fontSize: '0.84rem' }}
             />
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 3 }}>
-              Mặc định 89% (tương đương d ≤ {equivDistance})
+              Mặc định 75% (tương đương d ≤ {equivDistance})
             </div>
           </div>
 

@@ -8,6 +8,11 @@ import {
   resetFaceModelsCache,
   analyzeSingleFaceFrame
 } from '../utils/faceModelLoader';
+import {
+  similarityPercent,
+  DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT,
+  DEFAULT_FACE_SIMILARITY_FORMULA
+} from '../utils/faceSimilarity';
 import { 
   Calendar, Clock, ShieldCheck, CheckCircle, XCircle, 
   AlertTriangle, DollarSign, UserCheck, Camera, QrCode,
@@ -560,7 +565,68 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
     }
   };
 
-  // 7. Điểm danh Face ID bằng camera thật + GPS thiết bị thực tế
+  // 7. Điểm danh Face ID bằng camera thật + GPS thiết bị thực tế + kiểm tra độ giống thời gian thực (Bước 1 & Bước 2)
+  const [liveSimilarityPreview, setLiveSimilarityPreview] = useState(null);
+  const previewBusyRef = useRef(false);
+
+  useEffect(() => {
+    if (!checkInCameraOpen || !faceModelsLoaded) {
+      setLiveSimilarityPreview(null);
+      return;
+    }
+    let active = true;
+    const timer = setInterval(async () => {
+      if (!active || previewBusyRef.current || !checkInVideoRef.current || !areFaceModelsLoaded()) return;
+      const vid = checkInVideoRef.current;
+      if (vid.paused || vid.ended || vid.readyState < 2 || !vid.videoWidth) return;
+      previewBusyRef.current = true;
+      try {
+        const analysis = await analyzeSingleFaceFrame(vid, 0.5);
+        if (!analysis.ok || !Array.isArray(analysis.descriptor)) {
+          if (active) setLiveSimilarityPreview(null);
+          return;
+        }
+        const res = await fetchGraphQL(`
+          query PreviewSimilarity($descriptor: [Float!]!) {
+            previewFaceSimilarity(descriptor: $descriptor) {
+              similarity
+              distance
+              minSimilarity
+              formula
+              passed
+              hasRegisteredFace
+            }
+          }
+        `, { descriptor: analysis.descriptor }, token);
+        const data = res?.data?.previewFaceSimilarity;
+        if (active && data) {
+          const formula = data.formula || DEFAULT_FACE_SIMILARITY_FORMULA;
+          const threshold = Number.isFinite(Number(data.minSimilarity))
+            ? Number(data.minSimilarity)
+            : DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT;
+          const computedSim = data.hasRegisteredFace && Number.isFinite(Number(data.distance))
+            ? similarityPercent(Number(data.distance), { formula })
+            : 0;
+          setLiveSimilarityPreview({
+            similarity: computedSim,
+            distance: data.distance,
+            minSimilarity: threshold,
+            formula,
+            passed: Boolean(data.hasRegisteredFace && computedSim >= threshold)
+          });
+        }
+      } catch (_) {
+      } finally {
+        previewBusyRef.current = false;
+      }
+    }, 850);
+
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [checkInCameraOpen, faceModelsLoaded, token]);
+
   const stopCheckInCamera = () => {
     if (checkInStreamRef.current) {
       checkInStreamRef.current.getTracks().forEach(t => t.stop());
@@ -570,6 +636,7 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
       checkInVideoRef.current.srcObject = null;
     }
     setCheckInCameraOpen(false);
+    setLiveSimilarityPreview(null);
   };
 
   const handleSelectShiftForCheckIn = async (shift) => {
@@ -631,6 +698,10 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
     }
     if (!checkInVideoRef.current || !checkInCameraOpen) {
       await handleSelectShiftForCheckIn(shift);
+      return;
+    }
+    if (!liveSimilarityPreview?.passed) {
+      showNotice('Chưa đủ độ chính xác, vui lòng thử lại', 'error');
       return;
     }
 
@@ -1542,15 +1613,39 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                       )}
                     </div>
 
-                    <div style={{ fontSize: '0.76rem', color: '#10B981', fontWeight: 600 }}>{checkInGpsNote}
+                    <div style={{ fontSize: '0.76rem', color: '#059669', fontWeight: 600 }}>{checkInGpsNote}
                     </div>
 
+                    {checkInCameraOpen && (
+                      <div style={{
+                        padding: '10px 12px',
+                        borderRadius: 8,
+                        background: liveSimilarityPreview
+                          ? (liveSimilarityPreview.passed ? 'rgba(5, 150, 105, 0.10)' : 'rgba(220, 38, 38, 0.10)')
+                          : 'var(--ground)',
+                        border: `1px solid ${liveSimilarityPreview ? (liveSimilarityPreview.passed ? '#059669' : '#DC2626') : 'var(--border-default)'}`,
+                        fontSize: '0.78rem'
+                      }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, marginBottom: 4 }}>
+                          <span style={{ color: 'var(--text-headline)' }}>Độ giống khuôn mặt</span>
+                          <span style={{ color: liveSimilarityPreview?.passed ? '#059669' : '#DC2626' }}>
+                            {liveSimilarityPreview ? `${liveSimilarityPreview.similarity}%` : '—'} (ngưỡng ≥ {liveSimilarityPreview?.minSimilarity ?? DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT}%)
+                          </span>
+                        </div>
+                        <div style={{ color: liveSimilarityPreview?.passed ? '#059669' : '#DC2626', fontWeight: 600 }}>
+                          {liveSimilarityPreview?.passed
+                            ? 'Đạt ngưỡng — Nút "Xác nhận điểm danh" đã mở.'
+                            : 'Chưa đủ độ chính xác, vui lòng thử lại'}
+                        </div>
+                      </div>
+                    )}
+
                     {lastCheckInResult && (
-                      <div style={{ padding: 10, borderRadius: 8, background: 'rgba(16,185,129,0.12)', border: '1px solid #10B981', fontSize: '0.78rem' }}>
-                        <div>✓ Giờ máy chủ: <strong>{new Date(lastCheckInResult.thoiGian).toLocaleString('vi-VN')}</strong></div>
-                        <div>• Khoảng cách Euclid: <strong>{lastCheckInResult.khoangCachKhuonMat ?? '—'}</strong> • Khoảng cách GPS: <strong>{lastCheckInResult.khoangCachGPS != null ? `${lastCheckInResult.khoangCachGPS} m` : 'Không có GPS'}</strong></div>
+                      <div style={{ padding: 10, borderRadius: 8, background: 'rgba(5,150,105,0.10)', border: '1px solid #059669', fontSize: '0.78rem' }}>
+                        <div>Giờ máy chủ: <strong style={{ fontWeight: 600 }}>{new Date(lastCheckInResult.thoiGian).toLocaleString('vi-VN')}</strong></div>
+                        <div>• Độ giống: <strong style={{ fontWeight: 600 }}>{lastCheckInResult.doTinCay ?? '—'}%</strong> • Khoảng cách Euclid: <strong style={{ fontWeight: 600 }}>{lastCheckInResult.khoangCachKhuonMat ?? '—'}</strong> • GPS: <strong style={{ fontWeight: 600 }}>{lastCheckInResult.khoangCachGPS != null ? `${lastCheckInResult.khoangCachGPS} m` : 'Không có GPS'}</strong></div>
                         {Array.isArray(lastCheckInResult.flags) && lastCheckInResult.flags.length > 0 && (
-                          <div style={{ color: '#F59E0B', fontWeight: 600 }}>• Cờ kiểm toán: {lastCheckInResult.flags.join(', ')}</div>
+                          <div style={{ color: '#D97706', fontWeight: 600 }}>• Cờ kiểm toán: {lastCheckInResult.flags.join(', ')}</div>
                         )}
                       </div>
                     )}
@@ -1558,11 +1653,25 @@ export default function FieldStaffPage({ currentUser, onLogout }) {
                     <button 
                       type="button"
                       onClick={() => handleFaceCheckIn(selectedShiftForCheckIn)}
-                      disabled={loading || !faceModelsLoaded}
+                      disabled={loading || !faceModelsLoaded || (checkInCameraOpen && !liveSimilarityPreview?.passed)}
                       className="btn"
-                      style={{ width: '100%', padding: '10px 16px', fontWeight: 600, fontSize: '0.9rem' }}
+                      style={{
+                        width: '100%',
+                        padding: '10px 16px',
+                        fontWeight: 600,
+                        fontSize: '0.9rem',
+                        background: (checkInCameraOpen && !liveSimilarityPreview?.passed) ? 'var(--raised)' : '#059669',
+                        color: (checkInCameraOpen && !liveSimilarityPreview?.passed) ? 'var(--text-muted)' : '#FFFFFF',
+                        cursor: (checkInCameraOpen && !liveSimilarityPreview?.passed) ? 'not-allowed' : 'pointer'
+                      }}
                     >
-                      {!faceModelsLoaded ? faceModelStatus : (loading ? 'Đang so khớp vector 1:1 trên máy chủ…' : `Xác nhận ${attendanceType === 'CHECK_IN' ? 'Vào ca' : 'Ra ca'}`)}
+                      {!faceModelsLoaded
+                        ? faceModelStatus
+                        : !checkInCameraOpen
+                          ? 'Mở camera điểm danh'
+                          : loading
+                            ? 'Đang so khớp vector 1:1 trên máy chủ…'
+                            : 'Xác nhận điểm danh'}
                     </button>
                   </div>
                 ) : (

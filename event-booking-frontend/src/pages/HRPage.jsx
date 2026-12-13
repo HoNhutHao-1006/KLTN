@@ -3,6 +3,7 @@ import { fetchGraphQL } from '../api/axiosClient';
 import { seasonalWorkflowService } from '../features/personnel/seasonalWorkflowService';
 import StaffWeeklyScheduleView from '../features/shifts/StaffWeeklyScheduleView';
 import MasterDirectoryHub from '../features/management/MasterDirectoryHub';
+import FaceThresholdCalibrationPanel from '../components/FaceThresholdCalibrationPanel';
 import { Users, Calendar, Clock, CheckCircle, UserCheck, Award, FileText, AlertCircle, PlusCircle, Search, RefreshCw, Ticket, AlertTriangle, MapPin, ShieldAlert, ShieldCheck, XCircle, Check, Plus, Edit3, ChevronRight, Lock, Unlock, DollarSign, FileSpreadsheet, Send, ThumbsDown, UserX, AlertOctagon, Phone, Mail, LayoutDashboard, Star, ArrowLeft, Download, Filter, ArrowUpDown, ChevronDown, CheckSquare, Cpu, Briefcase, Copy } from 'lucide-react';
 
 export default function HRPage({ view = 'hr-overview', currentUser }) {
@@ -213,7 +214,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
       try {
         localStorage.setItem('lumina_seasonal_attendance', JSON.stringify(sampleAtts));
         atts = sampleAtts;
-      } catch (_) {}
+      } catch (_) { }
     }
 
     setAccounts(accs);
@@ -527,7 +528,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
           });
           localStorage.setItem(staffKey, JSON.stringify(currentStaff));
         }
-      } catch (_) {}
+      } catch (_) { }
 
       refreshAllData();
       setShowCreateAccountModal(false);
@@ -577,8 +578,8 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
   const handleOrganizerConfirmAttendance = (attId) => {
     try {
       seasonalWorkflowService.confirmFieldAttendance(
-        attId, 
-        `${currentUser?.fullname || 'Lumina HR Team'} (Nhân sự & Tổ chức)`, 
+        attId,
+        `${currentUser?.fullname || 'Lumina HR Team'} (Nhân sự & Tổ chức)`,
         'Đã đối soát thực tế tại cổng và xác nhận giờ công hợp lệ'
       );
       refreshAllData();
@@ -590,16 +591,16 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
 
   // ═══ XỬ LÝ XUẤT FILE ĐỐI CHIẾU CHO KẾ TOÁN (DOWNLOAD INFO - ẢNH 3) ═══
   const handleExportAttendanceFile = (staffName = '') => {
-    const filename = staffName 
+    const filename = staffName
       ? `Bang_Cong_${staffName.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`
       : `Bang_Cong_Su_Kien_KOSMIK_${new Date().toISOString().slice(0, 10)}.csv`;
 
-    const recordsToExport = staffName 
+    const recordsToExport = staffName
       ? attendanceRecords.filter(a => a.staffName.toLowerCase() === staffName.toLowerCase())
       : attendanceRecords;
 
     const headers = 'Mã Chấm Công,Mã NV,Họ và Tên,Vị Trí,Ngày Diễn,Giờ Vào,Giờ Ra,Trạng Thái,Số Giờ,Đơn Giá,Tiền Công (VNĐ),Địa Điểm,Xác Nhận Hiện Trường\n';
-    const rows = recordsToExport.map(r => 
+    const rows = recordsToExport.map(r =>
       `"${r.id}","${r.staffId}","${r.staffName}","${r.position}","${r.date || '08/03/2026'}","${r.checkInTime}","${r.checkOutTime}","${r.status === 'ON_TIME' ? 'Đúng giờ' : r.status === 'LATE' ? 'Đi muộn' : 'Vắng'}","${r.hoursWorked || 0}","${r.hourlyRate || 65000}","${r.totalPay || 0}","${r.location}","${r.confirmedBy || 'Đã xác nhận'}"`
     ).join('\n');
 
@@ -675,9 +676,9 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
   const filteredAccounts = useMemo(() => {
     return accounts.filter(acc => {
       const matchSearch = acc.fullname.toLowerCase().includes(staffSearchQuery.toLowerCase()) ||
-                          (acc.phone && acc.phone.includes(staffSearchQuery)) ||
-                          (acc.username && acc.username.toLowerCase().includes(staffSearchQuery.toLowerCase())) ||
-                          acc.id.toLowerCase().includes(staffSearchQuery.toLowerCase());
+        (acc.phone && acc.phone.includes(staffSearchQuery)) ||
+        (acc.username && acc.username.toLowerCase().includes(staffSearchQuery.toLowerCase())) ||
+        acc.id.toLowerCase().includes(staffSearchQuery.toLowerCase());
       const matchPos = staffPositionFilter === 'ALL' || (acc.positions && acc.positions.some(p => p.includes(staffPositionFilter)));
       const matchStatus = staffStatusFilter === 'ALL' || acc.status === staffStatusFilter;
       const matchType = staffTypeFilter === 'ALL' || acc.staffType === staffTypeFilter || (!acc.staffType && staffTypeFilter === 'THỜI VỤ');
@@ -813,7 +814,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
          ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'hr-overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          
+
           {/* BANNER ĐỒNG BỘ NGUỒN NHÂN SỰ TOÀN HỆ THỐNG */}
           <div className="placard" style={{ padding: '14px 18px', background: 'var(--raised)', border: '1.5px solid #0284C7', borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <div>
@@ -1175,605 +1176,605 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
               {/* NẾU ĐANG CHỌN XEM CHI TIẾT MỘT HỒ SƠ -> HIỂN THỊ CHUẨN FORM ẢNH 4 & ẢNH 3 */}
               {selectedStaffProfile ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              
-              {/* TOP HEADER CHI TIẾT HỒ SƠ */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                <button
-                  className="btn outline"
-                  onClick={() => setSelectedStaffProfile(null)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', padding: '7px 14px' }}
-                >
-                  <ArrowLeft size={16} /> Quay Lại Danh Sách Nhân Viên Thời Vụ
-                </button>
 
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                  {/* NÚT TẢI THÔNG TIN / XUẤT FILE CHO KẾ TOÁN (ẢNH 3) */}
-                  <button
-                    className="btn outline"
-                    onClick={() => handleExportAttendanceFile(selectedStaffProfile.fullname)}
-                    style={{ bordercolor: 'var(--daylight)', color: 'var(--daylight)', fontWeight: 600, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
-                  >
-                    <Download size={15} /> Xuất Hồ Sơ &amp; Bảng Công (File)
-                  </button>
-
-                  {/* NÚT KHÓA TÀI KHOẢN (THAY NÚT XÓA - ẢNH 4) */}
-                  {selectedStaffProfile.status === 'LOCKED' ? (
-                    <button
-                      className="btn"
-                      onClick={() => handleUnlockAccount(selectedStaffProfile)}
-                      style={{ background: '#10B981', color: '#000', fontWeight: 600, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
-                    >
-                      <Unlock size={15} /> Mở Khóa Tài Khoản
-                    </button>
-                  ) : (
+                  {/* TOP HEADER CHI TIẾT HỒ SƠ */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                     <button
                       className="btn outline"
-                      onClick={() => {
-                        setLockModalTarget(selectedStaffProfile);
-                        setLockReasonInput('');
-                      }}
-                      style={{ borderColor: '#EF4444', color: '#EF4444', fontWeight: 600, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
-                      title="Khóa tài khoản kèm lý do. Tuyệt đối không xóa để bảo toàn lịch sử chấm công và chi tiền công."
+                      onClick={() => setSelectedStaffProfile(null)}
+                      style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', padding: '7px 14px' }}
                     >
-                      <Lock size={15} /> Khóa Tài Khoản Kèm Lý Do
+                      <ArrowLeft size={16} /> Quay Lại Danh Sách Nhân Viên Thời Vụ
                     </button>
-                  )}
-                </div>
-              </div>
 
-              {/* ══ BỐN Ô CHỈ SỐ Ở ĐẦU HỒ SƠ (FORM CHUẨN ẢNH 3) ══ */}
-              {(() => {
-                const metrics = calculateStaffMetrics(selectedStaffProfile.id);
-                return (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
-                    {/* Ô 1: Tổng số ca đã làm */}
-                    <div className="placard" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
-                      <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(2, 132, 199, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Calendar size={22} color="var(--daylight)" />
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '1.45rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-                          {metrics.totalAttendance}
-                        </div>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                          Tổng Số Ca Đã Làm (Total Attendance)
-                        </div>
-                      </div>
-                    </div>
+                    <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                      {/* NÚT TẢI THÔNG TIN / XUẤT FILE CHO KẾ TOÁN (ẢNH 3) */}
+                      <button
+                        className="btn outline"
+                        onClick={() => handleExportAttendanceFile(selectedStaffProfile.fullname)}
+                        style={{ bordercolor: 'var(--daylight)', color: 'var(--daylight)', fontWeight: 600, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
+                      >
+                        <Download size={15} /> Xuất Hồ Sơ &amp; Bảng Công (File)
+                      </button>
 
-                    {/* Ô 2: Giờ vào trung bình */}
-                    <div className="placard" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
-                      <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Clock size={22} color="#10B981" />
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '1.45rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-                          {metrics.avgCheckIn}
-                        </div>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                          Giờ Vào Trung Bình (Avg Check In Time)
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Ô 3: Giờ ra / Tỷ lệ đúng giờ */}
-                    <div className="placard" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
-                      <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(245, 158, 11, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <CheckCircle size={22} color="#F59E0B" />
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '1.45rem', fontWeight: 600, color: '#F59E0B' }}>
-                          {metrics.onTimeRate}
-                        </div>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                          Tỷ Lệ Đúng Giờ (On-Time Rate)
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Ô 4: Danh hiệu / Điểm đánh giá */}
-                    <div className="placard" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
-                      <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(168, 85, 247, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Award size={22} color="#64748B" />
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-                          {metrics.predicate}
-                        </div>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                          Danh Hiệu Thời Vụ (Role Model)
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* ══ BỐ CỤC 2 CỘT: THÔNG TIN HỒ SƠ (TRÁI) & HỒ SƠ NHẬN VIỆC ONBOARDING (PHẢI) - FORM CHUẨN ẢNH 4 ══ */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
-                
-                {/* ── CỘT TRÁI: THÔNG TIN NHÂN VIÊN THỜI VỤ ── */}
-                <div className="placard" style={{ padding: 22 }}>
-                  <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 10 }}>
-                    Thông Tin Cá Nhân &amp; Vị Trí Làm Việc
-                  </h3>
-
-                  <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 20 }}>
-                    <div style={{
-                      width: 80, height: 80, borderRadius: 12,
-                      background: '#111827',
-                      border: '2px solid var(--daylight)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: 'var(--daylight)', fontSize: '1.8rem', fontWeight: 600
-                    }}>
-                      {selectedStaffProfile.fullname.charAt(0)}
-                    </div>
-                    <div>
-                      <h4 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-                        {selectedStaffProfile.fullname}
-                      </h4>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--daylight)', fontWeight: 600, marginTop: 2 }}>
-                        Mã NV: {selectedStaffProfile.id} ({selectedStaffProfile.username})
-                      </div>
-                      <div style={{ marginTop: 6 }}>
-                        <span className="badge" style={{
-                          background: selectedStaffProfile.status === 'ACTIVE' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-                          color: selectedStaffProfile.status === 'ACTIVE' ? '#10B981' : '#EF4444',
-                          fontWeight: 600, fontSize: '0.72rem'
-                        }}>
-                          {selectedStaffProfile.status === 'ACTIVE' ? '✓ ĐANG HOẠT ĐỘNG' : 'ĐÃ KHÓA TÀI KHOẢN'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: '0.82rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border-subtle)' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Số điện thoại:</span>
-                      <strong style={{ color: 'var(--text-headline)' }}>{selectedStaffProfile.phone}</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border-subtle)' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Email liên hệ:</span>
-                      <strong style={{ color: 'var(--text-headline)' }}>{selectedStaffProfile.email}</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border-subtle)' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Số CCCD định danh:</span>
-                      <strong style={{ color: '#10B981' }}>{selectedStaffProfile.cccdMasked} (Bảo mật NĐ 13/2023)</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border-subtle)' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Vị trí làm việc thời vụ:</span>
-                      <strong style={{ color: 'var(--daylight)' }}>
-                        {Array.isArray(selectedStaffProfile.positions) ? selectedStaffProfile.positions.join(', ') : selectedStaffProfile.positions}
-                      </strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border-subtle)' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Người phụ trách sự kiện (PIC):</span>
-                      <strong style={{ color: 'var(--text-headline)' }}>Trần Văn Nam (Trưởng ban Kỹ thuật &amp; AV)</strong>
-                    </div>
-                  </div>
-
-                  {selectedStaffProfile.status === 'LOCKED' && (
-                    <div style={{ marginTop: 14, padding: 12, background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #EF4444', borderRadius: 8, fontSize: '0.78rem' }}>
-                      <strong style={{ color: '#EF4444' }}>Lý do khóa tài khoản:</strong> {selectedStaffProfile.lockReason}
-                    </div>
-                  )}
-                </div>
-
-                {/* ── CỘT PHẢI: HỒ SƠ NHẬN VIỆC ONBOARDING (CHECKLIST % TIẾN ĐỘ - ẢNH 4 & ẢNH 6) ── */}
-                <div className="placard" style={{ padding: 22 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 10 }}>
-                    <div>
-                      <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-                        Hồ Sơ Nhận Việc (Onboarding Checklist)
-                      </h3>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                        Bắt buộc hoàn thành 100% để mở quyền xếp ca (Quy tắc chặn NS-TV-04)
-                      </div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <span style={{
-                        fontSize: '0.85rem', fontWeight: 600,
-                        color: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#10B981' : '#F59E0B'
-                      }}>
-                        {selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '100% HOÀN THÀNH' : '80% ĐANG XỬ LÝ'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Thanh Progress Bar Tiến độ Onboarding */}
-                  <div style={{ width: '100%', height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.08)', overflow: 'hidden', marginBottom: 18 }}>
-                    <div style={{
-                      width: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '100%' : '80%',
-                      height: '100%',
-                      background: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#059669' : '#D97706',
-                      transition: 'width 0.3s ease'
-                    }} />
-                  </div>
-
-                  {/* Checklist 5 Điều Kiện Chặn */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    
-                    {/* Mục 1: Ký thỏa thuận hợp đồng */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <CheckCircle size={18} color="#10B981" />
-                        <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Ký Thỏa Thuận &amp; Hợp Đồng Thời Vụ</div>
-                          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Đã ký điện tử cam kết tuân thủ nội quy</div>
-                        </div>
-                      </div>
-                      <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600 }}>✓ ĐÃ KÝ</span>
-                    </div>
-
-                    {/* Mục 2: Đăng ký khuôn mặt */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <CheckCircle size={18} color={selectedStaffProfile.faceEnrolled ? '#10B981' : '#F59E0B'} />
-                        <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Đăng Ký Khuôn Mặt (Face Enrollment)</div>
-                          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Trích xuất vector 128 chiều, bảo mật NĐ 13/2023</div>
-                        </div>
-                      </div>
-                      <span className="badge" style={{
-                        background: selectedStaffProfile.faceEnrolled ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)',
-                        color: selectedStaffProfile.faceEnrolled ? '#10B981' : '#F59E0B',
-                        fontWeight: 600
-                      }}>
-                        {selectedStaffProfile.faceEnrolled ? '✓ ĐÃ CÓ VECTOR' : 'CHƯA ĐĂNG KÝ'}
-                      </span>
-                    </div>
-
-                    {/* Mục 3: Nhân sự duyệt khuôn mặt */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <UserCheck size={18} color={selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#10B981' : '#F59E0B'} />
-                        <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Nhân Sự Duyệt Khuôn Mặt &amp; CCCD</div>
-                          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Đối chiếu ảnh chân dung với giấy tờ tùy thân</div>
-                        </div>
-                      </div>
-
-                      {selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? (
-                        <span className="badge" style={{ background: '#10B981', color: '#000', fontWeight: 600 }}>
-                          ✓ ĐÃ DUYỆT
-                        </span>
+                      {/* NÚT KHÓA TÀI KHOẢN (THAY NÚT XÓA - ẢNH 4) */}
+                      {selectedStaffProfile.status === 'LOCKED' ? (
+                        <button
+                          className="btn"
+                          onClick={() => handleUnlockAccount(selectedStaffProfile)}
+                          style={{ background: '#10B981', color: '#000', fontWeight: 600, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
+                        >
+                          <Unlock size={15} /> Mở Khóa Tài Khoản
+                        </button>
                       ) : (
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          <button
-                            className="btn"
-                            onClick={() => handleToggleFaceApproval(selectedStaffProfile.id, 'APPROVED')}
-                            style={{ padding: '4px 8px', fontSize: '0.72rem', background: '#10B981', color: '#000', fontWeight: 600 }}
-                          >
-                            Duyệt Ngay
-                          </button>
-                          <button
-                            className="btn outline"
-                            onClick={() => handleToggleFaceApproval(selectedStaffProfile.id, 'REJECTED')}
-                            style={{ padding: '4px 8px', fontSize: '0.72rem', borderColor: '#EF4444', color: '#EF4444' }}
-                          >
-                            Từ Chối
-                          </button>
+                        <button
+                          className="btn outline"
+                          onClick={() => {
+                            setLockModalTarget(selectedStaffProfile);
+                            setLockReasonInput('');
+                          }}
+                          style={{ borderColor: '#EF4444', color: '#EF4444', fontWeight: 600, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}
+                          title="Khóa tài khoản kèm lý do. Tuyệt đối không xóa để bảo toàn lịch sử chấm công và chi tiền công."
+                        >
+                          <Lock size={15} /> Khóa Tài Khoản Kèm Lý Do
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* ══ BỐN Ô CHỈ SỐ Ở ĐẦU HỒ SƠ (FORM CHUẨN ẢNH 3) ══ */}
+                  {(() => {
+                    const metrics = calculateStaffMetrics(selectedStaffProfile.id);
+                    return (
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+                        {/* Ô 1: Tổng số ca đã làm */}
+                        <div className="placard" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
+                          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(2, 132, 199, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <Calendar size={22} color="var(--daylight)" />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '1.45rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+                              {metrics.totalAttendance}
+                            </div>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                              Tổng Số Ca Đã Làm (Total Attendance)
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Ô 2: Giờ vào trung bình */}
+                        <div className="placard" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
+                          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <Clock size={22} color="#10B981" />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '1.45rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+                              {metrics.avgCheckIn}
+                            </div>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                              Giờ Vào Trung Bình (Avg Check In Time)
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Ô 3: Giờ ra / Tỷ lệ đúng giờ */}
+                        <div className="placard" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
+                          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(245, 158, 11, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <CheckCircle size={22} color="#F59E0B" />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '1.45rem', fontWeight: 600, color: '#F59E0B' }}>
+                              {metrics.onTimeRate}
+                            </div>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                              Tỷ Lệ Đúng Giờ (On-Time Rate)
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Ô 4: Danh hiệu / Điểm đánh giá */}
+                        <div className="placard" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
+                          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(168, 85, 247, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <Award size={22} color="#64748B" />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+                              {metrics.predicate}
+                            </div>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                              Danh Hiệu Thời Vụ (Role Model)
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* ══ BỐ CỤC 2 CỘT: THÔNG TIN HỒ SƠ (TRÁI) & HỒ SƠ NHẬN VIỆC ONBOARDING (PHẢI) - FORM CHUẨN ẢNH 4 ══ */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
+
+                    {/* ── CỘT TRÁI: THÔNG TIN NHÂN VIÊN THỜI VỤ ── */}
+                    <div className="placard" style={{ padding: 22 }}>
+                      <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 10 }}>
+                        Thông Tin Cá Nhân &amp; Vị Trí Làm Việc
+                      </h3>
+
+                      <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 20 }}>
+                        <div style={{
+                          width: 80, height: 80, borderRadius: 12,
+                          background: '#111827',
+                          border: '2px solid var(--daylight)',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          color: 'var(--daylight)', fontSize: '1.8rem', fontWeight: 600
+                        }}>
+                          {selectedStaffProfile.fullname.charAt(0)}
+                        </div>
+                        <div>
+                          <h4 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+                            {selectedStaffProfile.fullname}
+                          </h4>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--daylight)', fontWeight: 600, marginTop: 2 }}>
+                            Mã NV: {selectedStaffProfile.id} ({selectedStaffProfile.username})
+                          </div>
+                          <div style={{ marginTop: 6 }}>
+                            <span className="badge" style={{
+                              background: selectedStaffProfile.status === 'ACTIVE' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
+                              color: selectedStaffProfile.status === 'ACTIVE' ? '#10B981' : '#EF4444',
+                              fontWeight: 600, fontSize: '0.72rem'
+                            }}>
+                              {selectedStaffProfile.status === 'ACTIVE' ? '✓ ĐANG HOẠT ĐỘNG' : 'ĐÃ KHÓA TÀI KHOẢN'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: '0.82rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border-subtle)' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Số điện thoại:</span>
+                          <strong style={{ color: 'var(--text-headline)' }}>{selectedStaffProfile.phone}</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border-subtle)' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Email liên hệ:</span>
+                          <strong style={{ color: 'var(--text-headline)' }}>{selectedStaffProfile.email}</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border-subtle)' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Số CCCD định danh:</span>
+                          <strong style={{ color: '#10B981' }}>{selectedStaffProfile.cccdMasked} (Bảo mật NĐ 13/2023)</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border-subtle)' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Vị trí làm việc thời vụ:</span>
+                          <strong style={{ color: 'var(--daylight)' }}>
+                            {Array.isArray(selectedStaffProfile.positions) ? selectedStaffProfile.positions.join(', ') : selectedStaffProfile.positions}
+                          </strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border-subtle)' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Người phụ trách sự kiện (PIC):</span>
+                          <strong style={{ color: 'var(--text-headline)' }}>Trần Văn Nam (Trưởng ban Kỹ thuật &amp; AV)</strong>
+                        </div>
+                      </div>
+
+                      {selectedStaffProfile.status === 'LOCKED' && (
+                        <div style={{ marginTop: 14, padding: 12, background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #EF4444', borderRadius: 8, fontSize: '0.78rem' }}>
+                          <strong style={{ color: '#EF4444' }}>Lý do khóa tài khoản:</strong> {selectedStaffProfile.lockReason}
                         </div>
                       )}
                     </div>
 
-                    {/* Mục 4: Xem hướng dẫn an toàn & PCCC */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <CheckCircle size={18} color="#10B981" />
+                    {/* ── CỘT PHẢI: HỒ SƠ NHẬN VIỆC ONBOARDING (CHECKLIST % TIẾN ĐỘ - ẢNH 4 & ẢNH 6) ── */}
+                    <div className="placard" style={{ padding: 22 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 10 }}>
                         <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Hướng Dẫn An Toàn &amp; PCCC Sự Kiện</div>
-                          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Đã xem video an toàn thoát hiểm sân vận động</div>
+                          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+                            Hồ Sơ Nhận Việc (Onboarding Checklist)
+                          </h3>
+                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                            Bắt buộc hoàn thành 100% để mở quyền xếp ca (Quy tắc chặn NS-TV-04)
+                          </div>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <span style={{
+                            fontSize: '0.85rem', fontWeight: 600,
+                            color: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#10B981' : '#F59E0B'
+                          }}>
+                            {selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '100% HOÀN THÀNH' : '80% ĐANG XỬ LÝ'}
+                          </span>
                         </div>
                       </div>
-                      <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600 }}>✓ 100% ĐẠT</span>
+
+                      {/* Thanh Progress Bar Tiến độ Onboarding */}
+                      <div style={{ width: '100%', height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.08)', overflow: 'hidden', marginBottom: 18 }}>
+                        <div style={{
+                          width: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '100%' : '80%',
+                          height: '100%',
+                          background: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#059669' : '#D97706',
+                          transition: 'width 0.3s ease'
+                        }} />
+                      </div>
+
+                      {/* Checklist 5 Điều Kiện Chặn */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+
+                        {/* Mục 1: Ký thỏa thuận hợp đồng */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <CheckCircle size={18} color="#10B981" />
+                            <div>
+                              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Ký Thỏa Thuận &amp; Hợp Đồng Thời Vụ</div>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Đã ký điện tử cam kết tuân thủ nội quy</div>
+                            </div>
+                          </div>
+                          <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600 }}>✓ ĐÃ KÝ</span>
+                        </div>
+
+                        {/* Mục 2: Đăng ký khuôn mặt */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <CheckCircle size={18} color={selectedStaffProfile.faceEnrolled ? '#10B981' : '#F59E0B'} />
+                            <div>
+                              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Đăng Ký Khuôn Mặt (Face Enrollment)</div>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Trích xuất vector 128 chiều, bảo mật NĐ 13/2023</div>
+                            </div>
+                          </div>
+                          <span className="badge" style={{
+                            background: selectedStaffProfile.faceEnrolled ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)',
+                            color: selectedStaffProfile.faceEnrolled ? '#10B981' : '#F59E0B',
+                            fontWeight: 600
+                          }}>
+                            {selectedStaffProfile.faceEnrolled ? '✓ ĐÃ CÓ VECTOR' : 'CHƯA ĐĂNG KÝ'}
+                          </span>
+                        </div>
+
+                        {/* Mục 3: Nhân sự duyệt khuôn mặt */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <UserCheck size={18} color={selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#10B981' : '#F59E0B'} />
+                            <div>
+                              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Nhân Sự Duyệt Khuôn Mặt &amp; CCCD</div>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Đối chiếu ảnh chân dung với giấy tờ tùy thân</div>
+                            </div>
+                          </div>
+
+                          {selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? (
+                            <span className="badge" style={{ background: '#10B981', color: '#000', fontWeight: 600 }}>
+                              ✓ ĐÃ DUYỆT
+                            </span>
+                          ) : (
+                            <div style={{ display: 'flex', gap: 6 }}>
+                              <button
+                                className="btn"
+                                onClick={() => handleToggleFaceApproval(selectedStaffProfile.id, 'APPROVED')}
+                                style={{ padding: '4px 8px', fontSize: '0.72rem', background: '#10B981', color: '#000', fontWeight: 600 }}
+                              >
+                                Duyệt Ngay
+                              </button>
+                              <button
+                                className="btn outline"
+                                onClick={() => handleToggleFaceApproval(selectedStaffProfile.id, 'REJECTED')}
+                                style={{ padding: '4px 8px', fontSize: '0.72rem', borderColor: '#EF4444', color: '#EF4444' }}
+                              >
+                                Từ Chối
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Mục 4: Xem hướng dẫn an toàn & PCCC */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <CheckCircle size={18} color="#10B981" />
+                            <div>
+                              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Hướng Dẫn An Toàn &amp; PCCC Sự Kiện</div>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Đã xem video an toàn thoát hiểm sân vận động</div>
+                            </div>
+                          </div>
+                          <span className="badge" style={{ background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600 }}>✓ 100% ĐẠT</span>
+                        </div>
+
+                        {/* Mục 5: Sẵn sàng xếp ca */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <ShieldCheck size={18} color={selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#5EA3E0' : '#888'} />
+                            <div>
+                              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Điều Kiện Xếp Ca Sự Kiện (NS-TV-04)</div>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Mở quyền nhận ca làm việc tại hiện trường</div>
+                            </div>
+                          </div>
+                          <span className="badge" style={{
+                            background: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? 'rgba(2, 132, 199, 0.2)' : 'rgba(255,255,255,0.05)',
+                            color: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#5EA3E0' : '#888',
+                            fontWeight: 600
+                          }}>
+                            {selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '✓ ĐỦ ĐIỀU KIỆN' : 'CHẶN XẾP CA'}
+                          </span>
+                        </div>
+
+                      </div>
                     </div>
 
-                    {/* Mục 5: Sẵn sàng xếp ca */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <ShieldCheck size={18} color={selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#5EA3E0' : '#888'} />
-                        <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-headline)' }}>Điều Kiện Xếp Ca Sự Kiện (NS-TV-04)</div>
-                          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Mở quyền nhận ca làm việc tại hiện trường</div>
+                  </div>
+
+                  {/* ══ THẺ LỊCH SỬ ĐIỂM DANH THEO NGÀY CỦA NHÂN VIÊN NÀY (FORM CHUẨN ẢNH 2 & ẢNH 3) ══ */}
+                  <div className="placard" style={{ padding: 22 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <Clock size={18} color="var(--daylight)" /> Lịch Sử Điểm Danh Của {selectedStaffProfile.fullname} (Attendance History)
+                        </h3>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                          Thẻ màu tối hiển thị ngày, giờ vào, giờ ra và xác nhận tay hiện trường (Chuẩn Ảnh 2 &amp; 3)
                         </div>
                       </div>
-                      <span className="badge" style={{
-                        background: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? 'rgba(2, 132, 199, 0.2)' : 'rgba(255,255,255,0.05)',
-                        color: selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '#5EA3E0' : '#888',
-                        fontWeight: 600
-                      }}>
-                        {selectedStaffProfile.faceApprovalStatus === 'APPROVED' ? '✓ ĐỦ ĐIỀU KIỆN' : 'CHẶN XẾP CA'}
+                      <span className="badge" style={{ background: 'rgba(255,255,255,0.06)', color: 'var(--text-secondary)' }}>
+                        Tổng số bản ghi: {attendanceRecords.filter(a => a.staffId === selectedStaffProfile.id).length} ca
                       </span>
                     </div>
 
-                  </div>
-                </div>
+                    {/* Grid Thẻ Điểm Danh Dạng Dark Cards (Ảnh 2 & 3) */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
+                      {attendanceRecords
+                        .filter(a => a.staffId === selectedStaffProfile.id)
+                        .map(att => {
+                          const isOnTime = att.status === 'ON_TIME';
+                          const isLate = att.status === 'LATE';
+                          const isAbsent = att.status === 'ABSENT';
 
-              </div>
-
-              {/* ══ THẺ LỊCH SỬ ĐIỂM DANH THEO NGÀY CỦA NHÂN VIÊN NÀY (FORM CHUẨN ẢNH 2 & ẢNH 3) ══ */}
-              <div className="placard" style={{ padding: 22 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <Clock size={18} color="var(--daylight)" /> Lịch Sử Điểm Danh Của {selectedStaffProfile.fullname} (Attendance History)
-                    </h3>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                      Thẻ màu tối hiển thị ngày, giờ vào, giờ ra và xác nhận tay hiện trường (Chuẩn Ảnh 2 &amp; 3)
-                    </div>
-                  </div>
-                  <span className="badge" style={{ background: 'rgba(255,255,255,0.06)', color: 'var(--text-secondary)' }}>
-                    Tổng số bản ghi: {attendanceRecords.filter(a => a.staffId === selectedStaffProfile.id).length} ca
-                  </span>
-                </div>
-
-                {/* Grid Thẻ Điểm Danh Dạng Dark Cards (Ảnh 2 & 3) */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
-                  {attendanceRecords
-                    .filter(a => a.staffId === selectedStaffProfile.id)
-                    .map(att => {
-                      const isOnTime = att.status === 'ON_TIME';
-                      const isLate = att.status === 'LATE';
-                      const isAbsent = att.status === 'ABSENT';
-
-                      return (
-                        <div
-                          key={att.id}
-                          style={{
-                            background: '#18181B', // Dark charcoal chuẩn ảnh 2 & 3
-                            borderRadius: 14,
-                            padding: '16px 18px',
-                            border: '1px solid #27272A',
-                            boxShadow: '0 4px 15px rgba(0,0,0,0.5)',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 12
-                          }}
-                        >
-                          {/* Top: Ngày & Badge Trạng Thái (Đúng giờ, Đi muộn, Vắng) */}
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-                              <Clock size={15} color="#94A3B8" />
-                              <span>{att.date || '08/03/2026'}</span>
-                            </div>
-
-                            <span style={{
-                              padding: '3px 10px',
-                              borderRadius: 20,
-                              fontSize: '0.72rem',
-                              fontWeight: 600,
-                              background: isOnTime ? 'rgba(16, 185, 129, 0.15)' : isLate ? 'rgba(245, 158, 11, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                              color: isOnTime ? '#10B981' : isLate ? '#F59E0B' : '#EF4444',
-                              border: `1px solid ${isOnTime ? 'rgba(16, 185, 129, 0.3)' : isLate ? 'rgba(245, 158, 11, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
-                            }}>
-                              {isOnTime ? 'Đúng giờ' : isLate ? `Đi muộn ${att.lateMinutes ? `(${att.lateMinutes}p)` : ''}` : 'Vắng'}
-                            </span>
-                          </div>
-
-                          {/* Hàng Check In Time & Check Out Time */}
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, paddingTop: 4 }}>
-                            <div>
-                              <div style={{ fontSize: '0.68rem', color: '#71717A', fontWeight: 600 }}>Check In Time</div>
-                              <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>
-                                {att.checkInTime}
-                              </div>
-                            </div>
-                            <div>
-                              <div style={{ fontSize: '0.68rem', color: '#71717A', fontWeight: 600 }}>Check Out Time</div>
-                              <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>
-                                {att.checkOutTime}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Địa điểm & Đánh dấu xác nhận tay */}
-                          <div style={{ borderTop: '1px solid #27272A', paddingTop: 10, fontSize: '0.72rem', color: '#A1A1AA', display: 'flex', flexDirection: 'column', gap: 3 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                              <MapPin size={13} color="var(--daylight)" />
-                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{att.location}</span>
-                            </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#10B981' }}>
-                              <CheckCircle size={13} />
-                              <span>{att.confirmedBy || 'Đã xác nhận tay bởi Nhân viên tổ chức'}</span>
-                            </div>
-                          </div>
-
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-
-            </div>
-          ) : (
-            /* DANH SÁCH TỔNG QUAN TẤT CẢ NHÂN VIÊN THỜI VỤ */
-            <div className="placard" style={{ padding: 22 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
-                <div>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-                    Danh Sách Hồ Sơ Nhân Sự Toàn Hệ Thống (Nguồn Phân Công Của Ban Tổ Chức)
-                  </h3>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                    Đồng bộ 100% giữa Nhân sự nội bộ Lumina ({accounts.filter(a => a.staffType === 'NỘI BỘ').length} người) và Lực lượng thời vụ ({accounts.filter(a => a.staffType === 'THỜI VỤ' || !a.staffType).length} người) • Đầy đủ tài khoản đăng nhập và trạng thái nhận việc
-                  </div>
-                </div>
-
-                {/* Bộ Lọc & Tìm Kiếm */}
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  {/* Nút lọc nhóm phân loại */}
-                  <div style={{ display: 'flex', gap: 4, background: 'rgba(255,255,255,0.05)', padding: 3, borderRadius: 6 }}>
-                    <button
-                      className={`btn ${staffTypeFilter === 'ALL' ? '' : 'outline'}`}
-                      style={{ padding: '4px 8px', fontSize: '0.75rem', height: 28 }}
-                      onClick={() => setStaffTypeFilter('ALL')}
-                    >
-                      Tất cả ({accounts.length})
-                    </button>
-                    <button
-                      className={`btn ${staffTypeFilter === 'NỘI BỘ' ? '' : 'outline'}`}
-                      style={{ padding: '4px 8px', fontSize: '0.75rem', height: 28, background: staffTypeFilter === 'NỘI BỘ' ? '#0284C7' : 'transparent', color: staffTypeFilter === 'NỘI BỘ' ? '#fff' : '#0284C7' }}
-                      onClick={() => setStaffTypeFilter('NỘI BỘ')}
-                    >
-                      Nội bộ ({accounts.filter(a => a.staffType === 'NỘI BỘ').length})
-                    </button>
-                    <button
-                      className={`btn ${staffTypeFilter === 'THỜI VỤ' ? '' : 'outline'}`}
-                      style={{ padding: '4px 8px', fontSize: '0.75rem', height: 28, background: staffTypeFilter === 'THỜI VỤ' ? '#D97706' : 'transparent', color: staffTypeFilter === 'THỜI VỤ' ? '#fff' : '#F59E0B' }}
-                      onClick={() => setStaffTypeFilter('THỜI VỤ')}
-                    >
-                      Thời vụ ({accounts.filter(a => a.staffType === 'THỜI VỤ' || !a.staffType).length})
-                    </button>
-                  </div>
-
-                  <div style={{ position: 'relative' }}>
-                    <Search size={14} style={{ position: 'absolute', left: 10, top: 10, color: 'var(--text-muted)' }} />
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Tìm tên, SĐT, mã NV..."
-                      value={staffSearchQuery}
-                      onChange={(e) => setStaffSearchQuery(e.target.value)}
-                      style={{ paddingLeft: 30, fontSize: '0.78rem', height: 34, width: 190 }}
-                    />
-                  </div>
-
-                  <select
-                    className="form-control"
-                    value={staffPositionFilter}
-                    onChange={(e) => setStaffPositionFilter(e.target.value)}
-                    style={{ fontSize: '0.78rem', height: 34, width: 130 }}
-                  >
-                    <option value="ALL">Tất cả vị trí</option>
-                    <option value="Soát vé">Soát vé</option>
-                    <option value="An ninh">An ninh</option>
-                    <option value="Hậu cần">Hậu cần</option>
-                    <option value="Kỹ thuật">Kỹ thuật AV</option>
-                  </select>
-
-                  <select
-                    className="form-control"
-                    value={staffStatusFilter}
-                    onChange={(e) => setStaffStatusFilter(e.target.value)}
-                    style={{ fontSize: '0.78rem', height: 34, width: 130 }}
-                  >
-                    <option value="ALL">Tất cả trạng thái</option>
-                    <option value="ACTIVE">Hoạt động</option>
-                    <option value="LOCKED">Đã khóa</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* BẢNG DANH SÁCH NHÂN SỰ */}
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
-                  <thead>
-                    <tr style={{ borderBottom: '1.5px solid var(--border-default)', textAlign: 'left', color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>
-                      <th style={{ padding: '12px 10px' }}>MÃ NV &amp; LOẠI</th>
-                      <th style={{ padding: '12px 10px' }}>HỌ VÀ TÊN &amp; VAI TRÒ</th>
-                      <th style={{ padding: '12px 10px' }}>Tài khoản đăng nhập</th>
-                      <th style={{ padding: '12px 10px' }}>ĐIỆN THOẠI &amp; EMAIL</th>
-                      <th style={{ padding: '12px 10px' }}>Vị trí chuyên trách</th>
-                      <th style={{ padding: '12px 10px' }}>Tiến độ nhận việc</th>
-                      <th style={{ padding: '12px 10px' }}>Trạng thái</th>
-                      <th style={{ padding: '12px 10px', textAlign: 'right' }}>THAO TÁC</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredAccounts.map(acc => {
-                      const isLocked = acc.status === 'LOCKED';
-                      const isFaceApproved = acc.faceApprovalStatus === 'APPROVED';
-
-                      return (
-                        <tr
-                          key={acc.id}
-                          style={{
-                            borderBottom: '1px solid rgba(255,255,255,0.08)',
-                            background: isLocked ? 'rgba(239, 68, 68, 0.05)' : 'transparent',
-                            cursor: 'pointer'
-                          }}
-                          onClick={() => setSelectedStaffProfile(acc)}
-                        >
-                          <td style={{ padding: '12px 10px' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                              <strong style={{ color: 'var(--daylight)', fontSize: '0.92rem' }}>{acc.id}</strong>
-                              <span style={{
-                                fontSize: '0.74rem', fontWeight: 600, padding: '2px 8px', borderRadius: 4, width: 'fit-content',
-                                background: acc.staffType === 'NỘI BỘ' ? 'rgba(2, 132, 199, 0.25)' : 'rgba(245, 158, 11, 0.25)',
-                                color: acc.staffType === 'NỘI BỘ' ? '#38BDF8' : '#FBBF24',
-                                border: `1px solid ${acc.staffType === 'NỘI BỘ' ? 'rgba(2, 132, 199, 0.5)' : 'rgba(245, 158, 11, 0.5)'}`
-                              }}>
-                                {acc.staffType === 'NỘI BỘ' ? 'Nội bộ' : 'Thời vụ'}
-                              </span>
-                            </div>
-                          </td>
-                          <td style={{ padding: '12px 10px' }}>
-                            <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{acc.fullname}</div>
-                            {acc.roleTitle && (
-                              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 2, fontWeight: 500 }}>{acc.roleTitle}</div>
-                            )}
-                          </td>
-                          <td style={{ padding: '12px 10px' }}>
-                            <div style={{ fontSize: '0.88rem', color: 'var(--daylight)', fontWeight: 600 }}>
-                              {acc.username || acc.id.toLowerCase()}
-                            </div>
-                            <div style={{ fontSize: '0.76rem', color: '#34D399', fontWeight: 600, marginTop: 2 }}>
-                              MK: {acc.staffType === 'NỘI BỘ' ? '123' : '123456'}
-                            </div>
-                          </td>
-                          <td style={{ padding: '12px 10px' }}>
-                            <div style={{ color: '#F8FAFC', fontWeight: 600 }}>{acc.phone}</div>
-                            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>{acc.email}</div>
-                          </td>
-                          <td style={{ padding: '12px 10px' }}>
-                            <span className="badge" style={{ background: 'rgba(255,255,255,0.08)', color: '#F1F5F9', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', border: '1px solid rgba(255,255,255,0.12)' }}>
-                              {Array.isArray(acc.positions) ? acc.positions.join(', ') : acc.positions}
-                            </span>
-                          </td>
-                          <td style={{ padding: '12px 10px' }}>
-                            <span className="badge" style={{
-                              background: isFaceApproved ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)',
-                              color: isFaceApproved ? '#34D399' : '#FBBF24',
-                              border: `1px solid ${isFaceApproved ? 'rgba(16, 185, 129, 0.4)' : 'rgba(245, 158, 11, 0.4)'}`,
-                              fontWeight: 600,
-                              fontSize: '0.78rem',
-                              padding: '3px 8px'
-                            }}>
-                              {isFaceApproved ? '✓ 100% Sẵn Sàng' : 'Đang Xử Lý (80%)'}
-                            </span>
-                          </td>
-                          <td style={{ padding: '12px 10px' }}>
-                            <span className="badge" style={{
-                              background: isLocked ? 'rgba(239, 68, 68, 0.25)' : 'rgba(16, 185, 129, 0.25)',
-                              color: isLocked ? '#F87171' : '#34D399',
-                              border: `1px solid ${isLocked ? '#EF4444' : '#10B981'}`,
-                              fontWeight: 600,
-                              fontSize: '0.78rem',
-                              padding: '3px 8px'
-                            }}>
-                              {isLocked ? 'ĐÃ KHÓA' : '✓ HOẠT ĐỘNG'}
-                            </span>
-                          </td>
-                          <td style={{ padding: '12px 10px', textAlign: 'right' }}>
-                            <button
-                              className="btn outline"
-                              style={{ padding: '5px 12px', fontSize: '0.78rem', fontWeight: 600, bordercolor: 'var(--daylight)', color: 'var(--daylight)' }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedStaffProfile(acc);
+                          return (
+                            <div
+                              key={att.id}
+                              style={{
+                                background: '#18181B', // Dark charcoal chuẩn ảnh 2 & 3
+                                borderRadius: 14,
+                                padding: '16px 18px',
+                                border: '1px solid #27272A',
+                                boxShadow: '0 4px 15px rgba(0,0,0,0.5)',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 12
                               }}
                             >
-                              Xem Hồ Sơ ➔
-                            </button>
-                          </td>
+                              {/* Top: Ngày & Badge Trạng Thái (Đúng giờ, Đi muộn, Vắng) */}
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+                                  <Clock size={15} color="#94A3B8" />
+                                  <span>{att.date || '08/03/2026'}</span>
+                                </div>
+
+                                <span style={{
+                                  padding: '3px 10px',
+                                  borderRadius: 20,
+                                  fontSize: '0.72rem',
+                                  fontWeight: 600,
+                                  background: isOnTime ? 'rgba(16, 185, 129, 0.15)' : isLate ? 'rgba(245, 158, 11, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                                  color: isOnTime ? '#10B981' : isLate ? '#F59E0B' : '#EF4444',
+                                  border: `1px solid ${isOnTime ? 'rgba(16, 185, 129, 0.3)' : isLate ? 'rgba(245, 158, 11, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
+                                }}>
+                                  {isOnTime ? 'Đúng giờ' : isLate ? `Đi muộn ${att.lateMinutes ? `(${att.lateMinutes}p)` : ''}` : 'Vắng'}
+                                </span>
+                              </div>
+
+                              {/* Hàng Check In Time & Check Out Time */}
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, paddingTop: 4 }}>
+                                <div>
+                                  <div style={{ fontSize: '0.68rem', color: '#71717A', fontWeight: 600 }}>Check In Time</div>
+                                  <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>
+                                    {att.checkInTime}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div style={{ fontSize: '0.68rem', color: '#71717A', fontWeight: 600 }}>Check Out Time</div>
+                                  <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-headline)', marginTop: 2 }}>
+                                    {att.checkOutTime}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Địa điểm & Đánh dấu xác nhận tay */}
+                              <div style={{ borderTop: '1px solid #27272A', paddingTop: 10, fontSize: '0.72rem', color: '#A1A1AA', display: 'flex', flexDirection: 'column', gap: 3 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                                  <MapPin size={13} color="var(--daylight)" />
+                                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{att.location}</span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#10B981' }}>
+                                  <CheckCircle size={13} />
+                                  <span>{att.confirmedBy || 'Đã xác nhận tay bởi Nhân viên tổ chức'}</span>
+                                </div>
+                              </div>
+
+                            </div>
+                          );
+                        })}
+                    </div>
+                  </div>
+
+                </div>
+              ) : (
+                /* DANH SÁCH TỔNG QUAN TẤT CẢ NHÂN VIÊN THỜI VỤ */
+                <div className="placard" style={{ padding: 22 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
+                    <div>
+                      <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+                        Danh Sách Hồ Sơ Nhân Sự Toàn Hệ Thống (Nguồn Phân Công Của Ban Tổ Chức)
+                      </h3>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                        Đồng bộ 100% giữa Nhân sự nội bộ Lumina ({accounts.filter(a => a.staffType === 'NỘI BỘ').length} người) và Lực lượng thời vụ ({accounts.filter(a => a.staffType === 'THỜI VỤ' || !a.staffType).length} người) • Đầy đủ tài khoản đăng nhập và trạng thái nhận việc
+                      </div>
+                    </div>
+
+                    {/* Bộ Lọc & Tìm Kiếm */}
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                      {/* Nút lọc nhóm phân loại */}
+                      <div style={{ display: 'flex', gap: 4, background: 'rgba(255,255,255,0.05)', padding: 3, borderRadius: 6 }}>
+                        <button
+                          className={`btn ${staffTypeFilter === 'ALL' ? '' : 'outline'}`}
+                          style={{ padding: '4px 8px', fontSize: '0.75rem', height: 28 }}
+                          onClick={() => setStaffTypeFilter('ALL')}
+                        >
+                          Tất cả ({accounts.length})
+                        </button>
+                        <button
+                          className={`btn ${staffTypeFilter === 'NỘI BỘ' ? '' : 'outline'}`}
+                          style={{ padding: '4px 8px', fontSize: '0.75rem', height: 28, background: staffTypeFilter === 'NỘI BỘ' ? '#0284C7' : 'transparent', color: staffTypeFilter === 'NỘI BỘ' ? '#fff' : '#0284C7' }}
+                          onClick={() => setStaffTypeFilter('NỘI BỘ')}
+                        >
+                          Nội bộ ({accounts.filter(a => a.staffType === 'NỘI BỘ').length})
+                        </button>
+                        <button
+                          className={`btn ${staffTypeFilter === 'THỜI VỤ' ? '' : 'outline'}`}
+                          style={{ padding: '4px 8px', fontSize: '0.75rem', height: 28, background: staffTypeFilter === 'THỜI VỤ' ? '#D97706' : 'transparent', color: staffTypeFilter === 'THỜI VỤ' ? '#fff' : '#F59E0B' }}
+                          onClick={() => setStaffTypeFilter('THỜI VỤ')}
+                        >
+                          Thời vụ ({accounts.filter(a => a.staffType === 'THỜI VỤ' || !a.staffType).length})
+                        </button>
+                      </div>
+
+                      <div style={{ position: 'relative' }}>
+                        <Search size={14} style={{ position: 'absolute', left: 10, top: 10, color: 'var(--text-muted)' }} />
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Tìm tên, SĐT, mã NV..."
+                          value={staffSearchQuery}
+                          onChange={(e) => setStaffSearchQuery(e.target.value)}
+                          style={{ paddingLeft: 30, fontSize: '0.78rem', height: 34, width: 190 }}
+                        />
+                      </div>
+
+                      <select
+                        className="form-control"
+                        value={staffPositionFilter}
+                        onChange={(e) => setStaffPositionFilter(e.target.value)}
+                        style={{ fontSize: '0.78rem', height: 34, width: 130 }}
+                      >
+                        <option value="ALL">Tất cả vị trí</option>
+                        <option value="Soát vé">Soát vé</option>
+                        <option value="An ninh">An ninh</option>
+                        <option value="Hậu cần">Hậu cần</option>
+                        <option value="Kỹ thuật">Kỹ thuật AV</option>
+                      </select>
+
+                      <select
+                        className="form-control"
+                        value={staffStatusFilter}
+                        onChange={(e) => setStaffStatusFilter(e.target.value)}
+                        style={{ fontSize: '0.78rem', height: 34, width: 130 }}
+                      >
+                        <option value="ALL">Tất cả trạng thái</option>
+                        <option value="ACTIVE">Hoạt động</option>
+                        <option value="LOCKED">Đã khóa</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* BẢNG DANH SÁCH NHÂN SỰ */}
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1.5px solid var(--border-default)', textAlign: 'left', color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>
+                          <th style={{ padding: '12px 10px' }}>MÃ NV &amp; LOẠI</th>
+                          <th style={{ padding: '12px 10px' }}>HỌ VÀ TÊN &amp; VAI TRÒ</th>
+                          <th style={{ padding: '12px 10px' }}>Tài khoản đăng nhập</th>
+                          <th style={{ padding: '12px 10px' }}>ĐIỆN THOẠI &amp; EMAIL</th>
+                          <th style={{ padding: '12px 10px' }}>Vị trí chuyên trách</th>
+                          <th style={{ padding: '12px 10px' }}>Tiến độ nhận việc</th>
+                          <th style={{ padding: '12px 10px' }}>Trạng thái</th>
+                          <th style={{ padding: '12px 10px', textAlign: 'right' }}>THAO TÁC</th>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+                      </thead>
+                      <tbody>
+                        {filteredAccounts.map(acc => {
+                          const isLocked = acc.status === 'LOCKED';
+                          const isFaceApproved = acc.faceApprovalStatus === 'APPROVED';
+
+                          return (
+                            <tr
+                              key={acc.id}
+                              style={{
+                                borderBottom: '1px solid rgba(255,255,255,0.08)',
+                                background: isLocked ? 'rgba(239, 68, 68, 0.05)' : 'transparent',
+                                cursor: 'pointer'
+                              }}
+                              onClick={() => setSelectedStaffProfile(acc)}
+                            >
+                              <td style={{ padding: '12px 10px' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                  <strong style={{ color: 'var(--daylight)', fontSize: '0.92rem' }}>{acc.id}</strong>
+                                  <span style={{
+                                    fontSize: '0.74rem', fontWeight: 600, padding: '2px 8px', borderRadius: 4, width: 'fit-content',
+                                    background: acc.staffType === 'NỘI BỘ' ? 'rgba(2, 132, 199, 0.25)' : 'rgba(245, 158, 11, 0.25)',
+                                    color: acc.staffType === 'NỘI BỘ' ? '#38BDF8' : '#FBBF24',
+                                    border: `1px solid ${acc.staffType === 'NỘI BỘ' ? 'rgba(2, 132, 199, 0.5)' : 'rgba(245, 158, 11, 0.5)'}`
+                                  }}>
+                                    {acc.staffType === 'NỘI BỘ' ? 'Nội bộ' : 'Thời vụ'}
+                                  </span>
+                                </div>
+                              </td>
+                              <td style={{ padding: '12px 10px' }}>
+                                <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{acc.fullname}</div>
+                                {acc.roleTitle && (
+                                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 2, fontWeight: 500 }}>{acc.roleTitle}</div>
+                                )}
+                              </td>
+                              <td style={{ padding: '12px 10px' }}>
+                                <div style={{ fontSize: '0.88rem', color: 'var(--daylight)', fontWeight: 600 }}>
+                                  {acc.username || acc.id.toLowerCase()}
+                                </div>
+                                <div style={{ fontSize: '0.76rem', color: '#34D399', fontWeight: 600, marginTop: 2 }}>
+                                  MK: {acc.staffType === 'NỘI BỘ' ? '123' : '123456'}
+                                </div>
+                              </td>
+                              <td style={{ padding: '12px 10px' }}>
+                                <div style={{ color: '#F8FAFC', fontWeight: 600 }}>{acc.phone}</div>
+                                <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>{acc.email}</div>
+                              </td>
+                              <td style={{ padding: '12px 10px' }}>
+                                <span className="badge" style={{ background: 'rgba(255,255,255,0.08)', color: '#F1F5F9', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', border: '1px solid rgba(255,255,255,0.12)' }}>
+                                  {Array.isArray(acc.positions) ? acc.positions.join(', ') : acc.positions}
+                                </span>
+                              </td>
+                              <td style={{ padding: '12px 10px' }}>
+                                <span className="badge" style={{
+                                  background: isFaceApproved ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)',
+                                  color: isFaceApproved ? '#34D399' : '#FBBF24',
+                                  border: `1px solid ${isFaceApproved ? 'rgba(16, 185, 129, 0.4)' : 'rgba(245, 158, 11, 0.4)'}`,
+                                  fontWeight: 600,
+                                  fontSize: '0.78rem',
+                                  padding: '3px 8px'
+                                }}>
+                                  {isFaceApproved ? '✓ 100% Sẵn Sàng' : 'Đang Xử Lý (80%)'}
+                                </span>
+                              </td>
+                              <td style={{ padding: '12px 10px' }}>
+                                <span className="badge" style={{
+                                  background: isLocked ? 'rgba(239, 68, 68, 0.25)' : 'rgba(16, 185, 129, 0.25)',
+                                  color: isLocked ? '#F87171' : '#34D399',
+                                  border: `1px solid ${isLocked ? '#EF4444' : '#10B981'}`,
+                                  fontWeight: 600,
+                                  fontSize: '0.78rem',
+                                  padding: '3px 8px'
+                                }}>
+                                  {isLocked ? 'ĐÃ KHÓA' : '✓ HOẠT ĐỘNG'}
+                                </span>
+                              </td>
+                              <td style={{ padding: '12px 10px', textAlign: 'right' }}>
+                                <button
+                                  className="btn outline"
+                                  style={{ padding: '5px 12px', fontSize: '0.78rem', fontWeight: 600, bordercolor: 'var(--daylight)', color: 'var(--daylight)' }}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedStaffProfile(acc);
+                                  }}
+                                >
+                                  Xem Hồ Sơ ➔
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -1784,7 +1785,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
          ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'hr-shifts' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          
+
           {/* KHỐI 1: NHU CẦU NHÂN SỰ TỪ BẢNG KẾ HOẠCH TỔ CHỨC (NS-TV-03) */}
           <div className="placard" style={{ padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
@@ -1962,6 +1963,12 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             </div>
           )}
 
+          {attendanceSubTab === 'CALIBRATION' && (
+            <div className="placard" style={{ padding: 22 }}>
+              <FaceThresholdCalibrationPanel />
+            </div>
+          )}
+
         </div>
       )}
 
@@ -1970,7 +1977,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
          ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'hr-attendance' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          
+
           {/* SUB-TABS: BẢNG THEO DÕI NGÀY DIỄN VS LỊCH SỬ ĐIỂM DANH */}
           <div style={{ display: 'flex', gap: 10 }}>
             <button
@@ -2004,7 +2011,24 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
                 boxShadow: attendanceSubTab === 'HISTORY' ? '0 2px 8px rgba(0,0,0,0.15)' : 'none',
                 cursor: 'pointer'
               }}
-            >Thẻ Lịch Sử Điểm Danh (Dark Cards)
+            >Thẻ lịch sử điểm danh
+            </button>
+
+            <button
+              className="btn"
+              onClick={() => setAttendanceSubTab('CALIBRATION')}
+              style={{
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                padding: '9px 18px',
+                borderRadius: 8,
+                background: attendanceSubTab === 'CALIBRATION' ? 'var(--daylight)' : 'var(--raised)',
+                color: attendanceSubTab === 'CALIBRATION' ? '#000000' : 'var(--text-headline)',
+                border: attendanceSubTab === 'CALIBRATION' ? '2px solid var(--daylight)' : '1px solid var(--border-default)',
+                boxShadow: 'none',
+                cursor: 'pointer'
+              }}
+            >Hiệu chỉnh ngưỡng khuôn mặt
             </button>
           </div>
 
@@ -2246,6 +2270,12 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
             </div>
           )}
 
+          {attendanceSubTab === 'CALIBRATION' && (
+            <div className="placard" style={{ padding: 22 }}>
+              <FaceThresholdCalibrationPanel />
+            </div>
+          )}
+
         </div>
       )}
 
@@ -2254,7 +2284,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
          ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'hr-timesheet-payroll' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          
+
           {/* THANH TRẠNG THÁI CHI TIỀN CÔNG THEO SỰ KIỆN (CHUẨN ẢNH 1) */}
           <div className="placard" style={{ padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
@@ -2360,7 +2390,7 @@ export default function HRPage({ view = 'hr-overview', currentUser }) {
          ══════════════════════════════════════════════════════════════════ */}
       {activeTab === 'hr-evaluation-blacklist' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          
+
           {/* NGUYÊN TẮC VẬN HÀNH "SỔ CHỈ THÊM, KHÔNG SỬA" */}
           <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1.5px solid #EF4444', borderRadius: 10, padding: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#EF4444', fontSize: '0.88rem' }}>

@@ -229,7 +229,6 @@ export default function Sidebar({ currentUser, view, setView, onLogout, mobileOp
 
             <NavSection label="Tiện ích nội bộ">
               <NavItem id="event-brain" icon={<Cpu />} label="Hồ sơ dữ liệu sự kiện" />
-              <NavItem id="face-checkin" icon={<UserCheck />} label="Chấm công khuôn mặt" />
             </NavSection>
           </>
         )}

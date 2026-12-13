@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../api/axiosClient';
-import FaceCheckin from '../components/FaceCheckin';
 import EventBrainDashboard from '../components/EventBrainDashboard';
 import { getDepositRequests, reconcileDepositByAccountant } from '../features/partner/partnerDataService';
 import AccountantSepayManagement from '../features/accountant/AccountantSepayManagement';
 import { DollarSign, TrendingUp, BarChart3, FileText, CheckCircle, AlertTriangle, ArrowUpRight, ArrowDownRight, CreditCard, Wallet, Users, UserCheck, AlertCircle, RefreshCw, ShieldAlert, Check, Eye, Calculator, Cpu, Banknote, Clock, Send, Filter, Receipt, Printer, XCircle, ChevronRight, ShieldCheck, Lock, Building2, Search, Download, Layers, Table, Calendar, PieChart, HelpCircle, Info, Sliders, Mail, Phone, Shield, Award, MessageSquare, CalendarRange, ChevronDown, CheckCheck, FileCheck, ExternalLink, Bell } from 'lucide-react';
 
-export default function AccountantPage({ view = 'dashboard', currentUser }) {
+export default function AccountantPage({ view = 'dashboard', setView, currentUser }) {
   const [loading, setLoading] = useState(false);
   const [events, setEvents] = useState([]);
   const [selectedEventId, setSelectedEventId] = useState('');
@@ -1541,14 +1540,30 @@ export default function AccountantPage({ view = 'dashboard', currentUser }) {
     );
   }
 
-  // Điều hướng Điểm danh khuôn mặt
+  // Phân tách nhiệm vụ (4-Eyes Principle): Kế toán không tham gia quét hiện trường / ca trực sự kiện
   if (view === 'face-checkin') {
     return (
       <div className="curtain-reveal">
-        <div style={{ maxWidth: 540, margin: '0 auto', padding: 20 }}>
-          <h2 className="page-title" style={{ textAlign: 'center', marginBottom: 16 }}>Chấm Công Nhận Diện Khuôn Mặt
-          </h2>
-          <FaceCheckin eventId="all" mode="A" />
+        <div className="placard" style={{ maxWidth: 560, margin: '24px auto', padding: 24, borderRadius: 12, border: '1px solid var(--border-default)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+            <ShieldCheck size={22} color="var(--spotlight)" />
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+              Phân tách vai trò kiểm soát tài chính
+            </h3>
+          </div>
+          <p style={{ margin: '0 0 16px', fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+            Theo nguyên tắc kiểm soát độc lập 4 mắt, vai trò <strong style={{ color: 'var(--text-headline)', fontWeight: 600 }}>Kế toán</strong> thực hiện đối soát bảng công từ Nhân sự và giải ngân tiền công, không tham gia nhận ca trực hoặc quét hiện trường sự kiện.
+          </p>
+          {typeof setView === 'function' && (
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => setView('payroll')}
+              style={{ fontWeight: 600 }}
+            >
+              Chuyển đến Tính lương &amp; Trả công
+            </button>
+          )}
         </div>
       </div>
     );

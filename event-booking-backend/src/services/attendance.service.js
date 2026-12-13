@@ -10,25 +10,19 @@ const Event = require('../models/Event');
 const UserFace = require('../models/UserFace');
 const OutOfZoneAttendanceRequest = require('../models/OutOfZoneAttendanceRequest');
 const Notification = require('../models/Notification');
+const FaceCalibrationSample = require('../models/FaceCalibrationSample');
+const {
+  DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT,
+  DEFAULT_FACE_SIMILARITY_FORMULA,
+  SUPPORTED_SIMILARITY_FORMULAS,
+  euclideanDistance,
+  similarityPercent,
+  maxDistanceForThreshold
+} = require('../utils/faceSimilarity');
 
 /**
- * Tính khoảng cách Euclidean giữa 2 vector khuôn mặt 128 chiều
- */
-function euclideanDistance(v1, v2) {
-  if (!v1 || !v2 || !Array.isArray(v1) || !Array.isArray(v2) || v1.length !== v2.length) {
-    return Infinity;
-  }
-  let sum = 0;
-  for (let i = 0; i < v1.length; i++) {
-    const diff = v1[i] - v2[i];
-    sum += diff * diff;
-  }
-  return Math.sqrt(sum);
-}
-
-/**
- * Tính độ tương đồng Cosine giữa 2 vector khuôn mặt 128 chiều (0 → 1).
- * Dùng để hiển thị "% độ khớp khuôn mặt" và chặn điểm danh khi dưới ngưỡng (mặc định 89%).
+ * Tính độ tương đồng Cosine giữa 2 vector khuôn mặt 128 chiều (0 → 1) — chỉ giữ để tham khảo phụ trợ.
+ * Quyết định điểm danh chính thức dùng duy nhất similarityPercent(euclideanDistance(v1, v2), config).
  */
 function cosineSimilarity(v1, v2) {
   if (!Array.isArray(v1) || !Array.isArray(v2) || v1.length !== v2.length || v1.length === 0) return 0;
@@ -41,9 +35,6 @@ function cosineSimilarity(v1, v2) {
   if (!n1 || !n2) return 0;
   return Math.max(0, Math.min(1, dot / (Math.sqrt(n1) * Math.sqrt(n2))));
 }
-
-// Ngưỡng độ khớp tối thiểu mặc định để được phép xác nhận điểm danh (89%)
-const DEFAULT_FACE_MIN_SIMILARITY = 0.89;
 
 /**
  * Tính khoảng cách Haversine giữa 2 tọa độ GPS (mét)
@@ -87,9 +78,21 @@ function formatVNDate(date) {
  */
 async function getWorkforceConfig() {
   try {
-    let ruleSet = await WorkforceRuleSet.findOne({ isActive: true });
-    if (!ruleSet) ruleSet = await WorkforceRuleSet.findOne();
+    let ruleSet = await WorkforceRuleSet.findOne({ isActive: true }).sort({ updatedAt: -1 });
+    if (!ruleSet) ruleSet = await WorkforceRuleSet.findOne().sort({ updatedAt: -1 });
     if (ruleSet) {
+      let thresholdPct = DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT;
+      if (typeof ruleSet.faceSimilarityThresholdPercent === 'number' && Number.isFinite(ruleSet.faceSimilarityThresholdPercent)) {
+        thresholdPct = Math.max(0, Math.min(100, ruleSet.faceSimilarityThresholdPercent));
+      } else if (typeof ruleSet.faceMinSimilarity === 'number' && Number.isFinite(ruleSet.faceMinSimilarity)) {
+        thresholdPct = ruleSet.faceMinSimilarity <= 1 ? ruleSet.faceMinSimilarity * 100 : ruleSet.faceMinSimilarity;
+      }
+
+      const formula = SUPPORTED_SIMILARITY_FORMULAS[ruleSet.faceSimilarityFormula]
+        ? ruleSet.faceSimilarityFormula
+        : DEFAULT_FACE_SIMILARITY_FORMULA;
+      const derivedMaxDist = maxDistanceForThreshold(thresholdPct, formula);
+
       return {
         earlyCheckInMinutes: typeof ruleSet.earlyCheckInMinutes === 'number' ? ruleSet.earlyCheckInMinutes : 30,
         lateGraceMinutes: typeof ruleSet.lateGraceMinutes === 'number' ? ruleSet.lateGraceMinutes : 0,
@@ -97,9 +100,11 @@ async function getWorkforceConfig() {
         responseDeadlineHours: typeof ruleSet.responseDeadlineHours === 'number' ? ruleSet.responseDeadlineHours : 24,
         maxReportRevisions: typeof ruleSet.maxReportRevisions === 'number' ? ruleSet.maxReportRevisions : 2,
         defaultHourlyRate: typeof ruleSet.defaultHourlyRate === 'number' ? ruleSet.defaultHourlyRate : 65000,
-        faceMatchThreshold: typeof ruleSet.faceMatchThreshold === 'number' ? ruleSet.faceMatchThreshold : 0.50,
+        faceSimilarityThresholdPercent: Number(thresholdPct.toFixed(2)),
+        faceSimilarityFormula: formula,
+        faceMinSimilarity: Number((thresholdPct / 100).toFixed(4)),
+        faceMatchThreshold: derivedMaxDist,
         faceLivenessThreshold: typeof ruleSet.faceLivenessThreshold === 'number' ? ruleSet.faceLivenessThreshold : 0.70,
-        faceMinSimilarity: typeof ruleSet.faceMinSimilarity === 'number' ? ruleSet.faceMinSimilarity : DEFAULT_FACE_MIN_SIMILARITY,
         maxGpsDistanceMeters: typeof ruleSet.maxGpsDistanceMeters === 'number' ? ruleSet.maxGpsDistanceMeters : 500,
         maxFaceRetryAttempts: typeof ruleSet.maxFaceRetryAttempts === 'number' ? ruleSet.maxFaceRetryAttempts : 3,
         allowOutOfZoneCheckIn: ruleSet.allowOutOfZoneCheckIn !== false
@@ -115,9 +120,11 @@ async function getWorkforceConfig() {
     responseDeadlineHours: 24,
     maxReportRevisions: 2,
     defaultHourlyRate: 65000,
-    faceMatchThreshold: 0.50,
+    faceSimilarityThresholdPercent: DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT,
+    faceSimilarityFormula: DEFAULT_FACE_SIMILARITY_FORMULA,
+    faceMinSimilarity: DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT / 100,
+    faceMatchThreshold: maxDistanceForThreshold(DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT, DEFAULT_FACE_SIMILARITY_FORMULA),
     faceLivenessThreshold: 0.70,
-    faceMinSimilarity: DEFAULT_FACE_MIN_SIMILARITY,
     maxGpsDistanceMeters: 500,
     maxFaceRetryAttempts: 3,
     allowOutOfZoneCheckIn: true
@@ -125,9 +132,8 @@ async function getWorkforceConfig() {
 }
 
 /**
- * XEM TRƯỚC ĐỘ KHỚP KHUÔN MẶT (KHÔNG GHI NHẬN ĐIỂM DANH)
- * Giao diện gọi định kỳ khi camera thấy khuôn mặt hợp lệ để hiển thị % độ khớp
- * và chỉ mở khóa nút "Xác nhận điểm danh" khi độ khớp >= ngưỡng (mặc định 89%).
+ * XEM TRƯỚC ĐỘ GIỐNG KHUÔN MẶT (KHÔNG GHI NHẬN ĐIỂM DANH)
+ * Máy chủ tự tính khoảng cách Euclid và gọi hàm duy nhất similarityPercent(distance, { formula }).
  */
 async function previewFaceSimilarity(descriptor, actor) {
   if (!actor || (!actor._id && !actor.id)) {
@@ -137,7 +143,8 @@ async function previewFaceSimilarity(descriptor, actor) {
   if (!user) throw new Error('Không tìm thấy tài khoản nhân viên!');
 
   const config = await getWorkforceConfig();
-  const minSimilarity = config.faceMinSimilarity;
+  const minSimilarityPct = config.faceSimilarityThresholdPercent;
+  const formula = config.faceSimilarityFormula;
 
   let registeredFace = user.faceDescriptor;
   if (!Array.isArray(registeredFace) || registeredFace.length !== 128) {
@@ -147,27 +154,33 @@ async function previewFaceSimilarity(descriptor, actor) {
     }
   }
 
+  const effectiveStatus = (user.khuonMatDaDuyet && Array.isArray(registeredFace) && registeredFace.length === 128 && !['REJECTED', 'RE_ENROLL_REQUIRED', 'DELETED'].includes(user.faceApprovalStatus))
+    ? 'APPROVED'
+    : (user.faceApprovalStatus || 'NONE');
+
   const isValid = Array.isArray(descriptor) && descriptor.length === 128 && descriptor.every(v => typeof v === 'number' && isFinite(v));
   if (!isValid || !Array.isArray(registeredFace) || registeredFace.length !== 128) {
     return {
       similarity: 0,
       distance: null,
-      minSimilarity: Math.round(minSimilarity * 1000) / 10,
+      minSimilarity: minSimilarityPct,
+      formula,
       passed: false,
       hasRegisteredFace: Array.isArray(registeredFace) && registeredFace.length === 128,
-      faceApprovalStatus: user.faceApprovalStatus || 'NONE'
+      faceApprovalStatus: effectiveStatus
     };
   }
 
-  const sim = cosineSimilarity(descriptor, registeredFace);
   const dist = euclideanDistance(descriptor, registeredFace);
+  const simPct = similarityPercent(dist, { formula });
   return {
-    similarity: Math.round(sim * 1000) / 10,
+    similarity: simPct,
     distance: Number(dist.toFixed(4)),
-    minSimilarity: Math.round(minSimilarity * 1000) / 10,
-    passed: sim >= minSimilarity && dist <= config.faceMatchThreshold,
+    minSimilarity: minSimilarityPct,
+    formula,
+    passed: effectiveStatus === 'APPROVED' && simPct >= minSimilarityPct,
     hasRegisteredFace: true,
-    faceApprovalStatus: user.faceApprovalStatus || 'NONE'
+    faceApprovalStatus: effectiveStatus
   };
 }
 
@@ -175,11 +188,30 @@ async function previewFaceSimilarity(descriptor, actor) {
 const FACE_FAIL_WINDOW_HOURS = 12;
 
 /**
- * Ghi nhật ký kiểm toán cho MỌI lần điểm danh: ai, khi nào, kết quả,
- * khoảng cách khuôn mặt, khoảng cách GPS và cờ.
+ * Ghi nhật ký kiểm toán đầy đủ theo Bước 4:
+ * ai, lúc nào, khoảng cách Euclid, độ giống (%), ngưỡng đang áp dụng (%), kết quả, khoảng cách GPS, cờ lệch vị trí.
  */
-async function writeAttendanceAudit({ action, actor, targetUser, result, type, faceDistance = null, gpsDistanceMeters = null, allowedRadius = null, faceThreshold = null, flags = [], reason = '', entityId = null }) {
+async function writeAttendanceAudit({
+  action,
+  actor,
+  targetUser,
+  result,
+  type,
+  faceDistance = null,
+  similarityPct = null,
+  similarityThresholdPct = null,
+  similarityFormula = null,
+  faceThreshold = null,
+  gpsDistanceMeters = null,
+  allowedRadius = null,
+  isOutOfRange = false,
+  flags = [],
+  reason = '',
+  entityId = null
+}) {
   try {
+    const nowIso = new Date().toISOString();
+    const outOfRangeFlag = Boolean(isOutOfRange || (Array.isArray(flags) && flags.includes('OUT_OF_RANGE')));
     await AuditLog.create({
       actorId: actor?._id || actor?.id,
       userName: actor?.fullname || actor?.username || 'Hệ thống',
@@ -188,15 +220,19 @@ async function writeAttendanceAudit({ action, actor, targetUser, result, type, f
       entity: 'ATTENDANCE',
       entityId: String(entityId || targetUser?._id || ''),
       newValue: {
-        at: new Date().toISOString(),
-        staffId: targetUser?._id ? String(targetUser._id) : null,
-        staffName: targetUser?.fullname || targetUser?.username || null,
+        at: nowIso,
+        staffId: targetUser?._id ? String(targetUser._id) : (actor?._id ? String(actor._id) : null),
+        staffName: targetUser?.fullname || targetUser?.username || actor?.fullname || actor?.username || null,
         result,
         type,
         faceDistance: faceDistance == null || !isFinite(faceDistance) ? null : Number(Number(faceDistance).toFixed(4)),
+        similarityPercent: similarityPct == null || !isFinite(similarityPct) ? null : Number(Number(similarityPct).toFixed(2)),
+        similarityThresholdPercent: similarityThresholdPct == null || !isFinite(similarityThresholdPct) ? null : Number(Number(similarityThresholdPct).toFixed(2)),
+        similarityFormula: similarityFormula || DEFAULT_FACE_SIMILARITY_FORMULA,
+        faceThreshold,
         gpsDistanceMeters,
         allowedRadius,
-        faceThreshold,
+        isOutOfRange: outOfRangeFlag,
         flags
       },
       reason: reason || result
@@ -506,7 +542,28 @@ async function approveStaffFace({ staffId, action, reason }, actor) {
 /**
  * Đảm bảo nhân sự nội bộ luôn có ca trực hợp lệ trong ngày để thực hiện điểm danh khuôn mặt
  */
+const NON_FIELD_SHIFT_ROLES = [
+  'member', 'viewer', 'b2b', 'partner', 'supplier', 'vendor',
+  'accountant', 'finance', 'hr', 'manager', 'executive', 'general_manager',
+  'department_manager', 'bizadmin', 'business_administrator', 'business_admin',
+  'admin', 'system_admin'
+];
+
 async function ensureTodayShiftForStaff(user, serverNow) {
+  const roleNorm = String(user.role || '').toLowerCase();
+
+  // Kế toán là vai trò kiểm soát tài chính & chi lương độc lập (nguyên tắc 4 mắt), tuyệt đối không gán ca soát vé/hiện trường sự kiện
+  if (roleNorm === 'accountant' || roleNorm === 'finance') {
+    try {
+      await CaLam.deleteMany({
+        nhanVien: user._id,
+        gioVaoThucTe: null,
+        gioRaThucTe: null
+      });
+    } catch (_) {}
+    return null;
+  }
+
   const vnDateStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(serverNow);
   const startOfTodayVN = new Date(`${vnDateStr}T00:00:00+07:00`);
   const endOfTodayVN = new Date(`${vnDateStr}T23:59:59+07:00`);
@@ -524,9 +581,7 @@ async function ensureTodayShiftForStaff(user, serverNow) {
     }).sort({ gioVao: -1 }).populate('suKien');
   }
 
-  const roleNorm = String(user.role || '').toLowerCase();
-  const nonStaffRoles = ['member', 'viewer', 'b2b', 'partner', 'supplier', 'vendor'];
-  if (!caLam && !nonStaffRoles.includes(roleNorm)) {
+  if (!caLam && !NON_FIELD_SHIFT_ROLES.includes(roleNorm)) {
     try {
       let ev = await Event.findOne({ title: /KOSMIK/i }) || await Event.findOne();
       if (!ev) {
@@ -624,6 +679,10 @@ async function getTodayShiftAndAttendance(actor) {
   const hasCheckedIn = !!inRecord;
   const hasCheckedOut = !!outRecord;
   const consentGiven = Boolean(user.faceConsentGiven || user.daDongYSuDung || effectiveEnrolled);
+  const [config, recentFailedAttempts] = await Promise.all([
+    getWorkforceConfig(),
+    countRecentFaceFailures(user._id)
+  ]);
 
   return {
     shift: caLam ? {
@@ -639,14 +698,15 @@ async function getTodayShiftAndAttendance(actor) {
     checkInTime: inRecord ? formatVNTime(inRecord.thoiGian) : null,
     hasCheckedOut,
     checkOutTime: outRecord ? formatVNTime(outRecord.thoiGian) : null,
-    // Quy tắc khóa nút:
-    // Vào ca: Chỉ bật khi có ca, đã duyệt khuôn mặt, và CHƯA vào ca
     canCheckIn: !!caLam && isApproved && !hasCheckedIn,
-    // Tan ca: Chỉ bật khi ĐÃ VÀO CA và CHƯA tan ca
     canCheckOut: !!caLam && isApproved && hasCheckedIn && !hasCheckedOut,
     faceApprovalStatus: effectiveStatus,
     faceConsentGiven: consentGiven,
-    isEnrolled: effectiveEnrolled
+    isEnrolled: effectiveEnrolled,
+    faceSimilarityThresholdPercent: config.faceSimilarityThresholdPercent,
+    faceSimilarityFormula: config.faceSimilarityFormula,
+    failedAttempts: recentFailedAttempts,
+    maxFaceRetryAttempts: config.maxFaceRetryAttempts
   };
 }
 
@@ -669,6 +729,19 @@ async function processCheckIn(input = {}, actor) {
 
   if (user.status === 'LOCKED' || user.status === 'SUSPENDED') {
     throw new Error(`Tài khoản nhân viên đang bị khóa (${user.lyDoKhoa || 'vi phạm quy định'}), không thể chấm công!`);
+  }
+
+  const actorRoleLower = String(user.role || '').toLowerCase();
+  if (actorRoleLower === 'accountant' || actorRoleLower === 'finance') {
+    await writeAttendanceAudit({
+      action: 'ATTENDANCE_BLOCKED_ROLE_SEPARATION',
+      actor: user,
+      targetUser: user,
+      result: 'BLOCKED_ROLE_SEPARATION',
+      type: String(input.type || 'CHECK_IN').toUpperCase(),
+      reason: 'Vai trò Kế toán chỉ đối soát bảng công và chi lương, không tham gia ca trực/quét hiện trường sự kiện'
+    });
+    throw new Error('Vai trò Kế toán chỉ đối soát bảng công và chi trả lương (nguyên tắc kiểm soát 4 mắt), không tham gia ca trực hoặc quét hiện trường sự kiện!');
   }
 
   // ══ BƯỚC 2: KIỂM TRA HỒ SƠ KHUÔN MẶT ĐÃ ĐƯỢC NHÂN SỰ DUYỆT (KIỂM TRA Ở MÁY CHỦ) ══
@@ -741,31 +814,59 @@ async function processCheckIn(input = {}, actor) {
     throw new Error('Bạn chưa được phân công ca làm việc cho sự kiện này!');
   }
 
-  // ══ BƯỚC 2c: SO KHỚP 1:1 — CHỈ VỚI VECTOR ĐÃ DUYỆT CỦA ĐÚNG NGƯỜI ĐANG ĐĂNG NHẬP ══
+  // ══ BƯỚC 2c: MÁY CHỦ TỰ TÍNH KHOẢNG CÁCH 1:1 & ĐỘ GIỐNG (TUYỆT ĐỐI KHÔNG TIN CON SỐ TỪ GIAO DIỆN) ══
+  // Mọi giá trị clientSimilarity / clientPassed / confidence / matched từ client đều bị bỏ qua hoàn toàn.
+  const hasSpoofedClientClaim = (
+    input.clientSimilarity !== undefined ||
+    input.clientPassed !== undefined ||
+    input.confidence !== undefined ||
+    input.matched !== undefined ||
+    input.similarity !== undefined
+  );
+
   const dist = euclideanDistance(scannedDescriptor, registeredFace);
-  const similarity = cosineSimilarity(scannedDescriptor, registeredFace);
-  const similarityPct = Math.round(similarity * 1000) / 10;
-  const minSimilarityPct = Math.round(config.faceMinSimilarity * 1000) / 10;
-  const preVenueLat = caLam.suKien?.venueCoordinates?.latitude;
-  const preVenueLng = caLam.suKien?.venueCoordinates?.longitude;
-  const preGpsDist = (input.viTriGPS && input.viTriGPS.latitude != null && preVenueLat != null)
+  const similarityPct = similarityPercent(dist, { formula: config.faceSimilarityFormula });
+  const minSimilarityPct = config.faceSimilarityThresholdPercent;
+  const preVenueLat = caLam.suKien?.venueCoordinates?.latitude ?? 10.7997;
+  const preVenueLng = caLam.suKien?.venueCoordinates?.longitude ?? 106.6667;
+  const preAllowedRadius = (caLam.suKien && typeof caLam.suKien.maxGpsRadiusMeters === 'number')
+    ? caLam.suKien.maxGpsRadiusMeters
+    : config.maxGpsDistanceMeters;
+  const preGpsDist = (input.viTriGPS && input.viTriGPS.latitude != null && input.viTriGPS.longitude != null)
     ? calculateHaversineDistanceMeters(Number(input.viTriGPS.latitude), Number(input.viTriGPS.longitude), preVenueLat, preVenueLng)
     : null;
+  const preIsOutOfRange = preGpsDist == null ? true : preGpsDist > preAllowedRadius;
 
-  if (!(dist <= config.faceMatchThreshold) || similarity < config.faceMinSimilarity) {
+  if (similarityPct < minSimilarityPct) {
+    const failFlags = ['FACE_MISMATCH'];
+    if (preIsOutOfRange) failFlags.push('OUT_OF_RANGE');
+    if (hasSpoofedClientClaim) failFlags.push('CLIENT_SIMILARITY_IGNORED');
+
     await writeAttendanceAudit({
-      action: 'ATTENDANCE_FACE_MISMATCH', actor: user, targetUser: user,
-      result: 'FAILED_FACE_MISMATCH', type: checkTypeEarly, entityId: caLam._id,
-      faceDistance: dist, gpsDistanceMeters: preGpsDist, faceThreshold: config.faceMatchThreshold,
-      allowedRadius: config.maxGpsDistanceMeters, flags: ['FACE_MISMATCH'],
-      reason: `Độ khớp khuôn mặt ${similarityPct}% (yêu cầu ≥ ${minSimilarityPct}%), khoảng cách ${isFinite(dist) ? dist.toFixed(3) : '∞'} (ngưỡng ${config.faceMatchThreshold})`
+      action: 'ATTENDANCE_FACE_MISMATCH',
+      actor: user,
+      targetUser: user,
+      result: 'FAILED_FACE_MISMATCH',
+      type: checkTypeEarly,
+      entityId: caLam._id,
+      faceDistance: dist,
+      similarityPct,
+      similarityThresholdPct: minSimilarityPct,
+      similarityFormula: config.faceSimilarityFormula,
+      faceThreshold: config.faceMatchThreshold,
+      gpsDistanceMeters: preGpsDist,
+      allowedRadius: preAllowedRadius,
+      isOutOfRange: preIsOutOfRange,
+      flags: failFlags,
+      reason: `Chưa đủ độ chính xác: Độ giống đạt ${similarityPct}% < ngưỡng ${minSimilarityPct}% (khoảng cách Euclid ${isFinite(dist) ? dist.toFixed(4) : '∞'}, công thức ${config.faceSimilarityFormula})`
     });
+
     const failed = await countRecentFaceFailures(user._id);
     const max = config.maxFaceRetryAttempts;
     const tail = failed >= max
-      ? ` Bạn đã thất bại ${failed}/${max} lần — vui lòng nhờ Nhân viên tổ chức xác nhận tay (bắt buộc ghi lý do).`
-      : ` Thất bại ${failed}/${max} lần.`;
-    throw new Error(`FACE_MISMATCH: Độ khớp khuôn mặt chỉ đạt ${similarityPct}% (yêu cầu ≥ ${minSimilarityPct}%) so với hồ sơ đã duyệt của ${user.fullname || user.username}. Không thể xác nhận điểm danh.${tail}`);
+      ? ` Bạn đã thất bại ${failed}/${max} lần — vui lòng chuyển sang đường dự phòng nhờ Nhân viên tổ chức xác nhận tay (bắt buộc nhập lý do).`
+      : ` (Lần thử thất bại ${failed}/${max}).`;
+    throw new Error(`FACE_MISMATCH: Chưa đủ độ chính xác, vui lòng thử lại (Độ giống máy chủ đo được: ${similarityPct}% < ngưỡng yêu cầu ${minSimilarityPct}%).${tail}`);
   }
 
   if (!caLam.suKien) {
@@ -965,7 +1066,7 @@ async function processCheckIn(input = {}, actor) {
       },
       khuonMatKhop: true,
       khoangCachKhuonMat: Number(dist.toFixed(4)),
-      doTinCay: Number(similarity.toFixed(4)),
+      doTinCay: Number((similarityPct / 100).toFixed(4)),
       flags: attendanceFlags,
       isLate,
       lateMinutes,
@@ -1003,7 +1104,7 @@ async function processCheckIn(input = {}, actor) {
       type: checkType,
       timestamp: serverNow,
       matched: true,
-      confidence: Math.round(similarity * 100),
+      confidence: similarityPct,
       matchDistance: Number(dist.toFixed(4)),
       checkinMethod: 'FACE_ID',
       isAbnormalLocation,
@@ -1040,14 +1141,26 @@ async function processCheckIn(input = {}, actor) {
     caLam, user, config,
     isLate ? `Đi trễ ${lateMinutes} phút - ${locationStatusText}` : `Face ID - ${locationStatusText}`
   );
+  if (hasSpoofedClientClaim) {
+    attendanceFlags.push('CLIENT_SIMILARITY_IGNORED');
+  }
   await writeAttendanceAudit({
     action: checkType === 'CHECK_IN' ? 'ATTENDANCE_CHECK_IN' : 'ATTENDANCE_CHECK_OUT',
-    actor: user, targetUser: user,
+    actor: user,
+    targetUser: user,
     result: attendanceFlags.includes('OUT_OF_RANGE') ? 'SUCCESS_FLAGGED_OUT_OF_RANGE' : 'SUCCESS',
-    type: checkType, entityId: attendanceRecord?._id,
-    faceDistance: dist, gpsDistanceMeters: gpsDistanceForAudit,
-    allowedRadius, faceThreshold: config.faceMatchThreshold, flags: attendanceFlags,
-    reason: `Điểm danh Face ID ${checkType} lúc ${serverNow.toISOString()} (giờ máy chủ)`
+    type: checkType,
+    entityId: attendanceRecord?._id,
+    faceDistance: dist,
+    similarityPct,
+    similarityThresholdPct: minSimilarityPct,
+    similarityFormula: config.faceSimilarityFormula,
+    faceThreshold: config.faceMatchThreshold,
+    gpsDistanceMeters: gpsDistanceForAudit,
+    allowedRadius,
+    isOutOfRange: Boolean(isAbnormalLocation),
+    flags: attendanceFlags,
+    reason: `Điểm danh Face ID ${checkType} thành công lúc ${serverNow.toISOString()} (giờ máy chủ) — Độ giống ${similarityPct}% ≥ ngưỡng ${minSimilarityPct}%`
   });
 
   const timeStr = `${formatVNTime(serverNow)}, ${formatVNDate(serverNow)}`;
@@ -1064,6 +1177,7 @@ async function processCheckIn(input = {}, actor) {
     eventName: caLam.suKien?.title || 'Lumina EMS Live Concert',
     type: checkType,
     confidence: similarityPct,
+    similarityThresholdPercent: minSimilarityPct,
     isLate,
     lateMinutes,
     locationStatus: locationStatusText,
@@ -1082,7 +1196,7 @@ async function processCheckIn(input = {}, actor) {
 /**
  * ĐIỂM DANH DỰ PHÒNG XÁC NHẬN TAY TẠI HIỆN TRƯỜNG
  */
-const MANUAL_CONFIRM_ROLES = ['organizer', 'employee', 'event_coordinator', 'event_organizer', 'manager', 'admin'];
+const MANUAL_CONFIRM_ROLES = ['organizer', 'event_coordinator', 'event_organizer', 'manager', 'bizadmin', 'business_administrator', 'hr', 'admin'];
 
 async function manualOverrideAttendance(input = {}, actor) {
   if (!actor || (!actor._id && !actor.id)) {
@@ -1854,8 +1968,389 @@ async function getMyOutOfZoneRequests(actor) {
   }));
 }
 
+/**
+ * GHI NHẬN LẦN THỬ FACE ID THẤT BẠI KHI ĐỘ GIỐNG < NGƯỠNG (Phục vụ Bước 5 khi nút Xác nhận ở giao diện đang khóa)
+ * Máy chủ tự kiểm tra lại vector 128D thực tế để ghi AuditLog và mở khóa đường dự phòng khi đạt maxFaceRetryAttempts.
+ */
+async function recordFailedFaceAttempt(input = {}, actor) {
+  if (!actor || (!actor._id && !actor.id)) {
+    throw new Error('Yêu cầu đăng nhập hợp lệ!');
+  }
+  const user = await User.findById(actor._id || actor.id);
+  if (!user) throw new Error('Không tìm thấy tài khoản nhân viên!');
+
+  const config = await getWorkforceConfig();
+  const checkType = String(input.type || 'CHECK_IN').toUpperCase();
+
+  let registeredFace = user.faceDescriptor;
+  if (!Array.isArray(registeredFace) || registeredFace.length !== 128) {
+    const uFace = await UserFace.findOne({ userId: user._id });
+    if (uFace && Array.isArray(uFace.faceDescriptor) && uFace.faceDescriptor.length === 128) {
+      registeredFace = uFace.faceDescriptor;
+    }
+  }
+
+  let dist = null;
+  let simPct = 0;
+  if (
+    Array.isArray(input.descriptor) &&
+    input.descriptor.length === 128 &&
+    Array.isArray(registeredFace) &&
+    registeredFace.length === 128
+  ) {
+    dist = euclideanDistance(input.descriptor, registeredFace);
+    simPct = similarityPercent(dist, { formula: config.faceSimilarityFormula });
+  }
+
+  const caLam = await ensureTodayShiftForStaff(user, new Date());
+  const venueLat = caLam?.suKien?.venueCoordinates?.latitude ?? 10.7997;
+  const venueLng = caLam?.suKien?.venueCoordinates?.longitude ?? 106.6667;
+  const allowedRadius = config.maxGpsDistanceMeters;
+  const gpsDist = (input.viTriGPS && input.viTriGPS.latitude != null && input.viTriGPS.longitude != null)
+    ? calculateHaversineDistanceMeters(Number(input.viTriGPS.latitude), Number(input.viTriGPS.longitude), venueLat, venueLng)
+    : null;
+  const outOfRange = gpsDist == null ? true : gpsDist > allowedRadius;
+  const flags = ['FACE_MISMATCH'];
+  if (outOfRange) flags.push('OUT_OF_RANGE');
+
+  await writeAttendanceAudit({
+    action: 'ATTENDANCE_FACE_MISMATCH',
+    actor: user,
+    targetUser: user,
+    result: 'FAILED_FACE_MISMATCH',
+    type: checkType,
+    entityId: caLam?._id,
+    faceDistance: dist,
+    similarityPct: simPct,
+    similarityThresholdPct: config.faceSimilarityThresholdPercent,
+    similarityFormula: config.faceSimilarityFormula,
+    faceThreshold: config.faceMatchThreshold,
+    gpsDistanceMeters: gpsDist,
+    allowedRadius,
+    isOutOfRange: outOfRange,
+    flags,
+    reason: input.reason || `Thử nhận diện không đạt ngưỡng: độ giống ${simPct}% < ${config.faceSimilarityThresholdPercent}%`
+  });
+
+  const failedAttempts = await countRecentFaceFailures(user._id);
+  const maxRetryAttempts = config.maxFaceRetryAttempts;
+  return {
+    failedAttempts,
+    maxRetryAttempts,
+    canUseManualFallback: failedAttempts >= maxRetryAttempts,
+    similarity: simPct,
+    distance: dist != null && isFinite(dist) ? Number(dist.toFixed(4)) : null,
+    thresholdPercent: config.faceSimilarityThresholdPercent
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// BƯỚC 6: CẤU HÌNH & CÔNG CỤ HIỆU CHỈNH NGƯỠNG KHUÔN MẶT (CHỈ CHO NHÂN SỰ / QUẢN LÝ)
+// ══════════════════════════════════════════════════════════════════════
+const CALIBRATION_ALLOWED_ROLES = ['hr', 'manager', 'business_administrator', 'bizadmin', 'admin', 'executive'];
+
+function assertCalibrationPermission(actor) {
+  if (!actor || (!actor._id && !actor.id)) {
+    throw new Error('Yêu cầu đăng nhập hợp lệ!');
+  }
+  const role = String(actor.role || '').toLowerCase();
+  if (!CALIBRATION_ALLOWED_ROLES.includes(role)) {
+    throw new Error('Chỉ Nhân sự (HR) hoặc Quản lý mới được phép truy cập công cụ hiệu chỉnh và cấu hình ngưỡng nhận diện khuôn mặt!');
+  }
+}
+
+async function getFaceAttendanceConfig(actor) {
+  assertCalibrationPermission(actor);
+  const cfg = await getWorkforceConfig();
+  return {
+    thresholdPercent: cfg.faceSimilarityThresholdPercent,
+    formula: cfg.faceSimilarityFormula,
+    maxEuclideanDistance: cfg.faceMatchThreshold,
+    maxRetryAttempts: cfg.maxFaceRetryAttempts,
+    maxGpsDistanceMeters: cfg.maxGpsDistanceMeters
+  };
+}
+
+async function updateFaceAttendanceConfig(input = {}, actor) {
+  assertCalibrationPermission(actor);
+  const thresholdPercent = Number(input.thresholdPercent ?? input.faceSimilarityThresholdPercent);
+  if (!Number.isFinite(thresholdPercent) || thresholdPercent < 1 || thresholdPercent > 99.9) {
+    throw new Error('Ngưỡng độ giống phải nằm trong khoảng từ 1% đến 99.9%!');
+  }
+  const rawFormula = input.formula || input.faceSimilarityFormula;
+  const formula = rawFormula && SUPPORTED_SIMILARITY_FORMULAS[rawFormula]
+    ? rawFormula
+    : null;
+  const cleanReason = String(input.reason || 'Hiệu chỉnh ngưỡng độ giống khuôn mặt').trim();
+  if (!cleanReason) {
+    throw new Error('Vui lòng nhập lý do thay đổi cấu hình ngưỡng!');
+  }
+
+  let ruleSet = await WorkforceRuleSet.findOne({ isActive: true }).sort({ updatedAt: -1 });
+  if (!ruleSet) {
+    ruleSet = await WorkforceRuleSet.findOne().sort({ updatedAt: -1 });
+  }
+  if (!ruleSet) {
+    ruleSet = new WorkforceRuleSet({
+      ruleCode: 'LUMINA_DEFAULT_RULESET',
+      name: 'Bộ Quy Tắc Chấm Công & Nhân Sự Lumina',
+      effectiveFrom: new Date('2025-01-01'),
+      isActive: true
+    });
+  }
+
+  const prevThreshold = ruleSet.faceSimilarityThresholdPercent ?? DEFAULT_FACE_SIMILARITY_THRESHOLD_PERCENT;
+  const prevFormula = ruleSet.faceSimilarityFormula || DEFAULT_FACE_SIMILARITY_FORMULA;
+  const nextFormula = formula || prevFormula;
+  const nextMaxDist = maxDistanceForThreshold(thresholdPercent, nextFormula);
+
+  ruleSet.faceSimilarityThresholdPercent = Number(thresholdPercent.toFixed(2));
+  ruleSet.faceSimilarityFormula = nextFormula;
+  ruleSet.faceMatchThreshold = nextMaxDist;
+  if (input.maxRetryAttempts != null && Number.isFinite(Number(input.maxRetryAttempts))) {
+    ruleSet.maxFaceRetryAttempts = Math.max(1, Math.min(10, Math.round(Number(input.maxRetryAttempts))));
+  }
+  if (input.maxGpsDistanceMeters != null && Number.isFinite(Number(input.maxGpsDistanceMeters))) {
+    ruleSet.maxGpsDistanceMeters = Math.max(50, Math.round(Number(input.maxGpsDistanceMeters)));
+  }
+
+  ruleSet.history = ruleSet.history || [];
+  ruleSet.history.push({
+    changedBy: actor._id || actor.id,
+    changedByName: actor.fullname || actor.username || 'Nhân sự / Quản lý',
+    changedAt: new Date(),
+    reason: cleanReason,
+    changesSummary: `Ngưỡng độ giống: ${prevThreshold}% → ${ruleSet.faceSimilarityThresholdPercent}% | Công thức: ${prevFormula} → ${nextFormula} | Khoảng cách tối đa: ${nextMaxDist}`
+  });
+  await ruleSet.save();
+
+  await AuditLog.create({
+    actorId: actor._id || actor.id,
+    userName: actor.fullname || actor.username,
+    userRole: actor.role,
+    action: 'UPDATE_FACE_ATTENDANCE_CONFIG',
+    entity: 'WorkforceRuleSet',
+    entityId: String(ruleSet._id),
+    oldValue: { thresholdPercent: prevThreshold, formula: prevFormula },
+    newValue: {
+      thresholdPercent: ruleSet.faceSimilarityThresholdPercent,
+      formula: ruleSet.faceSimilarityFormula,
+      maxEuclideanDistance: nextMaxDist,
+      maxRetryAttempts: ruleSet.maxFaceRetryAttempts
+    },
+    reason: cleanReason
+  });
+
+  return {
+    thresholdPercent: ruleSet.faceSimilarityThresholdPercent,
+    formula: ruleSet.faceSimilarityFormula,
+    maxEuclideanDistance: nextMaxDist,
+    maxRetryAttempts: ruleSet.maxFaceRetryAttempts,
+    maxGpsDistanceMeters: ruleSet.maxGpsDistanceMeters
+  };
+}
+
+async function recordFaceCalibrationTrial(input = {}, actor) {
+  assertCalibrationPermission(actor);
+  const { targetStaffId, descriptor, sampleType, lightingCondition, note } = input;
+  const normSampleType = String(sampleType || '').toUpperCase();
+  if (!['GENUINE', 'IMPOSTOR'].includes(normSampleType)) {
+    throw new Error('Loại mẫu hiệu chỉnh phải là GENUINE (Người thật) hoặc IMPOSTOR (Người khác)!');
+  }
+
+  const targetUser = await User.findById(targetStaffId || actor._id || actor.id);
+  if (!targetUser) throw new Error('Không tìm thấy nhân sự đích để đối chiếu hiệu chỉnh!');
+
+  let registeredFace = targetUser.faceDescriptor;
+  if (!Array.isArray(registeredFace) || registeredFace.length !== 128) {
+    const uFace = await UserFace.findOne({ userId: targetUser._id });
+    if (uFace && Array.isArray(uFace.faceDescriptor) && uFace.faceDescriptor.length === 128) {
+      registeredFace = uFace.faceDescriptor;
+    }
+  }
+  if (!Array.isArray(registeredFace) || registeredFace.length !== 128) {
+    throw new Error(`Nhân sự "${targetUser.fullname || targetUser.username}" chưa có vector khuôn mặt 128 chiều để đo khoảng cách!`);
+  }
+
+  if (!Array.isArray(descriptor) || descriptor.length !== 128 || descriptor.some(v => typeof v !== 'number' || !Number.isFinite(v))) {
+    throw new Error('Vector khuôn mặt thử nghiệm không hợp lệ (bắt buộc mảng 128 số thực)!');
+  }
+
+  const cfg = await getWorkforceConfig();
+  const dist = Number(euclideanDistance(descriptor, registeredFace).toFixed(4));
+  const simPct = similarityPercent(dist, { formula: cfg.faceSimilarityFormula });
+
+  const sample = await FaceCalibrationSample.create({
+    targetStaffId: targetUser._id,
+    targetStaffName: targetUser.fullname || targetUser.username,
+    sampleType: normSampleType,
+    distance: dist,
+    similarityAtRecord: simPct,
+    formulaAtRecord: cfg.faceSimilarityFormula,
+    lightingCondition: lightingCondition || 'Đủ sáng tiêu chuẩn',
+    note: note || '',
+    recordedById: actor._id || actor.id,
+    recordedByName: actor.fullname || actor.username || 'Nhân sự / Quản lý',
+    recordedByRole: actor.role || ''
+  });
+
+  await AuditLog.create({
+    actorId: actor._id || actor.id,
+    userName: actor.fullname || actor.username,
+    userRole: actor.role,
+    action: 'RECORD_FACE_CALIBRATION_SAMPLE',
+    entity: 'FaceCalibrationSample',
+    entityId: String(sample._id),
+    newValue: {
+      targetStaffId: String(targetUser._id),
+      targetStaffName: targetUser.fullname || targetUser.username,
+      sampleType: normSampleType,
+      distance: dist,
+      similarityPercent: simPct,
+      formula: cfg.faceSimilarityFormula
+    },
+    reason: `Ghi mẫu hiệu chỉnh (${normSampleType === 'GENUINE' ? 'Người thật' : 'Người khác'}) cho ${targetUser.fullname || targetUser.username}`
+  });
+
+  return {
+    id: String(sample._id),
+    targetStaffId: String(targetUser._id),
+    targetStaffName: sample.targetStaffName,
+    sampleType: sample.sampleType,
+    distance: sample.distance,
+    similarityPercent: simPct,
+    formula: cfg.faceSimilarityFormula,
+    lightingCondition: sample.lightingCondition,
+    note: sample.note,
+    recordedByName: sample.recordedByName,
+    createdAt: sample.createdAt.toISOString()
+  };
+}
+
+function computeDistributionStats(distances, formula) {
+  if (!distances || distances.length === 0) {
+    return {
+      count: 0,
+      minDistance: 0,
+      maxDistance: 0,
+      meanDistance: 0,
+      medianDistance: 0,
+      p95Distance: 0,
+      minSimilarity: 0,
+      maxSimilarity: 0,
+      meanSimilarity: 0
+    };
+  }
+  const sorted = [...distances].sort((a, b) => a - b);
+  const n = sorted.length;
+  const sum = sorted.reduce((acc, d) => acc + d, 0);
+  const median = n % 2 === 1 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+  const p95Idx = Math.min(n - 1, Math.floor(n * 0.95));
+  const sims = sorted.map(d => similarityPercent(d, { formula }));
+  const simSum = sims.reduce((acc, s) => acc + s, 0);
+
+  return {
+    count: n,
+    minDistance: Number(sorted[0].toFixed(4)),
+    maxDistance: Number(sorted[n - 1].toFixed(4)),
+    meanDistance: Number((sum / n).toFixed(4)),
+    medianDistance: Number(median.toFixed(4)),
+    p95Distance: Number(sorted[p95Idx].toFixed(4)),
+    minSimilarity: Number(Math.min(...sims).toFixed(2)),
+    maxSimilarity: Number(Math.max(...sims).toFixed(2)),
+    meanSimilarity: Number((simSum / n).toFixed(2))
+  };
+}
+
+async function getFaceCalibrationReport(options = {}, actor) {
+  assertCalibrationPermission(actor);
+  const cfg = await getWorkforceConfig();
+  const activeFormula = (options.formula && SUPPORTED_SIMILARITY_FORMULAS[options.formula])
+    ? options.formula
+    : cfg.faceSimilarityFormula;
+  const activeThreshold = (options.candidateThresholdPercent != null && Number.isFinite(Number(options.candidateThresholdPercent)))
+    ? Number(options.candidateThresholdPercent)
+    : cfg.faceSimilarityThresholdPercent;
+
+  const samples = await FaceCalibrationSample.find().sort({ createdAt: -1 }).limit(300).lean();
+  const genuineDistances = samples.filter(s => s.sampleType === 'GENUINE').map(s => Number(s.distance));
+  const impostorDistances = samples.filter(s => s.sampleType === 'IMPOSTOR').map(s => Number(s.distance));
+
+  const genuineStats = computeDistributionStats(genuineDistances, activeFormula);
+  const impostorStats = computeDistributionStats(impostorDistances, activeFormula);
+
+  const evalAtThreshold = (th) => {
+    const genSims = genuineDistances.map(d => similarityPercent(d, { formula: activeFormula }));
+    const impSims = impostorDistances.map(d => similarityPercent(d, { formula: activeFormula }));
+    const falseRejects = genSims.filter(s => s < th).length;
+    const falseAccepts = impSims.filter(s => s >= th).length;
+    const frr = genSims.length > 0 ? Number(((falseRejects / genSims.length) * 100).toFixed(2)) : 0;
+    const far = impSims.length > 0 ? Number(((falseAccepts / impSims.length) * 100).toFixed(2)) : 0;
+    const total = genSims.length + impSims.length;
+    const accuracy = total > 0
+      ? Number((((total - falseRejects - falseAccepts) / total) * 100).toFixed(2))
+      : 100;
+    return {
+      thresholdPercent: th,
+      maxDistance: maxDistanceForThreshold(th, activeFormula),
+      falseRejectRatePercent: frr,
+      falseAcceptRatePercent: far,
+      accuracyPercent: accuracy
+    };
+  };
+
+  const candidates = [75, 80, 85, 87, 89, 90, 92, 95];
+  if (!candidates.includes(activeThreshold)) {
+    candidates.push(activeThreshold);
+    candidates.sort((a, b) => a - b);
+  }
+  const thresholdSweep = candidates.map(th => evalAtThreshold(th));
+  const currentEval = evalAtThreshold(activeThreshold);
+
+  // Gợi ý ngưỡng tối ưu: ưu tiên FAR = 0% (không nhận nhầm người khác) và FRR thấp nhất
+  let recommendedThresholdPercent = activeThreshold;
+  if (genuineDistances.length > 0 || impostorDistances.length > 0) {
+    const scored = [...thresholdSweep].sort((a, b) => {
+      const costA = a.falseAcceptRatePercent * 3 + a.falseRejectRatePercent;
+      const costB = b.falseAcceptRatePercent * 3 + b.falseRejectRatePercent;
+      if (costA !== costB) return costA - costB;
+      return Math.abs(a.thresholdPercent - 89) - Math.abs(b.thresholdPercent - 89);
+    });
+    recommendedThresholdPercent = scored[0].thresholdPercent;
+  }
+
+  return {
+    currentThresholdPercent: cfg.faceSimilarityThresholdPercent,
+    evaluatedThresholdPercent: activeThreshold,
+    formula: activeFormula,
+    totalSamples: samples.length,
+    genuineStats,
+    impostorStats,
+    falseRejectRatePercent: currentEval.falseRejectRatePercent,
+    falseAcceptRatePercent: currentEval.falseAcceptRatePercent,
+    accuracyPercent: currentEval.accuracyPercent,
+    recommendedThresholdPercent,
+    thresholdSweep,
+    recentSamples: samples.slice(0, 50).map(s => ({
+      id: String(s._id),
+      targetStaffId: String(s.targetStaffId),
+      targetStaffName: s.targetStaffName || '',
+      sampleType: s.sampleType,
+      distance: Number(Number(s.distance).toFixed(4)),
+      similarityPercent: similarityPercent(s.distance, { formula: activeFormula }),
+      formula: activeFormula,
+      lightingCondition: s.lightingCondition || '',
+      note: s.note || '',
+      recordedByName: s.recordedByName || '',
+      createdAt: s.createdAt ? new Date(s.createdAt).toISOString() : ''
+    }))
+  };
+}
+
 module.exports = {
   euclideanDistance,
+  similarityPercent,
+  maxDistanceForThreshold,
   calculateHaversineDistanceMeters,
   formatVNTime,
   formatVNDate,
@@ -1867,6 +2362,7 @@ module.exports = {
   getMyAttendanceRecords,
   submitAttendanceComplaint,
   processCheckIn,
+  recordFailedFaceAttempt,
   manualOverrideAttendance,
   syncBangCongFromAttendance,
   countRecentFaceFailures,
@@ -1876,5 +2372,9 @@ module.exports = {
   approveOutOfZoneAttendance,
   getMyOutOfZoneRequests,
   previewFaceSimilarity,
+  getFaceAttendanceConfig,
+  updateFaceAttendanceConfig,
+  recordFaceCalibrationTrial,
+  getFaceCalibrationReport,
   cosineSimilarity
 };

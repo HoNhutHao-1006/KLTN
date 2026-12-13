@@ -2425,6 +2425,8 @@ const typeDefs = `#graphql
     deviceInfo: String
     type: String
     viTriGPS: AttendanceGPSInput
+    clientSimilarity: Float
+    clientPassed: Boolean
   }
 
   type CheckInResult {
@@ -2436,6 +2438,7 @@ const typeDefs = `#graphql
     eventName: String
     type: String!
     confidence: Float
+    similarityThresholdPercent: Float
     isLate: Boolean
     lateMinutes: Int
     locationStatus: String
@@ -2504,6 +2507,7 @@ const typeDefs = `#graphql
     similarity: Float!
     distance: Float
     minSimilarity: Float!
+    formula: String
     passed: Boolean!
     hasRegisteredFace: Boolean!
     faceApprovalStatus: String
@@ -2520,6 +2524,92 @@ const typeDefs = `#graphql
     faceApprovalStatus: String!
     faceConsentGiven: Boolean!
     isEnrolled: Boolean!
+    faceSimilarityThresholdPercent: Float
+    faceSimilarityFormula: String
+    failedAttempts: Int
+    maxFaceRetryAttempts: Int
+  }
+
+  type FailedFaceAttemptResult {
+    failedAttempts: Int!
+    maxRetryAttempts: Int!
+    canUseManualFallback: Boolean!
+    similarity: Float!
+    distance: Float
+    thresholdPercent: Float!
+  }
+
+  type FaceAttendanceConfigType {
+    thresholdPercent: Float!
+    formula: String!
+    maxEuclideanDistance: Float!
+    maxRetryAttempts: Int!
+    maxGpsDistanceMeters: Int!
+  }
+
+  type FaceCalibrationGroupStats {
+    count: Int!
+    minDistance: Float!
+    maxDistance: Float!
+    meanDistance: Float!
+    medianDistance: Float!
+    p95Distance: Float!
+    minSimilarity: Float!
+    maxSimilarity: Float!
+    meanSimilarity: Float!
+  }
+
+  type FaceThresholdSweepRow {
+    thresholdPercent: Float!
+    maxDistance: Float!
+    falseRejectRatePercent: Float!
+    falseAcceptRatePercent: Float!
+    accuracyPercent: Float!
+  }
+
+  type FaceCalibrationSampleItem {
+    id: ID!
+    targetStaffId: ID!
+    targetStaffName: String
+    sampleType: String!
+    distance: Float!
+    similarityPercent: Float!
+    formula: String
+    lightingCondition: String
+    note: String
+    recordedByName: String
+    createdAt: String
+  }
+
+  type FaceCalibrationReport {
+    currentThresholdPercent: Float!
+    evaluatedThresholdPercent: Float!
+    formula: String!
+    totalSamples: Int!
+    genuineStats: FaceCalibrationGroupStats!
+    impostorStats: FaceCalibrationGroupStats!
+    falseRejectRatePercent: Float!
+    falseAcceptRatePercent: Float!
+    accuracyPercent: Float!
+    recommendedThresholdPercent: Float!
+    thresholdSweep: [FaceThresholdSweepRow!]!
+    recentSamples: [FaceCalibrationSampleItem!]!
+  }
+
+  input RecordFaceCalibrationTrialInput {
+    targetStaffId: ID!
+    descriptor: [Float!]!
+    sampleType: String!
+    lightingCondition: String
+    note: String
+  }
+
+  input UpdateFaceAttendanceConfigInput {
+    thresholdPercent: Float!
+    formula: String
+    maxRetryAttempts: Int
+    maxGpsDistanceMeters: Int
+    reason: String!
   }
 
   type MyAttendanceRecordItem {
@@ -3860,6 +3950,8 @@ const typeDefs = `#graphql
     # ═══ ATTENDANCE & TIMESHEET QUERIES ═══
     getTodayShiftAndAttendance: TodayAttendanceStatusResult
     previewFaceSimilarity(descriptor: [Float!]!): FaceSimilarityPreview
+    getFaceAttendanceConfig: FaceAttendanceConfigType!
+    getFaceCalibrationReport(candidateThresholdPercent: Float, formula: String): FaceCalibrationReport!
     getMyAttendanceRecords: [MyAttendanceRecordItem]
     getMyOutOfZoneAttendanceRequests: [OutOfZoneRequestItem]
     getStaffAttendanceHistory(staffId: ID, eventId: ID, fromDate: String, toDate: String): StaffAttendanceHistoryResult
@@ -4460,6 +4552,9 @@ const typeDefs = `#graphql
     requestOutOfZoneAttendanceApproval(input: RequestOutOfZoneAttendanceInput!): RequestOutOfZoneAttendanceResult!
     approveOutOfZoneAttendance(input: ApproveOutOfZoneAttendanceInput!): ApproveOutOfZoneAttendanceResult!
     checkIn(input: CheckInInput!): CheckInResult!
+    recordFailedFaceAttempt(descriptor: [Float!], type: String, reason: String, viTriGPS: AttendanceGPSInput): FailedFaceAttemptResult!
+    updateFaceAttendanceConfig(input: UpdateFaceAttendanceConfigInput!): FaceAttendanceConfigType!
+    recordFaceCalibrationTrial(input: RecordFaceCalibrationTrialInput!): FaceCalibrationSampleItem!
     adjustAttendance(input: AdjustAttendanceInput!): CheckInResult!
     autoMarkAbsentShifts: Int!
     recordStaffAttendance(
@@ -12777,6 +12872,14 @@ resolvers.Query.previewFaceSimilarity = async (_, { descriptor }, context) => {
   return await attendanceService.previewFaceSimilarity(descriptor, context?.user);
 };
 
+resolvers.Query.getFaceAttendanceConfig = async (_, args, context) => {
+  return await attendanceService.getFaceAttendanceConfig(context?.user);
+};
+
+resolvers.Query.getFaceCalibrationReport = async (_, { candidateThresholdPercent, formula }, context) => {
+  return await attendanceService.getFaceCalibrationReport({ candidateThresholdPercent, formula }, context?.user);
+};
+
 resolvers.Query.getMyAttendanceRecords = async (_, args, context) => {
   return await attendanceService.getMyAttendanceRecords(context?.user);
 };
@@ -13085,6 +13188,18 @@ resolvers.Mutation.approveOutOfZoneAttendance = async (_, { input }, context) =>
   return await attendanceService.approveOutOfZoneAttendance(input, context?.user);
 };
 
+resolvers.Mutation.recordFailedFaceAttempt = async (_, args, context) => {
+  return await attendanceService.recordFailedFaceAttempt(args, context?.user);
+};
+
+resolvers.Mutation.updateFaceAttendanceConfig = async (_, { input }, context) => {
+  return await attendanceService.updateFaceAttendanceConfig(input, context?.user);
+};
+
+resolvers.Mutation.recordFaceCalibrationTrial = async (_, { input }, context) => {
+  return await attendanceService.recordFaceCalibrationTrial(input, context?.user);
+};
+
 resolvers.Mutation.enrollStaffFace = async (_, { staffId, descriptor, quality, consentGiven }, context) => {
   const authUser = context?.user;
   if (!authUser || (!authUser._id && !authUser.id)) {
@@ -13250,196 +13365,53 @@ resolvers.Mutation.autoMarkAbsentShifts = async (_, args, context) => {
 };
 
 resolvers.Mutation.recordStaffAttendance = async (_, args, context) => {
-  const { staffId, eventId, type, latitude, longitude, address, photoUrl, matched, confidence, matchDistance, notes, descriptor } = args;
-  const normType = String(type || 'CHECK_IN').toUpperCase().replace('-', '_');
-  const finalType = normType.includes('OUT') ? 'CHECK_OUT' : 'CHECK_IN';
-  
-  // Resolve user (ưu tiên staffId -> context.user -> context.userId -> database search)
+  // BƯỚC 3: Máy chủ TUYỆT ĐỐI KHÔNG TIN tham số matched / confidence / matchDistance từ giao diện.
+  // Bắt buộc người dùng đăng nhập hợp lệ và đối chiếu 1:1 vector 128 chiều qua attendanceService.processCheckIn.
   const authUser = context?.user;
-  const targetId = staffId || (authUser ? (authUser._id || authUser.id) : null) || context?.userId;
-  let user = null;
-
-  if (targetId) {
-    if (/^[a-f0-9]{24}$/i.test(String(targetId))) {
-      user = await User.findById(targetId);
-    } else {
-      user = await User.findOne({ $or: [{ _id: targetId }, { id: targetId }, { username: String(targetId) }] });
-    }
+  if (!authUser || (!authUser._id && !authUser.id)) {
+    throw new Error('Yêu cầu đăng nhập hợp lệ để thực hiện điểm danh!');
+  }
+  const { type, latitude, longitude, address, matched, confidence, descriptor } = args;
+  if (!Array.isArray(descriptor) || descriptor.length !== 128) {
+    throw new Error('Máy chủ yêu cầu vector khuôn mặt 128 chiều thực tế, không chấp nhận kết quả độ giống gửi sẵn từ giao diện!');
   }
 
-  if (!user && authUser) {
-    if (authUser.username) {
-      user = await User.findOne({ username: new RegExp(`^${authUser.username}$`, 'i') });
-    }
-    if (!user && (authUser._id || authUser.id) && /^[a-f0-9]{24}$/i.test(String(authUser._id || authUser.id))) {
-      user = await User.findById(authUser._id || authUser.id);
-    }
-  }
+  const checkRes = await attendanceService.processCheckIn({
+    descriptor,
+    type,
+    address,
+    confidence,
+    matched,
+    deviceInfo: 'Staff Attendance Terminal',
+    viTriGPS: (latitude != null && longitude != null) ? { latitude, longitude, address } : null
+  }, authUser);
 
-  // Fallback 1: Tìm nhân sự theo role phổ biến
-  if (!user) {
-    user = await User.findOne({ role: { $in: ['EMPLOYEE', 'COLLABORATOR', 'ORGANIZER', 'ACCOUNTANT', 'MANAGER', 'HR', 'BUSINESS_ADMINISTRATOR', 'ADMIN', 'staff', 'employee'] } });
-  }
-
-  // Fallback 2: Bất kỳ user nào trong collection
-  if (!user) {
-    user = await User.findOne();
-  }
-
-  // Fallback 3: Tự động khởi tạo user nếu DB trống để không chặn luồng điểm danh
-  if (!user) {
-    const defaultStaffName = authUser?.fullname || authUser?.username || 'Trần Thị Thu Thảo (Kế toán)';
-    const defaultRole = authUser?.role || 'ACCOUNTANT';
-    const defaultUsername = (authUser?.username || 'thuthao_accountant').toLowerCase();
-    try {
-      user = await User.create({
-        username: defaultUsername,
-        fullname: defaultStaffName,
-        role: defaultRole,
-        email: `${defaultUsername}@lumina.vn`,
-        password: 'Password123@'
-      });
-    } catch (e) {
-      user = await User.findOne();
-    }
-  }
-
-  if (!user) throw new Error('Không xác định được nhân sự điểm danh');
-
-  // 1. KIỂM TRA ĐĂNG KÝ KHUÔN MẶT: Nhân sự phải đăng ký 1 lần duy nhất trước khi điểm danh
-  const isEnrolled = !!(user.faceEnrolled || (user.faceDescriptor && user.faceDescriptor.length > 0));
-  if (!isEnrolled) {
-    throw new Error('Bạn chưa đăng ký khuôn mặt trong hệ thống! Vui lòng bấm "Đăng Ký Khuôn Mặt" (chỉ 1 lần duy nhất) trước khi điểm danh.');
-  }
-
-  // 1b. SO KHỚP VECTOR KHUÔN MẶT THẬT NẾU CÓ TRUYỀN DESCRIPTOR
-  if (descriptor && descriptor.length === 128 && user.faceDescriptor && user.faceDescriptor.length === 128) {
-    const euclidean = (a, b) => Math.sqrt(a.reduce((sum, v, i) => sum + Math.pow(v - b[i], 2), 0));
-    const dist = euclidean(descriptor, user.faceDescriptor);
-    if (dist > 0.6) {
-      throw new Error(`Khuôn mặt quét được không khớp với hồ sơ nhân sự của ${user.fullname || user.username} (Độ lệch: ${dist.toFixed(2)} > 0.60). Điểm danh bị từ chối!`);
-    }
-  }
-
-  // Resolve event (hỗ trợ "all" hoặc event cụ thể)
-  let ev = null;
-  if (eventId && eventId !== 'all' && /^[a-f0-9]{24}$/i.test(String(eventId))) {
-    ev = await Event.findById(eventId);
-  }
-  if (!ev) {
-    ev = await Event.findOne();
-  }
-  if (!ev) {
-    try {
-      ev = await Event.create({
-        title: 'Đại Nhạc Hội Lumina EMS Live',
-        location: 'Sân Vận Động Quân Khu 7, TP.HCM',
-        date: new Date().toISOString().slice(0, 10),
-        status: 'OPERATING',
-        startDate: new Date(),
-        endDate: new Date(Date.now() + 86400000),
-        venueCoordinates: { latitude: 10.7997, longitude: 106.6667 }
-      });
-    } catch (e) {
-      ev = await Event.findOne();
-    }
-  }
-  if (!ev) throw new Error('Không tìm thấy sự kiện');
-
-  // Venue coordinates (Sân Vận Động Quân Khu 7 hoặc tọa độ riêng)
-  const venueLat = ev.venueCoordinates?.latitude || 10.7997;
-  const venueLng = ev.venueCoordinates?.longitude || 106.6667;
-
-  // 2. GPS: Điểm danh lưu lại địa chỉ thực tế và khoảng cách Haversine
-  let hasLocation = false;
-  let distanceFromVenue = 0;
-  let isAbnormal = false;
-  let finalAddress = 'Không có dữ liệu vị trí';
-
-  if (latitude != null && longitude != null && !isNaN(latitude) && !isNaN(longitude)) {
-    hasLocation = true;
-    distanceFromVenue = calculateHaversineDistanceMeters(latitude, longitude, venueLat, venueLng);
-    finalAddress = address || `Khu vực tọa độ (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`;
-    if (distanceFromVenue > 500) isAbnormal = true;
-  }
-
-  // Update or find staff assignment shift
-  const now = new Date();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-
-  let assignment = await StaffAssignment.findOne({
-    employeeId: user._id,
-    eventId: ev._id,
-    shiftStart: { $gte: todayStart, $lte: todayEnd }
-  });
-
-  if (assignment) {
-    if (finalType === 'CHECK_IN') {
-      assignment.checkInTime = now;
-      assignment.status = 'CHECKED_IN';
-    } else if (finalType === 'CHECK_OUT') {
-      assignment.checkOutTime = now;
-      assignment.status = 'CHECKED_OUT';
-      if (assignment.checkInTime) {
-        assignment.actualHours = Math.round(((now.getTime() - assignment.checkInTime.getTime()) / 3600000) * 10) / 10;
-      }
-    }
-    await assignment.save();
-  }
-
-  // Create AttendanceLog
-  const log = await AttendanceLog.create({
-    staffId: user._id,
-    staffName: user.fullname || user.username,
-    eventId: ev._id,
-    eventTitle: ev.title,
-    assignmentId: assignment ? assignment._id : null,
-    type: finalType,
-    timestamp: now,
-    latitude: hasLocation ? latitude : null,
-    longitude: hasLocation ? longitude : null,
-    address: finalAddress,
-    hasLocation,
-    isAbnormalLocation: isAbnormal,
-    distanceFromVenue,
-    photoUrl: photoUrl || '',
-    matched: matched !== undefined ? matched : true,
-    confidence: confidence || 98.5,
-    matchDistance: matchDistance || 0.2,
-    flags: isAbnormal ? ['OUT_OF_RANGE'] : [],
-    notes: notes || ''
-  });
-
-  const message = `✅ Điểm danh ${finalType === 'CHECK_IN' ? 'vào ca' : 'tan ca'} thành công cho ${user.fullname || user.username}!`;
-
+  const latestLog = await AttendanceLog.findOne({ staffId: authUser._id || authUser.id }).sort({ createdAt: -1 });
   return {
-    success: true,
-    message,
-    log: {
-      id: log._id.toString(),
-      staffId: user,
-      staffName: log.staffName,
-      eventId: ev,
-      eventTitle: log.eventTitle,
-      assignmentId: log.assignmentId?.toString(),
-      type: log.type,
-      timestamp: log.timestamp.toISOString(),
-      latitude: log.latitude,
-      longitude: log.longitude,
-      address: log.address,
-      hasLocation: log.hasLocation,
-      isAbnormalLocation: log.isAbnormalLocation,
-      distanceFromVenue: log.distanceFromVenue,
-      photoUrl: log.photoUrl,
-      matched: log.matched,
-      confidence: log.confidence,
-      matchDistance: log.matchDistance,
-      notes: log.notes,
-      createdAt: log.createdAt.toISOString()
-    },
-    isAbnormalLocation: isAbnormal,
-    distanceFromVenue
+    success: checkRes.success,
+    message: checkRes.message,
+    log: latestLog ? {
+      id: latestLog._id.toString(),
+      staffId: await User.findById(authUser._id || authUser.id),
+      staffName: latestLog.staffName,
+      eventId: latestLog.eventId ? await Event.findById(latestLog.eventId) : null,
+      eventTitle: latestLog.eventTitle,
+      type: latestLog.type,
+      timestamp: latestLog.timestamp.toISOString(),
+      latitude: latestLog.latitude,
+      longitude: latestLog.longitude,
+      address: latestLog.address,
+      hasLocation: latestLog.hasLocation,
+      isAbnormalLocation: latestLog.isAbnormalLocation,
+      distanceFromVenue: latestLog.distanceFromVenue,
+      matched: latestLog.matched,
+      confidence: latestLog.confidence,
+      matchDistance: latestLog.matchDistance,
+      notes: latestLog.notes,
+      createdAt: latestLog.createdAt.toISOString()
+    } : null,
+    isAbnormalLocation: checkRes.isAbnormalLocation,
+    distanceFromVenue: checkRes.gpsDistanceMeters || 0
   };
 };
 

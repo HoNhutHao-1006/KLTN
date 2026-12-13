@@ -728,25 +728,46 @@ async function processSepayWebhook({ accountId, headers = {}, query = {}, rawBod
   }
 
   if (intent.trangThai === 'HET_HAN' || intent.trangThai === 'DA_HUY') {
-    // Tiền về trễ hạn
-    providerTx.trangThaiXuLy = 'LECH';
-    await providerTx.save();
+    // Kiểm tra xem ghế của đơn hàng đã bị khách khác đặt chưa — nếu khách chuyển khoản đúng hạn hoặc ghế vẫn còn trống
+    // (VD: Webhook SePay bị lỗi URL cũ và được bấm "Gửi lại"), tự động khôi phục và xuất vé cho khách thay vì treo đơn!
+    let canRecoverExpiredOrder = false;
+    if (intent.trangThai === 'HET_HAN' && normalized.transferAmount === intent.soTien) {
+      const existingOrder = await Order.findById(intent.orderId);
+      if (existingOrder && existingOrder.status !== 'Paid') {
+        const seatIds = (existingOrder.seatIds && existingOrder.seatIds.length > 0)
+          ? existingOrder.seatIds
+          : (existingOrder.seatId ? [existingOrder.seatId] : []);
+        if (seatIds.length === 0) {
+          canRecoverExpiredOrder = true;
+        } else {
+          const conflictingSeat = await Seat.findOne({ _id: { $in: seatIds }, status: 'booked' });
+          if (!conflictingSeat) {
+            canRecoverExpiredOrder = true;
+          }
+        }
+      }
+    }
 
-    await PaymentException.create({
-      loai: 'TRE_HAN',
-      accountId: account._id,
-      providerTransactionId: providerTx._id,
-      intentId: intent._id,
-      orderId: intent.orderId,
-      soTienNhan: normalized.transferAmount,
-      soTienYeuCau: intent.soTien,
-      trangThai: 'MO',
-      ghiChu: `Tiền về sau khi yêu cầu thanh toán đã hết hạn (Hết hạn lúc: ${intent.hetHanLuc}). Chỗ giữ đã bị giải phóng.`
-    });
+    if (!canRecoverExpiredOrder) {
+      providerTx.trangThaiXuLy = 'LECH';
+      await providerTx.save();
 
-    webhookLog.ketQuaXuLy = 'Lệch: Thanh toán trễ hạn';
-    await webhookLog.save();
-    return { status: 200, body: { success: true } };
+      await PaymentException.create({
+        loai: 'TRE_HAN',
+        accountId: account._id,
+        providerTransactionId: providerTx._id,
+        intentId: intent._id,
+        orderId: intent.orderId,
+        soTienNhan: normalized.transferAmount,
+        soTienYeuCau: intent.soTien,
+        trangThai: 'MO',
+        ghiChu: `Tiền về sau khi yêu cầu thanh toán đã hết hạn (Hết hạn lúc: ${intent.hetHanLuc}) và ghế đã được đặt bởi đơn khác.`
+      });
+
+      webhookLog.ketQuaXuLy = 'Lệch: Thanh toán trễ hạn';
+      await webhookLog.save();
+      return { status: 200, body: { success: true } };
+    }
   }
 
   // Trường hợp: CHO_THANH_TOAN
@@ -805,9 +826,9 @@ async function processSepayWebhook({ accountId, headers = {}, query = {}, rawBod
   }
 
   // ════ BƯỚC 12: KHỚP 100% SỐ TIỀN VÀ MÃ ĐƠN ════
-  // Cập nhật nguyên tử có điều kiện (Atomic Conditional Update)
+  // Cập nhật nguyên tử có điều kiện (chấp nhận cả khôi phục đơn HET_HAN khi ghế vẫn còn trống và Webhook gửi lại)
   const updatedIntent = await PaymentIntent.findOneAndUpdate(
-    { _id: intent._id, trangThai: 'CHO_THANH_TOAN' },
+    { _id: intent._id, trangThai: { $in: ['CHO_THANH_TOAN', 'HET_HAN'] } },
     {
       $set: {
         trangThai: 'DA_THANH_TOAN',

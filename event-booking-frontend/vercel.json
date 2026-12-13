@@ -1,1 +1,24 @@
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+{
+  "rewrites": [
+    {
+      "source": "/payments/sepay/:path*",
+      "destination": "https://lumina-ems-backend.onrender.com/payments/sepay/:path*"
+    },
+    {
+      "source": "/payments/sepay",
+      "destination": "https://lumina-ems-backend.onrender.com/payments/sepay"
+    },
+    {
+      "source": "/api/webhooks/sepay/:path*",
+      "destination": "https://lumina-ems-backend.onrender.com/payments/sepay/:path*"
+    },
+    {
+      "source": "/webhooks/sepay/:path*",
+      "destination": "https://lumina-ems-backend.onrender.com/payments/sepay/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

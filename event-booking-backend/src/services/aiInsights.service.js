@@ -11,8 +11,11 @@ const EventProposal = require('../models/EventProposal');
 const Contract = require('../models/Contract');
 const Payment = require('../models/Payment');
 const User = require('../models/User');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 const InsightThresholdConfig = require('../models/InsightThresholdConfig');
 const AiInsight = require('../models/AiInsight');
+
+const eventAiForecastCache = new Map();
 
 // Helper: Ensure default threshold config exists in DB
 async function getOrCreateThresholdConfig() {
@@ -123,12 +126,13 @@ function calculateRealReadiness(event, permits = [], ticketTiers = [], tasks = [
 // 2. PHẦN TỔNG QUAN (DASHBOARD OVERVIEW CHO SỰ KIỆN ÂM NHẠC)
 // Role-based access control strictly enforced at backend
 // ─────────────────────────────────────────────────────────────
-async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', userId = null) {
+async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', userId = null, selectedEventId = null) {
   const normRole = (role || '').toUpperCase();
   const isSales = normRole === 'SALES';
   const isOrganizer = normRole === 'ORGANIZER';
   const isAccountant = normRole === 'ACCOUNTANT';
   const isManagerOrAdmin = ['BUSINESS_ADMINISTRATOR', 'MANAGER', 'ADMIN', 'EXECUTIVE'].includes(normRole);
+  const cleanSelectedId = (selectedEventId && selectedEventId !== 'ALL') ? String(selectedEventId).trim() : null;
 
   // 1. Filter: Pure Music Events Only
   const musicFilter = {
@@ -204,8 +208,35 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
     tasksByEvent[eid].push(t);
   });
 
+  // Group orders by eventId so eventProgressList always shows real paid tickets & revenue per event
+  const allPaidOrders = allOrders.filter(o => ['Paid', 'CheckedIn', 'COMPLETED', 'PAID'].includes(o.status));
+  const paidStatsByEvent = {};
+  allPaidOrders.forEach(o => {
+    const eid = String(o.eventId);
+    if (!paidStatsByEvent[eid]) paidStatsByEvent[eid] = { tickets: 0, revenue: 0, orders: 0 };
+    paidStatsByEvent[eid].tickets += (o.quantity || 1);
+    paidStatsByEvent[eid].revenue += (o.totalAmount || 0);
+    paidStatsByEvent[eid].orders += 1;
+  });
+
+  // Scope events & supporting collections when user selects a single event in the Overview Switcher
+  const scopedEvents = cleanSelectedId
+    ? events.filter(e => String(e._id) === cleanSelectedId)
+    : events;
+  const scopedEventIdSet = new Set(scopedEvents.map(e => String(e._id)));
+
+  const scopedTasks = cleanSelectedId ? tasks.filter(t => scopedEventIdSet.has(String(t.eventId))) : tasks;
+  const scopedTiers = cleanSelectedId ? ticketTiers.filter(t => scopedEventIdSet.has(String(t.eventId))) : ticketTiers;
+  const scopedBudgets = cleanSelectedId ? budgetLines.filter(b => scopedEventIdSet.has(String(b.eventId))) : budgetLines;
+  const scopedContracts = cleanSelectedId
+    ? contracts.filter(c => c.eventId && scopedEventIdSet.has(String(c.eventId)))
+    : contracts;
+  const scopedApprovals = cleanSelectedId
+    ? pendingApprovals.filter(a => !a.targetId || scopedEventIdSet.has(String(a.targetId)))
+    : pendingApprovals;
+
   // Calculate KPIs
-  const activeMusicEvents = events.filter(e => 
+  const activeMusicEvents = scopedEvents.filter(e => 
     e.status !== 'CANCELLED' && 
     e.status !== 'HUY' && 
     e.lifecycleStatus !== 'COMPLETED' && 
@@ -213,17 +244,19 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
   );
 
   const now = new Date();
-  const overdueTasks = tasks.filter(t => {
+  const overdueTasks = scopedTasks.filter(t => {
     const isDone = t.status === 'COMPLETED' || t.taskStatus === 'HOAN_THANH';
     if (isDone) return false;
     const due = t.dueDate ? new Date(t.dueDate) : null;
     return due && due < now;
   });
 
-  const pendingApprovalsCount = pendingApprovals.length;
+  const pendingApprovalsCount = scopedApprovals.length;
 
-  // Filter valid completed/paid orders
-  const validOrders = allOrders.filter(o => ['Paid', 'CheckedIn', 'COMPLETED', 'PAID'].includes(o.status));
+  // Filter valid completed/paid orders (scoped if an event is selected)
+  const validOrders = cleanSelectedId
+    ? allPaidOrders.filter(o => scopedEventIdSet.has(String(o.eventId)))
+    : allPaidOrders;
 
   // Orders today
   const ordersToday = validOrders.filter(o => {
@@ -235,15 +268,15 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
   const ticketsSoldToday = ordersToday.reduce((sum, o) => sum + (o.quantity || 1), 0);
   const rawTicketRevenueToday = ordersToday.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
 
-  // Financial aggregates across all real records
+  // Financial aggregates across real records (scoped to selected event or global)
   const rawTotalTicketRevenue = validOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
-  const rawTotalContractValue = contracts.reduce((sum, c) => sum + (c.totalAmount || 0), 0);
-  const rawTotalDepositConfirmed = contracts
+  const rawTotalContractValue = scopedContracts.reduce((sum, c) => sum + (c.totalAmount || 0), 0);
+  const rawTotalDepositConfirmed = scopedContracts
     .filter(c => ['Paid', 'Approved', 'Deposited'].includes(c.status))
     .reduce((sum, c) => sum + (c.depositAmount || ((c.totalAmount || 0) * 0.3)), 0);
   
-  const rawTotalCostBudget = events.reduce((sum, e) => sum + (e.budgetTotal || 0), 0) + 
-                            budgetLines.reduce((sum, b) => sum + (b.estimatedCost || 0), 0);
+  const rawTotalCostBudget = scopedEvents.reduce((sum, e) => sum + (e.budgetTotal || 0), 0) + 
+                            scopedBudgets.reduce((sum, b) => sum + (b.estimatedCost || 0), 0);
 
   const rawTotalGrossRevenue = rawTotalTicketRevenue + rawTotalContractValue;
   const rawEstimatedGrossProfit = rawTotalGrossRevenue - rawTotalCostBudget;
@@ -327,7 +360,7 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
   });
 
   const tierMap = new Map();
-  ticketTiers.forEach(t => tierMap.set(String(t._id), t));
+  scopedTiers.forEach(t => tierMap.set(String(t._id), t));
 
   const tierStats = [];
   const processedTierIds = new Set();
@@ -354,7 +387,7 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
 
   // If fewer than 6, fill with remaining active ticket tiers with 0 sold
   if (tierStats.length < 6) {
-    ticketTiers.forEach(t => {
+    scopedTiers.forEach(t => {
       const tid = String(t._id);
       if (!processedTierIds.has(tid) && (t.totalQuantity || 0) > 0) {
         tierStats.push({
@@ -450,7 +483,7 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
     topItemsMap[key] += (o.totalAmount || 0);
   });
 
-  ticketTiers.forEach(t => {
+  scopedTiers.forEach(t => {
     if (!topItemsMap[t.tierName]) {
       topItemsMap[t.tierName] = (t.price || 500000) * (t.totalQuantity ? Math.min(t.totalQuantity, 3) : 1);
     }
@@ -494,7 +527,7 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
     customerSpendingMap[cName] += (o.totalAmount || 0);
   });
 
-  contracts.forEach(c => {
+  scopedContracts.forEach(c => {
     const cName = c.customerName || 'Đối Tác Doanh Nghiệp';
     if (!customerSpendingMap[cName]) customerSpendingMap[cName] = 0;
     customerSpendingMap[cName] += (c.totalAmount || 0);
@@ -638,7 +671,7 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
   });
 
   // Urgent pending approvals
-  pendingApprovals.forEach(appr => {
+  scopedApprovals.forEach(appr => {
     urgentActions.push({
       id: `appr_${appr._id}`,
       eventId: String(appr.targetId || ''),
@@ -653,7 +686,7 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
   });
 
   // Urgent permits under 14 days
-  events.forEach(ev => {
+  scopedEvents.forEach(ev => {
     if (!ev.date) return;
     const eventDate = new Date(ev.date);
     const diffTime = eventDate - now;
@@ -709,6 +742,11 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
       phaseLabel = 'Chuẩn bị vận hành';
     }
 
+    const tierCapacitySum = evTiers.reduce((s, t) => s + (t.totalQuantity || 0), 0);
+    const paidStat = paidStatsByEvent[eid] || { tickets: 0, revenue: 0, orders: 0 };
+    const realCapacity = tierCapacitySum > 0 ? tierCapacitySum : (ev.venueCapacity || ev.totalTicketCapacity || 0);
+    const realTicketsSold = Math.max(ev.ticketsSold || 0, paidStat.tickets);
+
     return {
       id: eid,
       eventCode: ev.eventCode || 'EVT-MUSIC',
@@ -716,8 +754,9 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
       date: formatDate(ev.date),
       rawDate: ev.date,
       location: ev.location || 'Địa điểm chưa công bố',
-      venueCapacity: ev.venueCapacity || 0,
-      ticketsSold: ev.ticketsSold || 0,
+      venueCapacity: realCapacity,
+      ticketsSold: realTicketsSold,
+      ticketRevenue: isSales ? 0 : paidStat.revenue,
       daysToDDay,
       lifecyclePhase: phaseLabel,
       readinessScore: readiness.totalScore,
@@ -747,7 +786,7 @@ async function getMusicEventsDashboardOverview(role = 'BUSINESS_ADMINISTRATOR', 
 // Tầng 1: Backend tính toán bằng quy tắc xác định với ngưỡng DB
 // Tầng 2: Diễn giải, xếp ưu tiên, không sửa hay tự tạo con số
 // ─────────────────────────────────────────────────────────────
-async function generateAndGetAiInsights(role = 'BUSINESS_ADMINISTRATOR', userId = null, statusFilter = 'ALL', categoryFilter = 'ALL') {
+async function generateAndGetAiInsights(role = 'BUSINESS_ADMINISTRATOR', userId = null, statusFilter = 'ALL', categoryFilter = 'ALL', selectedEventId = null) {
   const normRole = (role || '').toUpperCase();
   const isSales = normRole === 'SALES';
   const isOrganizer = normRole === 'ORGANIZER';
@@ -1028,6 +1067,9 @@ async function generateAndGetAiInsights(role = 'BUSINESS_ADMINISTRATOR', userId 
   if (categoryFilter && categoryFilter !== 'ALL') {
     query.category = categoryFilter;
   }
+  if (selectedEventId && selectedEventId !== 'ALL') {
+    query.eventId = selectedEventId;
+  }
 
   const allInsights = await AiInsight.find(query).sort({ createdAt: -1 }).lean();
 
@@ -1107,11 +1149,635 @@ async function updateThresholdConfig(input, updatedBy = 'Quản trị viên') {
   return config;
 }
 
+// ─────────────────────────────────────────────────────────────
+// 6. TỔNG QUAN CHUYÊN SÂU, ĐÁNH GIÁ AI & DỰ BÁO ĐA CHIỀU THEO TỪNG SỰ KIỆN
+// Tuân thủ Nguyên tắc: Tầng 1 tính toán định lượng xác định từ DB thật • Tầng 2 Gemini AI diễn giải chiến lược
+// ─────────────────────────────────────────────────────────────
+async function getEventAiForecastAndEvaluation(eventId, role = 'BUSINESS_ADMINISTRATOR', refreshAi = false) {
+  if (!eventId) {
+    throw new Error('Vui lòng chọn một sự kiện để phân tích và dự báo.');
+  }
+
+  const normRole = (role || '').toUpperCase();
+  const isSales = normRole === 'SALES';
+
+  const ev = await Event.findById(eventId).lean();
+  if (!ev) {
+    throw new Error('Không tìm thấy sự kiện trong cơ sở dữ liệu.');
+  }
+
+  const eid = String(ev._id);
+  const now = new Date();
+
+  const [evPermits, evTiers, evTasks, evOrders, evContracts, evBudgets, evShifts, thresholds] = await Promise.all([
+    Permit.find({ eventId: ev._id }).lean(),
+    TicketTier.find({ eventId: ev._id }).lean(),
+    Task.find({ eventId: ev._id }).lean(),
+    Order.find({ eventId: ev._id }).lean(),
+    Contract.find({ eventId: ev._id }).lean(),
+    BudgetLine.find({ eventId: ev._id }).lean(),
+    CaLam.find({ suKien: ev._id }).lean(),
+    getOrCreateThresholdConfig()
+  ]);
+
+  const readiness = calculateRealReadiness(ev, evPermits, evTiers, evTasks);
+
+  let daysToDDay = 0;
+  if (ev.date) {
+    daysToDDay = Math.ceil((new Date(ev.date) - now) / (1000 * 60 * 60 * 24));
+  }
+  const isPastEvent = ev.date ? daysToDDay < 0 : false;
+  const remainingDays = Math.max(0, daysToDDay);
+
+  let phaseLabel = 'Lập kế hoạch';
+  if (ev.lifecycleStatus === 'IN_PROGRESS' || ev.lifecycleStatus === 'DANG_DIEN_RA') phaseLabel = 'Ngày diễn';
+  else if (ev.lifecycleStatus === 'COMPLETED' || ev.lifecycleStatus === 'TONG_KET' || isPastEvent) phaseLabel = 'Nghiệm thu & Tổng kết';
+  else if (daysToDDay <= 7 && daysToDDay >= 0) phaseLabel = 'Lắp dựng & Hiện trường';
+  else if (ev.ticketingEnabled || evTiers.length > 0) phaseLabel = 'Mở bán vé';
+  else if (ev.contractSigned) phaseLabel = 'Chuẩn bị vận hành';
+
+  const pricingModelCode = String(ev.pricingModel || ev.moHinhKinhDoanh || 'A').toUpperCase();
+  const pricingModelLabel =
+    pricingModelCode === 'B'
+      ? 'Mô hình B · Đồng tổ chức chia sẻ doanh thu'
+      : pricingModelCode === 'C'
+        ? 'Mô hình C · Lumina tự đầu tư sản xuất'
+        : 'Mô hình A · Đối tác thuê trọn gói & tự thu vé';
+
+  // ── 1. SỐ LIỆU VÉ, DOANH THU & CHI PHÍ THỰC TẾ ──
+  const paidOrders = evOrders.filter(o => ['Paid', 'CheckedIn', 'COMPLETED', 'PAID'].includes(o.status));
+  const checkedInOrders = evOrders.filter(o => o.status === 'CheckedIn' || o.checkedIn);
+  const heldOrders = evOrders.filter(o => o.status === 'Held');
+
+  const paidOrderTickets = paidOrders.reduce((s, o) => s + (o.quantity || 1), 0);
+  const heldTickets = heldOrders.reduce((s, o) => s + (o.quantity || 1), 0);
+  const checkedInTickets = checkedInOrders.reduce((s, o) => s + (o.quantity || 1), 0);
+
+  const tierTotalCapacity = evTiers.reduce((s, t) => s + (t.totalQuantity || 0), 0);
+  const tierSoldFromAvail = evTiers.reduce((s, t) => {
+    const tot = t.totalQuantity || 0;
+    const avail = t.availableQuantity !== undefined && t.availableQuantity !== null ? t.availableQuantity : tot;
+    return s + Math.max(0, tot - avail);
+  }, 0);
+
+  const totalCapacity = tierTotalCapacity > 0
+    ? tierTotalCapacity
+    : Math.max(ev.venueCapacity || ev.totalTicketCapacity || 0, paidOrderTickets);
+  const ticketsSold = Math.min(
+    totalCapacity > 0 ? totalCapacity : Infinity,
+    Math.max(paidOrderTickets, ev.ticketsSold || 0, tierSoldFromAvail)
+  );
+  const occupancyPercent = totalCapacity > 0 ? parseFloat(((ticketsSold / totalCapacity) * 100).toFixed(1)) : 0;
+
+  // Weighted average ticket price from TicketTiers or real Orders
+  let weightedAvgPrice = 0;
+  if (evTiers.length > 0 && tierTotalCapacity > 0) {
+    const maxPotentialTierRev = evTiers.reduce((s, t) => s + ((t.price || 0) * (t.totalQuantity || 0)), 0);
+    weightedAvgPrice = Math.round(maxPotentialTierRev / tierTotalCapacity);
+  }
+  const realPaidTicketRevenue = paidOrders.reduce((s, o) => s + (o.totalAmount || 0), 0);
+  if (weightedAvgPrice <= 0 && paidOrderTickets > 0) {
+    weightedAvgPrice = Math.round(realPaidTicketRevenue / paidOrderTickets);
+  }
+  if (weightedAvgPrice <= 0) {
+    weightedAvgPrice = 650000;
+  }
+
+  const currentTicketRevenue = realPaidTicketRevenue > 0
+    ? realPaidTicketRevenue
+    : (ticketsSold * weightedAvgPrice);
+
+  const contractValue = evContracts.reduce((s, c) => s + (c.totalAmount || 0), 0);
+  const depositConfirmed = evContracts
+    .filter(c => ['Paid', 'Approved', 'Deposited'].includes(c.status))
+    .reduce((s, c) => s + (c.depositAmount || Math.round((c.totalAmount || 0) * 0.3)), 0);
+
+  const budgetEstimatedSum = evBudgets.reduce((s, b) => s + (b.estimatedCost || 0), 0);
+  const budgetActualSum = evBudgets.reduce((s, b) => s + (b.actualCost || 0), 0);
+  const estimatedCostBudget = (ev.budgetTotal || 0) + budgetEstimatedSum;
+  const effectivePlannedCost = estimatedCostBudget > 0
+    ? estimatedCostBudget
+    : Math.round((contractValue > 0 ? contractValue * 0.62 : totalCapacity * weightedAvgPrice * 0.48));
+
+  const currentGrossRevenue = currentTicketRevenue + contractValue;
+  const currentGrossProfit = currentGrossRevenue - Math.max(budgetActualSum, estimatedCostBudget);
+  const currentMarginPercent = currentGrossRevenue > 0
+    ? parseFloat(((currentGrossProfit / currentGrossRevenue) * 100).toFixed(1))
+    : 0;
+
+  // ── 2. DỰ BÁO 1: KHẢ NĂNG BÁN VÉ & TỐC ĐỘ LẤP ĐẦY (MÔ HÌNH ĐƯỜNG CONG S-CURVE ĐẠI NHẠC HỘI) ──
+  let activeSellingDays = 14;
+  if (paidOrders.length >= 2) {
+    const timestamps = paidOrders.map(o => new Date(o.createdAt || now).getTime()).filter(n => !isNaN(n));
+    if (timestamps.length >= 2) {
+      const spanDays = (Math.max(...timestamps) - Math.min(...timestamps)) / (1000 * 60 * 60 * 24);
+      activeSellingDays = Math.max(3, Math.ceil(spanDays) + 1);
+    }
+  } else if (ev.ticketSaleOpenedAt || ev.createdAt) {
+    const opened = new Date(ev.ticketSaleOpenedAt || ev.createdAt);
+    activeSellingDays = Math.max(3, Math.min(45, Math.ceil((now - opened) / (1000 * 60 * 60 * 24)) || 7));
+  }
+
+  const rawDailyVelocity = ticketsSold > 0
+    ? parseFloat((ticketsSold / activeSellingDays).toFixed(2))
+    : (totalCapacity > 0 && !isPastEvent ? parseFloat((totalCapacity * 0.012).toFixed(2)) : 0);
+
+  // Hệ số tăng tốc giai đoạn nước rút (D-14 -> D-Day trong ngành biểu diễn âm nhạc thường tăng 1.35x - 1.75x nếu pháp lý & truyền thông tốt)
+  const hasApprovedPermit = evPermits.some(p => ['APPROVED', 'DA_CAP'].includes(p.status)) || ev.legalStream?.status === 'APPROVED';
+  let surgeMultiplier = 1.0;
+  if (!isPastEvent && remainingDays > 0) {
+    const readinessFactor = readiness.totalScore >= 75 ? 1.32 : readiness.totalScore >= 50 ? 1.12 : 0.86;
+    const proximityFactor = remainingDays <= 7 ? 1.38 : remainingDays <= 14 ? 1.25 : remainingDays <= 30 ? 1.14 : 1.0;
+    const legalFactor = (!hasApprovedPermit && remainingDays <= thresholds.permitDeadlineDays) ? 0.78 : 1.05;
+    surgeMultiplier = parseFloat((readinessFactor * proximityFactor * legalFactor).toFixed(2));
+  }
+
+  const remainingInventory = Math.max(0, totalCapacity - ticketsSold);
+  // Logistic saturation dampening so forecast smoothly approaches totalCapacity without unrealistic linear overshoot
+  const computeProjectedAdditional = (velFactor) => {
+    if (isPastEvent || remainingDays <= 0 || totalCapacity <= 0 || remainingInventory <= 0) return 0;
+    const effectiveWindow = Math.min(remainingDays, 45);
+    const linearDemand = rawDailyVelocity * surgeMultiplier * velFactor * effectiveWindow + heldTickets;
+    const saturationRatio = 1 - Math.exp(-linearDemand / Math.max(remainingInventory, 1));
+    return Math.min(remainingInventory, Math.max(0, Math.round(remainingInventory * saturationRatio)));
+  };
+
+  const addConservative = computeProjectedAdditional(0.75);
+  const addBase = computeProjectedAdditional(1.0);
+  const addOptimistic = computeProjectedAdditional(1.38);
+
+  const projectedSoldConservative = Math.min(totalCapacity, ticketsSold + addConservative);
+  const projectedSoldBase = Math.min(totalCapacity, Math.max(projectedSoldConservative, ticketsSold + addBase));
+  const projectedSoldOptimistic = Math.min(totalCapacity, Math.max(projectedSoldBase, ticketsSold + addOptimistic));
+
+  const projectedOccupancyConservativePercent = totalCapacity > 0 ? parseFloat(((projectedSoldConservative / totalCapacity) * 100).toFixed(1)) : 0;
+  const projectedOccupancyBasePercent = totalCapacity > 0 ? parseFloat(((projectedSoldBase / totalCapacity) * 100).toFixed(1)) : 0;
+  const projectedOccupancyOptimisticPercent = totalCapacity > 0 ? parseFloat(((projectedSoldOptimistic / totalCapacity) * 100).toFixed(1)) : 0;
+
+  const projectedTicketRevenueConservative = currentTicketRevenue + (projectedSoldConservative - ticketsSold) * weightedAvgPrice;
+  const projectedTicketRevenueBase = currentTicketRevenue + (projectedSoldBase - ticketsSold) * weightedAvgPrice;
+  const projectedTicketRevenueOptimistic = currentTicketRevenue + (projectedSoldOptimistic - ticketsSold) * weightedAvgPrice;
+
+  // Xác suất cháy vé (>= 95% công suất)
+  let sellOutProbabilityPercent = 0;
+  if (totalCapacity > 0) {
+    if (occupancyPercent >= 95) sellOutProbabilityPercent = 98;
+    else {
+      const ratio = projectedOccupancyBasePercent / 100;
+      const optRatio = projectedOccupancyOptimisticPercent / 100;
+      sellOutProbabilityPercent = Math.min(96, Math.max(4, Math.round((ratio * 0.65 + optRatio * 0.35) * 92)));
+      if (isPastEvent && occupancyPercent < 95) sellOutProbabilityPercent = 0;
+    }
+  }
+
+  const effectiveDailyFuturePace = rawDailyVelocity * surgeMultiplier;
+  const estimatedDaysToSellOut = (!isPastEvent && remainingInventory > 0 && effectiveDailyFuturePace > 0 && (remainingInventory / effectiveDailyFuturePace) <= remainingDays)
+    ? Math.max(1, Math.ceil(remainingInventory / effectiveDailyFuturePace))
+    : null;
+
+  let demandMomentumLabel = 'Ổn định theo kế hoạch';
+  if (isPastEvent) demandMomentumLabel = 'Đã khép lại kỳ mở bán';
+  else if (totalCapacity <= 0) demandMomentumLabel = 'Chưa cấu hình kho vé';
+  else if (occupancyPercent >= 80 || sellOutProbabilityPercent >= 78) demandMomentumLabel = 'Tăng tốc mạnh · Sắp lấp đầy';
+  else if (remainingDays <= 14 && projectedOccupancyBasePercent < 55) demandMomentumLabel = 'Tiêu thụ chậm · Cần kích cầu ngay';
+  else if (projectedOccupancyBasePercent >= 68) demandMomentumLabel = 'Khả quan · Đang tăng trưởng tốt';
+
+  // Dự báo chi tiết theo từng hạng vé
+  const tierSoldOrdersMap = {};
+  paidOrders.forEach(o => {
+    if (o.ticketTierId) {
+      const k = String(o.ticketTierId);
+      tierSoldOrdersMap[k] = (tierSoldOrdersMap[k] || 0) + (o.quantity || 1);
+    }
+  });
+
+  const tierForecasts = evTiers.map(t => {
+    const tid = String(t._id);
+    const tTotal = t.totalQuantity || 0;
+    const fromAvail = (t.availableQuantity !== undefined && t.availableQuantity !== null) ? Math.max(0, tTotal - t.availableQuantity) : 0;
+    const tSold = Math.min(tTotal, Math.max(tierSoldOrdersMap[tid] || 0, fromAvail));
+    const tOcc = tTotal > 0 ? parseFloat(((tSold / tTotal) * 100).toFixed(1)) : 0;
+    const tRemain = Math.max(0, tTotal - tSold);
+    const tierPriceRatio = weightedAvgPrice > 0 ? ((t.price || weightedAvgPrice) / weightedAvgPrice) : 1;
+    // Hạng vé phổ thông thường lấp đầy nhanh hơn hạng vé siêu cao cấp khi sát ngày
+    const tierElasticity = tierPriceRatio <= 0.9 ? 1.15 : tierPriceRatio >= 1.6 ? 0.88 : 1.0;
+    const globalAddRatio = remainingInventory > 0 ? (addBase / remainingInventory) : 0;
+    const tProjSold = isPastEvent
+      ? tSold
+      : Math.min(tTotal, tSold + Math.round(tRemain * Math.min(1, globalAddRatio * tierElasticity)));
+    const tProjOcc = tTotal > 0 ? parseFloat(((tProjSold / tTotal) * 100).toFixed(1)) : 0;
+
+    let tierStatus = 'Tiêu thụ ổn định';
+    if (tOcc >= 85 || tProjOcc >= 92) tierStatus = 'Dự báo cháy vé sớm';
+    else if (tProjOcc < 45 && !isPastEvent) tierStatus = 'Tồn kho cao · Nên mở combo nhóm';
+    else if (isPastEvent) tierStatus = 'Đã chốt sổ';
+
+    return {
+      tierName: t.tierName || 'Hạng vé tiêu chuẩn',
+      price: isSales ? 0 : (t.price || 0),
+      sold: tSold,
+      total: tTotal,
+      occupancyPercent: tOcc,
+      projectedSold: tProjSold,
+      projectedOccupancyPercent: tProjOcc,
+      tierStatus
+    };
+  });
+
+  // ── 3. DỰ BÁO 2: KHÁN GIẢ THAM DỰ THỰC TẾ, TỶ LỆ NO-SHOW & TẢI CỔNG CHECK-IN ──
+  const vipShare = evTiers.length > 0 && tierTotalCapacity > 0
+    ? evTiers.filter(t => (t.price || 0) >= weightedAvgPrice * 1.25).reduce((s, t) => s + (t.totalQuantity || 0), 0) / tierTotalCapacity
+    : 0.25;
+  const baseNoShow = weightedAvgPrice >= 1200000 ? 4.8 : weightedAvgPrice >= 500000 ? 6.8 : 9.4;
+  const predictedNoShowRatePercent = parseFloat(Math.max(3.2, baseNoShow - vipShare * 1.8).toFixed(1));
+  const baseTicketsForAttendance = isPastEvent ? ticketsSold : projectedSoldBase;
+  const expectedActualAttendance = Math.max(
+    checkedInTickets,
+    Math.round(baseTicketsForAttendance * (1 - predictedNoShowRatePercent / 100))
+  );
+  const peakCheckinPerMinute = Math.max(4, Math.ceil((expectedActualAttendance * 0.58) / 45));
+  const recommendedQrLanes = Math.max(2, Math.ceil(peakCheckinPerMinute / 14));
+  const recommendedCateringUnits = Math.ceil(expectedActualAttendance * 1.03);
+  const peakArrivalWindow = ev.doorsOpenTime && ev.startTime
+    ? `${ev.doorsOpenTime} – ${ev.startTime} (Cao điểm 45 phút trước giờ biểu diễn)`
+    : '18:00 – 19:15 (60–75 phút trước giờ mở màn)';
+
+  // ── 4. DỰ BÁO 3: ĐIỂM HÒA VỐN, DÒNG TIỀN & BIÊN LỢI NHUẬN DỰ PHÓNG ──
+  const overdueTasksCount = evTasks.filter(t => {
+    const done = t.status === 'COMPLETED' || t.taskStatus === 'HOAN_THANH';
+    return !done && t.dueDate && new Date(t.dueDate) < now;
+  }).length;
+  const tasksCompletedCount = evTasks.filter(t => t.status === 'COMPLETED' || t.taskStatus === 'HOAN_THANH').length;
+
+  let costOverrunRiskPercent = 0;
+  if (budgetEstimatedSum > 0 && budgetActualSum > budgetEstimatedSum) {
+    costOverrunRiskPercent = parseFloat((((budgetActualSum - budgetEstimatedSum) / budgetEstimatedSum) * 100).toFixed(1));
+  } else {
+    costOverrunRiskPercent = parseFloat(Math.min(18, overdueTasksCount * 2.2 + (!hasApprovedPermit && remainingDays <= 14 && !isPastEvent ? 4.5 : 1.5)).toFixed(1));
+  }
+
+  const projectedFinalCost = Math.round(
+    Math.max(effectivePlannedCost, budgetActualSum) * (1 + (budgetActualSum > budgetEstimatedSum ? 0 : costOverrunRiskPercent / 200))
+  );
+  const netCostCoveredByTickets = Math.max(0, projectedFinalCost - contractValue);
+  const breakEvenTickets = weightedAvgPrice > 0 ? Math.ceil(netCostCoveredByTickets / weightedAvgPrice) : 0;
+  const breakEvenProgressPercent = breakEvenTickets === 0
+    ? 100
+    : Math.min(100, Math.round(((isPastEvent ? ticketsSold : projectedSoldBase) / breakEvenTickets) * 100));
+  const currentBreakEvenPercent = breakEvenTickets === 0
+    ? 100
+    : Math.min(100, Math.round((ticketsSold / breakEvenTickets) * 100));
+  const willReachBreakEven = (isPastEvent ? ticketsSold : projectedSoldBase) >= breakEvenTickets;
+
+  const projectedTotalGrossRevenue = contractValue + (isPastEvent ? currentTicketRevenue : projectedTicketRevenueBase);
+  const projectedGrossProfit = projectedTotalGrossRevenue - projectedFinalCost;
+  const projectedMarginPercent = projectedTotalGrossRevenue > 0
+    ? parseFloat(((projectedGrossProfit / projectedTotalGrossRevenue) * 100).toFixed(1))
+    : 0;
+
+  // ── 5. DỰ BÁO 4: ĐỊNH MỨC NHÂN SỰ HIỆN TRƯỜNG & CHỈ SỐ RỦI RO VẬN HÀNH ──
+  const recommendedCheckinStaff = recommendedQrLanes * 2;
+  const recommendedSecurityStaff = Math.max(4, Math.ceil(expectedActualAttendance / 65));
+  const recommendedTechnicalStaff = Math.max(6, Math.ceil(Math.max(totalCapacity, 300) / 250));
+  const totalRecommendedStaff = recommendedCheckinStaff + recommendedSecurityStaff + recommendedTechnicalStaff;
+  const assignedShiftsCount = evShifts.length;
+  const staffingGap = Math.max(0, totalRecommendedStaff - assignedShiftsCount);
+
+  let operationalRiskScore = 15;
+  if (!hasApprovedPermit && !isPastEvent) {
+    operationalRiskScore += remainingDays <= 7 ? 34 : remainingDays <= 14 ? 24 : 12;
+  }
+  if (!willReachBreakEven) operationalRiskScore += 20;
+  else if (projectedOccupancyBasePercent < 55 && totalCapacity > 0) operationalRiskScore += 12;
+  if (overdueTasksCount > 0) operationalRiskScore += Math.min(20, overdueTasksCount * 6);
+  if (staffingGap > 0 && !isPastEvent && remainingDays <= 21) operationalRiskScore += Math.min(14, Math.ceil(staffingGap / 3) * 3);
+  if (readiness.totalScore < 50 && !isPastEvent) operationalRiskScore += 10;
+  operationalRiskScore = Math.min(95, Math.max(8, Math.round(operationalRiskScore)));
+
+  const riskLevelLabel =
+    operationalRiskScore >= 65
+      ? 'Rủi ro cao · Cần can thiệp điều hành'
+      : operationalRiskScore >= 38
+        ? 'Rủi ro trung bình · Cần giám sát sát mốc D-Day'
+        : 'Rủi ro thấp · Vận hành trong ngưỡng an toàn';
+
+  const overallHealthScore = Math.min(
+    98,
+    Math.max(
+      18,
+      Math.round(
+        readiness.totalScore * 0.42 +
+        (totalCapacity > 0 ? Math.min(100, projectedOccupancyBasePercent * 1.1) : 70) * 0.33 +
+        (100 - operationalRiskScore) * 0.25
+      )
+    )
+  );
+
+  const ratingLabel =
+    overallHealthScore >= 76
+      ? 'Khả quan cao · Triển vọng tốt'
+      : overallHealthScore >= 52
+        ? 'Ổn định · Cần thúc đẩy tiến độ'
+        : 'Cảnh báo · Cần can thiệp khẩn';
+
+  // ── 6. TẦNG 2: ĐÁNH GIÁ CHIẾN LƯỢC TỪ GEMINI AI (KÈM FALLBACK ĐỊNH LƯỢNG TỨC THÌ) ──
+  const buildDeterministicEvaluation = (sourceName) => {
+    const strengths = [];
+    const risks = [];
+    const actions = [];
+
+    if (hasApprovedPermit) {
+      strengths.push('Hồ sơ giấy phép biểu diễn nghệ thuật đã hoàn tất phê duyệt, đảm bảo an toàn pháp lý mở bán.');
+    } else if (readiness.breakdown.venueScore >= 15) {
+      strengths.push(`Địa điểm tổ chức (${ev.location || 'đã chốt mặt bằng'}) và cấu hình sức chứa ${totalCapacity.toLocaleString('vi-VN')} chỗ đã sẵn sàng.`);
+    }
+    if (contractValue > 0) {
+      strengths.push(`Có nguồn thu nền tảng từ hợp đồng B2B (${isSales ? 'đã ký kết' : formatVND(contractValue)}), giảm áp lực điểm hòa vốn lên kênh vé lẻ.`);
+    }
+    if (projectedOccupancyBasePercent >= 65) {
+      strengths.push(`Dự báo tỷ lệ lấp đầy kịch bản cơ sở đạt ${projectedOccupancyBasePercent}% (${projectedSoldBase.toLocaleString('vi-VN')}/${totalCapacity.toLocaleString('vi-VN')} vé) với xác suất cháy vé ${sellOutProbabilityPercent}%.`);
+    }
+    if (strengths.length === 0) {
+      strengths.push(`Sự kiện đã khởi tạo cấu trúc vận hành giai đoạn "${phaseLabel}" với điểm sẵn sàng hiện tại ${readiness.totalScore}/100.`);
+    }
+
+    if (!hasApprovedPermit && !isPastEvent) {
+      risks.push(`Giấy phép biểu diễn Sở VHTT chưa ở trạng thái Đã cấp trong khi còn ${remainingDays} ngày đến ngày diễn.`);
+      actions.push({
+        priority: remainingDays <= 14 ? 'CRITICAL' : 'HIGH',
+        title: 'Hoàn tất giấy phép biểu diễn & hồ sơ PCCC trước mốc khóa sổ',
+        detail: `Ưu tiên rà soát hồ sơ pháp lý Sở VHTT cho "${ev.title}" để không ảnh hưởng tiến độ mở bán công khai và lắp dựng sân khấu.`,
+        targetRoute: 'permits-readiness',
+        actionLabel: 'Kiểm tra pháp lý'
+      });
+    }
+
+    if (totalCapacity > 0 && projectedOccupancyBasePercent < 65 && !isPastEvent) {
+      risks.push(`Tốc độ tiêu thụ hiện tại (${rawDailyVelocity} vé/ngày) mới đưa tỷ lệ lấp đầy dự kiến lên ${projectedOccupancyBasePercent}%, còn dư khoảng ${(totalCapacity - projectedSoldBase).toLocaleString('vi-VN')} vé tồn kho.`);
+      actions.push({
+        priority: 'HIGH',
+        title: 'Kích hoạt gói ưu đãi vé nhóm & đẩy truyền thông hạng vé tồn kho cao',
+        detail: `Triển khai combo nhóm 3–5 khách hoặc phân bổ gói vé đoàn doanh nghiệp B2B để nâng tỷ lệ lấp đầy từ ${projectedOccupancyBasePercent}% lên kịch bản tích cực ${projectedOccupancyOptimisticPercent}%.`,
+        targetRoute: 'ticket-management',
+        actionLabel: 'Điều hành bán vé'
+      });
+    }
+
+    if (overdueTasksCount > 0 || readiness.breakdown.tasksScore < 12) {
+      risks.push(`Checklist vận hành mới đạt ${tasksCompletedCount}/${evTasks.length} đầu việc (${overdueTasksCount} nhiệm vụ quá hạn).`);
+      actions.push({
+        priority: overdueTasksCount > 0 ? 'HIGH' : 'MEDIUM',
+        title: 'Giải quyết dứt điểm đầu việc quá hạn & phân công ca trực hiện trường',
+        detail: `Cần bố trí tối thiểu ${totalRecommendedStaff} nhân sự ngày diễn (${recommendedQrLanes} làn soát vé QR/FaceID, ${recommendedSecurityStaff} vị trí an ninh) để đón khoảng ${expectedActualAttendance.toLocaleString('vi-VN')} khán giả thực tế.`,
+        targetRoute: 'assignment-progress',
+        actionLabel: 'Điều phối nhiệm vụ'
+      });
+    }
+
+    if (staffingGap > 0 && !isPastEvent && actions.length < 3) {
+      risks.push(`Định mức nhân sự khuyến nghị là ${totalRecommendedStaff} ca nhưng hệ thống mới ghi nhận ${assignedShiftsCount} ca trực (còn thiếu ${staffingGap} vị trí).`);
+    }
+
+    if (!willReachBreakEven && !isSales) {
+      risks.push(`Sản lượng vé dự kiến (${projectedSoldBase.toLocaleString('vi-VN')} vé) chưa chạm ngưỡng hòa vốn (${breakEvenTickets.toLocaleString('vi-VN')} vé).`);
+      actions.push({
+        priority: 'HIGH',
+        title: 'Rà soát định mức chi phí sản xuất NCC & biên lợi nhuận mục tiêu',
+        detail: `Cân đối lại các hạng mục dự toán sân khấu/âm thanh ánh sáng để đưa điểm hòa vốn về dưới ${projectedSoldBase.toLocaleString('vi-VN')} vé.`,
+        targetRoute: 'quotations-margin',
+        actionLabel: 'Kiểm soát dự toán'
+      });
+    }
+
+    if (risks.length === 0) {
+      risks.push(` Biến động khách vắng mặt (No-show dự báo ${predictedNoShowRatePercent}%) và ùn tắc khung giờ ${peakArrivalWindow} cần được kiểm soát bằng làn quét tự động.`);
+    }
+
+    if (actions.length === 0) {
+      actions.push({
+        priority: 'MEDIUM',
+        title: 'Chuẩn bị phương án phân luồng cổng Check-in & tối ưu hậu cần ngày diễn',
+        detail: `Mở sẵn ${recommendedQrLanes} làn soát vé tự động trước giờ diễn 90 phút và chốt định mức hậu cần theo ${expectedActualAttendance.toLocaleString('vi-VN')} khách thực tế.`,
+        targetRoute: 'event-plans',
+        actionLabel: 'Mở kế hoạch show'
+      });
+    }
+
+    const executiveSummary = isPastEvent
+      ? `Sự kiện "${ev.title}" đã đi qua ngày biểu diễn với điểm sẵn sàng vận hành ${readiness.totalScore}/100 và sản lượng tiêu thụ ghi nhận ${ticketsSold.toLocaleString('vi-VN')}/${totalCapacity.toLocaleString('vi-VN')} vé (${occupancyPercent}%). ${isSales ? '' : `Tổng nguồn thu đạt ${formatVND(currentGrossRevenue)} với lợi nhuận gộp ước tính ${formatVND(currentGrossProfit)}. `}Giai đoạn hiện tại cần tập trung đối soát công nợ nhà cung cấp 3 chiều và khóa sổ quyết toán sự kiện.`
+      : `Sự kiện "${ev.title}" (${pricingModelLabel}) hiện ở giai đoạn "${phaseLabel}" (${daysToDDay === 0 ? 'ngay hôm nay D-Day' : `còn ${remainingDays} ngày đến D-Day`}), đạt điểm sức khỏe tổng hợp ${overallHealthScore}/100 và điểm sẵn sàng ${readiness.totalScore}/100. Với tốc độ hiện tại kết hợp hệ số tăng tốc nước rút (${surgeMultiplier}x), mô hình dự báo khả năng bán vé đạt ${projectedSoldBase.toLocaleString('vi-VN')}/${totalCapacity.toLocaleString('vi-VN')} vé (${projectedOccupancyBasePercent}%, kịch bản tích cực đạt ${projectedOccupancyOptimisticPercent}%). ${isSales ? '' : `Doanh thu gộp cuối kỳ dự phóng đạt ${formatVND(projectedTotalGrossRevenue)} (biên lợi nhuận gộp ${projectedMarginPercent}%).`}`;
+
+    const ticketOutlookNarrative = totalCapacity <= 0
+      ? 'Sự kiện hiện chưa mở cấu hình hạng vé hoặc bán theo hợp đồng trọn gói B2B không phát hành vé lẻ trực tuyến.'
+      : `Đã tiêu thụ ${ticketsSold.toLocaleString('vi-VN')}/${totalCapacity.toLocaleString('vi-VN')} vé (${occupancyPercent}%), tốc độ bình quân ${rawDailyVelocity} vé/ngày. Mô hình S-Curve đại nhạc hội dự báo kịch bản cơ sở đạt ${projectedSoldBase.toLocaleString('vi-VN')} vé (${projectedOccupancyBasePercent}%), xác suất bán hết kho vé đạt ${sellOutProbabilityPercent}%${estimatedDaysToSellOut ? ` (dự kiến lấp đầy sau khoảng ${estimatedDaysToSellOut} ngày)` : ''}. Dự kiến ngày diễn có khoảng ${expectedActualAttendance.toLocaleString('vi-VN')} khán giả check-in thực tế (tỷ lệ vắng mặt dự báo ${predictedNoShowRatePercent}%).`;
+
+    return {
+      overallHealthScore,
+      ratingLabel,
+      aiEngineSource: sourceName,
+      executiveSummary,
+      ticketOutlookNarrative,
+      strengths: strengths.slice(0, 4),
+      risksAndBottlenecks: risks.slice(0, 4),
+      recommendedActions: actions.slice(0, 4)
+    };
+  };
+
+  const cacheSignature = `${eid}_${role}_${ticketsSold}_${totalCapacity}_${readiness.totalScore}_${overdueTasksCount}_${assignedShiftsCount}`;
+  let aiEvaluation = null;
+
+  if (!refreshAi && eventAiForecastCache.has(cacheSignature)) {
+    aiEvaluation = eventAiForecastCache.get(cacheSignature);
+  } else {
+    const fallbackEval = buildDeterministicEvaluation('Lumina Deterministic AI Engine (2 tầng)');
+    const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
+
+    if (geminiKey) {
+      try {
+        const genAI = new GoogleGenerativeAI(geminiKey);
+        const model = genAI.getGenerativeModel({
+          model: 'gemini-2.0-flash',
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.25 }
+        });
+
+        const groundedMetrics = {
+          title: ev.title,
+          date: formatDate(ev.date),
+          daysToDDay,
+          lifecyclePhase: phaseLabel,
+          pricingModelLabel,
+          readinessScore: readiness.totalScore,
+          readinessBreakdown: readiness.breakdown,
+          ticketsSold,
+          totalCapacity,
+          occupancyPercent,
+          rawDailyVelocity,
+          surgeMultiplier,
+          projectedSoldConservative,
+          projectedSoldBase,
+          projectedSoldOptimistic,
+          projectedOccupancyBasePercent,
+          sellOutProbabilityPercent,
+          expectedActualAttendance,
+          predictedNoShowRatePercent,
+          recommendedQrLanes,
+          totalRecommendedStaff,
+          assignedShiftsCount,
+          staffingGap,
+          operationalRiskScore,
+          ...(isSales ? {} : {
+            currentTicketRevenue,
+            contractValue,
+            projectedTotalGrossRevenue,
+            projectedFinalCost,
+            projectedGrossProfit,
+            projectedMarginPercent,
+            breakEvenTickets,
+            willReachBreakEven
+          })
+        };
+
+        const prompt = `Bạn là Giám đốc Chiến lược & Phân tích Dự báo Đại nhạc hội của hệ thống Lumina EMS tại Việt Nam.
+NGUYÊN TẮC BẮT BUỘC:
+1. 100% tiếng Việt chuẩn mực, chuyên nghiệp, tuyệt đối không dùng emoji.
+2. GIỮ NGUYÊN 100% các con số định lượng đã được Tầng 1 tính toán dưới đây, tuyệt đối không tự bịa số liệu khác.
+3. Trả về đúng JSON theo cấu trúc:
+{
+  "executiveSummary": "Đoạn nhận định tổng quan 3-4 câu đánh giá toàn diện sức khỏe sự kiện, tiến độ chuẩn bị, khả năng bán vé và triển vọng vận hành/tài chính.",
+  "ticketOutlookNarrative": "Đoạn phân tích 2-3 câu giải thích sâu về dự báo khả năng tiêu thụ vé, tốc độ lấp đầy, xác suất cháy vé và lượng khán giả check-in thực tế.",
+  "strengths": ["Điểm mạnh 1 gắn số liệu thật", "Điểm mạnh 2 gắn số liệu thật", "Điểm mạnh 3 gắn số liệu thật"],
+  "risksAndBottlenecks": ["Rủi ro / điểm nghẽn 1 gắn số liệu thật", "Rủi ro / điểm nghẽn 2 gắn số liệu thật"],
+  "actionTitles": [
+    { "priority": "CRITICAL|HIGH|MEDIUM", "title": "Tiêu đề hành động ngắn gọn", "detail": "Chi tiết giải pháp điều hành cụ thể", "targetRoute": "ticket-management|permits-readiness|assignment-progress|quotations-margin|event-plans", "actionLabel": "Nhãn nút 2-4 từ" }
+  ]
+}
+Số liệu Tầng 1 của sự kiện:
+${JSON.stringify(groundedMetrics)}`;
+
+        const aiPromise = model.generateContent(prompt);
+        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('GEMINI_TIMEOUT')), 6500));
+        const aiResult = await Promise.race([aiPromise, timeoutPromise]);
+        const parsed = JSON.parse(aiResult.response.text());
+
+        aiEvaluation = {
+          overallHealthScore,
+          ratingLabel,
+          aiEngineSource: 'Google Gemini 2.0 Flash · Tầng 1 Toán học xác định',
+          executiveSummary: parsed.executiveSummary || fallbackEval.executiveSummary,
+          ticketOutlookNarrative: parsed.ticketOutlookNarrative || fallbackEval.ticketOutlookNarrative,
+          strengths: Array.isArray(parsed.strengths) && parsed.strengths.length > 0 ? parsed.strengths.slice(0, 4) : fallbackEval.strengths,
+          risksAndBottlenecks: Array.isArray(parsed.risksAndBottlenecks) && parsed.risksAndBottlenecks.length > 0 ? parsed.risksAndBottlenecks.slice(0, 4) : fallbackEval.risksAndBottlenecks,
+          recommendedActions: Array.isArray(parsed.actionTitles) && parsed.actionTitles.length > 0
+            ? parsed.actionTitles.slice(0, 4).map((a, i) => ({
+                priority: ['CRITICAL', 'HIGH', 'MEDIUM'].includes(a.priority) ? a.priority : 'HIGH',
+                title: a.title || fallbackEval.recommendedActions[i % fallbackEval.recommendedActions.length].title,
+                detail: a.detail || fallbackEval.recommendedActions[i % fallbackEval.recommendedActions.length].detail,
+                targetRoute: a.targetRoute || 'event-plans',
+                actionLabel: a.actionLabel || 'Mở phân hệ'
+              }))
+            : fallbackEval.recommendedActions
+        };
+      } catch (_) {
+        aiEvaluation = fallbackEval;
+      }
+    } else {
+      aiEvaluation = fallbackEval;
+    }
+
+    eventAiForecastCache.set(cacheSignature, aiEvaluation);
+  }
+
+  return {
+    eventSummary: {
+      eventId: eid,
+      eventCode: ev.eventCode || 'EVT-MUSIC',
+      title: ev.title,
+      date: formatDate(ev.date),
+      daysToDDay,
+      isPastEvent,
+      location: ev.location || 'Chưa cập nhật địa điểm',
+      lifecyclePhase: phaseLabel,
+      pricingModelLabel,
+      readinessScore: readiness.totalScore,
+      readinessBreakdown: readiness.breakdown,
+      totalCapacity,
+      ticketsSold,
+      occupancyPercent,
+      ordersCount: paidOrders.length,
+      ticketRevenue: isSales ? 0 : currentTicketRevenue,
+      contractValue: isSales ? 0 : contractValue,
+      depositConfirmed: isSales ? 0 : depositConfirmed,
+      estimatedCostBudget: isSales ? 0 : effectivePlannedCost,
+      currentGrossRevenue: isSales ? 0 : currentGrossRevenue,
+      currentGrossProfit: isSales ? 0 : currentGrossProfit,
+      currentMarginPercent: isSales ? 0 : currentMarginPercent,
+      permitsApproved: hasApprovedPermit,
+      tasksCompletedCount,
+      tasksTotalCount: evTasks.length,
+      overdueTasksCount,
+      assignedShiftsCount,
+      isMaskedForSales: isSales
+    },
+    ticketSalesForecast: {
+      dailyVelocity: rawDailyVelocity,
+      surgeMultiplier,
+      remainingDays,
+      projectedSoldConservative,
+      projectedSoldBase,
+      projectedSoldOptimistic,
+      projectedOccupancyConservativePercent,
+      projectedOccupancyBasePercent,
+      projectedOccupancyOptimisticPercent,
+      projectedRevenueConservative: isSales ? 0 : projectedTicketRevenueConservative,
+      projectedRevenueBase: isSales ? 0 : projectedTicketRevenueBase,
+      projectedRevenueOptimistic: isSales ? 0 : projectedTicketRevenueOptimistic,
+      sellOutProbabilityPercent,
+      estimatedDaysToSellOut,
+      demandMomentumLabel,
+      tierForecasts
+    },
+    attendanceAndGateForecast: {
+      predictedNoShowRatePercent,
+      expectedActualAttendance,
+      checkedInActual: checkedInTickets,
+      peakArrivalWindow,
+      peakCheckinPerMinute,
+      recommendedQrLanes,
+      recommendedCateringUnits
+    },
+    financialAndBreakEvenForecast: {
+      weightedAvgTicketPrice: isSales ? 0 : weightedAvgPrice,
+      breakEvenTickets,
+      currentBreakEvenPercent,
+      breakEvenProgressPercent,
+      willReachBreakEven,
+      projectedTotalGrossRevenue: isSales ? 0 : projectedTotalGrossRevenue,
+      projectedFinalCost: isSales ? 0 : projectedFinalCost,
+      projectedGrossProfit: isSales ? 0 : projectedGrossProfit,
+      projectedMarginPercent: isSales ? 0 : projectedMarginPercent,
+      costOverrunRiskPercent: isSales ? 0 : costOverrunRiskPercent
+    },
+    workforceAndRiskForecast: {
+      recommendedCheckinStaff,
+      recommendedSecurityStaff,
+      recommendedTechnicalStaff,
+      totalRecommendedStaff,
+      assignedShiftsCount,
+      staffingGap,
+      operationalRiskScore,
+      riskLevelLabel
+    },
+    aiEvaluation,
+    generatedAt: new Date().toISOString()
+  };
+}
+
 module.exports = {
   getOrCreateThresholdConfig,
   updateThresholdConfig,
   calculateRealReadiness,
   getMusicEventsDashboardOverview,
   generateAndGetAiInsights,
-  updateAiInsightStatus
+  updateAiInsightStatus,
+  getEventAiForecastAndEvaluation
 };

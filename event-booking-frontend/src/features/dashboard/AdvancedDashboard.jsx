@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { fetchGraphQL } from '../../api/axiosClient';
 import ExecutiveAnalyticsChartsGrid from './ExecutiveAnalyticsCharts';
+import EventAiForecastHub from './EventAiForecastHub';
 import { BarChart3, AlertTriangle, CheckCircle2, Clock, Cpu, Sliders, ShieldAlert, DollarSign, Ticket, Calendar, MapPin, TrendingUp, Info, X, ChevronRight, RefreshCw, Users, FileText, Check, Eye, HelpCircle, Lock, ArrowUpRight, Layers, Music, Activity, AlertCircle, PieChart, Wallet, Receipt, Scale } from 'lucide-react';
 
 // Format currency VND
@@ -167,6 +168,8 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedScopeEventId, setSelectedScopeEventId] = useState('ALL');
+  const [focusedForecastEventId, setFocusedForecastEventId] = useState('');
 
   // Modals
   const [activeWhyInsight, setActiveWhyInsight] = useState(null);
@@ -187,9 +190,10 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
     else setLoading(true);
 
     try {
+      const scopedEventArg = selectedScopeEventId && selectedScopeEventId !== 'ALL' ? selectedScopeEventId : null;
       const overviewRes = await fetchGraphQL(`
-        query GetMusicOverview($role: String, $userId: String) {
-          getMusicEventsDashboardOverview(role: $role, userId: $userId) {
+        query GetMusicOverview($role: String, $userId: String, $eventId: ID) {
+          getMusicEventsDashboardOverview(role: $role, userId: $userId, eventId: $eventId) {
             kpis {
               activeMusicEventsCount
               overdueTasksCount
@@ -286,8 +290,9 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               date
               rawDate
               location
-              venueCapacity
+               venueCapacity
               ticketsSold
+              ticketRevenue
               daysToDDay
               lifecyclePhase
               readinessScore
@@ -303,16 +308,24 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
             }
           }
         }
-      `, { role, userId });
+      `, { role, userId, eventId: scopedEventArg });
 
       if (overviewRes?.getMusicEventsDashboardOverview) {
-        setOverviewData(overviewRes.getMusicEventsDashboardOverview);
+        const ov = overviewRes.getMusicEventsDashboardOverview;
+        setOverviewData(ov);
+        if (ov.eventProgressList?.length > 0) {
+          setFocusedForecastEventId((prev) => {
+            if (scopedEventArg) return scopedEventArg;
+            if (prev && ov.eventProgressList.some((e) => e.id === prev)) return prev;
+            return ov.eventProgressList[0].id;
+          });
+        }
       }
 
       // Fetch AI Insights
       const insightsRes = await fetchGraphQL(`
-        query GetAiInsights($role: String, $userId: String, $status: String, $category: String) {
-          getAiInsights(role: $role, userId: $userId, status: $status, category: $category) {
+        query GetAiInsights($role: String, $userId: String, $status: String, $category: String, $eventId: ID) {
+          getAiInsights(role: $role, userId: $userId, status: $status, category: $category, eventId: $eventId) {
             id
             insightCode
             eventId
@@ -334,7 +347,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
             createdAt
           }
         }
-      `, { role, userId, status: statusFilter, category: categoryFilter });
+      `, { role, userId, status: statusFilter, category: categoryFilter, eventId: scopedEventArg });
 
       if (insightsRes?.getAiInsights) {
         setInsights(insightsRes.getAiInsights);
@@ -368,7 +381,7 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
       setLoading(false);
       setRefreshing(false);
     }
-  }, [role, userId, statusFilter, categoryFilter]);
+  }, [role, userId, statusFilter, categoryFilter, selectedScopeEventId]);
 
   useEffect(() => {
     loadDashboardData();
@@ -573,11 +586,46 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               Tổng quan tài chính, doanh thu & AI Insights
             </h1>
             <p style={{ margin: '6px 0 0 0', color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-              Dòng tiền thực tế, biểu đồ doanh thu vé và hợp đồng, tiến độ D-Day cùng hệ thống giám sát 2 tầng
+              Dòng tiền thực tế, tổng quan theo từng sự kiện, đánh giá AI & mô hình dự báo bán vé – vận hành đa chiều
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            {/* Bộ chọn phạm vi xem: Toàn hệ thống hoặc Tổng quan từng sự kiện */}
+            {(overviewData?.eventProgressList?.length > 0) && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Phạm vi:</span>
+                <select
+                  value={selectedScopeEventId}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSelectedScopeEventId(val);
+                    if (val !== 'ALL') {
+                      setFocusedForecastEventId(val);
+                    }
+                  }}
+                  style={{
+                    background: 'var(--canvas)',
+                    color: 'var(--text-headline)',
+                    border: '1px solid var(--border-default)',
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    fontSize: '0.83rem',
+                    fontWeight: 600,
+                    maxWidth: 270,
+                    outline: 'none',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <option value="ALL">Toàn bộ sự kiện âm nhạc ({overviewData.eventProgressList.length})</option>
+                  {overviewData.eventProgressList.map((ev) => (
+                    <option key={ev.id} value={ev.id}>
+                      Sự kiện: {ev.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             {['BUSINESS_ADMINISTRATOR', 'MANAGER', 'ADMIN', 'EXECUTIVE'].includes(role) && (
               <button
                 onClick={() => setShowThresholdModal(true)}
@@ -640,16 +688,38 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               KHU VỰC 1: TỔNG QUAN TÀI CHÍNH & DÒNG TIỀN (FINANCIAL CARDS)
               ══════════════════════════════════════════════════════════ */}
           <div style={{ marginBottom: 28 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Wallet size={20} color="#059669" />
-                <h2 style={{ fontSize: '1.18rem', fontWeight: 600, margin: 0, color: '#0F172A' }}>
-                  Tổng Quan Tài Chính & Dòng Tiền Âm Nhạc
+                <h2 style={{ fontSize: '1.18rem', fontWeight: 600, margin: 0, color: 'var(--text-headline)' }}>
+                  {selectedScopeEventId !== 'ALL'
+                    ? `Tổng quan tài chính riêng: ${overviewData?.eventProgressList?.find(e => e.id === selectedScopeEventId)?.title || 'Sự kiện đã chọn'}`
+                    : 'Tổng quan tài chính & dòng tiền âm nhạc'}
                 </h2>
               </div>
-              <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
-                Tổng hợp từ Hợp đồng, Đặt cọc Escrow, Đơn hàng thanh toán thực tế
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                {selectedScopeEventId !== 'ALL' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedScopeEventId('ALL')}
+                    style={{
+                      background: 'var(--raised)',
+                      color: 'var(--text-headline)',
+                      border: '1px solid var(--border-default)',
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Xem lại toàn bộ hệ thống
+                  </button>
+                )}
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  Tổng hợp từ Hợp đồng, Đặt cọc Escrow, Đơn hàng thanh toán thực tế
+                </span>
+              </div>
             </div>
 
             <div style={{
@@ -845,6 +915,23 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
               </div>
             </div>
           </div>
+
+          {/* ══════════════════════════════════════════════════════════
+              KHU VỰC 1B: TỔNG QUAN CHUYÊN SÂU, ĐÁNH GIÁ & DỰ BÁO AI THEO TỪNG SỰ KIỆN
+              ══════════════════════════════════════════════════════════ */}
+          <EventAiForecastHub
+            events={overviewData?.eventProgressList || []}
+            role={role}
+            focusedEventId={focusedForecastEventId}
+            onChangeFocusedEvent={(eid) => setFocusedForecastEventId(eid)}
+            scopedDashboardEventId={selectedScopeEventId}
+            onToggleScopeDashboard={(eid) => {
+              setSelectedScopeEventId(eid);
+              if (eid !== 'ALL') setFocusedForecastEventId(eid);
+            }}
+            onNavigate={handleNavigate}
+            onOpenWorkspace={onOpenWorkspace}
+          />
 
           {/* ══════════════════════════════════════════════════════════
               KHU VỰC 2: HỆ THỐNG 6 BIỂU ĐỒ BÁO CÁO TOÀN DIỆN (EXECUTIVE CHARTS)
@@ -1402,30 +1489,59 @@ export default function AdvancedDashboard({ currentUser, setView, onSelectEvent,
                           </td>
 
                           <td style={{ padding: '14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                            <button
-                              className="btn outline"
-                              onClick={() => {
-                                if (onOpenWorkspace) {
-                                  onOpenWorkspace(ev.id);
-                                } else {
-                                  handleNavigate('event-plans', ev.id);
-                                }
-                              }}
-                              style={{
-                                padding: '6px 14px',
-                                minHeight: 34,
-                                borderRadius: 8,
-                                fontSize: '0.82rem',
-                                fontWeight: 500,
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 6,
-                                whiteSpace: 'nowrap'
-                              }}
-                            >
-                              <span>Vào Workspace</span>
-                              <ArrowUpRight size={14} />
-                            </button>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFocusedForecastEventId(ev.id);
+                                  const el = document.getElementById('per-event-ai-forecast-hub');
+                                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                }}
+                                style={{
+                                  padding: '6px 12px',
+                                  minHeight: 34,
+                                  borderRadius: 8,
+                                  fontSize: '0.8rem',
+                                  fontWeight: 600,
+                                  background: focusedForecastEventId === ev.id ? 'rgba(59, 130, 246, 0.16)' : 'var(--raised)',
+                                  color: focusedForecastEventId === ev.id ? '#60A5FA' : 'var(--text-headline)',
+                                  border: focusedForecastEventId === ev.id ? '1px solid #3B82F6' : '1px solid var(--border-default)',
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 5,
+                                  whiteSpace: 'nowrap'
+                                }}
+                              >
+                                <Cpu size={13} />
+                                <span>Dự báo AI</span>
+                              </button>
+
+                              <button
+                                className="btn outline"
+                                onClick={() => {
+                                  if (onOpenWorkspace) {
+                                    onOpenWorkspace(ev.id);
+                                  } else {
+                                    handleNavigate('event-plans', ev.id);
+                                  }
+                                }}
+                                style={{
+                                  padding: '6px 14px',
+                                  minHeight: 34,
+                                  borderRadius: 8,
+                                  fontSize: '0.82rem',
+                                  fontWeight: 500,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 6,
+                                  whiteSpace: 'nowrap'
+                                }}
+                              >
+                                <span>Vào Workspace</span>
+                                <ArrowUpRight size={14} />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );

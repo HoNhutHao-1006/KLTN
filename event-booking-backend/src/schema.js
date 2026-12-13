@@ -3880,9 +3880,10 @@ const typeDefs = `#graphql
     getStaffFaceStatus(staffId: ID): StaffFaceStatus
 
     # ── TỔNG QUAN & AI INSIGHTS SỰ KIỆN ÂM NHẠC ──
-    getMusicEventsDashboardOverview(role: String, userId: String): MusicDashboardOverview!
-    getAiInsights(role: String, userId: String, status: String, category: String): [AiInsightItem!]!
+    getMusicEventsDashboardOverview(role: String, userId: String, eventId: ID): MusicDashboardOverview!
+    getAiInsights(role: String, userId: String, status: String, category: String, eventId: ID): [AiInsightItem!]!
     getInsightThresholds: InsightThresholdConfigType!
+    getEventAiForecastAndEvaluation(eventId: ID!, role: String, refreshAi: Boolean): EventAiForecastEvaluation!
   }
 
   type MusicDashboardKPIs {
@@ -3923,12 +3924,137 @@ const typeDefs = `#graphql
     location: String!
     venueCapacity: Int!
     ticketsSold: Int!
+    ticketRevenue: Float
     daysToDDay: Int
     lifecyclePhase: String!
     readinessScore: Int!
     readinessBreakdown: ReadinessBreakdown!
     projectLeadName: String!
     actionRoute: String!
+  }
+
+  type EventForecastSummary {
+    eventId: ID!
+    eventCode: String!
+    title: String!
+    date: String!
+    daysToDDay: Int
+    isPastEvent: Boolean!
+    location: String!
+    lifecyclePhase: String!
+    pricingModelLabel: String!
+    readinessScore: Int!
+    readinessBreakdown: ReadinessBreakdown!
+    totalCapacity: Int!
+    ticketsSold: Int!
+    occupancyPercent: Float!
+    ordersCount: Int!
+    ticketRevenue: Float!
+    contractValue: Float!
+    depositConfirmed: Float!
+    estimatedCostBudget: Float!
+    currentGrossRevenue: Float!
+    currentGrossProfit: Float!
+    currentMarginPercent: Float!
+    permitsApproved: Boolean!
+    tasksCompletedCount: Int!
+    tasksTotalCount: Int!
+    overdueTasksCount: Int!
+    assignedShiftsCount: Int!
+    isMaskedForSales: Boolean!
+  }
+
+  type EventTierForecastItem {
+    tierName: String!
+    price: Float!
+    sold: Int!
+    total: Int!
+    occupancyPercent: Float!
+    projectedSold: Int!
+    projectedOccupancyPercent: Float!
+    tierStatus: String!
+  }
+
+  type EventTicketSalesForecast {
+    dailyVelocity: Float!
+    surgeMultiplier: Float!
+    remainingDays: Int!
+    projectedSoldConservative: Int!
+    projectedSoldBase: Int!
+    projectedSoldOptimistic: Int!
+    projectedOccupancyConservativePercent: Float!
+    projectedOccupancyBasePercent: Float!
+    projectedOccupancyOptimisticPercent: Float!
+    projectedRevenueConservative: Float!
+    projectedRevenueBase: Float!
+    projectedRevenueOptimistic: Float!
+    sellOutProbabilityPercent: Int!
+    estimatedDaysToSellOut: Int
+    demandMomentumLabel: String!
+    tierForecasts: [EventTierForecastItem!]!
+  }
+
+  type EventAttendanceAndGateForecast {
+    predictedNoShowRatePercent: Float!
+    expectedActualAttendance: Int!
+    checkedInActual: Int!
+    peakArrivalWindow: String!
+    peakCheckinPerMinute: Int!
+    recommendedQrLanes: Int!
+    recommendedCateringUnits: Int!
+  }
+
+  type EventFinancialBreakEvenForecast {
+    weightedAvgTicketPrice: Float!
+    breakEvenTickets: Int!
+    currentBreakEvenPercent: Int!
+    breakEvenProgressPercent: Int!
+    willReachBreakEven: Boolean!
+    projectedTotalGrossRevenue: Float!
+    projectedFinalCost: Float!
+    projectedGrossProfit: Float!
+    projectedMarginPercent: Float!
+    costOverrunRiskPercent: Float!
+  }
+
+  type EventWorkforceAndRiskForecast {
+    recommendedCheckinStaff: Int!
+    recommendedSecurityStaff: Int!
+    recommendedTechnicalStaff: Int!
+    totalRecommendedStaff: Int!
+    assignedShiftsCount: Int!
+    staffingGap: Int!
+    operationalRiskScore: Int!
+    riskLevelLabel: String!
+  }
+
+  type EventAiRecommendedAction {
+    priority: String!
+    title: String!
+    detail: String!
+    targetRoute: String!
+    actionLabel: String!
+  }
+
+  type EventAiEvaluationSummary {
+    overallHealthScore: Int!
+    ratingLabel: String!
+    aiEngineSource: String!
+    executiveSummary: String!
+    ticketOutlookNarrative: String!
+    strengths: [String!]!
+    risksAndBottlenecks: [String!]!
+    recommendedActions: [EventAiRecommendedAction!]!
+  }
+
+  type EventAiForecastEvaluation {
+    eventSummary: EventForecastSummary!
+    ticketSalesForecast: EventTicketSalesForecast!
+    attendanceAndGateForecast: EventAttendanceAndGateForecast!
+    financialAndBreakEvenForecast: EventFinancialBreakEvenForecast!
+    workforceAndRiskForecast: EventWorkforceAndRiskForecast!
+    aiEvaluation: EventAiEvaluationSummary!
+    generatedAt: String!
   }
 
   type MonthlyRevenuePoint {
@@ -5070,11 +5196,14 @@ const resolvers = {
   },
 
   Query: {
-    getMusicEventsDashboardOverview: async (_, { role, userId }) => {
-      return await aiInsightsService.getMusicEventsDashboardOverview(role, userId);
+    getMusicEventsDashboardOverview: async (_, { role, userId, eventId }) => {
+      return await aiInsightsService.getMusicEventsDashboardOverview(role, userId, eventId);
     },
-    getAiInsights: async (_, { role, userId, status, category }) => {
-      const list = await aiInsightsService.generateAndGetAiInsights(role, userId, status, category);
+    getEventAiForecastAndEvaluation: async (_, { eventId, role, refreshAi }) => {
+      return await aiInsightsService.getEventAiForecastAndEvaluation(eventId, role, Boolean(refreshAi));
+    },
+    getAiInsights: async (_, { role, userId, status, category, eventId }) => {
+      const list = await aiInsightsService.generateAndGetAiInsights(role, userId, status, category, eventId);
       return list.map(item => ({
         id: item._id?.toString() || item.id,
         insightCode: item.insightCode,

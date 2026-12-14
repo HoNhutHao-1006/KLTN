@@ -332,10 +332,10 @@ async function verifyEventAccess(eventId, sessionUser) {
     };
   }
 
-  const rawId = eventId != null ? String(eventId).trim() : '';
+  let rawId = eventId != null ? String(eventId).trim() : '';
 
-  // Trường hợp chưa truyền eventId: phân biệt rạch ròi "chưa có sự kiện nào" vs "chưa chọn sự kiện"
-  if (!rawId) {
+  // Trường hợp chưa truyền eventId: nếu đối tác chỉ có đúng 1 sự kiện thì tự gắn, chỉ hỏi lại khi có từ 2 sự kiện trở lên
+  if (!rawId || !mongoose.isValidObjectId(rawId)) {
     const ownedEvents = await listPartnerOwnedEvents(sessionUser);
     if (ownedEvents.length === 0) {
       return {
@@ -348,28 +348,30 @@ async function verifyEventAccess(eventId, sessionUser) {
         }
       };
     }
-    return {
-      allowed: false,
-      error: {
-        ok: false,
-        requireEventSelection: true,
-        code: 'EVENT_NOT_SELECTED',
-        availableEvents: ownedEvents.slice(0, 6),
-        message: 'Anh/chị vui lòng chọn một sự kiện ở ô chọn sự kiện phía trên trước khi đặt câu hỏi tra cứu.'
-      }
-    };
-  }
-
-  if (!mongoose.isValidObjectId(rawId)) {
-    return {
-      allowed: false,
-      error: {
-        ok: false,
-        accessDenied: true,
-        code: 'INVALID_EVENT_ID',
-        message: 'Mã sự kiện được chọn không hợp lệ. Vui lòng chọn lại sự kiện trên danh sách.'
-      }
-    };
+    if (ownedEvents.length === 1 && actor.isPartner) {
+      rawId = String(ownedEvents[0].id);
+    } else if (!rawId) {
+      return {
+        allowed: false,
+        error: {
+          ok: false,
+          requireEventSelection: true,
+          code: 'EVENT_NOT_SELECTED',
+          availableEvents: ownedEvents.slice(0, 6),
+          message: 'Anh/chị vui lòng chọn một sự kiện ở ô chọn sự kiện phía trên trước khi đặt câu hỏi tra cứu.'
+        }
+      };
+    } else {
+      return {
+        allowed: false,
+        error: {
+          ok: false,
+          accessDenied: true,
+          code: 'INVALID_EVENT_ID',
+          message: 'Mã sự kiện được chọn không hợp lệ. Vui lòng chọn lại sự kiện trên danh sách.'
+        }
+      };
+    }
   }
 
   // 1. Tìm trong bảng Event (hoặc Event liên kết từ proposalId / requestId)

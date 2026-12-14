@@ -99,7 +99,10 @@ export default function PartnerFloatingAICopilot({
     let mounted = true;
     const fetchLiveContext = async () => {
       try {
-        const [plansRes, eventsRes] = await Promise.all([
+        const myId = String(currentUser?.id || currentUser?._id || '');
+        const isValidObjId = OBJECT_ID_REGEX.test(myId);
+
+        const [plansRes, eventsRes, proposalsRes, contractsRes] = await Promise.all([
           fetchGraphQL(`query {
             getMyClientPlans {
               id eventId eventTitle title status totalBudget reviewNote
@@ -107,9 +110,23 @@ export default function PartnerFloatingAICopilot({
           }`).catch(() => null),
           fetchGraphQL(`query {
             getAllEvents(page: 1, limit: 50) {
-              id title date location status lifecycleStatus ticketsSold totalTicketCapacity venueCapacity customerId
+              id title date location status lifecycleStatus ticketsSold totalTicketCapacity venueCapacity customerId proposalId
             }
-          }`).catch(() => null)
+          }`).catch(() => null),
+          isValidObjId
+            ? fetchGraphQL(`query ($memberId: ID!) {
+                getMyEventProposals(memberId: $memberId) {
+                  id title status expectedDate expectedLocation budget guestCount
+                }
+              }`, { memberId: myId }).catch(() => null)
+            : Promise.resolve(null),
+          isValidObjId
+            ? fetchGraphQL(`query ($memberId: ID!) {
+                getMyContracts(memberId: $memberId) {
+                  id eventId proposalId proposalTitle totalAmount status
+                }
+              }`, { memberId: myId }).catch(() => null)
+            : Promise.resolve(null)
         ]);
 
         if (!mounted) return;
@@ -117,12 +134,40 @@ export default function PartnerFloatingAICopilot({
         setPendingClientPlans(plans.filter(p => p.status === 'PLAN_SENT_CLIENT'));
 
         const allEvs = eventsRes?.getAllEvents || [];
-        const myId = String(currentUser?.id || currentUser?._id || '');
-        const related = allEvs.filter(ev =>
+        const myProposals = proposalsRes?.getMyEventProposals || [];
+        const myContracts = contractsRes?.getMyContracts || [];
+
+        const relatedEvents = allEvs.filter(ev =>
           (myId && String(ev.customerId || '') === myId) ||
-          plans.some(p => p.eventId === ev.id)
+          plans.some(p => p.eventId === ev.id) ||
+          myContracts.some(c => c.eventId && String(c.eventId) === String(ev.id)) ||
+          myProposals.some(p => ev.proposalId && String(ev.proposalId) === String(p.id))
         );
-        setDbEvents(related);
+
+        const combined = [...relatedEvents];
+        const coveredTitles = new Set(relatedEvents.map(ev => String(ev.title || '').trim().toLowerCase()));
+        const coveredProposalIds = new Set(relatedEvents.map(ev => String(ev.proposalId || '')).filter(Boolean));
+
+        for (const prop of myProposals) {
+          const normT = String(prop.title || '').trim().toLowerCase();
+          if (coveredProposalIds.has(String(prop.id)) || (normT && coveredTitles.has(normT))) continue;
+          coveredTitles.add(normT);
+          combined.push({
+            id: prop.id,
+            title: prop.title,
+            date: prop.expectedDate || '',
+            location: prop.expectedLocation || '',
+            status: prop.status || 'SUBMITTED',
+            lifecycleStatus: prop.status || 'SUBMITTED',
+            ticketsSold: 0,
+            totalTicketCapacity: Number(prop.guestCount) || 0,
+            venueCapacity: Number(prop.guestCount) || 0,
+            customerId: myId,
+            isProposalOnly: true
+          });
+        }
+
+        setDbEvents(combined);
       } catch (_) {}
     };
 
@@ -161,8 +206,12 @@ export default function PartnerFloatingAICopilot({
   }, [dbEvents, localPartnerEvents]);
 
   useEffect(() => {
-    if (!selectedProjectId && allProjects.length > 0) {
-      setSelectedProjectId(String(allProjects[0].id));
+    if (allProjects.length === 0) return;
+    const currentValid = selectedProjectId && allProjects.some(p => String(p.id) === String(selectedProjectId));
+    const currentIsRealDb = currentValid && OBJECT_ID_REGEX.test(String(selectedProjectId));
+    const preferredReal = allProjects.find(p => p.isRealDbEvent && OBJECT_ID_REGEX.test(String(p.id)));
+    if (!currentValid || (!currentIsRealDb && preferredReal)) {
+      setSelectedProjectId(String((preferredReal || allProjects[0]).id));
     }
   }, [allProjects, selectedProjectId]);
 

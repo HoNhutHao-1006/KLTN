@@ -959,6 +959,18 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
     loadContractsAndEvents();
   }, [view]);
 
+  useEffect(() => {
+    const onDepositUpdate = () => {
+      loadContractsAndEvents();
+    };
+    window.addEventListener('lumina_deposit_updated', onDepositUpdate);
+    window.addEventListener('storage', onDepositUpdate);
+    return () => {
+      window.removeEventListener('lumina_deposit_updated', onDepositUpdate);
+      window.removeEventListener('storage', onDepositUpdate);
+    };
+  }, []);
+
   const loadContractsAndEvents = async () => {
     setLoading(true);
     try {
@@ -969,6 +981,7 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
             memberId
             memberName
             eventId
+            proposalId
             proposalTitle
             totalAmount
             totalPaid
@@ -990,6 +1003,11 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
               transferContent
               confirmedByName
               confirmedAt
+              transferReportedByPartner
+              reportedAmount
+              reportedAt
+              reportedByName
+              transferNote
             }
             status
             createdAt
@@ -1087,6 +1105,11 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
           return rawSchedule.map((item, idx) => {
             const instNo = Number(item.installment) || (idx + 1);
             const paid = item.status === 'PAID' || isAllPaid || (instNo === 1 && isDepPaid);
+            const reported = !paid && Boolean(
+              item.status === 'PENDING_CONFIRM' ||
+              item.depositStatus === 'PENDING_CONFIRM' ||
+              item.transferReportedByPartner
+            );
             return {
               installment: instNo,
               desc: (item.desc || item.description || (
@@ -1099,8 +1122,14 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
               amount: Number(item.amount) || 0,
               paidAmount: paid ? (Number(item.paidAmount || item.amount) || 0) : 0,
               dueDate: item.dueDate ? (String(item.dueDate).includes('T') ? new Date(item.dueDate).toLocaleDateString('vi-VN') : item.dueDate) : '',
-              status: paid ? 'PAID' : 'PENDING',
-              statusLabel: paid ? 'Đã thanh toán' : 'Chờ xác nhận',
+              status: paid ? 'PAID' : (reported ? 'PENDING_CONFIRM' : 'PENDING'),
+              statusLabel: paid ? 'Đã thanh toán' : (reported ? 'Đối tác đã báo chuyển khoản — Chờ xác nhận' : 'Chờ xác nhận'),
+              transferReportedByPartner: reported,
+              reportedAmount: Number(item.reportedAmount) || 0,
+              reportedAt: item.reportedAt || '',
+              reportedByName: item.reportedByName || '',
+              transferNote: item.transferNote || '',
+              bankReference: item.bankReference || item.bankTxRef || '',
               paidDate: item.paidDate ? (String(item.paidDate).includes('T') ? new Date(item.paidDate).toLocaleDateString('vi-VN') : item.paidDate) : '',
               receiptNo: item.receiptNo || '',
               ledgerEntryId: item.ledgerEntryId || '',
@@ -1133,7 +1162,9 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
           const isLocallyConfirmed = localConfirmedMap[c.id] || (ev && localConfirmedMap[ev.id]);
           const isAllPaid = Boolean(c.isFullyPaid || c.status === 'Paid' || c.status === 'Completed');
           const isConfirmed = Boolean(isLocallyConfirmed || c.status === 'Deposited' || isAllPaid || ev?.depositConfirmed);
-          const code = `CT-${c.id.slice(-6).toUpperCase()}`;
+          const code = c.proposalId
+            ? `HD-${String(c.proposalId).slice(-6).toUpperCase()}`
+            : `CT-${c.id.slice(-6).toUpperCase()}`;
           const schedule = buildStandardSchedule(total, isConfirmed, isAllPaid, c.paymentSchedule, code);
           const paidSum = schedule.filter(s => s.status === 'PAID').reduce((acc, s) => acc + (Number(s.paidAmount || s.amount) || 0), 0);
           const remDebt = Math.max(0, total - paidSum);
@@ -1142,6 +1173,7 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
           return {
             id: code,
             rawId: c.id,
+            proposalId: c.proposalId || null,
             eventId: ev?.id || c.eventId,
             eventTitle,
             partnerName: c.memberName || 'Đối tác doanh nghiệp Lumina',
@@ -1227,13 +1259,56 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
       const normalizeStr = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       const merged = [];
       for (const item of [...dynamicFromContracts, ...partnerPortalContracts, ...dynamicFromPartnerQueue]) {
-        const dup = merged.find(
-          m => m.id === item.id || (m.rawId && item.rawId && String(m.rawId) === String(item.rawId)) || normalizeStr(m.eventTitle) === normalizeStr(item.eventTitle)
+        const dupIdx = merged.findIndex(
+          m =>
+            m.id === item.id ||
+            (m.rawId && item.rawId && String(m.rawId) === String(item.rawId)) ||
+            (m.proposalId && item.proposalId && String(m.proposalId) === String(item.proposalId)) ||
+            normalizeStr(m.eventTitle) === normalizeStr(item.eventTitle)
         );
-        if (!dup) {
+        if (dupIdx < 0) {
           merged.push(item);
+        } else {
+          // Hợp nhất thông tin chuyển khoản đối tác vừa báo sang bản ghi chính để Kế toán luôn thấy trạng thái mới nhất
+          const existing = merged[dupIdx];
+          const mergedSchedule = (existing.paymentSchedule || []).map((es) => {
+            const matchedStep = (item.paymentSchedule || []).find(ns => Number(ns.installment) === Number(es.installment));
+            if (!matchedStep) return es;
+            if (matchedStep.status === 'PAID' && es.status !== 'PAID') return matchedStep;
+            if (es.status !== 'PAID' && (matchedStep.status === 'PENDING_CONFIRM' || matchedStep.transferReportedByPartner) && !es.transferReportedByPartner) {
+              return matchedStep;
+            }
+            return es;
+          });
+          const hasReportedFromQueue = item.depositStatus === 'PENDING_CONFIRM' && mergedSchedule[0] && mergedSchedule[0].status === 'PENDING';
+          if (hasReportedFromQueue) {
+            mergedSchedule[0] = {
+              ...mergedSchedule[0],
+              status: 'PENDING_CONFIRM',
+              statusLabel: 'Đối tác đã báo chuyển khoản — Chờ xác nhận',
+              transferReportedByPartner: true,
+              reportedAmount: Number(item.depositPaid || mergedSchedule[0].amount),
+              bankReference: item.bankTxRef || mergedSchedule[0].bankReference || '',
+              transferNote: item.note || ''
+            };
+          }
+          merged[dupIdx] = {
+            ...existing,
+            rawId: existing.rawId || item.rawId || null,
+            eventId: existing.eventId || item.eventId || null,
+            proposalId: existing.proposalId || item.proposalId || null,
+            bankTxRef: existing.bankTxRef || item.bankTxRef || '',
+            paymentSchedule: mergedSchedule
+          };
         }
       }
+
+      // Đưa các hợp đồng có đợt đối tác vừa báo chuyển khoản lên đầu danh sách để Kế toán xử lý ngay
+      merged.sort((a, b) => {
+        const aRep = (a.paymentSchedule || []).some(s => s.status === 'PENDING_CONFIRM' || s.transferReportedByPartner) ? 1 : 0;
+        const bRep = (b.paymentSchedule || []).some(s => s.status === 'PENDING_CONFIRM' || s.transferReportedByPartner) ? 1 : 0;
+        return bRep - aRep;
+      });
 
       if (merged.length === 0) {
         const sampleTotal = 1850000000;
@@ -1272,9 +1347,9 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
     const targetInst = schedule.find(p => Number(p.installment) === Number(installmentNo)) || schedule[0];
     setReconcileModalTarget(targetContract);
     setReconcileInstallmentNo(Number(installmentNo) || 1);
-    setReconcileActualAmount(targetInst ? targetInst.amount : (targetContract.depositRequired || ''));
+    setReconcileActualAmount(targetInst ? (targetInst.reportedAmount || targetInst.amount) : (targetContract.depositRequired || ''));
     setReconcileBankRef(targetInst?.bankReference || targetContract.bankTxRef || '');
-    setReconcileNote('');
+    setReconcileNote(targetInst?.transferNote || '');
     setReconcileSuccessRecord(null);
   };
 
@@ -2346,14 +2421,15 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                         {schedule.map(inst => {
                           const isPaid = inst.status === 'PAID';
+                          const isReported = !isPaid && (inst.status === 'PENDING_CONFIRM' || inst.transferReportedByPartner);
                           return (
                             <div
                               key={inst.installment}
                               style={{
                                 padding: '10px 14px',
                                 borderRadius: 8,
-                                background: isPaid ? 'rgba(5, 150, 105, 0.07)' : 'var(--canvas)',
-                                border: `1px solid ${isPaid ? 'rgba(5, 150, 105, 0.3)' : 'var(--border-default)'}`,
+                                background: isPaid ? 'rgba(5, 150, 105, 0.07)' : (isReported ? 'rgba(217, 119, 6, 0.08)' : 'var(--canvas)'),
+                                border: `1px solid ${isPaid ? 'rgba(5, 150, 105, 0.3)' : (isReported ? '#D97706' : 'var(--border-default)')}`,
                                 display: 'flex',
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
@@ -2363,12 +2439,18 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
                               }}
                             >
                               <div style={{ flex: 1, minWidth: 240 }}>
-                                <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>
-                                  {inst.desc}
+                                <div style={{ fontWeight: 600, color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                  <span>{inst.desc}</span>
+                                  {isReported && (
+                                    <span className="badge warning" style={{ fontSize: '0.7rem', fontWeight: 600 }}>
+                                      Đối tác đã chuyển khoản — Chờ Kế toán xác nhận
+                                    </span>
+                                  )}
                                 </div>
                                 <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                                   Nội dung chuyển khoản: <code style={{ color: 'var(--spotlight)', fontWeight: 600 }}>{inst.transferContent || `LUMINA ${c.id} DOT${inst.installment}`}</code>
                                   {inst.dueDate ? ` • Hạn: ${inst.dueDate}` : ''}
+                                  {isReported && inst.bankReference ? ` • Mã GD đối tác báo: ${inst.bankReference}` : ''}
                                   {isPaid && inst.receiptNo ? ` • Phiếu thu: ${inst.receiptNo}` : ''}
                                   {isPaid && inst.confirmedByName ? ` • Người xác nhận: ${inst.confirmedByName}` : ''}
                                 </div>

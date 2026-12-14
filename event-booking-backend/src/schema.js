@@ -29,7 +29,8 @@ const attendanceService = require('./services/attendance.service');
 const {
   assertStrictlyAccountant,
   ensurePaymentScheduleOnContract,
-  confirmContractInstallmentPayment
+  confirmContractInstallmentPayment,
+  reportContractInstallmentTransfer
 } = require('./services/contractPayment.service');
 const {
   checkLaunchSalesReadiness,
@@ -229,6 +230,25 @@ const typeDefs = `#graphql
     transferContent: String
     confirmedByName: String
     confirmedAt: String
+    transferReportedByPartner: Boolean
+    reportedAmount: Float
+    reportedAt: String
+    reportedByName: String
+    transferNote: String
+  }
+
+  type ReportContractTransferPayload {
+    success: Boolean!
+    message: String!
+    contractId: ID!
+    eventId: ID
+    installment: Int!
+    status: String!
+    statusLabel: String!
+    reportedAmount: Float!
+    reportedAt: String!
+    bankReference: String
+    transferContent: String
   }
 
   type ConfirmContractInstallmentPayload {
@@ -4362,6 +4382,7 @@ const typeDefs = `#graphql
     clientRespondPlan(planId: ID!, decision: String!, revisionNotes: String): ClientPlanResponsePayload!
     accountantConfirmDeposit(eventId: ID!, depositAmount: Float!, reason: String): Event!
     confirmContractInstallmentPayment(contractId: ID, eventId: ID, installment: Int!, amount: Float, bankReference: String, note: String): ConfirmContractInstallmentPayload!
+    partnerReportInstallmentTransfer(contractId: ID, proposalId: ID, eventId: ID, contractCode: String, title: String, totalAmount: Float, installment: Int!, reportedAmount: Float, bankReference: String, transferContent: String, note: String): ReportContractTransferPayload!
     partnerSignAcceptanceCertificate(eventId: ID!, rating: Int, feedback: String, signature: String): Event!
     accountantConfirmFinalPayment(eventId: ID!, paymentAmount: Float!, reason: String): Event!
     accountantAuditAndPayoutVendor(poId: ID!, invoiceNumber: String, actualAmount: Float, notes: String): ProcurementPO!
@@ -4490,7 +4511,7 @@ const typeDefs = `#graphql
     createEventProposal(memberId: ID!, title: String!, description: String!, eventType: String, expectedDate: String!, endDate: String, expectedLocation: String!, budget: Float, guestCount: Int, contactName: String, contactPhone: String, contactEmail: String): EventProposal
     reviewEventProposal(proposalId: ID!, reviewerId: ID, note: String): EventProposal
     submitProposalQuotation(proposalId: ID!, staffId: ID, quotationPlans: String!, note: String): EventProposal
-    respondProposalQuotation(proposalId: ID!, partnerId: ID, action: String!, note: String): EventProposal
+    respondProposalQuotation(proposalId: ID!, partnerId: ID, action: String!, note: String, chosenPlanJson: String): EventProposal
     requestProposalRevision(proposalId: ID!, note: String!): EventProposal
     confirmPartnerTicketPayout(eventId: ID!, paymentRef: String!, notes: String): EventSettlementRecord
     cancelEventProposal(proposalId: ID!, reason: String): EventProposal
@@ -5083,14 +5104,23 @@ const resolvers = {
         description: item.description || '',
         dueDate: item.dueDate instanceof Date ? item.dueDate.toISOString() : (item.dueDate || ''),
         status: item.status || 'PENDING',
-        statusLabel: item.status === 'PAID' ? 'Đã thanh toán' : 'Chờ thanh toán',
+        statusLabel: item.status === 'PAID'
+          ? 'Đã thanh toán'
+          : (item.status === 'PENDING_CONFIRM' || item.transferReportedByPartner)
+            ? 'Đối tác đã chuyển khoản — Chờ Kế toán xác nhận'
+            : 'Chờ thanh toán',
         paidDate: item.paidDate instanceof Date ? item.paidDate.toISOString() : (item.paidDate || ''),
         receiptNo: item.receiptNo || '',
         ledgerEntryId: item.ledgerEntryId || '',
         bankReference: item.bankReference || '',
         transferContent: item.transferContent || `LUMINA ${String(p._id || p.id || '').slice(-6).toUpperCase()} DOT${item.installment}`,
         confirmedByName: item.confirmedByName || '',
-        confirmedAt: item.confirmedAt instanceof Date ? item.confirmedAt.toISOString() : (item.confirmedAt || '')
+        confirmedAt: item.confirmedAt instanceof Date ? item.confirmedAt.toISOString() : (item.confirmedAt || ''),
+        transferReportedByPartner: Boolean(item.transferReportedByPartner || item.status === 'PENDING_CONFIRM'),
+        reportedAmount: Number(item.reportedAmount) || 0,
+        reportedAt: item.reportedAt instanceof Date ? item.reportedAt.toISOString() : (item.reportedAt || ''),
+        reportedByName: item.reportedByName || '',
+        transferNote: item.transferNote || ''
       }));
     },
     totalPaid: (p) => {
@@ -7275,6 +7305,22 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
         note,
         actor: context.user
       });
+    },
+    partnerReportInstallmentTransfer: async (_, args, context) => {
+      const result = await reportContractInstallmentTransfer({
+        ...args,
+        actor: context?.user
+      });
+      if (globalIo) {
+        globalIo.emit('contract-transfer-reported', {
+          contractId: result.contractId,
+          installment: result.installment,
+          reportedAmount: result.reportedAmount,
+          transferContent: result.transferContent,
+          reportedAt: result.reportedAt
+        });
+      }
+      return result;
     },
     partnerSignAcceptanceCertificate: async (_, { eventId, rating, feedback, signature }, context) => {
       const user = context.user;
@@ -9506,7 +9552,7 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       });
     },
 
-    respondProposalQuotation: async (_, { proposalId, partnerId, action, note }, context) => {
+    respondProposalQuotation: async (_, { proposalId, partnerId, action, note, chosenPlanJson }, context) => {
       let user = context?.user;
       let userDoc = null;
       const targetUid = partnerId || user?.id;
@@ -9515,6 +9561,11 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       }
       const role = userDoc?.role || user?.role || 'PARTNER';
       const name = userDoc?.fullname || userDoc?.username || user?.username || 'Đối tác';
+
+      let chosenPlanPayload = null;
+      if (chosenPlanJson) {
+        try { chosenPlanPayload = JSON.parse(chosenPlanJson); } catch (_) { chosenPlanPayload = null; }
+      }
 
       if (action === 'REQUEST_REVISION' || action === 'REVISE') {
         if (!note || !String(note).trim()) {
@@ -9588,61 +9639,67 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
         note: note || (action === 'ACCEPT' ? 'Đối tác đã đồng ý chốt 1 trong 3 phương án báo giá và tiến hành ký hợp đồng, chờ nộp cọc.' : 'Đối tác từ chối báo giá, yêu cầu kết thúc tại đây.')
       });
 
+      // Lưu lại phương án đối tác đã chốt trên quotationPlans của hồ sơ
+      if (action === 'ACCEPT' && updatedProp && chosenPlanPayload?.planKey) {
+        try {
+          const curPlans = (updatedProp.quotationPlans && typeof updatedProp.quotationPlans === 'object')
+            ? updatedProp.quotationPlans
+            : {};
+          updatedProp.quotationPlans = {
+            ...curPlans,
+            chosenPlan: chosenPlanPayload.planKey,
+            chosenPlanName: chosenPlanPayload.planName || chosenPlanPayload.planKey,
+            chosenGrandTotal: Number(chosenPlanPayload.totalAmount) || 0,
+            chosenAt: new Date().toISOString()
+          };
+          await updatedProp.save();
+        } catch (_) {}
+      }
+
       // Tự động tạo hoặc cập nhật hợp đồng và hồ sơ Event khi đối tác đồng ý chốt phương án
       if (action === 'ACCEPT' && updatedProp) {
         try {
           let existingContract = await Contract.findOne({ proposalId: updatedProp._id });
           const memberInfo = await User.findById(updatedProp.memberId);
           const memberName = memberInfo ? (memberInfo.fullname || memberInfo.username) : (updatedProp.contactName || 'Đối tác');
-          const totalVal = updatedProp.budget || 60000000;
-          const depositVal = Math.round(totalVal * 0.3);
+          const totalVal = Math.round(Number(chosenPlanPayload?.totalAmount) || updatedProp.budget || 60000000);
+          const depRate = Number(chosenPlanPayload?.depositRate) || 30;
+          const depositVal = Math.round(totalVal * (depRate / 100));
           const stage2Val = Math.round(totalVal * 0.5);
-          const finalVal = totalVal - depositVal - stage2Val;
+          const finalVal = Math.max(0, totalVal - depositVal - stage2Val);
+          const codeTag = `HD-${updatedProp._id.toString().slice(-6).toUpperCase()}`;
 
           const schedule = [
             {
               installment: 1,
-              percentage: 30,
+              percentage: depRate,
               amount: depositVal,
-              description: 'Đợt 1: Tiền cọc đầu (30% giá trị HĐ) - Khóa hội trường, giữ vật tư và thiết bị',
+              description: `Đợt 1: Tiền cọc đầu (${depRate}% giá trị HĐ) - Khóa hội trường, giữ vật tư và thiết bị`,
               dueDate: new Date(Date.now() + 3 * 86400000),
-              status: 'PENDING'
+              status: 'PENDING',
+              transferContent: `LUMINA ${codeTag} DOT1`
             },
             {
               installment: 2,
               percentage: 50,
               amount: stage2Val,
-              description: 'Đợt 2: Tạm ứng 50% trước ngày chạy tổng duyệt kỹ thuật',
+              description: 'Đợt 2: Tạm ứng 50% trước ngày chạy tổng duyệt kỹ thuật sân khấu',
               dueDate: new Date(Date.now() + 10 * 86400000),
-              status: 'PENDING'
+              status: 'PENDING',
+              transferContent: `LUMINA ${codeTag} DOT2`
             },
             {
               installment: 3,
               percentage: 20,
               amount: finalVal,
-              description: 'Đợt 3: Quyết toán 20% còn lại sau khi hoàn tất sự kiện',
+              description: 'Đợt 3: Thanh toán cuối 20% còn lại và quyết toán hợp đồng sau sự kiện',
               dueDate: new Date(Date.now() + 20 * 86400000),
-              status: 'PENDING'
+              status: 'PENDING',
+              transferContent: `LUMINA ${codeTag} DOT3`
             }
           ];
 
-          let contractDoc;
-          if (!existingContract) {
-            contractDoc = await Contract.create({
-              memberId: updatedProp.memberId,
-              proposalId: updatedProp._id,
-              details: `Hợp Đồng Dịch Vụ Tổ Chức Sự Kiện: ${updatedProp.title}\nKhách hàng: ${memberName}\nNgày tổ chức: ${updatedProp.expectedDate}\nĐịa điểm: ${updatedProp.expectedLocation}`,
-              totalAmount: totalVal,
-              status: 'Pending',
-              paymentSchedule: schedule
-            });
-          } else {
-            existingContract.totalAmount = totalVal;
-            existingContract.paymentSchedule = schedule;
-            contractDoc = await existingContract.save();
-          }
-
-          // Khởi tạo hoặc cập nhật hồ sơ Event để sẵn sàng cho Bước 6 (Kế toán xác nhận cọc)
+          // Khởi tạo hoặc cập nhật hồ sơ Event trước để gắn eventId đầy đủ vào Contract
           let linkedEvent = await Event.findOne({ proposalId: updatedProp._id });
           if (!linkedEvent) {
             linkedEvent = new Event({
@@ -9655,7 +9712,6 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
               guestCount: updatedProp.guestCount || 100,
               customerId: updatedProp.memberId,
               customerName: memberName,
-              contractId: contractDoc?._id || null,
               contractValue: totalVal,
               depositAmount: depositVal,
               depositConfirmed: false,
@@ -9664,11 +9720,38 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
             });
             await linkedEvent.save();
           } else {
-            linkedEvent.contractId = contractDoc?._id || linkedEvent.contractId;
+            linkedEvent.budgetTotal = totalVal;
             linkedEvent.contractValue = totalVal;
             linkedEvent.depositAmount = depositVal;
             linkedEvent.status = 'AWAITING_DEPOSIT';
             linkedEvent.lifecycleStatus = 'AWAITING_DEPOSIT';
+            await linkedEvent.save();
+          }
+
+          let contractDoc;
+          if (!existingContract) {
+            contractDoc = await Contract.create({
+              memberId: updatedProp.memberId,
+              proposalId: updatedProp._id,
+              eventId: linkedEvent._id,
+              details: `Hợp Đồng Dịch Vụ Tổ Chức Sự Kiện: ${updatedProp.title}\nGói lựa chọn: ${chosenPlanPayload?.planName || 'Phương án tiêu chuẩn'}\nKhách hàng: ${memberName}\nNgày tổ chức: ${updatedProp.expectedDate}\nĐịa điểm: ${updatedProp.expectedLocation}`,
+              totalAmount: totalVal,
+              remainingDebt: totalVal,
+              status: 'Pending',
+              paymentSchedule: schedule
+            });
+          } else {
+            existingContract.eventId = linkedEvent._id;
+            existingContract.totalAmount = totalVal;
+            if (!existingContract.totalPaid) existingContract.remainingDebt = totalVal;
+            if (!existingContract.paymentSchedule?.some(s => s.status === 'PAID')) {
+              existingContract.paymentSchedule = schedule;
+            }
+            contractDoc = await existingContract.save();
+          }
+
+          if (contractDoc && String(linkedEvent.contractId || '') !== String(contractDoc._id)) {
+            linkedEvent.contractId = contractDoc._id;
             await linkedEvent.save();
           }
         } catch (contractErr) {

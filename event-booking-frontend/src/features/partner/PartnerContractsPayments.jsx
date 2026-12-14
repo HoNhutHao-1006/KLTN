@@ -14,7 +14,8 @@ import {
 import {
   getPartnerStorageKey,
   getPartnerEvents,
-  getPartnerContracts
+  getPartnerContracts,
+  reportContractInstallmentTransferLocal
 } from './partnerDataService';
 import { LUMINA_BANK_CONFIG } from './partnerPricingEngine';
 
@@ -35,6 +36,14 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
   const [paymentForBankSlip, setPaymentForBankSlip] = useState(null);
   const [showNoticeModal, setShowNoticeModal] = useState(false);
   const [paymentForNotice, setPaymentForNotice] = useState(null);
+  const [transferModalPayment, setTransferModalPayment] = useState(null);
+  const [transferForm, setTransferForm] = useState({
+    reportedAmount: '',
+    bankReference: '',
+    transferDate: new Date().toISOString().split('T')[0],
+    note: ''
+  });
+  const [submittingTransfer, setSubmittingTransfer] = useState(false);
 
   const userKey = getPartnerStorageKey(currentUser);
   const [contracts, setContracts] = useState(() => getPartnerContracts(currentUser));
@@ -73,9 +82,14 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                   paidDate
                   receiptNo
                   ledgerEntryId
+                  bankReference
                   transferContent
                   confirmedByName
                   confirmedAt
+                  transferReportedByPartner
+                  reportedAmount
+                  reportedAt
+                  transferNote
                 }
               }
             }
@@ -83,6 +97,7 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
 
           const serverContracts = res?.getMyContracts || [];
           if (Array.isArray(serverContracts) && serverContracts.length > 0) {
+            const matchedServerIds = new Set();
             localList = localList.map((lc) => {
               const matched = serverContracts.find(
                 sc =>
@@ -91,14 +106,26 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                   (sc.proposalId && lc.proposalId && String(sc.proposalId) === String(lc.proposalId))
               );
               if (!matched || !Array.isArray(matched.paymentSchedule)) return lc;
+              matchedServerIds.add(String(matched.id));
 
               const mergedSchedule = (lc.paymentSchedule || []).map((lp) => {
                 const sp = matched.paymentSchedule.find(x => Number(x.installment) === Number(lp.installment));
                 if (!sp) return lp;
                 const isPaid = sp.status === 'PAID' || lp.status === 'PAID';
+                const isReported = !isPaid && (
+                  sp.status === 'PENDING_CONFIRM' ||
+                  sp.transferReportedByPartner ||
+                  lp.status === 'PENDING_CONFIRM' ||
+                  lp.transferReportedByPartner
+                );
                 return {
                   ...lp,
-                  status: isPaid ? 'PAID' : lp.status,
+                  status: isPaid ? 'PAID' : (isReported ? 'PENDING_CONFIRM' : lp.status),
+                  transferReportedByPartner: Boolean(isReported),
+                  reportedAmount: sp.reportedAmount || lp.reportedAmount || 0,
+                  reportedAt: sp.reportedAt || lp.reportedAt || '',
+                  bankReference: sp.bankReference || lp.bankReference || '',
+                  transferNote: sp.transferNote || lp.transferNote || '',
                   paidDate: sp.paidDate ? new Date(sp.paidDate).toLocaleDateString('vi-VN') : lp.paidDate,
                   receiptNo: sp.receiptNo || lp.receiptNo,
                   ledgerEntryId: sp.ledgerEntryId || lp.ledgerEntryId,
@@ -110,11 +137,49 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
               return {
                 ...lc,
                 rawId: matched.id,
+                eventId: matched.eventId || lc.eventId,
                 isFullyPaid: Boolean(matched.isFullyPaid || lc.isFullyPaid),
                 status: matched.isFullyPaid ? 'Completed' : (matched.status || lc.status),
                 paymentSchedule: mergedSchedule
               };
             });
+
+            // Bổ sung hợp đồng có trên máy chủ nhưng chưa có trong kho cục bộ
+            for (const sc of serverContracts) {
+              if (matchedServerIds.has(String(sc.id))) continue;
+              const scCode = sc.proposalId
+                ? `HD-${String(sc.proposalId).slice(-6).toUpperCase()}`
+                : `HD-${String(sc.id).slice(-6).toUpperCase()}`;
+              localList.unshift({
+                id: scCode,
+                rawId: sc.id,
+                eventId: sc.eventId || null,
+                proposalId: sc.proposalId || null,
+                title: sc.proposalTitle || `Hợp đồng dịch vụ #${scCode}`,
+                totalAmount: Number(sc.totalAmount) || 0,
+                status: sc.isFullyPaid ? 'Completed' : (sc.status || 'Pending'),
+                isFullyPaid: Boolean(sc.isFullyPaid),
+                createdAt: sc.createdAt ? new Date(sc.createdAt).toLocaleDateString('vi-VN') : new Date().toLocaleDateString('vi-VN'),
+                paymentSchedule: (sc.paymentSchedule || []).map(sp => ({
+                  installment: sp.installment,
+                  desc: sp.description || `Đợt ${sp.installment}`,
+                  amount: sp.amount || 0,
+                  paidAmount: sp.paidAmount || 0,
+                  dueDate: sp.dueDate ? new Date(sp.dueDate).toLocaleDateString('vi-VN') : '',
+                  status: sp.status || 'PENDING',
+                  transferReportedByPartner: Boolean(sp.transferReportedByPartner || sp.status === 'PENDING_CONFIRM'),
+                  reportedAmount: sp.reportedAmount || 0,
+                  reportedAt: sp.reportedAt || '',
+                  bankReference: sp.bankReference || '',
+                  transferContent: sp.transferContent || `LUMINA ${scCode} DOT${sp.installment}`,
+                  paidDate: sp.paidDate ? new Date(sp.paidDate).toLocaleDateString('vi-VN') : '',
+                  receiptNo: sp.receiptNo || '',
+                  ledgerEntryId: sp.ledgerEntryId || '',
+                  confirmedByName: sp.confirmedByName || '',
+                  confirmedAt: sp.confirmedAt || ''
+                }))
+              });
+            }
           }
         } catch (_) {}
       }
@@ -234,6 +299,143 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
     setShowVatModal(true);
   };
 
+  const handleOpenTransferModal = (payment) => {
+    const cleanCode = getCleanContractCode(currentViewContract);
+    const contentCode = getInstallmentTransferContent(currentViewContract, payment);
+    setTransferModalPayment({ ...payment, dueDate: getInstallmentDisplayDueDate(payment), transferContent: contentCode, contractCode: cleanCode });
+    setTransferForm({
+      reportedAmount: String(payment.reportedAmount || payment.amount || ''),
+      bankReference: payment.bankReference || payment.bankTxRef || `MB-CK-${Date.now().toString().slice(-6)}`,
+      transferDate: new Date().toISOString().split('T')[0],
+      note: payment.transferNote || `Đã chuyển khoản Đợt ${payment.installment} (${contentCode})`
+    });
+  };
+
+  const handleSubmitTransferConfirmation = async () => {
+    if (!transferModalPayment || !currentViewContract || submittingTransfer) return;
+    setSubmittingTransfer(true);
+
+    const instNo = Number(transferModalPayment.installment) || 1;
+    const reportedAmt = Math.round(Number(transferForm.reportedAmount) || Number(transferModalPayment.amount) || 0);
+    const bankRef = String(transferForm.bankReference || '').trim() || `MB-CK-${Date.now().toString().slice(-6)}`;
+    const transferContentCode = transferModalPayment.transferContent;
+    const cleanCode = getCleanContractCode(currentViewContract);
+    let serverContractId = currentViewContract.rawId || null;
+    let serverEventId = currentViewContract.eventId || null;
+
+    try {
+      const gqlRes = await fetchGraphQL(`
+        mutation ReportContractTransfer(
+          $contractId: ID
+          $proposalId: ID
+          $eventId: ID
+          $contractCode: String
+          $title: String
+          $totalAmount: Float
+          $installment: Int!
+          $reportedAmount: Float
+          $bankReference: String
+          $transferContent: String
+          $note: String
+        ) {
+          partnerReportInstallmentTransfer(
+            contractId: $contractId
+            proposalId: $proposalId
+            eventId: $eventId
+            contractCode: $contractCode
+            title: $title
+            totalAmount: $totalAmount
+            installment: $installment
+            reportedAmount: $reportedAmount
+            bankReference: $bankReference
+            transferContent: $transferContent
+            note: $note
+          ) {
+            success
+            message
+            contractId
+            eventId
+            status
+            reportedAmount
+            reportedAt
+            bankReference
+          }
+        }
+      `, {
+        contractId: currentViewContract.rawId || null,
+        proposalId: currentViewContract.proposalId || null,
+        eventId: currentViewContract.eventId || null,
+        contractCode: cleanCode,
+        title: currentViewContract.title || 'Hợp đồng dịch vụ Lumina',
+        totalAmount: Number(currentViewContract.totalAmount) || 0,
+        installment: instNo,
+        reportedAmount: reportedAmt,
+        bankReference: bankRef,
+        transferContent: transferContentCode,
+        note: transferForm.note
+      });
+      if (gqlRes?.partnerReportInstallmentTransfer?.contractId) {
+        serverContractId = gqlRes.partnerReportInstallmentTransfer.contractId;
+      }
+      if (gqlRes?.partnerReportInstallmentTransfer?.eventId) {
+        serverEventId = gqlRes.partnerReportInstallmentTransfer.eventId;
+      }
+    } catch (err) {
+      console.warn('Lỗi gửi xác nhận chuyển khoản lên máy chủ:', err?.message);
+    }
+
+    reportContractInstallmentTransferLocal(currentUser, {
+      contractId: currentViewContract.id,
+      installment: instNo,
+      reportedAmount: reportedAmt,
+      bankReference: bankRef,
+      transferContent: transferContentCode,
+      transferDate: transferForm.transferDate,
+      note: transferForm.note
+    });
+
+    const nextContracts = contracts.map((c) => {
+      if (c.id !== currentViewContract.id) return c;
+      const nextSchedule = (c.paymentSchedule || []).map((p) => {
+        if (Number(p.installment) !== instNo || p.status === 'PAID') return p;
+        return {
+          ...p,
+          status: 'PENDING_CONFIRM',
+          depositStatus: 'PENDING_CONFIRM',
+          transferReportedByPartner: true,
+          reportedAmount: reportedAmt,
+          reportedAt: new Date().toISOString(),
+          bankReference: bankRef,
+          transferContent: transferContentCode,
+          transferNote: transferForm.note
+        };
+      });
+      return {
+        ...c,
+        rawId: serverContractId || c.rawId,
+        eventId: serverEventId || c.eventId,
+        depositStatus: instNo === 1 && c.depositStatus !== 'CONFIRMED' ? 'PENDING_CONFIRM' : c.depositStatus,
+        paymentSchedule: nextSchedule
+      };
+    });
+
+    setContracts(nextContracts);
+    setSelectedContract(nextContracts.find(c => c.id === currentViewContract.id) || null);
+    try {
+      localStorage.setItem(`partner_contracts_${userKey}`, JSON.stringify(nextContracts));
+      if (localStorage.getItem('partner_contracts_default')) {
+        localStorage.setItem('partner_contracts_default', JSON.stringify(nextContracts));
+      }
+    } catch (_) {}
+
+    setSubmittingTransfer(false);
+    setTransferModalPayment(null);
+    setInlineNotice({
+      type: 'success',
+      message: `Đã gửi xác nhận chuyển khoản Đợt ${instNo} (${reportedAmt.toLocaleString('vi-VN')} ₫ • Mã GD: ${bankRef}) sang bộ phận Kế toán đối chiếu sao kê và xác nhận đã nhận tiền!`
+    });
+  };
+
   const handleCopyText = (key, text) => {
     if (!navigator.clipboard) return;
     navigator.clipboard.writeText(text);
@@ -288,6 +490,9 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
 
   const getInstallmentDueStatus = (p) => {
     if (p.status === 'PAID') return { code: 'PAID', label: 'Đã thanh toán', color: '#059669', badgeClass: 'success' };
+    if (p.status === 'PENDING_CONFIRM' || p.transferReportedByPartner || p.depositStatus === 'PENDING_CONFIRM') {
+      return { code: 'PENDING_CONFIRM', label: 'Đã chuyển khoản — Chờ Kế toán xác nhận', color: '#D97706', badgeClass: 'warning' };
+    }
     if (p.depositStatus === 'PARTIALLY_PAID' || p.status === 'PARTIALLY_PAID') {
       return { code: 'PARTIALLY_PAID', label: 'Thiếu số tiền theo hợp đồng', color: '#DC2626', badgeClass: 'danger' };
     }
@@ -813,17 +1018,38 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
                           <Receipt size={14} /> Phiếu thu
                         </button>
                       ) : (
-                        <button
-                          type="button"
-                          className="btn outline"
-                          style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}
-                          onClick={() => {
-                            setPaymentForNotice({ ...p, dueDate: displayDueDate });
-                            setShowNoticeModal(true);
-                          }}
-                        >
-                          <FileText size={14} /> Đề nghị thanh toán
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            className="btn"
+                            style={{
+                              fontSize: '0.82rem',
+                              background: (p.status === 'PENDING_CONFIRM' || p.transferReportedByPartner) ? '#D97706' : '#059669',
+                              color: '#FFFFFF',
+                              fontWeight: 600,
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6
+                            }}
+                            onClick={() => handleOpenTransferModal(p)}
+                          >
+                            <CheckCircle2 size={14} />
+                            {(p.status === 'PENDING_CONFIRM' || p.transferReportedByPartner)
+                              ? 'Cập nhật báo chuyển khoản'
+                              : 'Xác nhận đã chuyển khoản (Gửi Kế toán)'}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn outline"
+                            style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}
+                            onClick={() => {
+                              setPaymentForNotice({ ...p, dueDate: displayDueDate });
+                              setShowNoticeModal(true);
+                            }}
+                          >
+                            <FileText size={14} /> Đề nghị thanh toán
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -1053,6 +1279,97 @@ export default function PartnerContractsPayments({ currentUser, onNavigate }) {
           contract={{ ...currentViewContract, id: activeContractCode }}
           onClose={() => setShowNoticeModal(false)}
         />
+      )}
+
+      {/* Modal Đối tác xác nhận đã chuyển khoản gửi Kế toán đối chiếu */}
+      {transferModalPayment && (
+        <div className="modal-overlay" onClick={() => !submittingTransfer && setTransferModalPayment(null)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 520 }}>
+            <h3 style={{ margin: '0 0 8px', color: 'var(--text-headline)', fontSize: '1.12rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <CheckCircle2 size={20} color="#059669" /> Xác nhận đã chuyển khoản — Gửi Kế toán
+            </h3>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 14, lineHeight: 1.5 }}>
+              Sau khi chuyển khoản cho <strong style={{ color: 'var(--text-headline)' }}>Đợt {transferModalPayment.installment}</strong> theo thông tin trên hóa đơn, vui lòng xác nhận để bộ phận <strong style={{ color: 'var(--text-headline)' }}>Kế toán Lumina</strong> kiểm tra sao kê và xác nhận đã nhận tiền.
+            </p>
+
+            <div style={{ padding: 12, borderRadius: 8, background: 'var(--ground)', border: '1px solid var(--border-default)', fontSize: '0.8rem', marginBottom: 14, lineHeight: 1.6 }}>
+              <div>• Tài khoản nhận: <strong>{LUMINA_BANK_CONFIG.bankName} — STK: {LUMINA_BANK_CONFIG.accountNumber}</strong></div>
+              <div>• Nội dung chuyển khoản: <strong style={{ color: 'var(--spotlight)' }}>{transferModalPayment.transferContent}</strong></div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>
+                  Số tiền đã chuyển (VNĐ)
+                </label>
+                <input
+                  type="number"
+                  className="form-control"
+                  value={transferForm.reportedAmount}
+                  onChange={e => setTransferForm({ ...transferForm, reportedAmount: e.target.value })}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>
+                    Mã giao dịch ngân hàng
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={transferForm.bankReference}
+                    onChange={e => setTransferForm({ ...transferForm, bankReference: e.target.value })}
+                    placeholder="VD: MB-FT2634801"
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>
+                    Ngày chuyển khoản
+                  </label>
+                  <input
+                    type="date"
+                    className="form-control"
+                    value={transferForm.transferDate}
+                    onChange={e => setTransferForm({ ...transferForm, transferDate: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>
+                  Ghi chú gửi Kế toán
+                </label>
+                <textarea
+                  className="form-control"
+                  rows={2}
+                  value={transferForm.note}
+                  onChange={e => setTransferForm({ ...transferForm, note: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+              <button
+                type="button"
+                className="btn"
+                disabled={submittingTransfer}
+                style={{ flex: 1, justifyContent: 'center', background: '#059669', color: '#FFFFFF', fontWeight: 600 }}
+                onClick={handleSubmitTransferConfirmation}
+              >
+                <CheckCircle2 size={16} /> {submittingTransfer ? 'Đang gửi sang Kế toán...' : 'Xác nhận đã chuyển & Gửi Kế toán'}
+              </button>
+              <button
+                type="button"
+                className="btn outline"
+                disabled={submittingTransfer}
+                onClick={() => setTransferModalPayment(null)}
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

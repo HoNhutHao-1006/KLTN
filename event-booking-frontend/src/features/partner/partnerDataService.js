@@ -1082,6 +1082,94 @@ export function getContractLedgerEntriesLocal() {
 }
 
 /**
+ * Đối tác xác nhận đã chuyển khoản cho một đợt thanh toán hợp đồng -> chuyển trạng thái sang Chờ Kế toán xác nhận (PENDING_CONFIRM)
+ */
+export function reportContractInstallmentTransferLocal(currentUser, {
+  contractId,
+  installment = 1,
+  reportedAmount,
+  bankReference = '',
+  transferContent = '',
+  transferDate = '',
+  note = ''
+}) {
+  const userKey = getPartnerStorageKey(currentUser);
+  const instNo = Number(installment) || 1;
+  const nowIso = new Date().toISOString();
+  const cleanAmt = Math.round(Number(reportedAmount) || 0);
+  const cleanRef = String(bankReference || '').trim() || `CK-${Date.now().toString().slice(-6)}`;
+  const cleanDate = transferDate || nowIso.split('T')[0];
+  let matchedContract = null;
+
+  try {
+    const rawC = localStorage.getItem(`partner_contracts_${userKey}`);
+    const list = rawC ? JSON.parse(rawC) : getPartnerContracts(currentUser);
+    const updated = list.map((c) => {
+      if (!c || (c.id !== contractId && c.rawId !== contractId)) return c;
+      const schedule = (c.paymentSchedule || []).map((p) => {
+        if (Number(p.installment) !== instNo) return p;
+        if (p.status === 'PAID') return p;
+        return {
+          ...p,
+          status: 'PENDING_CONFIRM',
+          depositStatus: 'PENDING_CONFIRM',
+          transferReportedByPartner: true,
+          reportedAmount: cleanAmt > 0 ? cleanAmt : (Number(p.amount) || 0),
+          reportedAt: nowIso,
+          bankReference: cleanRef,
+          bankTxRef: cleanRef,
+          transferDate: cleanDate,
+          transferContent: transferContent || p.transferContent || `LUMINA ${c.id} DOT${instNo}`,
+          transferNote: note || ''
+        };
+      });
+      const next = {
+        ...c,
+        depositStatus: instNo === 1 && c.depositStatus !== 'CONFIRMED' ? 'PENDING_CONFIRM' : c.depositStatus,
+        paymentSchedule: schedule
+      };
+      matchedContract = next;
+      return next;
+    });
+    localStorage.setItem(`partner_contracts_${userKey}`, JSON.stringify(updated));
+    if (localStorage.getItem('partner_contracts_default')) {
+      localStorage.setItem('partner_contracts_default', JSON.stringify(updated));
+    }
+  } catch (e) {
+    console.error('Lỗi lưu trạng thái báo chuyển khoản đợt hợp đồng:', e);
+  }
+
+  // Đồng bộ hàng chờ Kế toán
+  if (matchedContract) {
+    const queue = getDepositRequests();
+    const queueEntry = {
+      id: `TRF-${matchedContract.id}-D${instNo}`,
+      contractId: matchedContract.id,
+      rawId: matchedContract.rawId || null,
+      eventId: matchedContract.eventId || matchedContract.proposalId || null,
+      eventTitle: matchedContract.title || 'Hợp đồng sự kiện Lumina',
+      partnerName: currentUser?.companyName || currentUser?.fullname || currentUser?.username || 'Đối tác doanh nghiệp',
+      userKey,
+      installment: instNo,
+      totalAmount: Number(matchedContract.totalAmount) || 0,
+      requiredDeposit: cleanAmt,
+      paidAmount: cleanAmt,
+      transferDate: cleanDate,
+      bankTxRef: cleanRef,
+      note: note || `Đối tác báo đã chuyển khoản Đợt ${instNo}`,
+      status: 'PENDING_CONFIRM',
+      createdAt: nowIso
+    };
+    const nextQueue = [queueEntry, ...queue.filter(r => !(r.contractId === matchedContract.id && Number(r.installment || 1) === instNo))];
+    saveDepositRequests(nextQueue);
+  } else if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('lumina_deposit_updated'));
+  }
+
+  return { success: true, contract: matchedContract, bankReference: cleanRef, reportedAt: nowIso };
+}
+
+/**
  * Quét toàn bộ hợp đồng đối tác B2B để Kế toán theo dõi và xác nhận từng đợt (cọc, tạm ứng, thanh toán cuối)
  */
 export function getAllPartnerContractsForAccountant() {

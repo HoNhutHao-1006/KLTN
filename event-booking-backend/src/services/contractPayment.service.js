@@ -5,6 +5,8 @@ const EventProposal = require('../models/EventProposal');
 const LedgerEntry = require('../models/LedgerEntry');
 const AuditLog = require('../models/AuditLog');
 const PaymentAuditLog = require('../models/PaymentAuditLog');
+const User = require('../models/User');
+const Notification = require('../models/Notification');
 const { EVENT_STATUS, transitionEventStatus } = require('./eventLifecycleEngine');
 
 /**
@@ -398,8 +400,163 @@ async function confirmContractInstallmentPayment({
   };
 }
 
+/**
+ * Đối tác báo đã chuyển khoản cho một đợt thanh toán hợp đồng (CHỈ ĐÁNH DẤU CHỜ KẾ TOÁN XÁC NHẬN, KHÔNG ĐƯỢC CHỐT ĐÃ THANH TOÁN).
+ * Đồng bộ dữ liệu sang Kế toán (MongoDB + Notification) để Kế toán kiểm tra sao kê và bấm xác nhận nhận tiền.
+ */
+async function reportContractInstallmentTransfer({
+  contractId,
+  proposalId,
+  eventId,
+  contractCode = '',
+  title = '',
+  totalAmount = 0,
+  installment = 1,
+  reportedAmount,
+  bankReference = '',
+  transferContent = '',
+  note = '',
+  actor
+}) {
+  if (!actor || (!actor._id && !actor.id)) {
+    throw new Error('Yêu cầu đăng nhập để gửi xác nhận đã chuyển khoản cho Kế toán!');
+  }
+
+  const actorId = actor._id || actor.id;
+  const actorName = actor.companyName || actor.fullname || actor.username || 'Đối tác doanh nghiệp';
+  const instNo = Number(installment) || 1;
+  if (instNo < 1 || instNo > 10) {
+    throw new Error('Số thứ tự đợt thanh toán không hợp lệ!');
+  }
+
+  let contract = null;
+  if (contractId && /^[0-9a-fA-F]{24}$/.test(String(contractId))) {
+    contract = await Contract.findById(contractId);
+  }
+  if (!contract && proposalId && /^[0-9a-fA-F]{24}$/.test(String(proposalId))) {
+    contract = await Contract.findOne({ proposalId });
+  }
+  if (!contract && eventId && /^[0-9a-fA-F]{24}$/.test(String(eventId))) {
+    contract = await Contract.findOne({ eventId });
+  }
+
+  let linkedEvent = null;
+  if (eventId && /^[0-9a-fA-F]{24}$/.test(String(eventId))) {
+    linkedEvent = await Event.findById(eventId);
+  } else if (proposalId && /^[0-9a-fA-F]{24}$/.test(String(proposalId))) {
+    linkedEvent = await Event.findOne({ proposalId });
+  }
+
+  if (!contract) {
+    const inferredTotal = Math.max(
+      Number(totalAmount) || 0,
+      Number(linkedEvent?.contractValue) || 0,
+      Number(linkedEvent?.budgetTotal) || 0,
+      reportedAmount ? Math.round(Number(reportedAmount) / (instNo === 1 ? 0.3 : instNo === 2 ? 0.5 : 0.2)) : 0
+    );
+    contract = await Contract.create({
+      memberId: actorId,
+      eventId: linkedEvent?._id || undefined,
+      proposalId: (proposalId && /^[0-9a-fA-F]{24}$/.test(String(proposalId))) ? proposalId : undefined,
+      details: `Hợp đồng dịch vụ tổ chức sự kiện: ${title || linkedEvent?.title || contractCode || 'Hợp đồng đối tác'}`,
+      totalAmount: inferredTotal,
+      remainingDebt: inferredTotal,
+      status: 'Pending'
+    });
+  } else {
+    const roleNorm = String(actor.role || '').trim().toLowerCase();
+    const isAdminOrStaff = ['admin', 'bizadmin', 'business_administrator', 'manager', 'organizer', 'employee', 'accountant'].includes(roleNorm);
+    if (!isAdminOrStaff && String(contract.memberId) !== String(actorId)) {
+      throw new Error('Bạn không có quyền gửi xác nhận chuyển khoản cho hợp đồng của đối tác khác!');
+    }
+    if (linkedEvent && !contract.eventId) {
+      contract.eventId = linkedEvent._id;
+    }
+    if (Number(totalAmount) > 0 && Number(contract.totalAmount || 0) !== Number(totalAmount) && !contract.isFullyPaid && contract.status !== 'Deposited') {
+      contract.totalAmount = Number(totalAmount);
+      contract.remainingDebt = Number(totalAmount);
+      contract.paymentSchedule = [];
+    }
+  }
+
+  ensurePaymentScheduleOnContract(contract);
+  const targetItem = contract.paymentSchedule.find(p => Number(p.installment) === instNo);
+  if (!targetItem) {
+    throw new Error(`Không tìm thấy Đợt ${instNo} trong lịch thanh toán hợp đồng!`);
+  }
+  if (targetItem.status === 'PAID') {
+    throw new Error(`Đợt ${instNo} đã được Kế toán xác nhận thanh toán trước đó (Phiếu thu: ${targetItem.receiptNo || 'Đã cấp'}).`);
+  }
+
+  const now = new Date();
+  const cleanReportedAmt = Math.round(Number(reportedAmount != null ? reportedAmount : targetItem.amount) || 0);
+  const cleanCode = contractCode || `HD-${String(contract._id).slice(-6).toUpperCase()}`;
+  const cleanTransferContent = transferContent || targetItem.transferContent || `LUMINA ${cleanCode} DOT${instNo}`;
+  const cleanBankRef = String(bankReference || '').trim() || `CK-${now.getTime().toString().slice(-6)}`;
+  const cleanNote = String(note || `Đối tác ${actorName} xác nhận đã chuyển khoản Đợt ${instNo}`).trim();
+
+  targetItem.status = 'PENDING_CONFIRM';
+  targetItem.transferReportedByPartner = true;
+  targetItem.reportedAmount = cleanReportedAmt;
+  targetItem.reportedAt = now;
+  targetItem.reportedByName = actorName;
+  targetItem.bankReference = cleanBankRef;
+  targetItem.transferContent = cleanTransferContent;
+  targetItem.transferNote = cleanNote;
+  await contract.save();
+
+  await AuditLog.create({
+    actorId,
+    userName: actorName,
+    userRole: String(actor.role || 'PARTNER').toUpperCase(),
+    action: 'PARTNER_REPORT_CONTRACT_TRANSFER',
+    entity: 'Contract',
+    entityId: String(contract._id),
+    newValue: {
+      contractId: String(contract._id),
+      contractCode: cleanCode,
+      installment: instNo,
+      reportedAmount: cleanReportedAmt,
+      bankReference: cleanBankRef,
+      transferContent: cleanTransferContent,
+      reportedAt: now.toISOString(),
+      status: 'PENDING_CONFIRM'
+    },
+    reason: `${actorName} báo đã chuyển khoản Đợt ${instNo} số tiền ${cleanReportedAmt.toLocaleString('vi-VN')} đ (Mã GD: ${cleanBankRef})`
+  });
+
+  // Gửi thông báo đến tất cả tài khoản Kế toán để đối chiếu sao kê và xác nhận nhận tiền
+  try {
+    const accountants = await User.find({ role: { $in: ['accountant', 'ACCOUNTANT', 'Accountant'] } }).select('_id');
+    for (const acc of accountants) {
+      await Notification.create({
+        userId: acc._id,
+        title: `[CHUYỂN KHOẢN HỢP ĐỒNG ĐỢT ${instNo}] #${cleanCode}`,
+        message: `${actorName} đã xác nhận chuyển ${cleanReportedAmt.toLocaleString('vi-VN')} ₫ (Nội dung: ${cleanTransferContent}, Mã GD: ${cleanBankRef}). Vui lòng kiểm tra sao kê và xác nhận đã nhận tiền.`,
+        type: 'INFO'
+      });
+    }
+  } catch (_) {}
+
+  return {
+    success: true,
+    message: `Đã gửi xác nhận chuyển khoản Đợt ${instNo} (${cleanReportedAmt.toLocaleString('vi-VN')} ₫) sang bộ phận Kế toán đối chiếu sao kê!`,
+    contractId: String(contract._id),
+    eventId: contract.eventId ? String(contract.eventId) : null,
+    installment: instNo,
+    status: 'PENDING_CONFIRM',
+    statusLabel: 'Đối tác đã chuyển khoản — Chờ Kế toán xác nhận',
+    reportedAmount: cleanReportedAmt,
+    reportedAt: now.toISOString(),
+    bankReference: cleanBankRef,
+    transferContent: cleanTransferContent,
+    contract
+  };
+}
+
 module.exports = {
   assertStrictlyAccountant,
   ensurePaymentScheduleOnContract,
-  confirmContractInstallmentPayment
+  confirmContractInstallmentPayment,
+  reportContractInstallmentTransfer
 };

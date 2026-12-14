@@ -33,9 +33,14 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
   const [reviseNote, setReviseNote] = useState('');
   const [acceptedPlan, setAcceptedPlan] = useState(null);
   const [showQuoteDocModal, setShowQuoteDocModal] = useState(false);
+  const [serverProposalsList, setServerProposalsList] = useState([]);
   const [serverProposal, setServerProposal] = useState(null);
   const [copiedBankInfo, setCopiedBankInfo] = useState(false);
   const [showPreliminaryPlan, setShowPreliminaryPlan] = useState(true);
+  const [confirmingPlanKey, setConfirmingPlanKey] = useState(null);
+  const [submittingPlan, setSubmittingPlan] = useState(false);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
 
   // States thông báo inline & modal chuyển tiền cọc
   const [inlineFeedback, setInlineFeedback] = useState(null);
@@ -89,11 +94,15 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
         }`, { memberId });
         if (res?.getMyEventProposals?.length > 0) {
           markPartnerRealMode(currentUser);
-          const prop = res.getMyEventProposals[0];
-          setServerProposal(prop);
-          if (prop?.quotationPlans) {
+          const allProps = res.getMyEventProposals;
+          setServerProposalsList(allProps);
+          const preferred = allProps.find(p => p.status === 'QUOTED')
+            || allProps.find(p => ['AWAITING_DEPOSIT', 'ACCEPTED', 'DEPOSITED_CONFIRMED'].includes(p.status))
+            || allProps[0];
+          setServerProposal(preferred);
+          if (preferred?.quotationPlans) {
             try {
-              const parsed = typeof prop.quotationPlans === 'string' ? JSON.parse(prop.quotationPlans) : prop.quotationPlans;
+              const parsed = typeof preferred.quotationPlans === 'string' ? JSON.parse(preferred.quotationPlans) : preferred.quotationPlans;
               if (parsed?.chosenPlan) {
                 setSelectedPlan(parsed.chosenPlan);
               }
@@ -114,7 +123,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
 
   const isRejectedByOrganizer = currentStatus === 'REJECTED_BY_ORGANIZER' || currentStatus === 'REJECTED';
   const isRejectedByPartner = currentStatus === 'REJECTED_BY_PARTNER';
-  const isAccepted = currentStatus === 'ACCEPTED' || currentStatus === 'AWAITING_DEPOSIT' || currentStatus === 'DEPOSITED_CONFIRMED';
+  const isAccepted = Boolean(acceptedPlan) || currentStatus === 'ACCEPTED' || currentStatus === 'AWAITING_DEPOSIT' || currentStatus === 'DEPOSITED_CONFIRMED' || currentStatus === 'DEPOSITED';
   const isQuotedState = (currentStatus === 'QUOTED' || isAccepted || isDemo) && !isRejectedByOrganizer && !isRejectedByPartner;
   const isQuotedOnly = (currentStatus === 'QUOTED' || (isDemo && !isAccepted)) && !isRejectedByOrganizer && !isRejectedByPartner;
   const isUnderReview = currentStatus === 'UNDER_REVIEW';
@@ -246,11 +255,10 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
     return 'NOT_PAID';
   })();
 
-  const transferContent = `LUMINA COC ${contractId}`;
-  const vietQrUrl = `https://img.vietqr.io/image/${LUMINA_BANK_CONFIG.bankId}-${LUMINA_BANK_CONFIG.accountNumber}-compact2.png?amount=${requiredDepositAmount}&addInfo=${encodeURIComponent(transferContent)}&accountName=${encodeURIComponent(LUMINA_BANK_CONFIG.accountHolder)}`;
+  const transferContent = `LUMINA ${contractId} DOT1`;
 
   const handleCopyBankInfo = () => {
-    const textToCopy = `Ngân hàng: ${LUMINA_BANK_CONFIG.bankName}\nSố tài khoản: ${LUMINA_BANK_CONFIG.accountNumber}\nChủ tài khoản: ${LUMINA_BANK_CONFIG.accountHolder}\nSố tiền: ${requiredDepositAmount.toLocaleString('vi-VN')} VND\nNội dung: ${transferContent}`;
+    const textToCopy = `Ngân hàng: ${LUMINA_BANK_CONFIG.bankName}\nSố tài khoản: ${LUMINA_BANK_CONFIG.accountNumber}\nChủ tài khoản: ${LUMINA_BANK_CONFIG.accountHolder}\nSố tiền: ${requiredDepositAmount.toLocaleString('vi-VN')} VNĐ\nNội dung: ${transferContent}`;
     navigator.clipboard.writeText(textToCopy);
     setCopiedBankInfo(true);
     setTimeout(() => setCopiedBankInfo(false), 2500);
@@ -261,22 +269,24 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
     if (isAccepted) {
       setInlineFeedback({
         type: 'warning',
-        message: 'Phương án đã được chốt và khóa theo quy định kiểm soát nội bộ. Muốn điều chỉnh vui lòng tạo Phụ Lục Hợp Đồng (Change Request).'
+        message: 'Phương án đã được chốt và khóa theo quy định kiểm soát nội bộ. Muốn điều chỉnh vui lòng tạo Phụ lục hợp đồng.'
       });
       return;
     }
 
+    setSubmittingPlan(true);
     const chosenPlan = plans[planKey] || activeSelectedPlan;
     const planName = chosenPlan?.name || planKey;
     setSelectedPlan(planKey);
     setAcceptedPlan(planKey);
+    setConfirmingPlanKey(null);
 
     const subtotal = Number(chosenPlan?.subtotal || chosenPlan?.total) || 60000000;
-    const vat = Math.round(subtotal * LUMINA_BANK_CONFIG.vatRate);
-    const totalVal = subtotal + vat; // Đã gồm VAT 8%
+    const vat = Number(chosenPlan?.vatAmount) || Math.round(subtotal * LUMINA_BANK_CONFIG.vatRate);
+    const totalVal = Number(chosenPlan?.grandTotal) || (subtotal + vat); // Đã gồm VAT 8%
     const depositVal = Math.round(totalVal * (depositRate / 100));
     const stage2Val = Math.round(totalVal * 0.5);
-    const finalVal = totalVal - depositVal - stage2Val;
+    const finalVal = Math.max(0, totalVal - depositVal - stage2Val);
 
     // Khởi tạo hợp đồng chính thức và lịch thanh toán 3 đợt
     const localProposalId = /^[a-f0-9]{24}$/i.test(String(latestLocalEvent?.id || '')) ? latestLocalEvent.id : null;
@@ -284,7 +294,8 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
     const newContract = {
       id: contractId,
       proposalId: proposalId || null,
-      title: `Hợp Đồng Dịch Vụ Tổ Chức: ${eventTitle}`,
+      title: `Hợp đồng dịch vụ tổ chức: ${eventTitle}`,
+      clientName: currentUser?.companyName || currentUser?.fullname || currentUser?.username || 'Đối tác doanh nghiệp',
       subtotalAmount: subtotal,
       vatRate: LUMINA_BANK_CONFIG.vatRate * 100,
       vatAmount: vat,
@@ -298,7 +309,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
       status: 'Pending',
       signedDate: null,
       signedBy: null,
-      aiSummary: `Hợp đồng dịch vụ tổ chức sự kiện "${eventTitle}" trọn gói theo ${planName}. Tổng giá trị hợp đồng (đã gồm VAT 8%): ${totalVal.toLocaleString('vi-VN')} ₫. Lịch thanh toán gồm 3 đợt: Đợt 1 đặt cọc ${depositRate}% (${depositVal.toLocaleString('vi-VN')} ₫), Đợt 2 tạm ứng 50% trước ngày diễn ra 7 ngày (${stage2Val.toLocaleString('vi-VN')} ₫), Đợt 3 quyết toán còn lại (${finalVal.toLocaleString('vi-VN')} ₫).`,
+      aiSummary: `Hợp đồng dịch vụ tổ chức sự kiện "${eventTitle}" trọn gói theo ${planName}. Tổng giá trị hợp đồng (đã gồm VAT 8%): ${totalVal.toLocaleString('vi-VN')} ₫. Lịch thanh toán gồm 3 đợt: Đợt 1 đặt cọc ${depositRate}% (${depositVal.toLocaleString('vi-VN')} ₫), Đợt 2 tạm ứng 50% trước ngày diễn ra 7 ngày (${stage2Val.toLocaleString('vi-VN')} ₫), Đợt 3 thanh toán cuối còn lại (${finalVal.toLocaleString('vi-VN')} ₫).`,
       terms: [
         'Điều 1: Lumina EMS chịu trách nhiệm toàn bộ thiết kế, lắp đặt thiết bị âm thanh ánh sáng, tiệc và điều phối nhân sự theo đúng phụ lục bóc tách kỹ thuật.',
         'Điều 2: Đối tác có nghĩa vụ bàn giao mặt bằng đúng thời gian và cử đại diện có thẩm quyền nghiệm thu.',
@@ -308,29 +319,32 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
       paymentSchedule: [
         {
           installment: 1,
-          desc: `Đợt 1: Tiền cọc đầu (${depositRate}% giá trị HĐ) - Khóa hội trường & giữ thiết bị`,
+          desc: `Đợt 1: Tiền đặt cọc (${depositRate}% giá trị HĐ) — Khóa hội trường & giữ thiết bị`,
           amount: depositVal,
           dueDate: depositDueDate,
           status: 'PENDING',
           depositStatus: 'NOT_PAID',
+          transferContent: `LUMINA ${contractId} DOT1`,
           paidDate: null,
           invoiceUrl: '#'
         },
         {
           installment: 2,
-          desc: 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật (Rehearsal)',
+          desc: 'Đợt 2: Tạm ứng 50% trước khi tổng duyệt kỹ thuật sân khấu',
           amount: stage2Val,
           dueDate: new Date(Date.now() + 10 * 86400000).toLocaleDateString('vi-VN'),
           status: 'PENDING',
+          transferContent: `LUMINA ${contractId} DOT2`,
           paidDate: null,
           invoiceUrl: '#'
         },
         {
           installment: 3,
-          desc: 'Đợt 3: Thanh toán tất toán còn lại & quyết toán hợp đồng sau sự kiện',
+          desc: 'Đợt 3: Thanh toán cuối còn lại & quyết toán hợp đồng sau sự kiện',
           amount: finalVal,
           dueDate: new Date(Date.now() + 20 * 86400000).toLocaleDateString('vi-VN'),
           status: 'PENDING',
+          transferContent: `LUMINA ${contractId} DOT3`,
           paidDate: null,
           invoiceUrl: '#'
         }
@@ -338,16 +352,16 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
     };
 
     const existingContracts = getPartnerContracts(currentUser);
-    const updatedContracts = [newContract, ...existingContracts.filter(c => c.id !== newContract.id && c.proposalId !== newContract.proposalId)];
+    const updatedContracts = [newContract, ...existingContracts.filter(c => c.id !== newContract.id && (!newContract.proposalId || c.proposalId !== newContract.proposalId))];
     savePartnerContracts(currentUser, updatedContracts);
     localStorage.setItem(`partner_selected_plan_${userKey}`, planKey);
 
-    // Gửi cập nhật trạng thái ACCEPTED lên backend
+    // Gửi cập nhật trạng thái AWAITING_DEPOSIT & tạo Hợp đồng trên backend với đúng giá trị phương án đã chọn
     if (proposalId) {
       try {
         const partnerId = currentUser?.id || currentUser?._id;
-        await fetchGraphQL(`mutation M($proposalId: ID!, $partnerId: ID, $action: String!, $note: String) {
-          respondProposalQuotation(proposalId: $proposalId, partnerId: $partnerId, action: $action, note: $note) {
+        await fetchGraphQL(`mutation M($proposalId: ID!, $partnerId: ID, $action: String!, $note: String, $chosenPlanJson: String) {
+          respondProposalQuotation(proposalId: $proposalId, partnerId: $partnerId, action: $action, note: $note, chosenPlanJson: $chosenPlanJson) {
             id
             status
           }
@@ -355,13 +369,19 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
           proposalId,
           partnerId,
           action: 'ACCEPT',
-          note: `Đối tác phê duyệt phương án: ${planName}`
+          note: `Đối tác xác nhận chốt phương án: ${planName}`,
+          chosenPlanJson: JSON.stringify({
+            planKey,
+            planName,
+            totalAmount: totalVal,
+            depositRate
+          })
         });
       } catch (e) {
         console.warn('Lỗi gọi respondProposalQuotation:', e);
       }
 
-      // Kích hoạt giữ chỗ tạm thời có hạn trên lịch NCC (Mục 3 Đặc tả)
+      // Kích hoạt giữ chỗ tạm thời có hạn trên lịch NCC
       try {
         await fetchGraphQL(`
           mutation SelectOpt($eventId: ID!, $selectedTier: String!, $selectedOptionData: String!) {
@@ -386,32 +406,41 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
       }
     }
 
+    // Đồng bộ trạng thái ngay lập tức trong React state để giao diện chuyển sang bước Hợp đồng & Thanh toán
+    setServerProposal(prev => prev ? { ...prev, status: 'AWAITING_DEPOSIT' } : null);
+
     // Cập nhật trạng thái local
     const events = getPartnerEvents(currentUser);
     if (events.length > 0) {
-      events[0].status = 'ACCEPTED';
-      events[0].statusText = 'Đã chấp thuận phương án — Sẵn sàng ký HĐ & cọc';
-      events[0].statusColor = '#10B981';
+      events[0].status = 'AWAITING_DEPOSIT';
+      events[0].statusText = 'Đã chọn phương án — Chờ ký hợp đồng & chuyển khoản cọc';
+      events[0].statusColor = '#059669';
       events[0].budget = totalVal;
       events[0].depositStatus = 'NOT_PAID';
       events[0].isTentativeHold = true;
       localStorage.setItem(`partner_events_${userKey}`, JSON.stringify(events));
     }
 
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('lumina_deposit_updated'));
+    }
+
+    setSubmittingPlan(false);
     setInlineFeedback({
       type: 'success',
-      message: `Đã chọn phương án "${planName}"! Hệ thống đã kích hoạt GIỮ CHỖ TẠM THỜI (48 giờ) trên lịch Nhà cung cấp. Vui lòng tiến hành thanh toán cọc để Kế toán duyệt và khóa lịch chính thức.`
+      message: `Đã xác nhận chọn phương án "${planName}" (${totalVal.toLocaleString('vi-VN')} ₫)! Hợp đồng #${contractId} đã được khởi tạo, vui lòng ký hợp đồng và chuyển khoản đặt cọc để Kế toán xác nhận.`
     });
   };
 
   // Bước 4: Đối tác từ chối báo giá (Yêu cầu kết thúc)
-  const handleRejectQuotation = async () => {
-    const reason = window.prompt('Vui lòng nhập lý do từ chối bảng báo giá (bắt buộc):', 'Không phù hợp với ngân sách dự kiến của công ty');
-    if (reason === null) return;
-    if (!reason.trim()) {
-      alert('Bước 4 quy định: Từ chối báo giá bắt buộc phải có lý do cụ thể.');
+  const handleRejectQuotation = async (reasonInput) => {
+    const reason = String(reasonInput || rejectReason || '').trim();
+    if (!reason) {
+      setInlineFeedback({ type: 'warning', message: 'Bước 4 quy định: Từ chối báo giá bắt buộc phải nhập lý do cụ thể.' });
       return;
     }
+    setShowRejectModal(false);
+    setRejectReason('');
 
     const localProposalId = /^[a-f0-9]{24}$/i.test(String(latestLocalEvent?.id || '')) ? latestLocalEvent.id : null;
     const proposalId = serverProposal?.id || localProposalId;
@@ -519,8 +548,60 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
     setShowDepositModal(true);
   };
 
-  const handleSubmitDepositPayment = () => {
+  const handleSubmitDepositPayment = async () => {
     const paidVal = Number(depositForm.paidAmount) || requiredDepositAmount;
+    const txRef = depositForm.bankTxRef || `CK-${Date.now().toString().slice(-6)}`;
+
+    // 1. Gửi thông báo đã chuyển khoản lên GraphQL backend để Kế toán thấy ngay kể cả khác trình duyệt
+    const propId = /^[0-9a-fA-F]{24}$/.test(String(serverProposal?.id || '')) ? serverProposal.id : null;
+    try {
+      await fetchGraphQL(`
+        mutation ReportTransfer(
+          $contractId: ID
+          $proposalId: ID
+          $contractCode: String
+          $title: String
+          $totalAmount: Float
+          $installment: Int!
+          $reportedAmount: Float
+          $bankReference: String
+          $transferContent: String
+          $note: String
+        ) {
+          partnerReportInstallmentTransfer(
+            contractId: $contractId
+            proposalId: $proposalId
+            contractCode: $contractCode
+            title: $title
+            totalAmount: $totalAmount
+            installment: $installment
+            reportedAmount: $reportedAmount
+            bankReference: $bankReference
+            transferContent: $transferContent
+            note: $note
+          ) {
+            success
+            message
+            status
+          }
+        }
+      `, {
+        contractId: currentContract?.rawId || null,
+        proposalId: propId,
+        contractCode: contractId,
+        title: eventTitle,
+        totalAmount: grandTotal,
+        installment: 1,
+        reportedAmount: paidVal,
+        bankReference: txRef,
+        transferContent,
+        note: depositForm.note
+      });
+    } catch (e) {
+      console.warn('Lỗi đồng bộ báo chuyển khoản lên máy chủ:', e?.message);
+    }
+
+    // 2. Đồng bộ trạng thái hàng chờ & hợp đồng cục bộ
     submitPartnerDepositPayment(currentUser, {
       contractId,
       eventId: serverProposal?.id || latestLocalEvent?.id,
@@ -530,7 +611,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
       depositRate,
       paidAmount: paidVal,
       transferDate: depositForm.transferDate,
-      bankTxRef: depositForm.bankTxRef,
+      bankTxRef: txRef,
       proofFile: depositForm.proofFile,
       note: depositForm.note
     });
@@ -539,7 +620,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
     setDepositRequests(getDepositRequests());
     setInlineFeedback({
       type: 'success',
-      message: `✓ Đã gửi thông báo nộp cọc (${paidVal.toLocaleString('vi-VN')} ₫) đến Kế toán Lumina! Trạng thái: Đã báo chuyển, chờ Kế toán đối chiếu sao kê.`
+      message: `✓ Đã gửi xác nhận chuyển khoản cọc (${paidVal.toLocaleString('vi-VN')} ₫) sang bộ phận Kế toán! Trạng thái: Chờ Kế toán kiểm tra sao kê và xác nhận đã nhận tiền.`
     });
   };
 
@@ -557,6 +638,29 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '4px 0 0' }}>
             Dự án: <strong style={{ color: 'var(--text-headline)' }}>{eventTitle}</strong> • Ngân sách mục tiêu: <strong style={{ color: 'var(--limelight)' }}>{(Number(partnerBudget) || 0).toLocaleString('vi-VN')} ₫</strong> • Quy mô: <strong style={{ color: 'var(--text-headline)' }}>{guestCount.toLocaleString('vi-VN')} khách</strong>.
           </p>
+          {serverProposalsList.length > 1 && (
+            <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Chọn hồ sơ sự kiện:</span>
+              <select
+                className="form-control"
+                style={{ width: 'auto', minWidth: 260, padding: '4px 10px', fontSize: '0.82rem' }}
+                value={serverProposal?.id || ''}
+                onChange={e => {
+                  const found = serverProposalsList.find(p => p.id === e.target.value);
+                  if (found) {
+                    setAcceptedPlan(null);
+                    setServerProposal(found);
+                  }
+                }}
+              >
+                {serverProposalsList.map(p => (
+                  <option key={p.id} value={p.id}>
+                    {p.title} ({p.status})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         {/* Lịch sử phiên bản & Xem báo giá đóng dấu */}
@@ -829,20 +933,19 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             </div>
           </div>
 
-          {/* Chi tiết Tài khoản nhận & VietQR Code (Lấy từ cấu hình LUMINA_BANK_CONFIG, không hardcode) */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20, alignItems: 'center', background: 'var(--raised)', padding: 18, borderRadius: 14, border: '1px solid var(--border-subtle)' }}>
+          {/* Chi tiết Tài khoản nhận chuyển khoản hợp đồng (Không dùng QR/VietQR theo quy trình B2B) */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20, alignItems: 'center', background: 'var(--raised)', padding: 18, borderRadius: 14, border: '1px solid var(--border-subtle)' }}>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-body)', lineHeight: 1.8 }}>
-              <div style={{ fontWeight: 600, color: 'var(--spotlight)', textTransform: 'none', fontSize: '0.8rem', marginBottom: 6 }}>
-                Thông Tin Tài Khoản Thụ Hưởng (Lumina EMS Chính Thức)
+              <div style={{ fontWeight: 600, color: 'var(--spotlight)', textTransform: 'none', fontSize: '0.82rem', marginBottom: 6 }}>
+                Thông Tin Chuyển Khoản Ngân Hàng Chính Thức (Lumina EMS)
               </div>
-              <div>Ngân hàng: <strong style={{ color: 'var(--text-headline)' }}>{LUMINA_BANK_CONFIG.bankName}</strong></div>
-              <div>Số tài khoản: <strong style={{ color: 'var(--spotlight)', fontSize: '1.15rem', letterSpacing: '0.01em' }}>{LUMINA_BANK_CONFIG.accountNumber}</strong></div>
-              <div>Chủ tài khoản: <strong style={{ color: 'var(--text-headline)' }}>{LUMINA_BANK_CONFIG.accountHolder}</strong></div>
-              <div>Chi nhánh: <strong style={{ color: 'var(--text-secondary)' }}>{LUMINA_BANK_CONFIG.branch}</strong></div>
+              <div>Ngân hàng nhận: <strong style={{ color: 'var(--text-headline)' }}>{LUMINA_BANK_CONFIG.bankName}</strong></div>
+              <div>Số tài khoản: <strong style={{ color: 'var(--spotlight)', fontSize: '1.12rem', letterSpacing: '0.01em' }}>{LUMINA_BANK_CONFIG.accountNumber}</strong></div>
+              <div>Chủ tài khoản: <strong style={{ color: 'var(--text-headline)' }}>{LUMINA_BANK_CONFIG.accountHolder} ({LUMINA_BANK_CONFIG.branch})</strong></div>
               <div style={{ marginTop: 6 }}>
                 Nội dung chuyển khoản: <strong style={{ color: 'var(--limelight)', background: 'rgba(255,255,255,0.06)', padding: '2px 8px', borderRadius: 4 }}>{transferContent}</strong>
               </div>
-              <div style={{ marginTop: 10, display: 'flex', gap: 8 }}>
+              <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="btn outline"
@@ -850,27 +953,18 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                   onClick={handleCopyBankInfo}
                 >
                   {copiedBankInfo ? <Check size={14} color="#10B981" /> : <Copy size={14} />}
-                  {copiedBankInfo ? 'Đã Sao Chép STK!' : 'Sao Chép Thông Tin CK'}
+                  {copiedBankInfo ? 'Đã sao chép thông tin' : 'Sao chép thông tin chuyển khoản'}
                 </button>
               </div>
             </div>
 
-            {/* VietQR Code */}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-              <div style={{ background: '#fff', padding: 12, borderRadius: 12, boxShadow: '0 4px 16px rgba(0,0,0,0.5)', display: 'inline-block' }}>
-                <img 
-                  src={vietQrUrl} 
-                  alt="VietQR Chuyển Cọc" 
-                  style={{ width: 150, height: 150, display: 'block' }}
-                  onError={(e) => {
-                    // Fallback nếu network không tải được ảnh ngoài
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
+            <div style={{ padding: 14, borderRadius: 12, background: 'var(--canvas)', border: '1px solid var(--border-default)', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              <div style={{ fontWeight: 600, color: 'var(--text-headline)', marginBottom: 6 }}>
+                Hướng dẫn thanh toán hợp đồng đối tác:
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 8 }}>
-                Quét mã VietQR bằng ứng dụng Mobile Banking bất kỳ (Tự điền STK &amp; Số tiền)
-              </div>
+              <div>1. Chuyển khoản đúng số tiền <strong>{requiredDepositAmount.toLocaleString('vi-VN')} ₫</strong> vào tài khoản nhận với nội dung <code>{transferContent}</code>.</div>
+              <div>2. Bấm <strong>"Tôi đã chuyển khoản — Gửi Kế toán"</strong> hoặc vào mục <strong>Hợp đồng &amp; Thanh toán</strong> để in hóa đơn &amp; gửi xác nhận chuyển khoản.</div>
+              <div>3. Bộ phận <strong>Kế toán</strong> kiểm tra sao kê và bấm xác nhận đã nhận tiền để mở khóa bước tiếp theo.</div>
             </div>
           </div>
 
@@ -1048,6 +1142,14 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn"
+              style={{ background: '#059669', color: '#FFFFFF', padding: '10px 18px', fontSize: '0.86rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}
+              onClick={() => setConfirmingPlanKey(selectedPlan || 'STANDARD')}
+            >
+              <CheckCircle2 size={16} /> Xác nhận chọn: {activeSelectedPlan?.name || 'Phương án đã chọn'}
+            </button>
             <button 
               type="button" 
               className="btn outline" 
@@ -1061,7 +1163,7 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
               type="button" 
               className="btn outline" 
               style={{ color: '#EF4444', borderColor: '#EF4444', background: 'rgba(239, 68, 68, 0.1)', padding: '10px 18px', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}
-              onClick={handleRejectQuotation}
+              onClick={() => { setRejectReason('Không phù hợp với ngân sách dự kiến'); setShowRejectModal(true); }}
             >
               <XCircle size={16} /> Từ Chối / Dừng Hồ Sơ
             </button>
@@ -1390,26 +1492,31 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                     ) : isQuotedState ? (
                       <div>
                         <button
+                          type="button"
                           className="btn"
                           style={{
                             width: '100%',
                             justifyContent: 'center',
                             padding: '11px',
                             fontWeight: 600,
-                            background: isSelected ? 'var(--spotlight)' : 'var(--raised)',
-                            color: isSelected ? '#141517' : 'var(--text-headline)',
-                            border: isSelected ? '1px solid transparent' : '1px solid var(--border-default)'
+                            background: isSelected ? '#059669' : 'var(--raised)',
+                            color: isSelected ? '#FFFFFF' : 'var(--text-headline)',
+                            border: isSelected ? '1px solid #059669' : '1px solid var(--border-default)'
                           }}
-                          onClick={() => handleAcceptPlan(key)}
+                          onClick={() => {
+                            setSelectedPlan(key);
+                            setConfirmingPlanKey(key);
+                          }}
                         >
-                          <CheckCircle2 size={16} style={{ marginRight: 6 }} /> Chọn Phương Án Này
+                          <CheckCircle2 size={16} style={{ marginRight: 6 }} /> Xác nhận chọn phương án này
                         </button>
                         <button
+                          type="button"
                           className="btn outline"
                           style={{ width: '100%', justifyContent: 'center', padding: '8px', fontSize: '0.78rem', marginTop: 8 }}
                           onClick={() => { setSelectedPlan(key); }}
                         >
-                          Xem Bóc Tách Chi Tiết
+                          Xem bóc tách chi tiết bên dưới
                         </button>
                       </div>
                     ) : (
@@ -1458,13 +1565,26 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 </span>
               </div>
 
-              <button
-                className="btn outline"
-                style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem' }}
-                onClick={() => setShowReviseModal(true)}
-              >
-                <MessageSquare size={14} /> Yêu Cầu Chỉnh Sửa Hạng Mục
-              </button>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                {isQuotedOnly && (
+                  <button
+                    type="button"
+                    className="btn"
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.84rem', background: '#059669', color: '#FFFFFF', fontWeight: 600 }}
+                    onClick={() => setConfirmingPlanKey(selectedPlan || 'STANDARD')}
+                  >
+                    <CheckCircle2 size={15} /> Xác nhận chọn phương án này ({grandTotal.toLocaleString('vi-VN')} ₫)
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn outline"
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem' }}
+                  onClick={() => setShowReviseModal(true)}
+                >
+                  <MessageSquare size={14} /> Yêu Cầu Chỉnh Sửa Hạng Mục
+                </button>
+              </div>
             </div>
 
             <div className="placard" style={{ overflowX: 'auto', padding: 0 }}>
@@ -1716,6 +1836,91 @@ export default function PartnerQuotationsView({ currentUser, onNavigate }) {
                 onClick={() => setShowReviseModal(false)}
               >
                 Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Xác nhận chọn phương án báo giá & khởi tạo hợp đồng */}
+      {confirmingPlanKey && (() => {
+        const previewPlan = plans[confirmingPlanKey] || activeSelectedPlan;
+        const sub = Number(previewPlan?.subtotal || previewPlan?.total) || 0;
+        const vat = Number(previewPlan?.vatAmount) || Math.round(sub * LUMINA_BANK_CONFIG.vatRate);
+        const tot = Number(previewPlan?.grandTotal) || (sub + vat);
+        const dep = Math.round(tot * (depositRate / 100));
+        return (
+          <div className="modal-overlay" onClick={() => !submittingPlan && setConfirmingPlanKey(null)}>
+            <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 520 }}>
+              <h3 style={{ margin: '0 0 10px', color: 'var(--text-headline)', fontSize: '1.15rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CheckCircle2 size={20} color="#059669" /> Xác nhận chốt phương án báo giá
+              </h3>
+              <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: 14, lineHeight: 1.5 }}>
+                Quý đối tác xác nhận lựa chọn <strong style={{ color: 'var(--text-headline)' }}>{previewPlan?.name || confirmingPlanKey}</strong> cho sự kiện <strong>{eventTitle}</strong>? Hệ thống sẽ tự động khởi tạo Hợp đồng &amp; lịch thanh toán 3 đợt để Quý đối tác chuyển khoản cọc và gửi Kế toán xác nhận.
+              </p>
+              <div style={{ padding: 14, borderRadius: 10, background: 'var(--ground)', border: '1px solid var(--border-default)', fontSize: '0.84rem', lineHeight: 1.75, marginBottom: 18 }}>
+                <div>• Tổng giá trị hợp đồng (đã gồm VAT 8%): <strong style={{ color: '#059669' }}>{tot.toLocaleString('vi-VN')} ₫</strong></div>
+                <div>• Đợt 1 — Tiền đặt cọc ({depositRate}%): <strong>{dep.toLocaleString('vi-VN')} ₫</strong></div>
+                <div>• Đợt 2 — Tạm ứng 50%: <strong>{Math.round(tot * 0.5).toLocaleString('vi-VN')} ₫</strong></div>
+                <div>• Đợt 3 — Thanh toán cuối 20%: <strong>{Math.max(0, tot - dep - Math.round(tot * 0.5)).toLocaleString('vi-VN')} ₫</strong></div>
+              </div>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={submittingPlan}
+                  style={{ flex: 1, justifyContent: 'center', background: '#059669', color: '#FFFFFF', fontWeight: 600 }}
+                  onClick={() => handleAcceptPlan(confirmingPlanKey)}
+                >
+                  <CheckCircle2 size={16} /> {submittingPlan ? 'Đang khởi tạo hợp đồng...' : 'Xác nhận chọn & Tạo hợp đồng'}
+                </button>
+                <button
+                  type="button"
+                  className="btn outline"
+                  disabled={submittingPlan}
+                  onClick={() => setConfirmingPlanKey(null)}
+                >
+                  Hủy
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Modal Từ chối bảng báo giá (thay thế window.prompt) */}
+      {showRejectModal && (
+        <div className="modal-overlay" onClick={() => setShowRejectModal(false)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 500 }}>
+            <h3 style={{ margin: '0 0 10px', color: '#EF4444', fontSize: '1.1rem', fontWeight: 600 }}>
+              Từ chối bảng báo giá
+            </h3>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
+              Vui lòng nhập lý do từ chối bảng báo giá để bộ phận tổ chức ghi nhận vào lịch sử hồ sơ.
+            </p>
+            <textarea
+              className="form-control"
+              rows={3}
+              value={rejectReason}
+              onChange={e => setRejectReason(e.target.value)}
+              placeholder="Nhập lý do từ chối..."
+              style={{ marginBottom: 14 }}
+            />
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button
+                type="button"
+                className="btn"
+                style={{ flex: 1, justifyContent: 'center', background: '#EF4444', color: '#FFFFFF', fontWeight: 600 }}
+                onClick={() => handleRejectQuotation(rejectReason)}
+              >
+                Xác nhận từ chối
+              </button>
+              <button
+                type="button"
+                className="btn outline"
+                onClick={() => setShowRejectModal(false)}
+              >
+                Hủy
               </button>
             </div>
           </div>

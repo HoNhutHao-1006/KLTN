@@ -25,6 +25,7 @@ const User = require('../src/models/User');
 const LedgerEntry = require('../src/models/LedgerEntry');
 const AuditLog = require('../src/models/AuditLog');
 const PaymentAuditLog = require('../src/models/PaymentAuditLog');
+const Notification = require('../src/models/Notification');
 
 // ── KHO DỮ LIỆU TRONG BỘ NHỚ CHO KIỂM THỬ TÍCH HỢP 100% DETERMINISTIC ──
 const stores = {
@@ -63,6 +64,9 @@ Contract.create = async (data) => {
 };
 
 Event.findById = async (id) => stores.events.find(e => String(e._id) === String(id)) || null;
+Event.findOne = async (q = {}) => stores.events.find(e => (q.proposalId ? String(e.proposalId) === String(q.proposalId) : true)) || null;
+Notification.create = async (d) => d;
+User.find = () => ({ select: async () => [] });
 Event.findByIdAndUpdate = async (id, update = {}) => {
   const doc = stores.events.find(e => String(e._id) === String(id));
   if (!doc) return null;
@@ -128,16 +132,21 @@ async function runTests() {
 
   // ── KỊCH BẢN 1: KIỂM TRA TỆP GIAO DIỆN ĐỐI TÁC & GIỮ NGUYÊN VIETQR BÁN VÉ KHÁN GIẢ ──
   const partnerUiPath = path.resolve(__dirname, '../../event-booking-frontend/src/features/partner/PartnerContractsPayments.jsx');
+  const partnerQuotePath = path.resolve(__dirname, '../../event-booking-frontend/src/features/partner/PartnerQuotationsView.jsx');
   const partnerModalsPath = path.resolve(__dirname, '../../event-booking-frontend/src/features/partner/PartnerDocumentModals.jsx');
   const audienceTicketPath = path.resolve(__dirname, '../../event-booking-frontend/src/pages/MemberExperience.jsx');
   const sepayServicePath = path.resolve(__dirname, '../src/services/sepayPayment.service.js');
 
   const partnerUiCode = fs.readFileSync(partnerUiPath, 'utf8');
+  const partnerQuoteCode = fs.readFileSync(partnerQuotePath, 'utf8');
   const partnerModalsCode = fs.readFileSync(partnerModalsPath, 'utf8');
   const audienceTicketCode = fs.readFileSync(audienceTicketPath, 'utf8');
   const sepayServiceCode = fs.readFileSync(sepayServicePath, 'utf8');
 
   assert(!partnerUiCode.includes('img.vietqr.io'), 'PartnerContractsPayments.jsx không được chứa img.vietqr.io');
+  assert(!partnerQuoteCode.includes('img.vietqr.io'), 'PartnerQuotationsView.jsx không được chứa img.vietqr.io ở thẻ cọc B2B');
+  assert(partnerQuoteCode.includes('Xác nhận chọn phương án này'), 'PartnerQuotationsView.jsx phải có nút "Xác nhận chọn phương án này"');
+  assert(partnerUiCode.includes('Xác nhận đã chuyển khoản'), 'PartnerContractsPayments.jsx phải có nút "Xác nhận đã chuyển khoản" gửi sang Kế toán');
   assert(!partnerUiCode.includes('QrCode'), 'PartnerContractsPayments.jsx không được chứa biểu tượng/nút QrCode');
   assert(!partnerUiCode.includes('showQrModal'), 'PartnerContractsPayments.jsx không được còn modal QR');
   assert(partnerUiCode.includes('In hóa đơn'), 'PartnerContractsPayments.jsx phải có nút "In hóa đơn"');
@@ -146,7 +155,7 @@ async function runTests() {
   assert(partnerUiCode.includes('Hạn thanh toán'), 'PartnerContractsPayments.jsx phải hiển thị Hạn thanh toán');
   assert(!partnerModalsCode.includes('VAT E-Invoice'), 'PartnerDocumentModals.jsx phải thuần tiếng Việt (đã bỏ VAT E-Invoice)');
   assert(audienceTicketCode.includes('Thanh Toán VietQR') && sepayServiceCode.includes('img.vietqr.io'), 'Luồng bán vé cho khán giả vẫn phải giữ nguyên VietQR');
-  console.log('✅ [1/6] Giao diện Đối tác đã bỏ QR/VietQR, có nút "In hóa đơn" + thông tin chuyển khoản thuần Việt; bán vé khán giả giữ nguyên VietQR.');
+  console.log('✅ [1/7] Giao diện Báo giá & Hợp đồng đã có nút xác nhận chọn phương án, xác nhận đã chuyển khoản gửi Kế toán, bỏ QR/VietQR B2B; bán vé khán giả giữ nguyên VietQR.');
 
   // Khởi tạo dữ liệu Sự kiện, Đề xuất & Hợp đồng 1.850.000.000 đ (3 đợt: 30% - 50% - 20%)
   const accountantId = new mongoose.Types.ObjectId();
@@ -249,6 +258,24 @@ async function runTests() {
     );
   }
   console.log('✅ [2/6] Kiểm tra phân quyền tại Resolver: Chỉ vai trò Kế toán được phép; mọi vai trò khác (kể cả Admin/Manager/Organizer/Partner) đều bị từ chối.');
+
+  // ── KỊCH BẢN 2b: ĐỐI TÁC BÁO ĐÃ CHUYỂN KHOẢN ĐỢT 1 GỬI KẾ TOÁN (CHỈ ĐÁNH DẤU CHỜ XÁC NHẬN, KHÔNG ĐƯỢC TỰ CHỐT PAID) ──
+  const partnerReportRes = await resolvers.Mutation.partnerReportInstallmentTransfer(
+    null,
+    {
+      contractId: String(contractId),
+      installment: 1,
+      reportedAmount: 555000000,
+      bankReference: 'MB-FT26263998811',
+      transferContent: 'LUMINA HD-2026 DOT1',
+      note: 'Đối tác đã chuyển khoản xong cọc đợt 1'
+    },
+    { user: { _id: partnerId, id: String(partnerId), role: 'partner', fullname: 'SpaceSpeakers' } }
+  );
+  assert.strictEqual(partnerReportRes.success, true);
+  assert.strictEqual(partnerReportRes.status, 'PENDING_CONFIRM', 'Báo chuyển khoản của Đối tác chỉ được chuyển sang PENDING_CONFIRM');
+  assert.strictEqual(stores.ledgerEntries.length, 0, 'Báo chuyển khoản của Đối tác tuyệt đối không được tự ghi sổ cái trước khi Kế toán xác nhận');
+  console.log('✅ [2b/7] Đối tác bấm "Xác nhận đã chuyển khoản" -> trạng thái PENDING_CONFIRM chuyển sang Kế toán, chưa tự ghi sổ cái/phiếu thu.');
 
   // ── KỊCH BẢN 3: KẾ TOÁN XÁC NHẬN ĐỢT 1 (ĐẶT CỌC 30% = 555.000.000 Đ) ──
   const accountantUser = {

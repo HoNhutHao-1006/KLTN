@@ -87,7 +87,7 @@ export default function MemberExperience({
   const loadFeaturedEvents = async () => {
     try {
       const res = await fetchGraphQL(
-        `query { searchEvents(searchTerm: "") { id title coverImg date location categoryName ticketTiers { id tierName price availableQuantity totalQuantity } } }`
+        `query { searchEvents(searchTerm: "") { id title coverImg date location categoryName ticketTiers { id tierName price originalPrice discountPercent availableQuantity totalQuantity } } }`
       );
       setFeaturedEvents((res?.searchEvents || []).slice(0, 3));
     } catch (e) {
@@ -720,21 +720,38 @@ export default function MemberExperience({
                           </div>
 
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
-                            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                              {Array.isArray(e.ticketTiers) && e.ticketTiers.length > 1 ? 'Giá vé từ' : 'Giá vé'}
+                            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 5 }}>
+                              <span>{Array.isArray(e.ticketTiers) && e.ticketTiers.length > 1 ? 'Giá vé từ' : 'Giá vé'}</span>
+                              {Math.max(0, ...(e.ticketTiers || []).map(t => Number(t.discountPercent || 0))) > 0 && (
+                                <span style={{ padding: '1px 6px', borderRadius: 4, background: 'rgba(245, 158, 11, 0.16)', color: 'var(--spotlight)', fontWeight: 700, fontSize: '0.68rem' }}>
+                                  -{Math.max(0, ...(e.ticketTiers || []).map(t => Number(t.discountPercent || 0)))}%
+                                </span>
+                              )}
                             </span>
-                            <strong style={{ fontSize: '1rem', color: 'var(--spotlight)', fontVariantNumeric: 'tabular-nums' }}>
+                            <div style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                               {(() => {
-                                const validPrices = (e.ticketTiers || [])
-                                  .map(t => Number(t.price))
-                                  .filter(p => Number.isFinite(p) && p >= 0);
-                                if (validPrices.length === 0) return 'Đang cập nhật';
-                                const minP = Math.min(...validPrices);
-                                const maxP = Math.max(...validPrices);
-                                if (minP === 0 && maxP === 0) return 'Miễn phí';
-                                return `${minP.toLocaleString('vi-VN')} ₫`;
+                                const validTiers = (e.ticketTiers || []).filter(t => Number.isFinite(Number(t.price)) && Number(t.price) >= 0);
+                                if (validTiers.length === 0) return <strong style={{ fontSize: '1rem', color: 'var(--spotlight)' }}>Đang cập nhật</strong>;
+                                const cheapest = [...validTiers].sort((a, b) => Number(a.price) - Number(b.price))[0];
+                                const minP = Number(cheapest.price);
+                                const maxP = Math.max(...validTiers.map(t => Number(t.price)));
+                                if (minP === 0 && maxP === 0) return <strong style={{ fontSize: '1rem', color: 'var(--spotlight)' }}>Miễn phí</strong>;
+                                const orig = Number(cheapest.originalPrice || 0);
+                                const hasStrike = Number(cheapest.discountPercent || 0) > 0 && orig > minP;
+                                return (
+                                  <>
+                                    {hasStrike && (
+                                      <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textDecoration: 'line-through', marginRight: 6 }}>
+                                        {orig.toLocaleString('vi-VN')} ₫
+                                      </span>
+                                    )}
+                                    <strong style={{ fontSize: '1rem', color: 'var(--spotlight)' }}>
+                                      {minP.toLocaleString('vi-VN')} ₫
+                                    </strong>
+                                  </>
+                                );
                               })()}
-                            </strong>
+                            </div>
                           </div>
 
                           <button 

@@ -265,10 +265,18 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld, sea
     }
   };
 
+  const loadSeatMap = (preserveActiveZone = false) =>
+    fetchGraphQL(`query { getEventSeatMap(eventId: "${eventId}") { id name zoneColor price originalPrice discountPercent discountRule rows seatsPerRow seats { id label row number status } } }`)
+      .then(res => {
+        const list = res.getEventSeatMap || [];
+        setZones(list);
+        if (!preserveActiveZone && list.length > 0) setActiveZoneId(list[0].id);
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+
   useEffect(() => {
-    fetchGraphQL(`query { getEventSeatMap(eventId: "${eventId}") { id name zoneColor price rows seatsPerRow seats { id label row number status } } }`)
-      .then(res => { setZones(res.getEventSeatMap || []); if (res.getEventSeatMap?.length > 0) setActiveZoneId(res.getEventSeatMap[0].id); })
-      .catch(console.error).finally(() => setLoading(false));
+    loadSeatMap(false);
   }, [eventId]);
 
   useEffect(() => {
@@ -277,6 +285,11 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld, sea
       if (evtId && String(evtId) !== String(eventId)) return;
       setZones(prev => prev.map(z => ({ ...z, seats: z.seats.map(s => s.id === seatId ? { ...s, status } : s) })));
       setSelectedSeats(prev => prev.filter(s => s.id !== seatId || status === 'available'));
+    });
+    socket.on('ticket-pricing-updated', ({ eventId: evtId }) => {
+      if (String(evtId) === String(eventId)) {
+        loadSeatMap(true);
+      }
     });
     return () => socket.disconnect();
   }, [eventId]);
@@ -367,7 +380,15 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld, sea
               <span style={{ display: "none" }} />
               <div>
                 <div style={{ fontFamily:'Outfit', fontWeight: 600, fontSize:'1.15rem', color:activeZone.zoneColor }}>{activeZone.name}</div>
-                <div style={{ color:'#888', fontSize:'0.85rem' }}>{activeZone.price.toLocaleString()}đ / vé</div>
+                <div style={{ color:'#888', fontSize:'0.85rem', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  {Number(activeZone.discountPercent) > 0 && Number(activeZone.originalPrice) > Number(activeZone.price) && (
+                    <>
+                      <span style={{ textDecoration: 'line-through', color: '#64748B' }}>{Number(activeZone.originalPrice).toLocaleString()}đ</span>
+                      <span style={{ padding: '1px 6px', borderRadius: 6, background: 'rgba(245,158,11,0.18)', color: '#F59E0B', fontWeight: 700, fontSize: '0.72rem' }}>-{activeZone.discountPercent}%</span>
+                    </>
+                  )}
+                  <strong style={{ color: '#E2E8F0' }}>{activeZone.price.toLocaleString()}đ / vé</strong>
+                </div>
               </div>
             </div>
             <div style={{ display:'flex', gap:20 }}>
@@ -389,7 +410,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld, sea
             {zones.map(z => (
               <button key={z.id} onClick={() => { setActiveZoneId(z.id); setSelectedSeats(prev => prev.filter(s => { const zoneSeats = (z.seats||[]).map(x=>x.id); return !zoneSeats.includes(s.id); })); }}
                 style={{ padding:'10px 24px', borderRadius:100, fontFamily:'Outfit', fontWeight: 600, fontSize:'0.88rem', border:`2px solid ${z.zoneColor}`, cursor:'pointer', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease', background:activeZoneId===z.id?z.zoneColor:'transparent', color:activeZoneId===z.id?'#000':z.zoneColor, boxShadow:activeZoneId===z.id?`0 0 20px ${z.zoneColor}50`:'none', transform:activeZoneId===z.id?'scale(1.05)':'scale(1)' }}>
-                {z.name} — {z.price.toLocaleString()}đ
+                {z.name} — {z.price.toLocaleString()}đ{Number(z.discountPercent) > 0 ? ` (-${z.discountPercent}%)` : ''}
               </button>
             ))}
           </div>

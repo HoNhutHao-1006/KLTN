@@ -59,23 +59,32 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
   useEffect(() => {
     setLoading(true);
     setError(null);
-    fetchGraphQL(`query { getEventDetail(id: "${eventId}") { id title description date coverImg location venueName venueCapacity status eventType ticketingEnabled categoryName doorsOpenTime startTime endTime salesPostContent ticketTiers { id tierName price availableQuantity totalQuantity } } }`)
-      .then(res => {
-        if (!res?.getEventDetail) {
-          setError('Không tìm thấy thông tin sự kiện.');
-          return;
-        }
-        setEvent(res.getEventDetail);
-        const cat = (res.getEventDetail?.categoryName || '').toLowerCase();
-        const isWedding = cat.includes('cưới') || cat.includes('wedding');
-        if (currentUser?.role === 'EMPLOYEE') {
-          setActiveTab('info');
-        } else {
-          setActiveTab(isWedding ? 'gallery' : (res.getEventDetail?.ticketingEnabled ? 'seats' : 'info'));
-        }
-      })
-      .catch(err => setError(err.message || 'Lỗi khi tải chi tiết sự kiện'))
-      .finally(() => setLoading(false));
+    const loadEventDetail = (preserveTab = false) =>
+      fetchGraphQL(`query { getEventDetail(id: "${eventId}") { id title description date coverImg location venueName venueCapacity status eventType ticketingEnabled categoryName doorsOpenTime startTime endTime salesPostContent ticketTiers { id tierName price originalPrice discountPercent discountRule availableQuantity totalQuantity } } }`)
+        .then(res => {
+          if (!res?.getEventDetail) {
+            if (!preserveTab) setError('Không tìm thấy thông tin sự kiện.');
+            return;
+          }
+          setEvent(res.getEventDetail);
+          if (!preserveTab) {
+            const cat = (res.getEventDetail?.categoryName || '').toLowerCase();
+            const isWedding = cat.includes('cưới') || cat.includes('wedding');
+            if (currentUser?.role === 'EMPLOYEE') {
+              setActiveTab('info');
+            } else {
+              setActiveTab(isWedding ? 'gallery' : (res.getEventDetail?.ticketingEnabled ? 'seats' : 'info'));
+            }
+          }
+        })
+        .catch(err => {
+          if (!preserveTab) setError(err.message || 'Lỗi khi tải chi tiết sự kiện');
+        })
+        .finally(() => {
+          if (!preserveTab) setLoading(false);
+        });
+
+    loadEventDetail(false);
 
     fetchGraphQL(`query { getContractsByEvent(eventId: "${eventId}") { id details totalAmount status createdAt } }`)
       .then(res => setEventContracts(res.getContractsByEvent || [])).catch(() => {});
@@ -87,6 +96,13 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
           setSeatHoldMinutes(res.getSeatHoldConfig.seatHoldMinutes);
         }
       }).catch(() => {});
+    const pricingSocket = createAppSocket();
+    pricingSocket.on('ticket-pricing-updated', (payload) => {
+      if (String(payload?.eventId) === String(eventId)) {
+        loadEventDetail(true);
+      }
+    });
+    return () => pricingSocket.disconnect();
   }, [eventId, currentUser]);
 
   useEffect(() => {

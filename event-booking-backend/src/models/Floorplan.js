@@ -5,6 +5,9 @@ const seatZoneSchema = new mongoose.Schema({
     name:  { type: String, required: true },
     zoneColor: { type: String, default: '#00F0FF' },
     price: { type: Number, required: true },
+    originalPrice: { type: Number, default: 0 },
+    discountPercent: { type: Number, default: 0 },
+    discountRule: { type: String, default: '' },
     rows: { type: Number, default: 5 },
     seatsPerRow: { type: Number, default: 10 }
 }, { timestamps: true });

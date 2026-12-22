@@ -74,10 +74,20 @@ export default function TicketPostEditor({
 
   const [schedule, setSchedule] = useState(initialSchedule);
   const [tiers, setTiers] = useState(() => (
-    (initialTiers || []).map((t, idx) => ({
-      ...t,
-      benefits: t.benefits && String(t.benefits).trim() ? t.benefits : suggestTierBenefit(t.tierName, idx)
-    }))
+    (initialTiers || []).map((t, idx) => {
+      const disc = Math.min(90, Math.max(0, Number(t.discountPercent || 0)));
+      const eff = Number(t.price || 0);
+      const base = disc > 0 && Number(t.basePrice || t.originalPrice) > eff
+        ? Number(t.basePrice || t.originalPrice)
+        : eff;
+      return {
+        ...t,
+        basePrice: base,
+        discountPercent: disc,
+        price: disc > 0 ? Math.round((base * (100 - disc)) / 100) : eff,
+        benefits: t.benefits && String(t.benefits).trim() ? t.benefits : suggestTierBenefit(t.tierName, idx)
+      };
+    })
   ));
   const [changeReason, setChangeReason] = useState('');
   const [showErrors, setShowErrors] = useState(false);
@@ -538,7 +548,8 @@ export default function TicketPostEditor({
                 <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--border-default)' }}>
                   <th style={{ padding: 8 }}>Tên hạng vé</th>
                   <th style={{ padding: 8 }}>Giá kế hoạch</th>
-                  <th style={{ padding: 8 }}>Giá đăng bán (₫)</th>
+                  <th style={{ padding: 8 }}>Giá niêm yết (₫)</th>
+                  <th style={{ padding: 8 }}>Giảm (%)</th>
                   <th style={{ padding: 8 }}>SL kế hoạch</th>
                   <th style={{ padding: 8 }}>SL đăng bán</th>
                   <th style={{ padding: 8 }}>Quyền lợi (AI gợi ý)</th>
@@ -548,7 +559,16 @@ export default function TicketPostEditor({
               <tbody>
                 {tiers.map((t, idx) => {
                   const changed = Number(t.price) !== Number(t.originalPrice) || Number(t.quantity) !== Number(t.originalQuantity);
-                  const upd = (patch) => setTiers(tiers.map((x, i) => i === idx ? { ...x, ...patch } : x));
+                  const upd = (patch) => setTiers(tiers.map((x, i) => {
+                    if (i !== idx) return x;
+                    const next = { ...x, ...patch };
+                    const b = Math.max(0, Number(next.basePrice ?? next.price ?? 0));
+                    const d = Math.min(90, Math.max(0, Number(next.discountPercent || 0)));
+                    next.basePrice = b;
+                    next.discountPercent = d;
+                    next.price = Math.round((b * (100 - d)) / 100);
+                    return next;
+                  }));
                   return (
                     <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)', background: changed ? 'rgba(245,158,11,0.08)' : 'transparent' }}>
                       <td style={{ padding: 8, fontWeight: 600 }}>
@@ -556,14 +576,14 @@ export default function TicketPostEditor({
                       </td>
                       <td style={{ padding: 8, color: 'var(--text-secondary)' }}>{fmtMoney(t.originalPrice)}</td>
                       <td style={{ padding: 8 }}>
-                        <input type="number" min={0} className="form-control" style={{ width: 135, padding: '4px 8px' }} value={t.price} onChange={e => upd({ price: Number(e.target.value) })} />
+                        <input type="number" min={0} className="form-control" style={{ width: 130, padding: '4px 8px' }} value={t.basePrice ?? t.price} onChange={e => upd({ basePrice: Number(e.target.value) })} />
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: 3, fontVariantNumeric: 'tabular-nums' }}>
-                          Hiển thị: <strong>{fmtMoney(t.price)}</strong>
+                          Giá bán: <strong style={{ color: Number(t.discountPercent) > 0 ? 'var(--spotlight)' : 'inherit' }}>{fmtMoney(t.price)}</strong>
                         </div>
-                        {Number(t.price) > 0 && Number(t.price) < 1000 && (
+                        {Number(t.basePrice ?? t.price) > 0 && Number(t.basePrice ?? t.price) < 1000 && (
                           <button
                             type="button"
-                            onClick={() => upd({ price: Number(t.price) * 1000 })}
+                            onClick={() => upd({ basePrice: Number(t.basePrice ?? t.price) * 1000 })}
                             style={{
                               marginTop: 3,
                               padding: '2px 6px',
@@ -576,9 +596,12 @@ export default function TicketPostEditor({
                               cursor: 'pointer'
                             }}
                           >
-                            Đặt thành {(Number(t.price) * 1000).toLocaleString('vi-VN')} ₫?
+                            Đặt thành {(Number(t.basePrice ?? t.price) * 1000).toLocaleString('vi-VN')} ₫?
                           </button>
                         )}
+                      </td>
+                      <td style={{ padding: 8 }}>
+                        <input type="number" min={0} max={90} className="form-control" style={{ width: 68, padding: '4px 6px', textAlign: 'center' }} value={t.discountPercent || 0} onChange={e => upd({ discountPercent: Number(e.target.value) })} />
                       </td>
                       <td style={{ padding: 8, color: 'var(--text-secondary)' }}>{Number(t.originalQuantity || 0).toLocaleString('vi-VN')}</td>
                       <td style={{ padding: 8 }}><input type="number" min={0} className="form-control" style={{ width: 95, padding: '4px 8px' }} value={t.quantity} onChange={e => upd({ quantity: Number(e.target.value) })} /></td>

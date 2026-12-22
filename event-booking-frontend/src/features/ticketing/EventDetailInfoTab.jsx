@@ -408,8 +408,20 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
                       </span>
                     </div>
 
-                    <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--spotlight, #d97706)', fontFamily: 'Outfit, sans-serif', margin: '10px 0 14px' }}>
-                      {Number(t.price || 0).toLocaleString('vi-VN')} ₫
+                    <div style={{ margin: '10px 0 14px' }}>
+                      {Number(t.discountPercent) > 0 && Number(t.originalPrice) > Number(t.price) && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                          <span style={{ fontSize: '0.92rem', color: textMuted, textDecoration: 'line-through', fontVariantNumeric: 'tabular-nums' }}>
+                            {Number(t.originalPrice).toLocaleString('vi-VN')} ₫
+                          </span>
+                          <span style={{ fontSize: '0.74rem', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: 'rgba(245, 158, 11, 0.16)', color: 'var(--spotlight, #d97706)' }}>
+                            -{Number(t.discountPercent)}% {t.discountRule ? `• ${t.discountRule}` : ''}
+                          </span>
+                        </div>
+                      )}
+                      <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--spotlight, #d97706)', fontFamily: 'Outfit, sans-serif' }}>
+                        {Number(t.price || 0).toLocaleString('vi-VN')} ₫
+                      </div>
                     </div>
 
                     {/* Quyền lợi mẫu tương ứng từng hạng */}

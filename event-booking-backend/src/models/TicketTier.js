@@ -4,6 +4,8 @@ const ticketTierSchema = new mongoose.Schema({
     eventId: { type: mongoose.Schema.Types.ObjectId, ref: 'Event', required: true, index: true },
     tierName: { type: String, required: true },
     price: { type: Number, required: true },
+    originalPrice: { type: Number, default: 0 },
+    discountPercent: { type: Number, default: 0 },
     totalQuantity: { type: Number, required: true },
     availableQuantity: { type: Number, required: true },
     reservedQuantity: { type: Number, default: 0 },

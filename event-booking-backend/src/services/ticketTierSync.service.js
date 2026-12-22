@@ -1,11 +1,22 @@
+const mongoose = require('mongoose');
 const Event = require('../models/Event');
 const TicketTier = require('../models/TicketTier');
 const Plan = require('../models/Plan');
 const EventRequest = require('../models/EventRequest');
+const AuditLog = require('../models/AuditLog');
+const User = require('../models/User');
 const { SeatZone, Seat } = require('../models/Floorplan');
 
 const ALL_ROWS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const DEFAULT_ZONE_COLORS = ['#F59E0B', '#8B5CF6', '#3B82F6', '#10B981', '#EC4899', '#06B6D4'];
+const SALES_ADJUST_ALLOWED_ROLES = ['SALES', 'ORGANIZER', 'MANAGER', 'BUSINESS_ADMINISTRATOR', 'ADMIN'];
+
+function normalizeRoleUpper(role) {
+  const r = String(role || '').trim().toUpperCase();
+  if (r === 'SYSTEM_ADMIN' || r === 'ADMINISTRATOR') return 'ADMIN';
+  if (r === 'BIZADMIN') return 'BUSINESS_ADMINISTRATOR';
+  return r;
+}
 
 function normalizeTierKey(name) {
   return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -25,15 +36,57 @@ function normalizeInputTiers(rawTiers = []) {
     if (seen.has(key)) continue;
     seen.add(key);
 
-    const rawPrice = Number(t.price);
-    const price = Number.isFinite(rawPrice) && rawPrice >= 0 ? Math.round(rawPrice) : 0;
+    const rawDiscount = Number(t.discountPercent || 0);
+    const discountPercent = Number.isFinite(rawDiscount)
+      ? Math.min(90, Math.max(0, Math.round(rawDiscount * 100) / 100))
+      : 0;
+
+    const rawPriceInput = Number(t.price);
+    const rawBaseInput = Number(t.basePrice ?? t.listPrice ?? (discountPercent > 0 ? t.originalPrice : undefined));
+
+    let originalPrice = 0;
+    let price = 0;
+
+    if (discountPercent > 0) {
+      if (Number.isFinite(rawBaseInput) && rawBaseInput > 0) {
+        originalPrice = Math.round(rawBaseInput);
+        // Nếu người gửi truyền sẵn price đã giảm khớp hoặc không truyền price thì tính chuẩn từ originalPrice & discountPercent
+        price = Math.max(0, Math.round(originalPrice * (100 - discountPercent) / 100));
+      } else if (Number.isFinite(rawPriceInput) && rawPriceInput >= 0) {
+        price = Math.round(rawPriceInput);
+        originalPrice = discountPercent < 100
+          ? Math.round(price / ((100 - discountPercent) / 100))
+          : price;
+      }
+    } else {
+      price = Number.isFinite(rawPriceInput) && rawPriceInput >= 0
+        ? Math.round(rawPriceInput)
+        : (Number.isFinite(rawBaseInput) && rawBaseInput >= 0 ? Math.round(rawBaseInput) : 0);
+      const explicitOrig = Number(t.originalPrice);
+      // Khi không áp mã giảm %, giá gốc niêm yết chính bằng giá bán hiện hành (kể cả khi vừa tăng giá hoặc hạ giá niêm yết)
+      originalPrice = (t.keepOriginalStrike && Number.isFinite(explicitOrig) && explicitOrig > price)
+        ? Math.round(explicitOrig)
+        : price;
+    }
+
+    const discountRule = discountPercent > 0
+      ? (String(t.discountRule || '').trim() || `Giảm ${discountPercent}%`)
+      : String(t.discountRule || '').trim();
 
     const rawCap = Number(t.quantity ?? t.totalQuantity ?? t.capacity);
     const capacity = Number.isFinite(rawCap) && rawCap > 0 ? Math.round(rawCap) : 100;
 
     const color = t.color || t.zoneColor || DEFAULT_ZONE_COLORS[idx % DEFAULT_ZONE_COLORS.length];
 
-    cleaned.push({ tierName, price, capacity, color });
+    cleaned.push({
+      tierName,
+      price,
+      originalPrice,
+      discountPercent,
+      discountRule,
+      capacity,
+      color
+    });
   }
 
   return cleaned;
@@ -41,7 +94,7 @@ function normalizeInputTiers(rawTiers = []) {
 
 /**
  * Đồng bộ 1 nguồn sự thật duy nhất giữa:
- * - Bảng giá đăng bán / kế hoạch sự kiện (TicketTier)
+ * - Bảng giá đăng bán / điều chỉnh tăng - hạ - giảm giá (TicketTier)
  * - Phân khu & giá ghế trên sơ đồ khán đài 2D/3D (SeatZone + Seat)
  * - Tổng sức chứa vé trên hồ sơ Event
  *
@@ -60,7 +113,7 @@ async function syncEventTiersAndSeats(eventId, rawTiers, options = {}) {
   let totalCapacity = 0;
 
   for (let idx = 0; idx < tiers.length; idx++) {
-    const { tierName, price, capacity, color } = tiers[idx];
+    const { tierName, price, originalPrice, discountPercent, discountRule, capacity, color } = tiers[idx];
     totalCapacity += capacity;
     const normKey = normalizeTierKey(tierName);
 
@@ -68,7 +121,7 @@ async function syncEventTiersAndSeats(eventId, rawTiers, options = {}) {
     const seatsPerRow = Math.min(25, Math.max(5, Math.ceil(capacity / numRows)));
     const targetSeatSample = Math.min(capacity, numRows * seatsPerRow, 80);
 
-    // 1. Tìm hoặc cập nhật SeatZone tương ứng (ưu tiên khớp tên, sau đó khớp vị trí chưa dùng)
+    // 1. Tìm hoặc cập nhật SeatZone tương ứng
     let zone = existingZones.find(z => !matchedZoneIds.has(String(z._id)) && normalizeTierKey(z.name) === normKey);
     if (!zone && existingZones[idx] && !matchedZoneIds.has(String(existingZones[idx]._id))) {
       const idxZoneKey = normalizeTierKey(existingZones[idx].name);
@@ -82,6 +135,9 @@ async function syncEventTiersAndSeats(eventId, rawTiers, options = {}) {
       matchedZoneIds.add(String(zone._id));
       zone.name = tierName;
       zone.price = price;
+      zone.originalPrice = originalPrice;
+      zone.discountPercent = discountPercent;
+      zone.discountRule = discountRule;
       zone.zoneColor = zone.zoneColor || color;
       zone.rows = numRows;
       zone.seatsPerRow = seatsPerRow;
@@ -92,6 +148,9 @@ async function syncEventTiersAndSeats(eventId, rawTiers, options = {}) {
         name: tierName,
         zoneColor: color,
         price,
+        originalPrice,
+        discountPercent,
+        discountRule,
         rows: numRows,
         seatsPerRow
       });
@@ -144,7 +203,7 @@ async function syncEventTiersAndSeats(eventId, rawTiers, options = {}) {
       }
     }
 
-    // 3. Tìm hoặc cập nhật TicketTier tương ứng (khớp tuyệt đối giá và số lượng khả dụng thực tế)
+    // 3. Tìm hoặc cập nhật TicketTier tương ứng
     const bookedSeatsInZone = await Seat.countDocuments({ zoneId: zone._id, status: 'booked' });
     const heldSeatsInZone = await Seat.countDocuments({
       zoneId: zone._id,
@@ -166,6 +225,9 @@ async function syncEventTiersAndSeats(eventId, rawTiers, options = {}) {
       matchedTierIds.add(String(tierDoc._id));
       tierDoc.tierName = tierName;
       tierDoc.price = price;
+      tierDoc.originalPrice = originalPrice;
+      tierDoc.discountPercent = discountPercent;
+      tierDoc.discountRule = discountRule;
       tierDoc.totalQuantity = capacity;
       tierDoc.availableQuantity = availableQty;
       tierDoc.reservedQuantity = heldSeatsInZone;
@@ -176,6 +238,9 @@ async function syncEventTiersAndSeats(eventId, rawTiers, options = {}) {
         eventId,
         tierName,
         price,
+        originalPrice,
+        discountPercent,
+        discountRule,
         totalQuantity: capacity,
         availableQuantity: availableQty,
         reservedQuantity: heldSeatsInZone,
@@ -218,12 +283,104 @@ async function syncEventTiersAndSeats(eventId, rawTiers, options = {}) {
 }
 
 /**
+ * Nghiệp vụ dành cho Nhân viên Bán vé (SALES) / Quản lý điều chỉnh trực tiếp giá vé đã đăng bán:
+ * - Tăng giá bán (VD: hết vé Early Bird chuyển sang giá chính thức cao hơn)
+ * - Hạ giá niêm yết (điều chỉnh giảm trực tiếp giá gốc)
+ * - Giảm giá / Khuyến mãi theo % (hiển thị giá gốc gạch ngang + % ưu đãi + giá mới trên thẻ sự kiện và sơ đồ ghế)
+ */
+async function adjustPublishedTicketPricing({ eventId, tiersInput, reason = '', actor = null, io = null }) {
+  if (!actor || (!actor.id && !actor._id && !actor.role)) {
+    throw new Error('Vui lòng đăng nhập tài khoản Nhân viên bán vé (Sales) hoặc Quản lý để điều chỉnh giá vé.');
+  }
+
+  let actorDoc = null;
+  const actorId = actor._id || actor.id;
+  if (actorId && mongoose.Types.ObjectId.isValid(String(actorId))) {
+    try {
+      actorDoc = await User.findById(actorId).lean();
+    } catch (_) {}
+  }
+
+  const effectiveRole = normalizeRoleUpper(actorDoc?.role || actor.role);
+  if (!SALES_ADJUST_ALLOWED_ROLES.includes(effectiveRole)) {
+    throw new Error('Chỉ Nhân viên bán vé (Sales), Nhân viên tổ chức hoặc Quản lý mới có quyền điều chỉnh giá vé đã đăng bán.');
+  }
+
+  const event = await Event.findById(eventId);
+  if (!event) throw new Error('Không tìm thấy sự kiện cần điều chỉnh giá vé.');
+
+  let parsedTiers = tiersInput;
+  if (typeof tiersInput === 'string') {
+    try {
+      parsedTiers = JSON.parse(tiersInput);
+    } catch {
+      throw new Error('Dữ liệu bảng giá điều chỉnh không đúng định dạng JSON.');
+    }
+  }
+
+  if (!Array.isArray(parsedTiers) || parsedTiers.length === 0) {
+    throw new Error('Vui lòng cung cấp ít nhất 1 hạng vé hợp lệ để cập nhật giá.');
+  }
+
+  for (const item of parsedTiers) {
+    const p = Number(item.price ?? item.basePrice);
+    if (!Number.isFinite(p) || p <= 0) {
+      throw new Error(`Giá vé của hạng "${item.tierName || 'Hạng vé'}" phải lớn hơn 0 đ.`);
+    }
+  }
+
+  const previousTiers = await TicketTier.find({ eventId }).sort({ _id: 1 }).lean();
+  const prevSnapshot = previousTiers.map(t => ({
+    tierName: t.tierName,
+    price: t.price,
+    originalPrice: t.originalPrice || t.price,
+    discountPercent: t.discountPercent || 0
+  }));
+
+  await syncEventTiersAndSeats(eventId, parsedTiers, {
+    enableTicketing: Boolean(event.ticketingEnabled)
+  });
+
+  const updatedTiers = await TicketTier.find({ eventId }).sort({ _id: 1 }).lean();
+  const nextSnapshot = updatedTiers.map(t => ({
+    tierName: t.tierName,
+    price: t.price,
+    originalPrice: t.originalPrice || t.price,
+    discountPercent: t.discountPercent || 0,
+    discountRule: t.discountRule || ''
+  }));
+
+  const actorName = actorDoc?.fullname || actorDoc?.username || actor.fullname || actor.username || 'Nhân viên bán vé';
+  const cleanReason = String(reason || '').trim() || 'Điều chỉnh giá vé / áp dụng chương trình ưu đãi theo tình hình bán vé';
+
+  try {
+    await AuditLog.create({
+      action: 'ADJUST_TICKET_PRICING',
+      entityType: 'Event',
+      entityId: String(event._id),
+      eventId: event._id,
+      performedBy: actorDoc?._id || (mongoose.Types.ObjectId.isValid(String(actorId)) ? actorId : null),
+      performerName: actorName,
+      performerRole: effectiveRole,
+      previousState: { tiers: prevSnapshot },
+      newState: { tiers: nextSnapshot },
+      reason: cleanReason
+    });
+  } catch (_) {}
+
+  if (io) {
+    io.emit('ticket-pricing-updated', {
+      eventId: String(event._id),
+      tiers: nextSnapshot,
+      updatedAt: new Date().toISOString()
+    });
+  }
+
+  return await Event.findById(eventId);
+}
+
+/**
  * Tự động đối chiếu và chữa lành độ lệch giá giữa TicketTier (giá đăng bán ở ngoài) và SeatZone (giá ghế ở trong sơ đồ).
- * Ưu tiên nguồn chuẩn theo thứ tự:
- * 1) TicketTier đã đăng bán của sự kiện
- * 2) Plan.ticketTiers (kế hoạch đã chốt với khách hàng / đối tác)
- * 3) EventRequest.ticketTiersHint (nếu có)
- * 4) SeatZone hiện có (nếu TicketTier bị thiếu thì bổ sung TicketTier khớp 100% giá SeatZone)
  */
 async function ensureEventPricingConsistency(eventId) {
   if (!eventId) return;
@@ -233,7 +390,6 @@ async function ensureEventPricingConsistency(eventId) {
     SeatZone.find({ eventId }).sort({ _id: 1 })
   ]);
 
-  // Trường hợp chưa có TicketTier nào nhưng đã có Plan.ticketTiers -> lấy từ Plan
   if (tiers.length === 0) {
     const plan = await Plan.findOne({ eventId }).sort({ version: -1 }).lean();
     if (plan && Array.isArray(plan.ticketTiers) && plan.ticketTiers.length > 0) {
@@ -250,11 +406,13 @@ async function ensureEventPricingConsistency(eventId) {
       }
     }
 
-    // Nếu đã có SeatZone mà thiếu TicketTier -> tạo TicketTier khớp đúng SeatZone
     if (zones.length > 0) {
       const derived = zones.map(z => ({
         tierName: z.name,
         price: z.price,
+        basePrice: z.originalPrice || z.price,
+        discountPercent: z.discountPercent || 0,
+        discountRule: z.discountRule || '',
         quantity: (z.rows || 4) * (z.seatsPerRow || 10),
         color: z.zoneColor
       }));
@@ -263,27 +421,31 @@ async function ensureEventPricingConsistency(eventId) {
     return;
   }
 
-  // Đã có TicketTier nhưng chưa có SeatZone, hoặc số lượng/giá SeatZone bị lệch so với TicketTier -> đồng bộ ngay
+  const mapTiersToInput = () => tiers.map(t => ({
+    tierName: t.tierName,
+    price: t.price,
+    basePrice: t.originalPrice && t.originalPrice > 0 ? t.originalPrice : t.price,
+    originalPrice: t.originalPrice && t.originalPrice > 0 ? t.originalPrice : t.price,
+    discountPercent: t.discountPercent || 0,
+    discountRule: t.discountRule || '',
+    quantity: t.totalQuantity || 100
+  }));
+
   if (zones.length === 0) {
-    await syncEventTiersAndSeats(
-      eventId,
-      tiers.map(t => ({
-        tierName: t.tierName,
-        price: t.price,
-        quantity: t.totalQuantity || 100
-      })),
-      { enableTicketing: false }
-    );
+    await syncEventTiersAndSeats(eventId, mapTiersToInput(), { enableTicketing: false });
     return;
   }
 
-  // Kiểm tra lệch giá hoặc lệch tên giữa TicketTier và SeatZone
   let hasDrift = tiers.length !== zones.length;
   if (!hasDrift) {
     for (let i = 0; i < tiers.length; i++) {
       const t = tiers[i];
       const matchedZone = zones.find(z => normalizeTierKey(z.name) === normalizeTierKey(t.tierName)) || zones[i];
-      if (!matchedZone || Math.round(Number(matchedZone.price || 0)) !== Math.round(Number(t.price || 0))) {
+      if (
+        !matchedZone ||
+        Math.round(Number(matchedZone.price || 0)) !== Math.round(Number(t.price || 0)) ||
+        Math.round(Number(matchedZone.discountPercent || 0)) !== Math.round(Number(t.discountPercent || 0))
+      ) {
         hasDrift = true;
         break;
       }
@@ -291,15 +453,7 @@ async function ensureEventPricingConsistency(eventId) {
   }
 
   if (hasDrift) {
-    await syncEventTiersAndSeats(
-      eventId,
-      tiers.map(t => ({
-        tierName: t.tierName,
-        price: t.price,
-        quantity: t.totalQuantity || 100
-      })),
-      { enableTicketing: false }
-    );
+    await syncEventTiersAndSeats(eventId, mapTiersToInput(), { enableTicketing: false });
   }
 }
 
@@ -307,5 +461,6 @@ module.exports = {
   normalizeTierKey,
   normalizeInputTiers,
   syncEventTiersAndSeats,
+  adjustPublishedTicketPricing,
   ensureEventPricingConsistency
 };

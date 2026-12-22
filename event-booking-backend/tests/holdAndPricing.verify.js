@@ -200,7 +200,98 @@ async function main() {
     assert.strictEqual(healedZone.price, 320000, 'getEventSeatMap phải tự động đồng bộ lại giá SeatZone bị lệch về đúng giá TicketTier đăng bán');
     console.log('✅ [CA 7] Tự động chữa lành dữ liệu SeatZone cũ bị lệch (10.000đ -> 320.000đ) ngay khi tải sơ đồ ghế.');
 
-    console.log('\n🎉 TẤT CẢ 7/7 CA KIỂM THỬ ĐẠT 100%!');
+    // ═══ CA 8: Sales TĂNG GIÁ vé đã đăng bán (320.000đ -> 400.000đ) ═══
+    let blockedMemberAdjust = false;
+    try {
+      await resolvers.Mutation.adjustEventTicketPricing(
+        null,
+        {
+          eventId: ev._id.toString(),
+          tiersJson: JSON.stringify([{ tierName: 'Vé Thường', basePrice: 50000, price: 50000, quantity: 100 }]),
+          reason: 'Khách tự ý sửa giá'
+        },
+        { user: memberUser }
+      );
+    } catch (err) {
+      blockedMemberAdjust = err.message.includes('Nhân viên bán vé');
+    }
+    assert.strictEqual(blockedMemberAdjust, true, 'Khách hàng MEMBER không được phép gọi adjustEventTicketPricing');
+
+    await resolvers.Mutation.adjustEventTicketPricing(
+      null,
+      {
+        eventId: ev._id.toString(),
+        tiersJson: JSON.stringify([
+          { tierName: 'Vé Thường', basePrice: 400000, price: 400000, discountPercent: 0, quantity: 100 },
+          { tierName: 'Vé VIP', basePrice: 900000, price: 900000, discountPercent: 0, quantity: 50 }
+        ]),
+        reason: 'Tăng giá sang giai đoạn mở bán tiêu chuẩn'
+      },
+      { user: salesUser }
+    );
+    let mapIncreased = await resolvers.Query.getEventSeatMap(null, { eventId: ev._id.toString() });
+    assert.strictEqual(mapIncreased.find(z => z.name === 'Vé Thường').price, 400000, 'Tăng giá: SeatZone phải lên 400.000đ');
+    console.log('✅ [CA 8] Sales TĂNG GIÁ vé đã đăng bán (320.000đ -> 400.000đ) thành công & chặn quyền MEMBER.');
+
+    // ═══ CA 9: Sales HẠ GIÁ niêm yết (400.000đ -> 300.000đ) ═══
+    await resolvers.Mutation.adjustEventTicketPricing(
+      null,
+      {
+        eventId: ev._id.toString(),
+        tiersJson: JSON.stringify([
+          { tierName: 'Vé Thường', basePrice: 300000, price: 300000, discountPercent: 0, quantity: 100 },
+          { tierName: 'Vé VIP', basePrice: 800000, price: 800000, discountPercent: 0, quantity: 50 }
+        ]),
+        reason: 'Hạ giá niêm yết kích cầu sinh viên'
+      },
+      { user: salesUser }
+    );
+    let mapLowered = await resolvers.Query.getEventSeatMap(null, { eventId: ev._id.toString() });
+    assert.strictEqual(mapLowered.find(z => z.name === 'Vé Thường').price, 300000, 'Hạ giá: SeatZone phải về 300.000đ');
+    console.log('✅ [CA 9] Sales HẠ GIÁ niêm yết (400.000đ -> 300.000đ) thành công.');
+
+    // ═══ CA 10: Sales ÁP GIẢM GIÁ KHUYẾN MÃI -20% (Gốc 300.000đ -> Bán 240.000đ) ═══
+    await resolvers.Mutation.adjustEventTicketPricing(
+      null,
+      {
+        eventId: ev._id.toString(),
+        tiersJson: JSON.stringify([
+          { tierName: 'Vé Thường', basePrice: 300000, discountPercent: 20, discountRule: 'Flash Sale -20%', quantity: 100 },
+          { tierName: 'Vé VIP', basePrice: 800000, discountPercent: 25, discountRule: 'VIP Ưu đãi -25%', quantity: 50 }
+        ]),
+        reason: 'Chạy Flash Sale cuối tuần giảm 20%-25%'
+      },
+      { user: salesUser }
+    );
+
+    const discEvents = await resolvers.Query.searchEvents(null, { searchTerm: 'Lumina Test', categoryId: '' });
+    const discTiers = await resolvers.Event.ticketTiers(discEvents[0]);
+    const discThuong = discTiers.find(t => t.tierName === 'Vé Thường');
+    assert.strictEqual(discThuong.originalPrice, 300000, 'Giá gốc niêm yết phải giữ 300.000đ để gạch ngang');
+    assert.strictEqual(discThuong.discountPercent, 20, 'Phần trăm giảm phải là 20%');
+    assert.strictEqual(discThuong.price, 240000, 'Giá bán thực tế sau giảm 20% phải là 240.000đ');
+
+    const mapDiscounted = await resolvers.Query.getEventSeatMap(null, { eventId: ev._id.toString() });
+    const zoneDiscThuong = mapDiscounted.find(z => z.name === 'Vé Thường');
+    assert.strictEqual(zoneDiscThuong.price, 240000, 'Giá ghế trong sơ đồ sau giảm 20% phải là 240.000đ');
+    assert.strictEqual(zoneDiscThuong.originalPrice, 300000);
+    assert.strictEqual(zoneDiscThuong.discountPercent, 20);
+
+    const seatsForDisc = zoneDiscThuong.seats.filter(s => s.status === 'available').slice(0, 2);
+    const orderDisc = await resolvers.Mutation.holdMultipleSeats(null, {
+      memberId: memberUser._id.toString(),
+      seatIds: seatsForDisc.map(s => s.id)
+    });
+    assert.strictEqual(orderDisc.totalAmount, 480000, 'Đặt 2 ghế đang giảm giá 20% phải tính đúng 480.000đ');
+    const payDisc = await resolvers.Mutation.taoThanhToanVe(
+      null,
+      { orderId: orderDisc._id.toString() },
+      { user: memberUser }
+    );
+    assert.strictEqual(payDisc.soTien, 480000, 'Mã VietQR SePay phải thu đúng giá đã giảm 480.000đ');
+    console.log('✅ [CA 10] Sales GIẢM GIÁ -20% (300.000đ -> 240.000đ) -> Thẻ ngoài, sơ đồ ghế, đơn giữ chỗ & VietQR khớp 100%!');
+
+    console.log('\n🎉 TẤT CẢ 10/10 CA KIỂM THỬ ĐẠT 100%!');
   } finally {
     await mongoose.disconnect();
     await mongod.stop();

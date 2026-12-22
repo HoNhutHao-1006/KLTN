@@ -47,6 +47,7 @@ const {
 const {
   normalizeTierKey,
   syncEventTiersAndSeats: syncEventTiersAndSeatsShared,
+  adjustPublishedTicketPricing,
   ensureEventPricingConsistency
 } = require('./services/ticketTierSync.service');
 const supplierWorkflowService = require('./services/supplierWorkflow.service');
@@ -188,12 +189,12 @@ const JWT_SECRET = process.env.JWT_SECRET;
 const typeDefs = `#graphql
   type User { id: ID!, username: String!, role: String!, status: String!, fullname: String, email: String, phone: String, token: String, avatar: String, gender: String, address: String, salary: Float, roleTitle: String, emailVerified: Boolean, bankName: String, bankAccount: String, organizationId: String, organizationName: String, companyName: String, taxCode: String, businessType: String, businessAddress: String, eInvoiceEmail: String, faceEnrolled: Boolean, faceEnrolledAt: String, faceApprovalStatus: String, faceConsentGiven: Boolean, faceApprovedBy: String, faceRejectionReason: String, createdAt: String, updatedAt: String }
   type Category { id: ID!, name: String! }
-  type TicketTier { id: ID!, eventId: String!, tierName: String!, price: Float!, totalQuantity: Int!, availableQuantity: Int!, reservedQuantity: Int, zone: String, salePhase: String }
+  type TicketTier { id: ID!, eventId: String!, tierName: String!, price: Float!, originalPrice: Float, discountPercent: Float, discountRule: String, totalQuantity: Int!, availableQuantity: Int!, reservedQuantity: Int, zone: String, salePhase: String }
   type TicketOrder { id: ID!, memberId: String!, eventId: String!, ticketTierId: String!, quantity: Int!, totalAmount: Float!, status: String!, qrCode: String, holdExpiresAt: String, holdDurationSeconds: Int, remainingHoldSeconds: Int, seatId: String, seatLabel: String, zoneName: String, zoneColor: String, eventTitle: String, seatIds: [String], seatLabels: [String], createdAt: String }
   type SeatHoldHistoryItem { oldMinutes: Int!, newMinutes: Int!, changedByName: String, changedByRole: String, reason: String, changedAt: String }
   type SeatHoldConfig { seatHoldMinutes: Int!, seatHoldSeconds: Int!, minMinutes: Int!, maxMinutes: Int!, defaultMinutes: Int!, updatedByName: String, updatedByRole: String, reason: String, updatedAt: String, history: [SeatHoldHistoryItem!]! }
   type TicketVerifyInfo { id: ID!, status: String!, qrCode: String, eventTitle: String, eventDate: String, eventLocation: String, customerName: String, zoneName: String, seatLabel: String, quantity: Int, totalAmount: Float }
-  type SeatZoneInfo { id: ID!, name: String!, zoneColor: String!, price: Float!, rows: Int!, seatsPerRow: Int!, seats: [SeatInfo] }
+  type SeatZoneInfo { id: ID!, name: String!, zoneColor: String!, price: Float!, originalPrice: Float, discountPercent: Float, discountRule: String, rows: Int!, seatsPerRow: Int!, seats: [SeatInfo] }
   type SeatInfo { id: ID!, label: String!, row: String!, number: Int!, status: String! }
   type Guest { id: ID!, eventId: String!, name: String!, phone: String, status: String!, dietary: String, plusOnes: Int, tableId: String, note: String, tableName: String }
   type Invitation { id: ID!, memberId: String!, proposalId: String, eventId: String, name: String!, email: String, phone: String, status: String!, dietary: String, plusOnes: Int, note: String, qrCode: String, sentAt: String, createdAt: String, proposalTitle: String }
@@ -4494,6 +4495,7 @@ const typeDefs = `#graphql
     submitEventForApproval(eventId: ID!): Event
     updateEventTargetGoals(eventId: ID!, targetGoals: String!): Event
     updateEventSalesPost(eventId: ID!, salesPostContent: String!, description: String, coverImg: String, tiersJson: String): Event
+    adjustEventTicketPricing(eventId: ID!, tiersJson: String!, reason: String): Event!
     updateSeatHoldConfig(minutes: Int!, reason: String): SeatHoldConfig!
     generateTicketPostDraftAI(eventId: ID, eventTitle: String!, location: String, eventDate: String, capacity: Int, keyArtists: String, genre: String, coreNote: String, startTime: String): String!
 
@@ -4977,7 +4979,13 @@ const resolvers = {
   },
   User: { id: (p) => p._id?.toString() || p.id, avatar: (p) => p.avatar || '', emailVerified: (p) => p.emailVerified || false },
   Category: { id: (p) => p._id?.toString() || p.id },
-  TicketTier: { id: (p) => p._id?.toString() || p.id, eventId: (p) => p.eventId?.toString() },
+  TicketTier: {
+    id: (p) => p._id?.toString() || p.id,
+    eventId: (p) => p.eventId?.toString(),
+    originalPrice: (p) => (Number(p.originalPrice) > 0 ? Number(p.originalPrice) : Number(p.price || 0)),
+    discountPercent: (p) => Number(p.discountPercent || 0),
+    discountRule: (p) => p.discountRule || ''
+  },
   TicketOrder: {
     id: (p) => p._id?.toString() || p.id,
     eventId: (p) => p.eventId?.toString(),
@@ -6339,7 +6347,11 @@ const resolvers = {
         const seats = await Seat.find({ zoneId: z._id }).sort({ row: 1, number: 1 });
         result.push({
           id: z._id.toString(), name: z.name, zoneColor: z.zoneColor,
-          price: z.price, rows: z.rows, seatsPerRow: z.seatsPerRow,
+          price: z.price,
+          originalPrice: Number(z.originalPrice) > 0 ? Number(z.originalPrice) : Number(z.price || 0),
+          discountPercent: Number(z.discountPercent || 0),
+          discountRule: z.discountRule || '',
+          rows: z.rows, seatsPerRow: z.seatsPerRow,
           seats: seats.map(s => ({ id: s._id.toString(), label: s.label, row: s.row, number: s.number, status: s.status }))
         });
       }
@@ -8617,6 +8629,16 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
         minutes,
         reason,
         actor: context?.user || null
+      });
+    },
+
+    adjustEventTicketPricing: async (_, { eventId, tiersJson, reason }, context) => {
+      return await adjustPublishedTicketPricing({
+        eventId,
+        tiersInput: tiersJson,
+        reason,
+        actor: context?.user || null,
+        io: globalIo
       });
     },
 

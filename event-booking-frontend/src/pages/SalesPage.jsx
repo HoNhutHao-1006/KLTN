@@ -3,6 +3,7 @@ import { fetchGraphQL } from '../api/axiosClient';
 import FaceCheckin from '../components/FaceCheckin';
 import { Calendar, Clock, AlertTriangle, CheckCircle, Tag, Ticket, Users, Search, RefreshCw, Eye, Edit, PauseCircle, PlayCircle, XCircle, PlusCircle, ShieldAlert, History, ArrowRight, Bell, Cpu, AlertCircle, FileText, BarChart2, ChevronDown, ChevronUp, Zap } from 'lucide-react';
 import TicketPostEditor from '../features/ticketing/TicketPostEditor';
+import TicketPriceAdjustmentModal from '../features/ticketing/TicketPriceAdjustmentModal';
 import { parsePostContent, getLocalPostContent } from '../features/ticketing/ticketPostContent';
 
 export default function SalesPage({ view, currentUser }) {
@@ -18,8 +19,9 @@ export default function SalesPage({ view, currentUser }) {
   const [scheduleViewMode, setScheduleViewMode] = useState('timeline'); // 'timeline' | 'calendar' | 'list'
   const [showAllWarnings, setShowAllWarnings] = useState(false);
 
-  // State cho Modal Sửa / Đổi lịch
+  // State cho Modal Sửa / Đổi lịch & Modal Điều chỉnh Giá / Giảm giá nhanh
   const [selectedPostForEdit, setSelectedPostForEdit] = useState(null);
+  const [selectedPostForPriceAdjust, setSelectedPostForPriceAdjust] = useState(null);
   const [editForm, setEditForm] = useState({
     publishDate: '',
     saleStartDate: '',
@@ -130,7 +132,7 @@ export default function SalesPage({ view, currentUser }) {
         getAllEvents {
           id title date location status eventType coverImg ticketingEnabled description
           budgetTotal guestCount salesPostContent doorsOpenTime startTime endTime venueCapacity
-          ticketTiers { id tierName price availableQuantity totalQuantity }
+          ticketTiers { id tierName price originalPrice discountPercent discountRule availableQuantity totalQuantity }
         }
       }`);
       if (evtRes?.getSeatHoldConfig?.seatHoldMinutes) {
@@ -239,7 +241,11 @@ export default function SalesPage({ view, currentUser }) {
           const matchEvt = evts.find(e => String(e.id) === String(p.eventId));
           const dbTiers = getUniqueTiers(matchEvt?.ticketTiers);
           const uniqueTiers = dbTiers.length > 0 ? dbTiers : getUniqueTiers(p.priceTiers);
-          const tierNames = uniqueTiers.map(t => `${t.tierName} (${formatMoney(t.price)})`);
+          const tierNames = uniqueTiers.map(t =>
+            Number(t.discountPercent) > 0
+              ? `${t.tierName} (${formatMoney(t.price)} • -${t.discountPercent}%)`
+              : `${t.tierName} (${formatMoney(t.price)})`
+          );
 
           const sumTierCap = uniqueTiers.reduce((sum, t) => sum + Number(t.totalQuantity || 0), 0);
           const planCap = matchEvt ? (Number(matchEvt.guestCount) || Number(matchEvt.venueCapacity) || 0) : 0;
@@ -508,7 +514,7 @@ export default function SalesPage({ view, currentUser }) {
       await fetchGraphQL(`mutation UpdateSalesPost($eventId: ID!, $salesPostContent: String!, $description: String, $coverImg: String, $tiersJson: String) {
         updateEventSalesPost(eventId: $eventId, salesPostContent: $salesPostContent, description: $description, coverImg: $coverImg, tiersJson: $tiersJson) {
           id salesPostContent description coverImg ticketingEnabled
-          ticketTiers { id tierName price availableQuantity totalQuantity }
+          ticketTiers { id tierName price originalPrice discountPercent discountRule availableQuantity totalQuantity }
         }
       }`, {
         eventId: selectedPostForEdit.eventId,
@@ -607,7 +613,7 @@ export default function SalesPage({ view, currentUser }) {
       await fetchGraphQL(`mutation UpdateSalesPost($eventId: ID!, $salesPostContent: String!, $description: String, $coverImg: String, $tiersJson: String) {
         updateEventSalesPost(eventId: $eventId, salesPostContent: $salesPostContent, description: $description, coverImg: $coverImg, tiersJson: $tiersJson) {
           id salesPostContent description coverImg ticketingEnabled
-          ticketTiers { id tierName price availableQuantity totalQuantity }
+          ticketTiers { id tierName price originalPrice discountPercent discountRule availableQuantity totalQuantity }
         }
       }`, {
         eventId: selectedEventForPublish.id,
@@ -967,9 +973,17 @@ export default function SalesPage({ view, currentUser }) {
                             <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                               <button 
                                 className="btn outline" 
+                                style={{ padding: '5px 10px', fontSize: '0.76rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)' }}
+                                onClick={() => setSelectedPostForPriceAdjust(p)}
+                                title="Tăng giá, hạ giá hoặc áp dụng % giảm giá cho các hạng vé đã đăng"
+                              >
+                                <Tag size={12} /> Đổi Giá / Giảm Giá
+                              </button>
+                              <button 
+                                className="btn outline" 
                                 style={{ padding: '5px 10px', fontSize: '0.76rem' }}
                                 onClick={() => openEditModal(p)}
-                                title="Sửa ngày giờ mở / đóng bán"
+                                title="Sửa nội dung & ngày giờ mở / đóng bán"
                               >
                                 <Edit size={12} /> Sửa Lịch
                               </button>
@@ -1111,6 +1125,14 @@ export default function SalesPage({ view, currentUser }) {
                       </td>
                       <td style={{ padding: '14px', textAlign: 'right' }}>
                         <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                          <button 
+                            className="btn outline" 
+                            style={{ padding: '5px 10px', fontSize: '0.78rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)' }}
+                            onClick={() => setSelectedPostForPriceAdjust(p)}
+                            title="Tăng giá, hạ giá hoặc áp dụng % giảm giá"
+                          >
+                            <Tag size={13} /> Đổi Giá / Giảm Giá
+                          </button>
                           <button 
                             className="btn outline" 
                             style={{ padding: '5px 10px', fontSize: '0.78rem' }}
@@ -1316,16 +1338,22 @@ export default function SalesPage({ view, currentUser }) {
           </div>
 
           <div className="placard">
-            <h4 style={{ margin: '0 0 14px' }}>Danh Sách Vé Chi Tiết</h4>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+              <h4 style={{ margin: 0 }}>Danh Sách Vé &amp; Điều Chỉnh Giá / Khuyến Mãi</h4>
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                Nhân viên Bán vé có thể tăng giá, hạ giá hoặc áp % giảm giá trực tiếp cho từng sự kiện đã đăng
+              </span>
+            </div>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
                   <th style={{ padding: 10 }}>Sự Kiện</th>
-                  <th style={{ padding: 10 }}>Hạng Vé</th>
+                  <th style={{ padding: 10 }}>Hạng Vé &amp; Giá Hiện Hành</th>
                   <th style={{ padding: 10 }}>Sức Chứa</th>
                   <th style={{ padding: 10 }}>Đã Bán</th>
                   <th style={{ padding: 10 }}>Còn Lại</th>
                   <th style={{ padding: 10 }}>Tỷ Lệ Lấp Đầy</th>
+                  <th style={{ padding: 10, textAlign: 'right' }}>Điều Chỉnh Giá</th>
                 </tr>
               </thead>
               <tbody>
@@ -1343,6 +1371,16 @@ export default function SalesPage({ view, currentUser }) {
                         <span className={`badge ${fillPct >= 80 ? 'success' : fillPct >= 50 ? 'blue' : 'warning'}`}>
                           {fillPct}%
                         </span>
+                      </td>
+                      <td style={{ padding: 10, textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          className="btn outline"
+                          style={{ padding: '5px 12px', fontSize: '0.78rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
+                          onClick={() => setSelectedPostForPriceAdjust(p)}
+                        >
+                          <Tag size={13} /> Tăng / Hạ / Giảm Giá
+                        </button>
                       </td>
                     </tr>
                   );
@@ -1505,6 +1543,52 @@ export default function SalesPage({ view, currentUser }) {
         </div>
       </div>
 
+      {/* ═══ MODAL ĐIỀU CHỈNH GIÁ BÁN (TĂNG / HẠ / GIẢM GIÁ %) NHANH ═══ */}
+      {selectedPostForPriceAdjust && (() => {
+        const adjustEvt = events.find(e => String(e.id) === String(selectedPostForPriceAdjust.eventId)) || {
+          id: selectedPostForPriceAdjust.eventId,
+          title: selectedPostForPriceAdjust.eventTitle,
+          ticketTiers: selectedPostForPriceAdjust.priceTiers || []
+        };
+        return (
+          <TicketPriceAdjustmentModal
+            post={selectedPostForPriceAdjust}
+            event={adjustEvt}
+            onClose={() => setSelectedPostForPriceAdjust(null)}
+            onSaved={async ({ eventId, tiers, reason, oldSummary, newSummary }) => {
+              const updatedPosts = ticketPosts.map(p => {
+                if (String(p.eventId) === String(eventId)) {
+                  return {
+                    ...p,
+                    priceTiers: tiers,
+                    tierSummary: tiers
+                      .map(t =>
+                        t.discountPercent > 0
+                          ? `${t.tierName} (${formatMoney(t.price)} • -${t.discountPercent}%)`
+                          : `${t.tierName} (${formatMoney(t.price)})`
+                      )
+                      .join(', ')
+                  };
+                }
+                return p;
+              });
+              const newLog = {
+                id: `LOG-${Date.now()}`,
+                actorName: currentUser?.fullname || 'Nhân viên bán vé',
+                action: 'Điều chỉnh giá vé / khuyến mãi bài đã đăng',
+                target: selectedPostForPriceAdjust.eventTitle,
+                oldValue: oldSummary,
+                newValue: newSummary,
+                reason,
+                timestamp: new Date().toISOString()
+              };
+              savePostsAndLogs(updatedPosts, newLog);
+              await loadData();
+            }}
+          />
+        );
+      })()}
+
       {/* ═══ MODAL SỬA BÀI ĐĂNG BÁN VÉ TOÀN DIỆN ═══ */}
       {selectedPostForEdit && (() => {
         const postEvt = events.find(e => e.id === selectedPostForEdit.eventId) || {
@@ -1526,6 +1610,11 @@ export default function SalesPage({ view, currentUser }) {
         const initialTiers = rawEditTiers.map(t => ({
           tierName: t.tierName,
           price: Number(t.price || 0),
+          basePrice: Number(t.discountPercent) > 0 && Number(t.originalPrice) > Number(t.price)
+            ? Number(t.originalPrice)
+            : Number(t.price || 0),
+          discountPercent: Number(t.discountPercent || 0),
+          discountRule: t.discountRule || '',
           quantity: Number(t.quantity ?? t.totalQuantity ?? 100),
           originalPrice: Number(t.originalPrice ?? t.price ?? 0),
           originalQuantity: Number(t.originalQuantity ?? t.totalQuantity ?? t.quantity ?? 100),

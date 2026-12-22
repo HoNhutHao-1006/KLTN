@@ -62,7 +62,7 @@ export default function DiscoveryHub({ currentUser, onLogin, onSelectEvent, setV
           getSeatHoldConfig { seatHoldMinutes }
           searchEvents(searchTerm: $term, categoryId: $cat) {
             id title description date location coverImg status categoryName ticketingEnabled
-            ticketTiers { id tierName price availableQuantity totalQuantity }
+            ticketTiers { id tierName price originalPrice discountPercent discountRule availableQuantity totalQuantity }
           }
         }`,
         { term: searchTerm, cat: activeCat }
@@ -641,21 +641,54 @@ export default function DiscoveryHub({ currentUser, onLogin, onSelectEvent, setV
                       }}
                     >
                       <div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                          {Array.isArray(e.ticketTiers) && e.ticketTiers.length > 1 ? 'Giá vé từ' : 'Giá vé'}
-                        </div>
-                        <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <span>{Array.isArray(e.ticketTiers) && e.ticketTiers.length > 1 ? 'Giá vé từ' : 'Giá vé'}</span>
                           {(() => {
-                            const validPrices = (e.ticketTiers || [])
-                              .map(t => Number(t.price))
-                              .filter(p => Number.isFinite(p) && p >= 0);
-                            if (validPrices.length === 0) return 'Đang cập nhật';
-                            const minPrice = Math.min(...validPrices);
-                            const maxPrice = Math.max(...validPrices);
-                            if (minPrice === 0 && maxPrice === 0) return 'Miễn phí';
-                            return `${minPrice.toLocaleString('vi-VN')} ₫`;
+                            const maxDisc = Math.max(0, ...(e.ticketTiers || []).map(t => Number(t.discountPercent || 0)));
+                            if (maxDisc > 0) {
+                              return (
+                                <span style={{ padding: '1px 6px', borderRadius: 4, background: 'rgba(245, 158, 11, 0.16)', color: 'var(--spotlight)', fontWeight: 700, fontSize: '0.68rem' }}>
+                                  -{maxDisc}%
+                                </span>
+                              );
+                            }
+                            return null;
                           })()}
                         </div>
+                        {(() => {
+                          const validTiers = (e.ticketTiers || []).filter(t => Number.isFinite(Number(t.price)) && Number(t.price) >= 0);
+                          if (validTiers.length === 0) {
+                            return (
+                              <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', fontFamily: 'var(--font-mono)' }}>
+                                Đang cập nhật
+                              </div>
+                            );
+                          }
+                          const cheapest = [...validTiers].sort((a, b) => Number(a.price) - Number(b.price))[0];
+                          const minPrice = Number(cheapest.price);
+                          const maxPrice = Math.max(...validTiers.map(t => Number(t.price)));
+                          if (minPrice === 0 && maxPrice === 0) {
+                            return (
+                              <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', fontFamily: 'var(--font-mono)' }}>
+                                Miễn phí
+                              </div>
+                            );
+                          }
+                          const orig = Number(cheapest.originalPrice || 0);
+                          const hasStrike = Number(cheapest.discountPercent || 0) > 0 && orig > minPrice;
+                          return (
+                            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+                              <span style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
+                                {minPrice.toLocaleString('vi-VN')} ₫
+                              </span>
+                              {hasStrike && (
+                                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textDecoration: 'line-through', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
+                                  {orig.toLocaleString('vi-VN')} ₫
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

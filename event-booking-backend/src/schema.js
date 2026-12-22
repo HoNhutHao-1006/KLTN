@@ -39,6 +39,16 @@ const {
   releaseExpiredTicketHolds,
   processTicketRefund
 } = require('./services/ticketingFinanceService');
+const {
+  getSeatHoldMinutes,
+  getSeatHoldConfig,
+  updateSeatHoldConfig
+} = require('./services/systemConfig.service');
+const {
+  normalizeTierKey,
+  syncEventTiersAndSeats: syncEventTiersAndSeatsShared,
+  ensureEventPricingConsistency
+} = require('./services/ticketTierSync.service');
 const supplierWorkflowService = require('./services/supplierWorkflow.service');
 const SupplierCatalogItem = require('./models/SupplierCatalogItem');
 const Category = require('./models/Category');
@@ -179,7 +189,9 @@ const typeDefs = `#graphql
   type User { id: ID!, username: String!, role: String!, status: String!, fullname: String, email: String, phone: String, token: String, avatar: String, gender: String, address: String, salary: Float, roleTitle: String, emailVerified: Boolean, bankName: String, bankAccount: String, organizationId: String, organizationName: String, companyName: String, taxCode: String, businessType: String, businessAddress: String, eInvoiceEmail: String, faceEnrolled: Boolean, faceEnrolledAt: String, faceApprovalStatus: String, faceConsentGiven: Boolean, faceApprovedBy: String, faceRejectionReason: String, createdAt: String, updatedAt: String }
   type Category { id: ID!, name: String! }
   type TicketTier { id: ID!, eventId: String!, tierName: String!, price: Float!, totalQuantity: Int!, availableQuantity: Int!, reservedQuantity: Int, zone: String, salePhase: String }
-  type TicketOrder { id: ID!, memberId: String!, eventId: String!, ticketTierId: String!, quantity: Int!, totalAmount: Float!, status: String!, qrCode: String, holdExpiresAt: String, seatId: String, seatLabel: String, zoneName: String, zoneColor: String, eventTitle: String, seatIds: [String], seatLabels: [String], createdAt: String }
+  type TicketOrder { id: ID!, memberId: String!, eventId: String!, ticketTierId: String!, quantity: Int!, totalAmount: Float!, status: String!, qrCode: String, holdExpiresAt: String, holdDurationSeconds: Int, remainingHoldSeconds: Int, seatId: String, seatLabel: String, zoneName: String, zoneColor: String, eventTitle: String, seatIds: [String], seatLabels: [String], createdAt: String }
+  type SeatHoldHistoryItem { oldMinutes: Int!, newMinutes: Int!, changedByName: String, changedByRole: String, reason: String, changedAt: String }
+  type SeatHoldConfig { seatHoldMinutes: Int!, seatHoldSeconds: Int!, minMinutes: Int!, maxMinutes: Int!, defaultMinutes: Int!, updatedByName: String, updatedByRole: String, reason: String, updatedAt: String, history: [SeatHoldHistoryItem!]! }
   type TicketVerifyInfo { id: ID!, status: String!, qrCode: String, eventTitle: String, eventDate: String, eventLocation: String, customerName: String, zoneName: String, seatLabel: String, quantity: Int, totalAmount: Float }
   type SeatZoneInfo { id: ID!, name: String!, zoneColor: String!, price: Float!, rows: Int!, seatsPerRow: Int!, seats: [SeatInfo] }
   type SeatInfo { id: ID!, label: String!, row: String!, number: Int!, status: String! }
@@ -3894,6 +3906,7 @@ const typeDefs = `#graphql
     getDynamicQRPayload(orderId: ID!): String
     getTicketByCode(code: String!): TicketVerifyInfo
     getEventSeatMap(eventId: ID!): [SeatZoneInfo]
+    getSeatHoldConfig: SeatHoldConfig!
     getAllLocations(page: Int, limit: Int): [Location]
     getAllServices(page: Int, limit: Int): [ServiceItem]
     getAllDevices(page: Int, limit: Int): [DeviceItem]
@@ -4481,6 +4494,7 @@ const typeDefs = `#graphql
     submitEventForApproval(eventId: ID!): Event
     updateEventTargetGoals(eventId: ID!, targetGoals: String!): Event
     updateEventSalesPost(eventId: ID!, salesPostContent: String!, description: String, coverImg: String, tiersJson: String): Event
+    updateSeatHoldConfig(minutes: Int!, reason: String): SeatHoldConfig!
     generateTicketPostDraftAI(eventId: ID, eventTitle: String!, location: String, eventDate: String, capacity: Int, keyArtists: String, genre: String, coreNote: String, startTime: String): String!
 
     # ── 10 GIAI ĐOẠN & 2 LUỒNG SONG SONG MUTATIONS ──
@@ -4740,25 +4754,25 @@ const ROWS = ['A','B','C','D','E','F','G','H','I','J'];
 
 const ZONE_CONFIGS = {
     concert: [
-        { name: 'SVIP ⭐ Stage', zoneColor: '#FFD700', price: 10000, rows: 2, seatsPerRow: 8 },
-        { name: 'VIP Golden Zone', zoneColor: '#FF6B35', price: 10000, rows: 3, seatsPerRow: 10 },
-        { name: 'Standard GA', zoneColor: '#00F0FF', price: 10000, rows: 5, seatsPerRow: 15 },
+        { name: 'SVIP ⭐ Stage', zoneColor: '#FFD700', price: 1200000, rows: 2, seatsPerRow: 8 },
+        { name: 'VIP Golden Zone', zoneColor: '#FF6B35', price: 650000, rows: 3, seatsPerRow: 10 },
+        { name: 'Vé Thường', zoneColor: '#00F0FF', price: 250000, rows: 5, seatsPerRow: 15 },
     ],
     conference: [
-        { name: 'VIP Front Row', zoneColor: '#FFD700', price: 10000, rows: 2, seatsPerRow: 10 },
-        { name: 'Business Zone', zoneColor: '#00F0FF', price: 10000, rows: 4, seatsPerRow: 12 },
+        { name: 'VIP Front Row', zoneColor: '#FFD700', price: 500000, rows: 2, seatsPerRow: 10 },
+        { name: 'Vé Thường', zoneColor: '#00F0FF', price: 250000, rows: 4, seatsPerRow: 12 },
     ],
     exhibition: [
-        { name: 'VIP Guided', zoneColor: '#FF00E5', price: 10000, rows: 2, seatsPerRow: 8 },
-        { name: 'General', zoneColor: '#00F0FF', price: 10000, rows: 3, seatsPerRow: 10 },
+        { name: 'VIP Guided', zoneColor: '#FF00E5', price: 350000, rows: 2, seatsPerRow: 8 },
+        { name: 'Vé Thường', zoneColor: '#00F0FF', price: 150000, rows: 3, seatsPerRow: 10 },
     ],
     sports: [
-        { name: 'VIP Grandstand', zoneColor: '#FFD700', price: 10000, rows: 3, seatsPerRow: 12 },
-        { name: 'Standard', zoneColor: '#10B981', price: 10000, rows: 5, seatsPerRow: 15 },
+        { name: 'VIP Grandstand', zoneColor: '#FFD700', price: 500000, rows: 3, seatsPerRow: 12 },
+        { name: 'Vé Thường', zoneColor: '#10B981', price: 250000, rows: 5, seatsPerRow: 15 },
     ],
     default: [
-        { name: 'Khu VIP', zoneColor: '#FFD700', price: 10000, rows: 2, seatsPerRow: 10 },
-        { name: 'Khu Thường', zoneColor: '#00F0FF', price: 10000, rows: 4, seatsPerRow: 12 },
+        { name: 'Vé VIP', zoneColor: '#FFD700', price: 500000, rows: 2, seatsPerRow: 10 },
+        { name: 'Vé Thường', zoneColor: '#00F0FF', price: 250000, rows: 4, seatsPerRow: 12 },
     ]
 };
 
@@ -4913,111 +4927,31 @@ function getZoneConfig(title) {
 
 async function autoInitializeEventSeats(event) {
     if (!event || !event.ticketingEnabled) return;
-    
-    // Check if seats already exist to prevent duplicate creation
+
+    // Ưu tiên đồng bộ từ bảng giá TicketTier / Plan.ticketTiers / EventRequest.ticketTiersHint của sự kiện trước
+    await ensureEventPricingConsistency(event._id);
+
+    // Check if seats already exist after consistency check to prevent duplicate creation
     const existingZones = await SeatZone.findOne({ eventId: event._id });
     if (existingZones) return; // Already initialized
 
     console.log(`[Seats Auto-Init] 🚀 Initializing seat map and ticket tiers for event: "${event.title}"`);
     const zones = getZoneConfig(event.title);
-
-    for (const zd of zones) {
-        // Create SeatZone
-        const zone = await SeatZone.create({ eventId: event._id, ...zd });
-        
-        // Create matching TicketTier for ticketing system
-        await TicketTier.create({
-            eventId: event._id,
-            tierName: zd.name,
-            price: zd.price,
-            totalQuantity: zd.rows * zd.seatsPerRow,
-            availableQuantity: zd.rows * zd.seatsPerRow
-        });
-
-        // Create seats
-        for (let rIdx = 0; rIdx < zd.rows; rIdx++) {
-            const rowChar = ROWS[rIdx];
-            for (let s = 1; s <= zd.seatsPerRow; s++) {
-                await Seat.create({
-                    eventId: event._id,
-                    zoneId: zone._id,
-                    row: rowChar,
-                    number: s,
-                    label: `${rowChar}${s}`,
-                    status: 'available'
-                });
-            }
-        }
-    }
+    await syncEventTiersAndSeatsShared(
+      event._id,
+      zones.map(zd => ({
+        tierName: zd.name,
+        price: zd.price,
+        quantity: zd.rows * zd.seatsPerRow,
+        color: zd.zoneColor
+      })),
+      { enableTicketing: Boolean(event.ticketingEnabled) }
+    );
     console.log(`[Seats Auto-Init] ✅ Seat map initialized successfully for event: "${event.title}"`);
 }
 
-async function syncEventTiersAndSeats(eventId, tiers) {
-  if (!eventId || !Array.isArray(tiers) || tiers.length === 0) return;
-  console.log(`[syncEventTiersAndSeats] 🔄 Syncing ${tiers.length} tiers for event ${eventId}`);
-
-  const ALL_ROWS = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
-
-  await TicketTier.deleteMany({ eventId });
-  await SeatZone.deleteMany({ eventId });
-  await Seat.deleteMany({ eventId, status: { $ne: 'booked' } });
-
-  let totalCapacity = 0;
-  for (let idx = 0; idx < tiers.length; idx++) {
-    const t = tiers[idx];
-    const tierName = t.tierName || t.name || `Khu ${idx + 1}`;
-    const price = Number(t.price) || 0;
-    const capacity = Number(t.quantity) || Number(t.totalQuantity) || Number(t.capacity) || 100;
-    const color = t.color || t.zoneColor || (idx === 0 ? '#f59e0b' : idx === 1 ? '#8b5cf6' : '#3b82f6');
-    totalCapacity += capacity;
-
-    await TicketTier.create({
-      eventId,
-      tierName,
-      price,
-      totalQuantity: capacity,
-      availableQuantity: capacity,
-      reservedQuantity: 0,
-      zone: tierName
-    });
-
-    const numRows = Math.min(10, Math.max(2, Math.ceil(Math.sqrt(capacity / 2))));
-    const seatsPerRow = Math.min(25, Math.max(5, Math.ceil(capacity / numRows)));
-    const sampleSeatLimit = Math.min(capacity, numRows * seatsPerRow, 80);
-
-    const zone = await SeatZone.create({
-      eventId,
-      name: tierName,
-      zoneColor: color,
-      price,
-      rows: numRows,
-      seatsPerRow
-    });
-
-    let seatCount = 0;
-    for (let rIdx = 0; rIdx < numRows && seatCount < sampleSeatLimit; rIdx++) {
-      const rowChar = ALL_ROWS[rIdx % ALL_ROWS.length];
-      for (let s = 1; s <= seatsPerRow && seatCount < sampleSeatLimit; s++) {
-        seatCount++;
-        await Seat.create({
-          eventId,
-          zoneId: zone._id,
-          row: rowChar,
-          number: s,
-          label: `${rowChar}${s}`,
-          status: 'available'
-        });
-      }
-    }
-  }
-
-  await Event.findByIdAndUpdate(eventId, {
-    ticketingEnabled: true,
-    venueCapacity: totalCapacity > 0 ? totalCapacity : 3000,
-    guestCount: totalCapacity > 0 ? totalCapacity : 3000
-  });
-
-  console.log(`[syncEventTiersAndSeats] ✅ Synced ${tiers.length} tiers with ${totalCapacity} capacity for event ${eventId}`);
+async function syncEventTiersAndSeats(eventId, tiers, options = {}) {
+  return await syncEventTiersAndSeatsShared(eventId, tiers, options);
 }
 
 const resolvers = {
@@ -5052,7 +4986,16 @@ const resolvers = {
     seatId: (p) => p.seatId ? p.seatId.toString() : null,
     seatIds: (p) => (p.seatIds || []).map(s => s.toString()),
     seatLabels: (p) => p.seatLabels || [],
-    holdExpiresAt: (p) => p.holdExpiresAt ? p.holdExpiresAt.toISOString() : null,
+    holdExpiresAt: (p) => p.holdExpiresAt ? new Date(p.holdExpiresAt).toISOString() : null,
+    holdDurationSeconds: async (p) => {
+      if (typeof p.holdDurationSeconds === 'number') return p.holdDurationSeconds;
+      const mins = await getSeatHoldMinutes();
+      return mins * 60;
+    },
+    remainingHoldSeconds: (p) => {
+      if (!p.holdExpiresAt) return 0;
+      return Math.max(0, Math.round((new Date(p.holdExpiresAt).getTime() - Date.now()) / 1000));
+    },
     eventTitle: async (p) => {
       if (!p.eventId) return '';
       const ev = await Event.findById(p.eventId);
@@ -5286,7 +5229,13 @@ const resolvers = {
     },
     ticketTiers: async (e) => {
       try {
-        return await TicketTier.find({ eventId: e._id || e.id });
+        const eid = e._id || e.id;
+        let tiers = await TicketTier.find({ eventId: eid }).sort({ _id: 1 });
+        if (!tiers || tiers.length === 0) {
+          await ensureEventPricingConsistency(eid);
+          tiers = await TicketTier.find({ eventId: eid }).sort({ _id: 1 });
+        }
+        return tiers;
       } catch (err) {
         return [];
       }
@@ -6360,13 +6309,18 @@ const resolvers = {
 
     getEventGuests: async (_, { eventId }) => await Rsvp.find({ eventId }),
 
+    getSeatHoldConfig: async () => await getSeatHoldConfig(),
+
     getEventSeatMap: async (_, { eventId }) => {
-      let zones = await SeatZone.find({ eventId });
+      // Đảm bảo đồng bộ giá 100% giữa bảng giá đăng bán (TicketTier / Plan) và phân khu ghế (SeatZone)
+      await ensureEventPricingConsistency(eventId);
+
+      let zones = await SeatZone.find({ eventId }).sort({ _id: 1 });
       if (zones.length === 0) {
         const event = await Event.findById(eventId);
         if (event && event.ticketingEnabled) {
           await autoInitializeEventSeats(event);
-          zones = await SeatZone.find({ eventId });
+          zones = await SeatZone.find({ eventId }).sort({ _id: 1 });
         }
       }
       // Tự động mở khóa các ghế giữ chỗ đã quá hạn holdExpiresAt
@@ -8658,6 +8612,14 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       return updated;
     },
 
+    updateSeatHoldConfig: async (_, { minutes, reason }, context) => {
+      return await updateSeatHoldConfig({
+        minutes,
+        reason,
+        actor: context?.user || null
+      });
+    },
+
     updateEventSalesPost: async (_, { eventId, salesPostContent, description, coverImg, tiersJson }) => {
       try { JSON.parse(salesPostContent); } catch { throw new Error('Nội dung bài đăng không hợp lệ (JSON).'); }
       const patch = { 
@@ -8669,19 +8631,22 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       const updated = await Event.findByIdAndUpdate(eventId, patch, { new: true });
       if (!updated) throw new Error('Không tìm thấy sự kiện.');
 
-      // Đồng bộ các hạng vé và sơ đồ ghế nếu có tiersJson
+      // Đồng bộ bắt buộc các hạng vé và sơ đồ ghế để giá ngoài danh sách, bài đăng và ghế trong sơ đồ khớp 100%
       if (tiersJson) {
+        let tiers;
         try {
-          const tiers = JSON.parse(tiersJson);
-          if (Array.isArray(tiers) && tiers.length > 0) {
-            await syncEventTiersAndSeats(eventId, tiers);
-          }
-        } catch (tierErr) {
-          console.warn('[updateEventSalesPost] Lỗi đồng bộ tiersJson:', tierErr.message);
+          tiers = JSON.parse(tiersJson);
+        } catch {
+          throw new Error('Danh sách hạng vé (tiersJson) không đúng định dạng JSON.');
         }
+        if (Array.isArray(tiers) && tiers.length > 0) {
+          await syncEventTiersAndSeats(eventId, tiers, { enableTicketing: true });
+        }
+      } else {
+        await ensureEventPricingConsistency(eventId);
       }
 
-      return updated;
+      return await Event.findById(eventId);
     },
 
     generateTicketPostDraftAI: async (_, args) => {
@@ -9014,19 +8979,41 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
 
     holdSeat: async (_, { memberId, seatId }) => {
       const seat = await Seat.findById(seatId);
-      if (!seat || seat.status !== 'available') throw new Error('Ghế không khả dụng.');
+      if (!seat || (seat.status !== 'available' && !(seat.status === 'held' && seat.heldUntil && seat.heldUntil < new Date()))) {
+        throw new Error('Ghế không khả dụng.');
+      }
       const zone = await SeatZone.findById(seat.zoneId);
-      const holdExpiresAt = new Date(Date.now() + 10 * 60000);
+      if (!zone) throw new Error('Không tìm thấy phân khu ghế.');
+
+      // Lấy giá chuẩn đã đăng bán từ TicketTier tương ứng và tự động chữa lệch nếu có
+      const tiers = await TicketTier.find({ eventId: seat.eventId });
+      const matchedTier = tiers.find(t => normalizeTierKey(t.tierName) === normalizeTierKey(zone.name)) || null;
+      const unitPrice = matchedTier ? Number(matchedTier.price) : Number(zone.price || 0);
+      if (matchedTier && Number(zone.price) !== unitPrice) {
+        zone.price = unitPrice;
+        await zone.save();
+      }
+
+      const holdMinutes = await getSeatHoldMinutes();
+      const holdExpiresAt = new Date(Date.now() + holdMinutes * 60000);
       seat.status = 'held';
       seat.heldBy = memberId;
       seat.heldUntil = holdExpiresAt;
       await seat.save();
+
+      if (matchedTier) {
+        await TicketTier.findByIdAndUpdate(matchedTier._id, {
+          $inc: { availableQuantity: -1, reservedQuantity: 1 }
+        });
+      }
+
       const order = await Order.create({
-        memberId, eventId: seat.eventId, ticketTierId: zone._id,
+        memberId, eventId: seat.eventId, ticketTierId: matchedTier ? matchedTier._id : zone._id,
         seatId: seat._id, seatLabel: seat.label, zoneName: zone.name, zoneColor: zone.zoneColor,
         seatIds: [seat._id], seatLabels: [seat.label],
-        quantity: 1, totalAmount: zone.price, status: 'Held', holdExpiresAt
+        quantity: 1, totalAmount: unitPrice, status: 'Held', holdExpiresAt
       });
+      order.holdDurationSeconds = holdMinutes * 60;
       if (globalIo) globalIo.emit('seat-updated', { seatId: seat._id.toString(), status: 'held', eventId: seat.eventId.toString() });
       return order;
     },
@@ -9034,7 +9021,8 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
     holdMultipleSeats: async (_, { memberId, seatIds }) => {
       if (seatIds.length === 0) throw new Error('Vui lòng chọn ít nhất 1 ghế.');
       if (seatIds.length > 10) throw new Error('Tối đa 10 ghế mỗi lần đặt.');
-      const holdExpiresAt = new Date(Date.now() + 10 * 60000);
+      const holdMinutes = await getSeatHoldMinutes();
+      const holdExpiresAt = new Date(Date.now() + holdMinutes * 60000);
       // Khóa nguyên tử từng ghế: chỉ khóa được khi status đang là 'available' (hoặc đã hết hạn giữ)
       const lockedSeats = [];
       for (const sid of seatIds) {
@@ -9061,15 +9049,58 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       for (const seat of lockedSeats) {
         if (globalIo) globalIo.emit('seat-updated', { seatId: seat._id.toString(), status: 'held', eventId: seat.eventId.toString() });
       }
-      const zone = await SeatZone.findById(lockedSeats[0].zoneId);
+
+      const eventId = lockedSeats[0].eventId;
+      const uniqueZoneIds = [...new Set(lockedSeats.map(s => String(s.zoneId)))];
+      const [zones, tiers] = await Promise.all([
+        SeatZone.find({ _id: { $in: uniqueZoneIds } }),
+        TicketTier.find({ eventId })
+      ]);
+      const zoneMap = new Map(zones.map(z => [String(z._id), z]));
+
+      let totalAmount = 0;
+      const tierCountMap = new Map();
+      for (const seat of lockedSeats) {
+        const z = zoneMap.get(String(seat.zoneId)) || zones[0];
+        const matchedTier = z
+          ? (tiers.find(t => normalizeTierKey(t.tierName) === normalizeTierKey(z.name)) || null)
+          : null;
+        const unitPrice = matchedTier ? Number(matchedTier.price) : Number(z?.price || 0);
+        if (matchedTier && z && Number(z.price) !== unitPrice) {
+          z.price = unitPrice;
+          await z.save();
+        }
+        totalAmount += unitPrice;
+        if (matchedTier) {
+          const tid = String(matchedTier._id);
+          tierCountMap.set(tid, (tierCountMap.get(tid) || 0) + 1);
+        }
+      }
+
+      for (const [tid, qty] of tierCountMap.entries()) {
+        await TicketTier.findByIdAndUpdate(tid, {
+          $inc: { availableQuantity: -qty, reservedQuantity: qty }
+        });
+      }
+
+      const primaryZone = zoneMap.get(String(lockedSeats[0].zoneId)) || zones[0];
+      const primaryTier = primaryZone
+        ? (tiers.find(t => normalizeTierKey(t.tierName) === normalizeTierKey(primaryZone.name)) || null)
+        : null;
+
       const order = await Order.create({
-        memberId, eventId: lockedSeats[0].eventId, ticketTierId: zone._id,
+        memberId, eventId,
+        ticketTierId: primaryTier ? primaryTier._id : primaryZone._id,
         seatId: lockedSeats[0]._id, seatLabel: lockedSeats.map(s => s.label).join(', '),
         seatIds: lockedSeats.map(s => s._id), seatLabels: lockedSeats.map(s => s.label),
-        zoneName: zone.name, zoneColor: zone.zoneColor,
-        quantity: lockedSeats.length, totalAmount: zone.price * lockedSeats.length,
+        zoneName: uniqueZoneIds.length > 1
+          ? uniqueZoneIds.map(zid => zoneMap.get(zid)?.name).filter(Boolean).join(', ')
+          : primaryZone.name,
+        zoneColor: primaryZone.zoneColor,
+        quantity: lockedSeats.length, totalAmount,
         status: 'Held', holdExpiresAt
       });
+      order.holdDurationSeconds = holdMinutes * 60;
       return order;
     },
 
@@ -9084,8 +9115,15 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       // Update all seats in the order
       const allSeatIds = (order.seatIds && order.seatIds.length > 0) ? order.seatIds : (order.seatId ? [order.seatId] : []);
       for (const sid of allSeatIds) {
-        await Seat.findByIdAndUpdate(sid, { status: 'booked' });
+        await Seat.findByIdAndUpdate(sid, { status: 'booked', heldBy: null, heldUntil: null });
         if (globalIo) globalIo.emit('seat-updated', { seatId: sid.toString(), status: 'booked', eventId: order.eventId.toString() });
+      }
+      if (order.ticketTierId) {
+        try {
+          await TicketTier.findByIdAndUpdate(order.ticketTierId, {
+            $inc: { reservedQuantity: -(order.quantity || 1) }
+          });
+        } catch (_) {}
       }
       if (globalIo) globalIo.emit('ticket-purchased', { orderId: order._id.toString(), memberId: order.memberId.toString(), eventId: order.eventId.toString(), amount: order.totalAmount });
       
@@ -9145,6 +9183,7 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       if (order.status === 'Cancelled') throw new Error('Vé đã được hủy trước đó.');
       
       const wasPaid = order.status === 'Paid';
+      const wasHeld = order.status === 'Held';
       const refundAmount = wasPaid ? order.totalAmount : 0;
       
       order.status = 'Cancelled';
@@ -9161,7 +9200,11 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       
       // Restore ticket tier quantity
       if (order.ticketTierId) {
-        await TicketTier.findByIdAndUpdate(order.ticketTierId, { $inc: { availableQuantity: order.quantity || 1 } });
+        const qty = order.quantity || 1;
+        const incPatch = wasHeld
+          ? { availableQuantity: qty, reservedQuantity: -qty }
+          : { availableQuantity: qty };
+        await TicketTier.findByIdAndUpdate(order.ticketTierId, { $inc: incPatch });
       }
       
       // Log refund info

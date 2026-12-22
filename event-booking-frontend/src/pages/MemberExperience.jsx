@@ -87,7 +87,7 @@ export default function MemberExperience({
   const loadFeaturedEvents = async () => {
     try {
       const res = await fetchGraphQL(
-        `query { searchEvents(searchTerm: "") { id title coverImg date location categoryName } }`
+        `query { searchEvents(searchTerm: "") { id title coverImg date location categoryName ticketTiers { id tierName price availableQuantity totalQuantity } } }`
       );
       setFeaturedEvents((res?.searchEvents || []).slice(0, 3));
     } catch (e) {
@@ -714,9 +714,27 @@ export default function MemberExperience({
                           <h3 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)', margin: '0 0 10px', lineHeight: 1.4 }}>
                             {e.title}
                           </h3>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: 18 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
                             <MapPin size={14} style={{ color: 'var(--lacquer-red)' }} />
                             <span>{e.location || 'Sân Vận Động Quốc Gia'}</span>
+                          </div>
+
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
+                            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                              {Array.isArray(e.ticketTiers) && e.ticketTiers.length > 1 ? 'Giá vé từ' : 'Giá vé'}
+                            </span>
+                            <strong style={{ fontSize: '1rem', color: 'var(--spotlight)', fontVariantNumeric: 'tabular-nums' }}>
+                              {(() => {
+                                const validPrices = (e.ticketTiers || [])
+                                  .map(t => Number(t.price))
+                                  .filter(p => Number.isFinite(p) && p >= 0);
+                                if (validPrices.length === 0) return 'Đang cập nhật';
+                                const minP = Math.min(...validPrices);
+                                const maxP = Math.max(...validPrices);
+                                if (minP === 0 && maxP === 0) return 'Miễn phí';
+                                return `${minP.toLocaleString('vi-VN')} ₫`;
+                              })()}
+                            </strong>
                           </div>
 
                           <button 

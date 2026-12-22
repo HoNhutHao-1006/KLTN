@@ -28,7 +28,7 @@ const fmtMoney = (v) => Number(v || 0).toLocaleString('vi-VN') + ' ₫';
 
 export default function TicketPostEditor({
   event, initialContent, initialSchedule, initialTiers, isEdit = false, post = null,
-  onSubmit, onCancel, saving = false
+  onSubmit, onCancel, saving = false, seatHoldMinutes = 10
 }) {
   // Khởi tạo ý chính cho Trợ lý AI từ thông tin sự kiện
   const [aiBrief, setAiBrief] = useState(() => inferBriefFromEvent(event));
@@ -555,7 +555,31 @@ export default function TicketPostEditor({
                         <input className="form-control" style={{ minWidth: 120, padding: '4px 8px', fontWeight: 600 }} value={t.tierName} onChange={e => upd({ tierName: e.target.value })} />
                       </td>
                       <td style={{ padding: 8, color: 'var(--text-secondary)' }}>{fmtMoney(t.originalPrice)}</td>
-                      <td style={{ padding: 8 }}><input type="number" min={0} className="form-control" style={{ width: 125, padding: '4px 8px' }} value={t.price} onChange={e => upd({ price: Number(e.target.value) })} /></td>
+                      <td style={{ padding: 8 }}>
+                        <input type="number" min={0} className="form-control" style={{ width: 135, padding: '4px 8px' }} value={t.price} onChange={e => upd({ price: Number(e.target.value) })} />
+                        <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: 3, fontVariantNumeric: 'tabular-nums' }}>
+                          Hiển thị: <strong>{fmtMoney(t.price)}</strong>
+                        </div>
+                        {Number(t.price) > 0 && Number(t.price) < 1000 && (
+                          <button
+                            type="button"
+                            onClick={() => upd({ price: Number(t.price) * 1000 })}
+                            style={{
+                              marginTop: 3,
+                              padding: '2px 6px',
+                              borderRadius: 4,
+                              border: '1px solid #D97706',
+                              background: 'rgba(245, 158, 11, 0.14)',
+                              color: '#B45309',
+                              fontSize: '0.7rem',
+                              fontWeight: 600,
+                              cursor: 'pointer'
+                            }}
+                          >
+                            Đặt thành {(Number(t.price) * 1000).toLocaleString('vi-VN')} ₫?
+                          </button>
+                        )}
+                      </td>
                       <td style={{ padding: 8, color: 'var(--text-secondary)' }}>{Number(t.originalQuantity || 0).toLocaleString('vi-VN')}</td>
                       <td style={{ padding: 8 }}><input type="number" min={0} className="form-control" style={{ width: 95, padding: '4px 8px' }} value={t.quantity} onChange={e => upd({ quantity: Number(e.target.value) })} /></td>
                       <td style={{ padding: 8 }}><input className="form-control" style={{ minWidth: 170, padding: '4px 8px' }} value={t.benefits || ''} onChange={e => upd({ benefits: e.target.value })} /></td>
@@ -579,7 +603,7 @@ export default function TicketPostEditor({
             </div>
             <div>
               <label style={label}>Thời gian giữ chỗ</label>
-              <input className="form-control" value="10 phút (quy định hệ thống)" disabled />
+              <input className="form-control" value={`${seatHoldMinutes} phút (quy định hệ thống)`} disabled />
             </div>
           </div>
         </div>

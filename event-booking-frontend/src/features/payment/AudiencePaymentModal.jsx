@@ -33,6 +33,8 @@ export default function AudiencePaymentModal({ order, onClose, onSuccess }) {
           tenChuTaiKhoan
           noiDungChuyenKhoan
           hetHanLuc
+          conLaiGiay
+          thoiGianGiuPhut
           duongDanAnhQr
           trangThai
         }
@@ -67,24 +69,25 @@ export default function AudiencePaymentModal({ order, onClose, onSuccess }) {
     };
   }, [order.id]);
 
-  // Đếm ngược thời gian giữ chỗ
+  // Đếm ngược thời gian giữ chỗ (ưu tiên số giây máy chủ tính sẵn để không lệch đồng hồ máy khách)
   useEffect(() => {
-    if (!paymentInfo?.hetHanLuc || isSuccess) return;
+    if (!paymentInfo || isSuccess) return;
 
-    const calculateRemaining = () => {
-      const expireTime = new Date(paymentInfo.hetHanLuc).getTime();
-      const now = Date.now();
-      const diff = Math.max(0, Math.floor((expireTime - now) / 1000));
-      setTimeLeftSeconds(diff);
-      return diff;
-    };
+    const initialSec = (typeof paymentInfo.conLaiGiay === 'number' && paymentInfo.conLaiGiay >= 0)
+      ? paymentInfo.conLaiGiay
+      : (paymentInfo.hetHanLuc ? Math.max(0, Math.floor((new Date(paymentInfo.hetHanLuc).getTime() - Date.now()) / 1000)) : 0);
 
-    calculateRemaining();
+    setTimeLeftSeconds(initialSec);
+    if (initialSec <= 0) return;
+
     const timer = setInterval(() => {
-      const remaining = calculateRemaining();
-      if (remaining <= 0) {
-        clearInterval(timer);
-      }
+      setTimeLeftSeconds(prev => {
+        if (prev === null || prev <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
 
     return () => clearInterval(timer);

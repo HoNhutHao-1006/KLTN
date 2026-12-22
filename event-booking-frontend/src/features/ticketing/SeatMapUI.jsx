@@ -154,7 +154,7 @@ function StadiumOverview({ zones, activeZoneId, onSelectZone }) {
   );
 }
 
-export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
+export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld, seatHoldMinutes = 10 }) {
   const [zones, setZones] = useState([]);
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -236,7 +236,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
 
     setHolding(true);
     try {
-      const res = await fetchGraphQL(`mutation { holdMultipleSeats(memberId: "${memberId}", seatIds: [${seatIdsStr}]) { id status totalAmount seatLabel seatLabels zoneName zoneColor holdExpiresAt quantity } }`);
+      const res = await fetchGraphQL(`mutation { holdMultipleSeats(memberId: "${memberId}", seatIds: [${seatIdsStr}]) { id status totalAmount seatLabel seatLabels zoneName zoneColor holdExpiresAt holdDurationSeconds remainingHoldSeconds quantity } }`);
       if (res?.holdMultipleSeats) {
         onSeatHeld(res.holdMultipleSeats);
       } else {
@@ -297,7 +297,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
     setHolding(true);
     try {
       const seatIdsStr = selectedSeats.map(s => `"${s.id}"`).join(',');
-      const res = await fetchGraphQL(`mutation { holdMultipleSeats(memberId: "${memberId}", seatIds: [${seatIdsStr}]) { id status totalAmount seatLabel seatLabels zoneName zoneColor holdExpiresAt quantity } }`);
+      const res = await fetchGraphQL(`mutation { holdMultipleSeats(memberId: "${memberId}", seatIds: [${seatIdsStr}]) { id status totalAmount seatLabel seatLabels zoneName zoneColor holdExpiresAt holdDurationSeconds remainingHoldSeconds quantity } }`);
       setSelectedSeats([]); onSeatHeld(res.holdMultipleSeats);
     } catch (e) { alert('' + e.message); }
     setHolding(false);
@@ -440,7 +440,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
                         }
 
                         return (
-                          <div key={seat.id} onClick={() => isAvail && toggleSeat(seat)} title={`${seat.label} — ${isAvail ? 'Trống (nhấn để chọn)' : isHeld ? 'Đang được giữ chỗ (khóa 10 phút)' : '✕ Đã bán'}`}
+                          <div key={seat.id} onClick={() => isAvail && toggleSeat(seat)} title={`${seat.label} — ${isAvail ? 'Trống (nhấn để chọn)' : isHeld ? `Đang được giữ chỗ (khóa ${seatHoldMinutes} phút)` : '✕ Đã bán'}`}
                             style={{ width:32, height:32, borderRadius:6, background:bg, border:`1.5px solid ${bd}`, cursor:cur, display:'flex', alignItems:'center', justifyContent:'center', fontSize: isHeld ? '0.68rem' : '0.62rem', color:clr, transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease', transform:isSel?'scale(1.18)':'scale(1)', fontWeight:isSel?800:600, boxShadow:shadow, position:'relative' }}>
                             {isBooked ? '✕' : isHeld ? '' : seat.number}
                             {/* Seat top decoration */}
@@ -461,7 +461,7 @@ export default function SeatMapUI({ eventId, event, currentUser, onSeatHeld }) {
               {[
                 { bg:'rgba(255,255,255,0.04)', bd:'rgba(255,255,255,0.12)', label:'Trống (chọn được)', text:'1', clr:'#cbd5e1' },
                 { bg:`${activeZone.zoneColor}30`, bd:activeZone.zoneColor, label:'Bạn đang chọn', text:'1', clr:activeZone.zoneColor },
-                { bg:'rgba(245,158,11,0.12)', bd:'#F59E0B', label:'Đang khóa giữ (10p)', text:'', clr:'#F59E0B' },
+                { bg:'rgba(245,158,11,0.12)', bd:'#F59E0B', label:`Đang khóa giữ (${seatHoldMinutes}p)`, text:'', clr:'#F59E0B' },
                 { bg:'rgba(0,0,0,0.3)', bd:'rgba(255,255,255,0.08)', label:'Đã bán', text:'✕', clr:'#64748B' },
               ].map(l => (
                 <div key={l.label} style={{ display:'flex', alignItems:'center', gap:8 }}>

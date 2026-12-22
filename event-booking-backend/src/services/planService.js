@@ -8,6 +8,7 @@ const User = require('../models/User');
 const { runEventFeasibilityCheck } = require('./feasibilityEngine');
 const { transitionEventStatus } = require('./eventLifecycleEngine');
 const { enforceRole, enforceNotCreator, recordAuditLog, ROLES } = require('../middleware/authGuard');
+const { syncEventTiersAndSeats } = require('./ticketTierSync.service');
 
 /**
  * 1. Tạo mới hoặc cập nhật bản nháp kế hoạch
@@ -98,11 +99,15 @@ async function savePlanDraft({ eventId, planData, actor }) {
 
   await plan.save();
 
-  // Đồng bộ sang Event
+  // Đồng bộ sang Event & đồng bộ trước bảng giá vé + sơ đồ ghế theo kế hoạch
   event.budgetTotal = calculatedTotalBudget;
   event.breakEvenPoint = breakEvenTickets;
   event.estimatedRevenue = expectedRevenue;
   await event.save();
+
+  if (Array.isArray(ticketTiers) && ticketTiers.length > 0) {
+    await syncEventTiersAndSeats(event._id, ticketTiers, { enableTicketing: false });
+  }
 
   return plan;
 }
@@ -179,7 +184,10 @@ async function approvePlanInternal({ planId, actor, reason }) {
   plan.reviewNote = String(reason).trim();
   await plan.save();
 
-  // 4. Chuyển trạng thái sự kiện sang PLAN_APPROVED_INTERNAL
+  // 4. Chuyển trạng thái sự kiện sang PLAN_APPROVED_INTERNAL & đồng bộ hạng vé sang sơ đồ ghế
+  if (Array.isArray(plan.ticketTiers) && plan.ticketTiers.length > 0) {
+    await syncEventTiersAndSeats(event._id, plan.ticketTiers, { enableTicketing: false });
+  }
   await transitionEventStatus({
     eventId: event._id,
     nextStatus: 'PLAN_APPROVED_INTERNAL',
@@ -330,6 +338,10 @@ async function clientRespondPlan({ planId, decision, revisionNotes = '', actor }
 
     plan.status = 'CLIENT_APPROVED';
     await plan.save();
+
+    if (Array.isArray(plan.ticketTiers) && plan.ticketTiers.length > 0) {
+      await syncEventTiersAndSeats(event._id, plan.ticketTiers, { enableTicketing: false });
+    }
 
     return {
       success: true,

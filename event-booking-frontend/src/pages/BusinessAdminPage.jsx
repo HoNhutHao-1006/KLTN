@@ -17,6 +17,7 @@ import SeasonalStaffHRReportView from '../features/personnel/SeasonalStaffHRRepo
 import EventWorkspaceView from '../features/event-planning/EventWorkspaceView';
 import MasterDirectoryHub from '../features/management/MasterDirectoryHub';
 import FaceThresholdCalibrationPanel from '../components/FaceThresholdCalibrationPanel';
+import SeatHoldConfigPanel from '../components/admin/SeatHoldConfigPanel';
 import { EventClosureManagementView } from './DepartmentManagerPage';
 import { MapPin, Server, Monitor, Users, FileText, Calendar, TrendingUp, Activity, CheckCircle, ClipboardList, Eye, Building2, Cpu, CheckSquare, RefreshCw, DollarSign, ArrowUpRight } from 'lucide-react';
 
@@ -682,6 +683,10 @@ export default function BusinessAdminPage({ view, currentUser, setView, onSelect
               </div>
             </div>
           </div>
+        </div>
+
+        <div style={{ marginTop: 20 }}>
+          <SeatHoldConfigPanel />
         </div>
 
         <div className="placard" style={{ marginTop: 20 }}>

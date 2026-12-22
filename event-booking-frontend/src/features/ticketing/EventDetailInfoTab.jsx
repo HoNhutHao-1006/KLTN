@@ -94,7 +94,7 @@ function getFallbackContent(event) {
   };
 }
 
-export default function EventDetailInfoTab({ event, isTicketable, onSelectTicketTab }) {
+export default function EventDetailInfoTab({ event, isTicketable, onSelectTicketTab, seatHoldMinutes = 10 }) {
   // Ưu tiên đọc nội dung đã được Sales biên tập lưu trong event.salesPostContent
   const postData = React.useMemo(() => {
     let parsed = parsePostContent(event?.salesPostContent);
@@ -165,7 +165,7 @@ export default function EventDetailInfoTab({ event, isTicketable, onSelectTicket
             Tối đa {postData.maxTicketsPerOrder || 4} vé
           </div>
           <div style={{ fontSize: '0.78rem', color: textMuted, marginTop: 2 }}>
-            Thời gian giữ chỗ: <strong>10 phút</strong>
+            Thời gian giữ chỗ: <strong>{seatHoldMinutes} phút</strong>
           </div>
         </div>
       </div>

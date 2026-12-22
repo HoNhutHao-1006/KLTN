@@ -125,6 +125,7 @@ export default function Sidebar({ currentUser, view, setView, onLogout, mobileOp
           <>
             <NavSection label="Quản trị hệ thống">
               <NavItem id="accounts" icon={<Shield />} label="Quản lý tài khoản & RBAC" />
+              <NavItem id="seat-hold-config" icon={<Clock />} label="Thời gian giữ ghế & Thanh toán" />
               <NavItem id="master-data" icon={<Server />} label="Cấu hình danh mục gốc" />
               <NavItem id="audit-log" icon={<Activity />} label="Nhật ký kiểm toán" />
             </NavSection>

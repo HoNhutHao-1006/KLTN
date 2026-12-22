@@ -45,6 +45,7 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [holdTimer, setHoldTimer] = useState(null);
+  const [seatHoldMinutes, setSeatHoldMinutes] = useState(10);
   const [cart, setCart] = useState(null);
   const [sepayPayment, setSepayPayment] = useState(null);
   const [copiedCode, setCopiedCode] = useState('');
@@ -80,6 +81,12 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
       .then(res => setEventContracts(res.getContractsByEvent || [])).catch(() => {});
     fetchGraphQL(`query { getEventReviews(eventId: "${eventId}") { id rating comment memberName createdAt } }`)
       .then(res => setReviews(res.getEventReviews || [])).catch(() => {});
+    fetchGraphQL(`query { getSeatHoldConfig { seatHoldMinutes seatHoldSeconds } }`)
+      .then(res => {
+        if (res?.getSeatHoldConfig?.seatHoldMinutes) {
+          setSeatHoldMinutes(res.getSeatHoldConfig.seatHoldMinutes);
+        }
+      }).catch(() => {});
   }, [eventId, currentUser]);
 
   useEffect(() => {
@@ -145,8 +152,13 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
     setSepayPayment(null);
     setPaymentStatusMsg('');
     setShowPaymentQR(true);
-    setHoldTimer(10 * 60);
-    // Tạo phiên thanh toán VietQR động qua SePay
+    const initialSeconds = (typeof order?.remainingHoldSeconds === 'number' && order.remainingHoldSeconds > 0)
+      ? order.remainingHoldSeconds
+      : ((typeof order?.holdDurationSeconds === 'number' && order.holdDurationSeconds > 0)
+          ? order.holdDurationSeconds
+          : seatHoldMinutes * 60);
+    setHoldTimer(initialSeconds);
+    // Tạo phiên thanh toán VietQR động qua SePay (đồng bộ đúng thời hạn giữ ghế mà Admin cấu hình)
     try {
       const res = await fetchGraphQL(`
         mutation TaoThanhToan($orderId: ID!) {
@@ -159,6 +171,8 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
             tenChuTaiKhoan
             noiDungChuyenKhoan
             hetHanLuc
+            conLaiGiay
+            thoiGianGiuPhut
             duongDanAnhQr
             trangThai
           }
@@ -167,8 +181,13 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
       const info = res?.taoThanhToanVe || res?.data?.taoThanhToanVe;
       if (info) {
         setSepayPayment(info);
-        if (info.hetHanLuc) {
-          const remain = Math.max(60, Math.floor((new Date(info.hetHanLuc).getTime() - Date.now()) / 1000));
+        if (typeof info.thoiGianGiuPhut === 'number' && info.thoiGianGiuPhut > 0) {
+          setSeatHoldMinutes(info.thoiGianGiuPhut);
+        }
+        if (typeof info.conLaiGiay === 'number' && info.conLaiGiay > 0) {
+          setHoldTimer(info.conLaiGiay);
+        } else if (info.hetHanLuc) {
+          const remain = Math.max(1, Math.floor((new Date(info.hetHanLuc).getTime() - Date.now()) / 1000));
           setHoldTimer(remain);
         }
       }
@@ -398,7 +417,7 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
       {/* ═══ TICKETING TAB (only for music/non-wedding) ═══ */}
       {activeTab === 'seats' && isTicketable && (
         !cart || !showPaymentQR ? (
-          <SeatMapUI eventId={event.id} event={event} currentUser={currentUser} onSeatHeld={handleOrderHeld} />
+          <SeatMapUI eventId={event.id} event={event} currentUser={currentUser} onSeatHeld={handleOrderHeld} seatHoldMinutes={seatHoldMinutes} />
         ) : (
           <div style={{ maxWidth: 520, margin: '32px auto', padding: '0 16px' }}>
             <div style={{ background: 'var(--surface-card)', border: '1px solid var(--border-default)', borderRadius: 20, padding: '28px 22px', textAlign: 'center', boxShadow: 'var(--shadow-elevated)' }}>
@@ -460,6 +479,7 @@ export default function EventDetail({ eventId, onBack, onPaymentSuccess, current
           event={event} 
           isTicketable={isTicketable && currentUser?.role !== 'EMPLOYEE'} 
           onSelectTicketTab={() => setActiveTab('seats')} 
+          seatHoldMinutes={seatHoldMinutes}
         />
       )}
 

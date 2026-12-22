@@ -90,6 +90,7 @@ export default function SalesPage({ view, currentUser }) {
   }, [bulkOrders]);
 
   const [showBulkModal, setShowBulkModal] = useState(false);
+  const [seatHoldMinutes, setSeatHoldMinutes] = useState(10);
   const [newBulk, setNewBulk] = useState({
     clientName: '',
     eventId: '',
@@ -123,14 +124,18 @@ export default function SalesPage({ view, currentUser }) {
   const loadData = async () => {
     setLoading(true);
     try {
-      // 1. Tải danh sách sự kiện
+      // 1. Tải danh sách sự kiện & cấu hình thời gian giữ ghế hiện hành
       const evtRes = await fetchGraphQL(`query {
+        getSeatHoldConfig { seatHoldMinutes }
         getAllEvents {
           id title date location status eventType coverImg ticketingEnabled description
           budgetTotal guestCount salesPostContent doorsOpenTime startTime endTime venueCapacity
           ticketTiers { id tierName price availableQuantity totalQuantity }
         }
       }`);
+      if (evtRes?.getSeatHoldConfig?.seatHoldMinutes) {
+        setSeatHoldMinutes(evtRes.getSeatHoldConfig.seatHoldMinutes);
+      }
       const evts = evtRes?.getAllEvents || [];
       setEvents(evts);
 
@@ -229,11 +234,12 @@ export default function SalesPage({ view, currentUser }) {
           };
         });
       } else {
-        // Nếu đã có cache: tiến hành làm sạch toàn bộ dữ liệu lỗi, loại bỏ số liệu giả lập
+        // Nếu đã có cache: ưu tiên giá & hạng vé THẬT từ Database (matchEvt.ticketTiers) để không bao giờ lệch giá giữa cache local và sơ đồ ghế
         currentPosts = currentPosts.map(p => {
           const matchEvt = evts.find(e => String(e.id) === String(p.eventId));
-          const uniqueTiers = getUniqueTiers(p.priceTiers || matchEvt?.ticketTiers);
-          const tierNames = uniqueTiers.map(t => t.tierName);
+          const dbTiers = getUniqueTiers(matchEvt?.ticketTiers);
+          const uniqueTiers = dbTiers.length > 0 ? dbTiers : getUniqueTiers(p.priceTiers);
+          const tierNames = uniqueTiers.map(t => `${t.tierName} (${formatMoney(t.price)})`);
 
           const sumTierCap = uniqueTiers.reduce((sum, t) => sum + Number(t.totalQuantity || 0), 0);
           const planCap = matchEvt ? (Number(matchEvt.guestCount) || Number(matchEvt.venueCapacity) || 0) : 0;
@@ -388,9 +394,9 @@ export default function SalesPage({ view, currentUser }) {
     return ticketPosts.filter(p => p.status === 'SCHEDULED' || p.status === 'DISPLAY_ONLY').map(p => ({
       title: `Nhắc việc mở bán: "${p.eventTitle}"`,
       timeStr: formatDateTime(p.saleStartDate),
-      sub: `Mở bán lúc ${formatDateTime(p.saleStartDate)}. Giữ chỗ 10 phút kích hoạt.`
+      sub: `Mở bán lúc ${formatDateTime(p.saleStartDate)}. Giữ chỗ ${seatHoldMinutes} phút kích hoạt.`
     }));
-  }, [ticketPosts]);
+  }, [ticketPosts, seatHoldMinutes]);
 
   // Bộ lọc danh sách bài bán vé
   const filteredPosts = useMemo(() => {
@@ -497,11 +503,12 @@ export default function SalesPage({ view, currentUser }) {
       return p;
     });
 
-    // Cập nhật GraphQL backend
+    // Cập nhật GraphQL backend (đồng bộ bắt buộc cả bảng giá TicketTier và sơ đồ ghế SeatZone)
     try {
       await fetchGraphQL(`mutation UpdateSalesPost($eventId: ID!, $salesPostContent: String!, $description: String, $coverImg: String, $tiersJson: String) {
         updateEventSalesPost(eventId: $eventId, salesPostContent: $salesPostContent, description: $description, coverImg: $coverImg, tiersJson: $tiersJson) {
           id salesPostContent description coverImg ticketingEnabled
+          ticketTiers { id tierName price availableQuantity totalQuantity }
         }
       }`, {
         eventId: selectedPostForEdit.eventId,
@@ -511,7 +518,8 @@ export default function SalesPage({ view, currentUser }) {
         tiersJson: JSON.stringify(tiers)
       });
     } catch (e) {
-      console.warn('Lỗi đồng bộ salesPostContent lên GraphQL:', e.message);
+      alert('Không thể đồng bộ bảng giá vé lên máy chủ: ' + e.message);
+      return;
     }
 
     const newLog = {
@@ -526,7 +534,8 @@ export default function SalesPage({ view, currentUser }) {
     };
 
     savePostsAndLogs(updated, newLog);
-    alert('Đã cập nhật toàn diện bài đăng bán vé và ghi vào nhật ký kiểm toán!');
+    await loadData();
+    alert('Đã cập nhật toàn diện bài đăng bán vé, đồng bộ giá sơ đồ ghế và ghi vào nhật ký kiểm toán!');
     setSelectedPostForEdit(null);
   };
 
@@ -593,11 +602,12 @@ export default function SalesPage({ view, currentUser }) {
       content
     };
 
-    // Lưu vào GraphQL backend
+    // Lưu vào GraphQL backend (đồng bộ bắt buộc cả bảng giá TicketTier và sơ đồ ghế SeatZone)
     try {
       await fetchGraphQL(`mutation UpdateSalesPost($eventId: ID!, $salesPostContent: String!, $description: String, $coverImg: String, $tiersJson: String) {
         updateEventSalesPost(eventId: $eventId, salesPostContent: $salesPostContent, description: $description, coverImg: $coverImg, tiersJson: $tiersJson) {
           id salesPostContent description coverImg ticketingEnabled
+          ticketTiers { id tierName price availableQuantity totalQuantity }
         }
       }`, {
         eventId: selectedEventForPublish.id,
@@ -607,7 +617,8 @@ export default function SalesPage({ view, currentUser }) {
         tiersJson: JSON.stringify(tiers)
       });
     } catch (e) {
-      console.warn('Lỗi đồng bộ salesPostContent lên GraphQL:', e.message);
+      alert('Không thể đăng bài và đồng bộ giá vé lên máy chủ: ' + e.message);
+      return;
     }
 
     const newLog = {
@@ -621,7 +632,8 @@ export default function SalesPage({ view, currentUser }) {
       timestamp: new Date().toISOString()
     };
 
-    savePostsAndLogs([newPost, ...ticketPosts], newLog);
+    savePostsAndLogs([newPost, ...ticketPosts.filter(p => String(p.eventId) !== String(selectedEventForPublish.id))], newLog);
+    await loadData();
     setSalesNotice({
       type: 'success',
       text: `✓ Đã tạo và lên lịch đăng bài bán vé cho "${selectedEventForPublish.title}" thành công!`
@@ -634,7 +646,7 @@ export default function SalesPage({ view, currentUser }) {
       'DRAFT': { label: 'Nháp', bg: 'rgba(156,163,175,0.15)', color: '#9CA3AF' },
       'SCHEDULED': { label: 'Đã lên lịch', bg: 'rgba(59,130,246,0.15)', color: '#3B82F6' },
       'DISPLAY_ONLY': { label: 'Đang hiển thị (Chưa mở bán)', bg: 'rgba(168,85,247,0.15)', color: '#64748B' },
-      'ON_SALE': { label: 'Đang bán (Giữ chỗ 10p)', bg: 'rgba(16,185,129,0.15)', color: '#10B981' },
+      'ON_SALE': { label: `Đang bán (Giữ chỗ ${seatHoldMinutes}p)`, bg: 'rgba(16,185,129,0.15)', color: '#10B981' },
       'PAUSED': { label: 'Tạm dừng', bg: 'rgba(245,158,11,0.15)', color: '#F59E0B' },
       'CLOSED': { label: 'Đã đóng bán', bg: 'rgba(239,68,68,0.15)', color: '#EF4444' },
       'SOLD_OUT': { label: 'Đã hết vé', bg: 'rgba(220,38,38,0.2)', color: '#DC2626' }
@@ -912,7 +924,7 @@ export default function SalesPage({ view, currentUser }) {
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 {phaseBadge}
                                 <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                                  Giữ chỗ: 10 phút
+                                  Giữ chỗ: {seatHoldMinutes} phút
                                 </span>
                               </div>
 
@@ -1217,6 +1229,7 @@ export default function SalesPage({ view, currentUser }) {
                 ]}
                 onSubmit={handleCreateTicketPost}
                 onCancel={() => setSelectedEventForPublish(null)}
+                seatHoldMinutes={seatHoldMinutes}
               />
             </div>
           ) : (
@@ -1238,8 +1251,8 @@ export default function SalesPage({ view, currentUser }) {
               </div>
 
               <div className="form-group">
-                <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Thời Gian Giữ Chỗ Mặc Định</label>
-                <input className="form-control" value="10 phút (Quy định hệ thống)" disabled style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--daylight)' }} />
+                <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Thời Gian Giữ Chỗ Hiện Hành</label>
+                <input className="form-control" value={`${seatHoldMinutes} phút (Cấu hình Admin)`} disabled style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--daylight)' }} />
               </div>
             </div>
           )}
@@ -1276,7 +1289,7 @@ export default function SalesPage({ view, currentUser }) {
 
             <div className="placard">
               <div className="placard-phase-bar" style={{ background: '#3B82F6' }} />
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Đang Giữ Chỗ (10 Phút)</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Đang Giữ Chỗ ({seatHoldMinutes} Phút)</div>
               <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#3B82F6', margin: '4px 0' }}>
                 {ticketPosts.reduce((s, p) => s + (p.holdCount || 0), 0).toLocaleString('vi-VN')}
               </div>
@@ -1507,7 +1520,17 @@ export default function SalesPage({ view, currentUser }) {
           saleStartDate: selectedPostForEdit.saleStartDate || new Date().toISOString().slice(0, 16),
           saleEndDate: selectedPostForEdit.saleEndDate || new Date(Date.now() + 86400000 * 10).toISOString().slice(0, 16)
         };
-        const initialTiers = selectedPostForEdit.priceTiers || postEvt.ticketTiers || [];
+        const rawEditTiers = (postEvt.ticketTiers && postEvt.ticketTiers.length > 0)
+          ? postEvt.ticketTiers
+          : (selectedPostForEdit.priceTiers || []);
+        const initialTiers = rawEditTiers.map(t => ({
+          tierName: t.tierName,
+          price: Number(t.price || 0),
+          quantity: Number(t.quantity ?? t.totalQuantity ?? 100),
+          originalPrice: Number(t.originalPrice ?? t.price ?? 0),
+          originalQuantity: Number(t.originalQuantity ?? t.totalQuantity ?? t.quantity ?? 100),
+          benefits: t.benefits || ''
+        }));
 
         return (
           <div className="modal-overlay" onClick={() => setSelectedPostForEdit(null)}>
@@ -1543,6 +1566,7 @@ export default function SalesPage({ view, currentUser }) {
                 post={selectedPostForEdit}
                 onSubmit={handleSaveEditPost}
                 onCancel={() => setSelectedPostForEdit(null)}
+                seatHoldMinutes={seatHoldMinutes}
               />
             </div>
           </div>

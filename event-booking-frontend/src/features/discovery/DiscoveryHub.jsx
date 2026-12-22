@@ -52,14 +52,25 @@ export default function DiscoveryHub({ currentUser, onLogin, onSelectEvent, setV
   const [showCompanyModal, setShowCompanyModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [seatHoldMinutes, setSeatHoldMinutes] = useState(10);
 
   const loadData = async () => {
     try {
       const res = await fetchGraphQL(
-        `query Search($term: String, $cat: String) { getAllCategories { id name } searchEvents(searchTerm: $term, categoryId: $cat) { id title description date location coverImg status categoryName ticketingEnabled } }`,
+        `query Search($term: String, $cat: String) {
+          getAllCategories { id name }
+          getSeatHoldConfig { seatHoldMinutes }
+          searchEvents(searchTerm: $term, categoryId: $cat) {
+            id title description date location coverImg status categoryName ticketingEnabled
+            ticketTiers { id tierName price availableQuantity totalQuantity }
+          }
+        }`,
         { term: searchTerm, cat: activeCat }
       );
       setCategories(res.getAllCategories || []);
+      if (res?.getSeatHoldConfig?.seatHoldMinutes) {
+        setSeatHoldMinutes(res.getSeatHoldConfig.seatHoldMinutes);
+      }
       let evs = res.searchEvents || [];
       if (filterLocation) evs = evs.filter(e => e.location?.toLowerCase().includes(filterLocation.toLowerCase()));
       if (filterDate) evs = evs.filter(e => e.date >= filterDate);
@@ -396,7 +407,7 @@ export default function DiscoveryHub({ currentUser, onLogin, onSelectEvent, setV
         }}
       >
         {[
-          { icon: Layers, title: 'Sơ đồ ghế 3D & Giữ chỗ 10 phút', sub: 'Khóa ghế nguyên tử và đồng bộ tức thời qua Socket.IO' },
+          { icon: Layers, title: `Sơ đồ ghế 3D & Giữ chỗ ${seatHoldMinutes} phút`, sub: 'Khóa ghế nguyên tử và đồng bộ tức thời qua Socket.IO' },
           { icon: CreditCard, title: 'Thanh toán VietQR tự động', sub: 'Đối soát biến động số dư trực tiếp qua cổng SePay' },
           { icon: ShieldCheck, title: 'Vé điện tử E-Ticket QR động', sub: 'Mã xác thực TOTP xoay vòng chống sao chép ảnh chụp' },
           { icon: Cpu, title: 'Điều hành sản xuất khép kín', sub: 'Đấu thầu thiết bị, chấm công khuôn mặt và quyết toán P&L' }
@@ -630,9 +641,20 @@ export default function DiscoveryHub({ currentUser, onLogin, onSelectEvent, setV
                       }}
                     >
                       <div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Giá vé từ</div>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                          {Array.isArray(e.ticketTiers) && e.ticketTiers.length > 1 ? 'Giá vé từ' : 'Giá vé'}
+                        </div>
                         <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
-                          10.000 ₫
+                          {(() => {
+                            const validPrices = (e.ticketTiers || [])
+                              .map(t => Number(t.price))
+                              .filter(p => Number.isFinite(p) && p >= 0);
+                            if (validPrices.length === 0) return 'Đang cập nhật';
+                            const minPrice = Math.min(...validPrices);
+                            const maxPrice = Math.max(...validPrices);
+                            if (minPrice === 0 && maxPrice === 0) return 'Miễn phí';
+                            return `${minPrice.toLocaleString('vi-VN')} ₫`;
+                          })()}
                         </div>
                       </div>
 

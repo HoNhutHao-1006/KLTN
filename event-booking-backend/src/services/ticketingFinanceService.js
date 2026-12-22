@@ -7,12 +7,16 @@ const TicketTier = require('../models/TicketTier');
 const Order = require('../models/Order');
 const TicketLedger = require('../models/TicketLedger');
 const { enforceRole, recordAuditLog, ROLES } = require('../middleware/authGuard');
+const { getSeatHoldMinutes } = require('./systemConfig.service');
+const { ensureEventPricingConsistency } = require('./ticketTierSync.service');
 
 /**
  * 1. KIỂM TRA 5 ĐIỀU KIỆN MỞ BÁN CHUNG (& 7 ĐIỀU KIỆN MÔ HÌNH B)
  * Theo Mục 8 của tài liệu Kế hoạch triển khai
  */
 async function checkLaunchSalesReadiness(eventId) {
+  await ensureEventPricingConsistency(eventId);
+
   const event = await Event.findById(eventId);
   if (!event) throw new Error('Không tìm thấy sự kiện.');
 
@@ -117,6 +121,8 @@ async function launchTicketSales({ eventId, actor, reason = 'Mở cổng bán v�
     );
   }
 
+  await ensureEventPricingConsistency(eventId);
+
   const event = await Event.findById(eventId);
   event.ticketingEnabled = true;
   if (!event.ticketingSalesStream) event.ticketingSalesStream = {};
@@ -143,6 +149,8 @@ async function launchTicketSales({ eventId, actor, reason = 'Mở cổng bán v�
  * Giữ chỗ trong 10 phút. Quá hạn tự động trả về kho.
  */
 async function holdTicketSeat({ eventId, ticketTierId, memberId, quantity = 1, seatId = null }) {
+  await ensureEventPricingConsistency(eventId);
+
   const event = await Event.findById(eventId);
   if (!event || !event.ticketingEnabled) {
     throw new Error('Sự kiện chưa mở bán vé hoặc đã tạm đóng.');
@@ -156,7 +164,8 @@ async function holdTicketSeat({ eventId, ticketTierId, memberId, quantity = 1, s
     throw new Error(`Hạng vé "${tier.tierName || tier.name}" không đủ số lượng khả dụng (chỉ còn ${availableQuantity} vé).`);
   }
 
-  const HOLD_DURATION_MS = 10 * 60 * 1000; // Đúng 10 phút theo Mục 8
+  const holdMinutes = await getSeatHoldMinutes();
+  const HOLD_DURATION_MS = holdMinutes * 60 * 1000;
   const holdExpiresAt = new Date(Date.now() + HOLD_DURATION_MS);
   const totalAmount = tier.price * quantity;
 

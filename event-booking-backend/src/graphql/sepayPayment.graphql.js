@@ -11,6 +11,9 @@ const AccountChangeRequest = require('../models/AccountChangeRequest');
 const Event = require('../models/Event');
 const Order = require('../models/Order');
 const User = require('../models/User');
+const { Seat } = require('../models/Floorplan');
+const { getSeatHoldMinutes } = require('../services/systemConfig.service');
+const { ensureEventPricingConsistency } = require('../services/ticketTierSync.service');
 const {
   hashApiKey,
   generatePaymentCode,
@@ -144,6 +147,8 @@ const sepayPaymentTypeDefs = `#graphql
     tenChuTaiKhoan: String!
     noiDungChuyenKhoan: String!
     hetHanLuc: String!
+    conLaiGiay: Int
+    thoiGianGiuPhut: Int
     duongDanAnhQr: String!
     trangThai: TrangThaiThanhToan!
   }
@@ -424,6 +429,11 @@ const sepayPaymentResolvers = {
         accountName: intent.thongTinChup?.tenChuTaiKhoan
       });
 
+      const holdMinutes = await getSeatHoldMinutes();
+      const remainSec = intent.hetHanLuc
+        ? Math.max(0, Math.floor((new Date(intent.hetHanLuc).getTime() - Date.now()) / 1000))
+        : 0;
+
       return {
         intentId: intent._id.toString(),
         orderId: intent.orderId.toString(),
@@ -433,6 +443,8 @@ const sepayPaymentResolvers = {
         tenChuTaiKhoan: intent.thongTinChup?.tenChuTaiKhoan || '',
         noiDungChuyenKhoan: intent.maThanhToan,
         hetHanLuc: intent.hetHanLuc.toISOString(),
+        conLaiGiay: remainSec,
+        thoiGianGiuPhut: holdMinutes,
         duongDanAnhQr: qrUrl,
         trangThai: intent.trangThai
       };
@@ -560,6 +572,7 @@ const sepayPaymentResolvers = {
       }
       const safeLimit = Math.min(Math.max(Number(limit) || 15, 1), 50);
       const intents = await PaymentIntent.find().sort({ createdAt: -1 }).limit(safeLimit);
+      const holdMinutes = await getSeatHoldMinutes();
       return intents.map(intent => ({
         intentId: intent._id.toString(),
         orderId: intent.orderId ? intent.orderId.toString() : null,
@@ -569,6 +582,8 @@ const sepayPaymentResolvers = {
         tenChuTaiKhoan: intent.thongTinChup?.tenChuTaiKhoan || '',
         noiDungChuyenKhoan: intent.maThanhToan,
         hetHanLuc: intent.hetHanLuc ? intent.hetHanLuc.toISOString() : new Date().toISOString(),
+        conLaiGiay: intent.hetHanLuc ? Math.max(0, Math.floor((new Date(intent.hetHanLuc).getTime() - Date.now()) / 1000)) : 0,
+        thoiGianGiuPhut: holdMinutes,
         duongDanAnhQr: generateQrImageUrl({
           bank: intent.thongTinChup?.nganHang,
           accountNumber: intent.thongTinChup?.soTaiKhoan,
@@ -743,6 +758,8 @@ const sepayPaymentResolvers = {
         tenChuTaiKhoan: account.tenChuTaiKhoan,
         noiDungChuyenKhoan: testCode,
         hetHanLuc: expireAt.toISOString(),
+        conLaiGiay: 30 * 60,
+        thoiGianGiuPhut: 30,
         duongDanAnhQr: qrUrl,
         trangThai: 'CHO_THANH_TOAN'
       };
@@ -1138,6 +1155,8 @@ const sepayPaymentResolvers = {
         await intent.save();
       }
 
+      const configuredHoldMinutes = await getSeatHoldMinutes();
+
       if (!intent) {
         // Sinh mã thanh toán ngẫu nhiên duy nhất
         let code = generatePaymentCode();
@@ -1152,8 +1171,26 @@ const sepayPaymentResolvers = {
           }
         }
 
-        const holdMinutes = PAYMENT_HOLD_MINUTES || 15;
-        const expireAt = new Date(Date.now() + holdMinutes * 60 * 1000);
+        // Bám sát đúng mốc holdExpiresAt của phiên giữ ghế (hoặc cấu hình giữ ghế của Admin, tuyệt đối không ghi đè thành 15 phút cứng)
+        const nowMs = Date.now();
+        const orderHoldMs = order.holdExpiresAt ? new Date(order.holdExpiresAt).getTime() : 0;
+        const expireAt = orderHoldMs > nowMs
+          ? new Date(orderHoldMs)
+          : new Date(nowMs + configuredHoldMinutes * 60 * 1000);
+
+        if (!orderHoldMs || orderHoldMs <= nowMs) {
+          order.holdExpiresAt = expireAt;
+          await order.save();
+          const allSeatIds = (order.seatIds && order.seatIds.length > 0)
+            ? order.seatIds
+            : (order.seatId ? [order.seatId] : []);
+          if (allSeatIds.length > 0) {
+            await Seat.updateMany(
+              { _id: { $in: allSeatIds }, status: 'held' },
+              { $set: { heldUntil: expireAt } }
+            );
+          }
+        }
 
         intent = new PaymentIntent({
           orderId: order._id,
@@ -1172,6 +1209,13 @@ const sepayPaymentResolvers = {
         });
 
         await intent.save();
+      } else if (order.holdExpiresAt) {
+        // Nếu đã có intent nhưng hạn lệch với hạn giữ ghế hiện tại của đơn thì đồng bộ về đúng hạn giữ ghế
+        const orderHoldMs = new Date(order.holdExpiresAt).getTime();
+        if (orderHoldMs > Date.now() && Math.abs(new Date(intent.hetHanLuc).getTime() - orderHoldMs) > 2000) {
+          intent.hetHanLuc = new Date(orderHoldMs);
+          await intent.save();
+        }
       }
 
       const qrUrl = generateQrImageUrl({
@@ -1182,6 +1226,14 @@ const sepayPaymentResolvers = {
         accountName: intent.thongTinChup.tenChuTaiKhoan
       });
 
+      const conLaiGiay = Math.max(
+        1,
+        Math.min(
+          configuredHoldMinutes * 60,
+          Math.round((new Date(intent.hetHanLuc).getTime() - Date.now()) / 1000)
+        )
+      );
+
       return {
         intentId: intent._id.toString(),
         orderId: intent.orderId.toString(),
@@ -1191,6 +1243,8 @@ const sepayPaymentResolvers = {
         tenChuTaiKhoan: intent.thongTinChup.tenChuTaiKhoan,
         noiDungChuyenKhoan: intent.maThanhToan,
         hetHanLuc: intent.hetHanLuc.toISOString(),
+        conLaiGiay,
+        thoiGianGiuPhut: configuredHoldMinutes,
         duongDanAnhQr: qrUrl,
         trangThai: intent.trangThai
       };
@@ -1321,6 +1375,7 @@ const sepayPaymentResolvers = {
         throw new Error(`CỔNG CHẶN MỞ BÁN: Chưa đủ điều kiện mở bán! Điều kiện chưa đạt: "${failedCond.ten}" (${failedCond.lyDo}).`);
       }
 
+      await ensureEventPricingConsistency(eventId);
       event.ticketingEnabled = true;
       event.isTicketSaleOpen = true;
       event.ticketSaleOpenedAt = new Date();

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { fetchGraphQL } from '../api/axiosClient';
-import { Shield, ShieldAlert, Key, UserCheck, UserX, Trash2, PlusCircle, Search, RefreshCw, Lock, Unlock, CheckCircle2, Server, Activity, Building2, Tag, AlertCircle, X } from 'lucide-react';
+import { Shield, ShieldAlert, Key, UserCheck, UserX, Trash2, PlusCircle, Search, RefreshCw, Lock, Unlock, CheckCircle2, Server, Activity, Building2, Tag, AlertCircle, X, Clock } from 'lucide-react';
+import SeatHoldConfigPanel from '../components/admin/SeatHoldConfigPanel';
 
 export default function SystemAdminPage({ view = 'accounts', currentUser }) {
   // --- ACCOUNTS STATE ---
@@ -142,6 +143,25 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
   const filteredLogs = logFilter === 'ALL' ? logs : logs.filter(l => l.type === logFilter);
 
   // ═══════════════════════════════════════════════════
+  // VIEW 0: SEAT HOLD DURATION CONFIGURATION
+  // ═══════════════════════════════════════════════════
+  if (view === 'seat-hold-config') {
+    return (
+      <div className="curtain-reveal">
+        <div style={{ marginBottom: 20 }}>
+          <h2 className="page-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Clock color="var(--spotlight)" size={28} /> System Admin — Điều Chỉnh Thời Gian Đợi &amp; Giữ Ghế
+          </h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '4px 0 0' }}>
+            Thiết lập thời gian giữ ghế và đợi thanh toán VietQR SePay (có thể giảm từ 10 phút trở xuống hoặc tăng từ 10 phút trở lên).
+          </p>
+        </div>
+        <SeatHoldConfigPanel />
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════
   // VIEW 1: MASTER DATA CONFIGURATION
   // ═══════════════════════════════════════════════════
   if (view === 'master-data') {
@@ -160,6 +180,10 @@ export default function SystemAdminPage({ view = 'accounts', currentUser }) {
             <button className="btn outline" onClick={() => setShowOrgModal(true)}>+ Chi Nhánh Mới</button>
             <button className="btn" onClick={() => setShowCatModal(true)}>+ Danh Mục Mới</button>
           </div>
+        </div>
+
+        <div style={{ marginBottom: 20 }}>
+          <SeatHoldConfigPanel compact />
         </div>
 
         <div className="grid-cards" style={{ gridTemplateColumns: '1fr 1fr', gap: 20 }}>

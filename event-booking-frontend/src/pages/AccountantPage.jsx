@@ -9,6 +9,7 @@ import {
   getContractPaymentAuditLogs
 } from '../features/partner/partnerDataService';
 import AccountantSepayManagement from '../features/accountant/AccountantSepayManagement';
+import AccountantTicketRefundQueue from '../features/payment/AccountantTicketRefundQueue';
 import { DollarSign, TrendingUp, BarChart3, FileText, CheckCircle, AlertTriangle, ArrowUpRight, ArrowDownRight, CreditCard, Wallet, Users, UserCheck, AlertCircle, RefreshCw, ShieldAlert, Check, Eye, Calculator, Cpu, Banknote, Clock, Send, Filter, Receipt, Printer, XCircle, ChevronRight, ShieldCheck, Lock, Building2, Search, Download, Layers, Table, Calendar, PieChart, HelpCircle, Info, Sliders, Mail, Phone, Shield, Award, MessageSquare, CalendarRange, ChevronDown, CheckCheck, FileCheck, ExternalLink, Bell } from 'lucide-react';
 
 export default function AccountantPage({ view = 'dashboard', setView, currentUser }) {
@@ -3217,7 +3218,10 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
 
           {/* Nội dung Tab tương ứng - Chức năng 4 */}
           {ticketingTab === 'ticket-settlement' && (
-            <div className="placard" style={{ padding: 20 }}>
+            <>
+              <AccountantTicketRefundQueue />
+
+              <div className="placard" style={{ padding: 20 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -3281,6 +3285,7 @@ export default function AccountantPage({ view = 'dashboard', setView, currentUse
                 </table>
               </div>
             </div>
+            </>
           )}
 
           {ticketingTab === 'model-b' && (

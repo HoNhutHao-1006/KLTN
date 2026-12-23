@@ -8,6 +8,7 @@ import DiscoveryHub from '../features/discovery/DiscoveryHub';
 import EventDetail from '../features/ticketing/EventDetail';
 import SettingsPage from './SettingsPage';
 import AudiencePaymentModal from '../features/payment/AudiencePaymentModal';
+import TicketRefundRequestModal from '../features/ticketing/TicketRefundRequestModal';
 
 export default function MemberExperience({ 
   currentUser, 
@@ -34,6 +35,8 @@ export default function MemberExperience({
   // Modals
   const [qrModalOrder, setQrModalOrder] = useState(null);
   const [paymentModalOrder, setPaymentModalOrder] = useState(null);
+  const [refundModalOrder, setRefundModalOrder] = useState(null);
+  const [withdrawingRefundId, setWithdrawingRefundId] = useState(null);
   const [reviewModalOrder, setReviewModalOrder] = useState(null);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
@@ -63,7 +66,7 @@ export default function MemberExperience({
     setLoadingOrders(true);
     try {
       const res = await fetchGraphQL(
-        `query { getMyTicketOrders(memberId: "${currentUser.id}") { id eventId eventTitle status totalAmount qrCode holdExpiresAt seatLabel seatLabels zoneName quantity createdAt } }`
+        `query { getMyTicketOrders(memberId: "${currentUser.id}") { id eventId eventTitle eventDate status totalAmount qrCode holdExpiresAt seatLabel seatLabels zoneName quantity refundAmount refundPercent refundStatus refundReason refundAdminNote refundBankReference refundedAt createdAt } }`
       );
       setOrders(res?.getMyTicketOrders || []);
     } catch (e) {
@@ -149,19 +152,36 @@ export default function MemberExperience({
   useEffect(() => {
     const socket = createAppSocket();
     socket.on('ticket-purchased', (data) => {
-      if (data.memberId === currentUser?.id) loadOrders();
+      if (data?.memberId === currentUser?.id) loadOrders();
+    });
+    socket.on('ticket-refund-updated', (data) => {
+      if (!data?.memberId || String(data.memberId) === String(currentUser?.id)) {
+        loadOrders();
+      }
     });
     return () => socket.disconnect();
   }, [currentUser?.id]);
 
-  const handleCancelTicket = async (id) => {
-    if (!confirm('Bạn có chắc chắn muốn gửi yêu cầu hủy tấm vé này? Số tiền sẽ được hoàn trả theo chính sách sự kiện.')) return;
+  const handleCancelHeldOrder = async (id) => {
+    if (!confirm('Bạn muốn hủy phiên giữ chỗ chưa thanh toán này? Ghế đang giữ sẽ được nhả ngay trên sơ đồ.')) return;
     try {
-      await fetchGraphQL(`mutation { cancelOrder(orderId: "${id}") }`);
-      alert('Đã hủy vé thành công! Tiền sẽ được hoàn về tài khoản ngân hàng của bạn trong vòng 24h.');
+      await fetchGraphQL(`mutation($orderId: ID!) { cancelOrder(orderId: $orderId) }`, { orderId: id });
       loadOrders();
     } catch (e) {
-      alert('Lỗi hủy vé: ' + e.message);
+      alert('Không thể hủy giữ chỗ: ' + (e.message || 'Lỗi máy chủ'));
+    }
+  };
+
+  const handleWithdrawRefund = async (id) => {
+    if (!confirm('Bạn muốn rút yêu cầu hoàn vé này? Tấm vé điện tử QR sẽ được mở khóa trở lại để tham dự sự kiện.')) return;
+    setWithdrawingRefundId(id);
+    try {
+      await fetchGraphQL(`mutation($orderId: ID!) { withdrawTicketRefundRequest(orderId: $orderId) }`, { orderId: id });
+      loadOrders();
+    } catch (e) {
+      alert('Không thể rút yêu cầu hoàn vé: ' + (e.message || 'Lỗi máy chủ'));
+    } finally {
+      setWithdrawingRefundId(null);
     }
   };
 
@@ -219,12 +239,13 @@ export default function MemberExperience({
 
   const filteredOrders = orders.filter((o) => {
     if (ticketFilter === 'pending') return o.status === 'Hold' || o.status === 'Held';
-    if (ticketFilter === 'upcoming') return o.status === 'Paid' || o.status === 'Completed';
-    if (ticketFilter === 'past') return o.status === 'Cancelled';
+    if (ticketFilter === 'upcoming') return o.status === 'Paid' || o.status === 'Completed' || o.status === 'CheckedIn';
+    if (ticketFilter === 'past') return o.status === 'Cancelled' || o.refundStatus === 'PENDING';
     return o.status !== 'Cancelled';
   });
 
   const activeOrdersCount = orders.filter((o) => o.status !== 'Cancelled').length;
+  const refundOrCancelledCount = orders.filter((o) => o.status === 'Cancelled' || o.refundStatus === 'PENDING').length;
 
   return (
     <div className="customer-shell" style={{ position: 'relative' }}>
@@ -601,7 +622,7 @@ export default function MemberExperience({
                   { key: 'all', label: `Tất Cả Vé Của Tôi (${activeOrdersCount})` },
                   { key: 'upcoming', label: 'Vé Sắp Tới' },
                   { key: 'pending', label: 'Chờ Thanh Toán VietQR' },
-                  { key: 'past', label: 'Vé Đã Hoàn' }
+                  { key: 'past', label: refundOrCancelledCount > 0 ? `Hoàn Vé / Đã Hủy (${refundOrCancelledCount})` : 'Hoàn Vé / Đã Hủy' }
                 ].map((tab) => (
                   <button
                     key={tab.key}
@@ -770,10 +791,58 @@ export default function MemberExperience({
               /* DANH SÁCH THẺ VÉ THƯỢNG HẠNG (SPECTACULAR TICKET PASSES) */
               <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
                 {filteredOrders.map((order) => {
+                  const isCancelled = order.status === 'Cancelled';
+                  const isCheckedIn = order.status === 'CheckedIn';
                   const isPaid = order.status === 'Paid' || order.status === 'Completed';
+                  const isHeld = order.status === 'Held' || order.status === 'Hold';
+                  const isRefundPending = isPaid && order.refundStatus === 'PENDING';
+                  const isRefunded = isCancelled && (order.refundStatus === 'REFUNDED' || Number(order.refundAmount || 0) > 0);
+                  const isRefundRejected = isPaid && order.refundStatus === 'REJECTED';
+
+                  const statusBadge = isRefunded
+                    ? {
+                        bg: 'rgba(16, 185, 129, 0.12)',
+                        border: '1px solid rgba(16, 185, 129, 0.35)',
+                        color: 'var(--limelight)',
+                        label: `ĐÃ HOÀN TIỀN VÉ (${order.refundPercent || 100}%)`
+                      }
+                    : isCancelled
+                    ? {
+                        bg: 'rgba(148, 163, 184, 0.12)',
+                        border: '1px solid rgba(148, 163, 184, 0.3)',
+                        color: 'var(--text-secondary)',
+                        label: 'ĐÃ HỦY GIỮ CHỖ'
+                      }
+                    : isCheckedIn
+                    ? {
+                        bg: 'rgba(16, 185, 129, 0.12)',
+                        border: '1px solid rgba(16, 185, 129, 0.35)',
+                        color: 'var(--limelight)',
+                        label: 'ĐÃ CHECK-IN QUA CỔNG'
+                      }
+                    : isRefundPending
+                    ? {
+                        bg: 'rgba(245, 158, 11, 0.14)',
+                        border: '1px solid rgba(245, 158, 11, 0.4)',
+                        color: 'var(--spotlight)',
+                        label: 'ĐANG CHỜ KẾ TOÁN HOÀN TIỀN'
+                      }
+                    : isPaid
+                    ? {
+                        bg: 'rgba(16, 185, 129, 0.12)',
+                        border: '1px solid rgba(16, 185, 129, 0.35)',
+                        color: 'var(--limelight)',
+                        label: 'ĐÃ THANH TOÁN • LÀN FAST-TRACK'
+                      }
+                    : {
+                        bg: 'rgba(249, 115, 22, 0.12)',
+                        border: '1px solid rgba(249, 115, 22, 0.35)',
+                        color: 'var(--warmlight)',
+                        label: 'ĐANG GIỮ CHỖ • CHỜ QUÉT VIETQR'
+                      };
 
                   return (
-                    <div key={order.id} className="pass-card-luxury">
+                    <div key={order.id} className="pass-card-luxury" style={{ opacity: isCancelled && !isRefunded ? 0.78 : 1 }}>
                       {/* Cột 1: Poster Cinematic */}
                       <div style={{
                         position: 'relative',
@@ -785,12 +854,13 @@ export default function MemberExperience({
                         minHeight: 230
                       }}>
                         <div>
-                          <span className="holographic-ribbon" style={{ fontSize: '0.68rem', padding: '3px 10px' }}>GOLD PASS
+                          <span className="holographic-ribbon" style={{ fontSize: '0.68rem', padding: '3px 10px' }}>
+                            {isCancelled ? 'VOID PASS' : 'GOLD PASS'}
                           </span>
                         </div>
                         <div>
                           <div style={{ fontSize: '0.72rem', color: '#94A3B8', textTransform: 'none', letterSpacing: '0.01em' }}>
-                            MÃ CHECK-IN
+                            MÃ ĐƠN VÉ
                           </div>
                           <div style={{ fontSize: '1.25rem', fontWeight: 600, color: '#FFE4B5', fontFamily: 'monospace', letterSpacing: '0.01em' }}>
                             #{order.id.slice(-8).toUpperCase()}
@@ -801,25 +871,25 @@ export default function MemberExperience({
                       {/* Cột 2: Chi tiết nội dung & Tiện ích VIP */}
                       <div style={{ padding: '28px 32px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                         <div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, gap: 10, flexWrap: 'wrap' }}>
                             <div style={{ 
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: 8,
-                              background: isPaid ? 'rgba(16, 185, 129, 0.12)' : 'rgba(249, 115, 22, 0.12)',
-                              border: isPaid ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(249, 115, 22, 0.35)',
+                              background: statusBadge.bg,
+                              border: statusBadge.border,
                               borderRadius: 100,
                               padding: '4px 14px',
                               fontSize: '0.8rem',
                               fontWeight: 600,
-                              color: isPaid ? 'var(--limelight)' : 'var(--warmlight)'
+                              color: statusBadge.color
                             }}>
-                              <span style={{ width: 8, height: 8, borderRadius: '50%', background: isPaid ? 'var(--limelight)' : 'var(--warmlight)', boxShadow: '0 0 8px currentColor' }} />
-                              {isPaid ? 'ĐÃ THANH TOÁN • LÀN FAST-TRACK' : 'ĐANG GIỮ CHỖ • CHỜ QUÉT VIETQR'}
+                              <span style={{ width: 8, height: 8, borderRadius: '50%', background: statusBadge.color, boxShadow: '0 0 8px currentColor' }} />
+                              {statusBadge.label}
                             </div>
 
                             <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                              Số lượng: {order.quantity || 1} khách
+                              Số lượng: {order.quantity || 1} vé
                             </span>
                           </div>
 
@@ -843,7 +913,8 @@ export default function MemberExperience({
                             padding: '14px 18px',
                             borderRadius: 18,
                             border: '1px solid var(--border-subtle)',
-                            marginBottom: 16
+                            marginBottom: 14,
+                            fontVariantNumeric: 'tabular-nums'
                           }}>
                             <div>
                               <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Khán Đài</div>
@@ -858,35 +929,93 @@ export default function MemberExperience({
                               </div>
                             </div>
                             <div>
-                              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Tổng Chi Phí</div>
+                              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Giá Trị Đơn Vé</div>
                               <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-headline)' }}>
-                                {order.totalAmount ? `${Number(order.totalAmount).toLocaleString('vi-VN')} đ` : 'Đã Thanh Toán'}
+                                {order.totalAmount ? `${Number(order.totalAmount).toLocaleString('vi-VN')}\u00A0₫` : '0\u00A0₫'}
                               </div>
                             </div>
                           </div>
+
+                          {/* Thông báo trạng thái hoàn vé */}
+                          {isRefundPending && (
+                            <div style={{
+                              padding: '10px 14px',
+                              borderRadius: 12,
+                              background: 'rgba(245, 158, 11, 0.08)',
+                              border: '1px solid rgba(245, 158, 11, 0.28)',
+                              fontSize: '0.82rem',
+                              color: 'var(--text-primary)',
+                              marginBottom: 14,
+                              lineHeight: 1.5
+                            }}>
+                              <strong style={{ color: 'var(--spotlight)' }}>Yêu cầu hoàn vé đang chờ Kế toán duyệt chi.</strong>{' '}
+                              Mã QR qua cổng tạm khóa trong thời gian đối soát chuyển khoản.
+                              {order.refundReason ? ` Lý do: "${order.refundReason}".` : ''}
+                            </div>
+                          )}
+
+                          {isRefunded && (
+                            <div style={{
+                              padding: '10px 14px',
+                              borderRadius: 12,
+                              background: 'rgba(16, 185, 129, 0.08)',
+                              border: '1px solid rgba(16, 185, 129, 0.28)',
+                              fontSize: '0.82rem',
+                              color: 'var(--text-primary)',
+                              marginBottom: 14,
+                              lineHeight: 1.5,
+                              fontVariantNumeric: 'tabular-nums'
+                            }}>
+                              <strong style={{ color: 'var(--limelight)' }}>
+                                Đã hoàn trả {Number(order.refundAmount || 0).toLocaleString('vi-VN')}{'\u00A0₫'} ({order.refundPercent || 100}%).
+                              </strong>
+                              {order.refundBankReference ? ` Mã giao dịch NH: ${order.refundBankReference}.` : ''}
+                              {order.refundedAt ? ` Thời gian: ${new Date(order.refundedAt).toLocaleString('vi-VN')}.` : ''}
+                            </div>
+                          )}
+
+                          {isRefundRejected && order.refundAdminNote && (
+                            <div style={{
+                              padding: '10px 14px',
+                              borderRadius: 12,
+                              background: 'rgba(239, 68, 68, 0.08)',
+                              border: '1px solid rgba(239, 68, 68, 0.28)',
+                              fontSize: '0.82rem',
+                              color: 'var(--text-primary)',
+                              marginBottom: 14,
+                              lineHeight: 1.5
+                            }}>
+                              <strong style={{ color: 'var(--redlight)' }}>Yêu cầu hoàn vé trước đó bị từ chối:</strong>{' '}
+                              {order.refundAdminNote}. Vé QR hiện vẫn còn nguyên hiệu lực tham dự.
+                            </div>
+                          )}
                         </div>
 
                         {/* Nút hành động */}
                         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                          <button 
-                            className="btn outline"
-                            onClick={() => handleAddToCalendar(order)}
-                            style={{ borderRadius: 100, padding: '8px 18px', fontSize: '0.84rem' }}
-                          >
-                            <Calendar size={14} /> Lưu Vào Lịch
-                          </button>
+                          {!isCancelled && (
+                            <>
+                              <button 
+                                className="btn outline"
+                                onClick={() => handleAddToCalendar(order)}
+                                style={{ borderRadius: 100, padding: '8px 18px', fontSize: '0.84rem' }}
+                              >
+                                <Calendar size={14} /> Lưu Vào Lịch
+                              </button>
 
-                          <a 
-                            href="https://maps.google.com/?q=Trung+Tâm+Hội+Nghị+Quốc+Gia" 
-                            target="_blank" 
-                            rel="noreferrer"
-                            className="btn outline"
-                            style={{ borderRadius: 100, padding: '8px 18px', fontSize: '0.84rem', textDecoration: 'none' }}
-                          >
-                            <MapPin size={14} /> Chỉ Đường Google Maps
-                          </a>
+                              <a 
+                                href="https://maps.google.com/?q=Trung+Tâm+Hội+Nghị+Quốc+Gia" 
+                                target="_blank" 
+                                rel="noreferrer"
+                                className="btn outline"
+                                style={{ borderRadius: 100, padding: '8px 18px', fontSize: '0.84rem', textDecoration: 'none' }}
+                              >
+                                <MapPin size={14} /> Chỉ Đường Google Maps
+                              </a>
+                            </>
+                          )}
 
-                          {isPaid && (
+                          {(isPaid || isCheckedIn) && !isRefundPending && (
                             <button 
                               className="btn outline"
                               onClick={() => { setReviewModalOrder(order); }}
@@ -896,22 +1025,70 @@ export default function MemberExperience({
                             </button>
                           )}
 
-                          <button 
-                            onClick={() => handleCancelTicket(order.id)}
-                            style={{
-                              background: 'transparent',
-                              border: 'none',
-                              color: 'var(--text-secondary)',
-                              fontSize: '0.82rem',
-                              cursor: 'pointer',
-                              padding: '6px 10px',
-                              marginLeft: 'auto'
-                            }}
-                            onMouseEnter={(e) => e.currentTarget.style.color = 'var(--redlight)'}
-                            onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-secondary)'}
-                          >
-                            Hủy / Hoàn tiền
-                          </button>
+                          {isHeld && (
+                            <button 
+                              onClick={() => handleCancelHeldOrder(order.id)}
+                              style={{
+                                background: 'transparent',
+                                border: '1px solid var(--border-default)',
+                                borderRadius: 100,
+                                color: 'var(--text-secondary)',
+                                fontSize: '0.82rem',
+                                cursor: 'pointer',
+                                padding: '7px 14px',
+                                marginLeft: 'auto'
+                              }}
+                            >
+                              Hủy giữ chỗ
+                            </button>
+                          )}
+
+                          {isPaid && !isRefundPending && (
+                            <button 
+                              onClick={() => setRefundModalOrder(order)}
+                              style={{
+                                background: 'transparent',
+                                border: '1px solid var(--border-default)',
+                                borderRadius: 100,
+                                color: 'var(--text-secondary)',
+                                fontSize: '0.82rem',
+                                fontWeight: 500,
+                                cursor: 'pointer',
+                                padding: '7px 14px',
+                                marginLeft: 'auto'
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.color = 'var(--redlight)';
+                                e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.45)';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.color = 'var(--text-secondary)';
+                                e.currentTarget.style.borderColor = 'var(--border-default)';
+                              }}
+                            >
+                              Yêu cầu hoàn vé
+                            </button>
+                          )}
+
+                          {isRefundPending && (
+                            <button 
+                              onClick={() => handleWithdrawRefund(order.id)}
+                              disabled={withdrawingRefundId === order.id}
+                              style={{
+                                background: 'transparent',
+                                border: '1px solid rgba(245, 158, 11, 0.45)',
+                                borderRadius: 100,
+                                color: 'var(--spotlight)',
+                                fontSize: '0.82rem',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                padding: '7px 14px',
+                                marginLeft: 'auto'
+                              }}
+                            >
+                              {withdrawingRefundId === order.id ? 'Đang rút...' : 'Rút yêu cầu hoàn vé'}
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -930,7 +1107,7 @@ export default function MemberExperience({
                         <div className="ticket-notch-left" />
                         <div className="ticket-notch-right" />
 
-                        {isPaid ? (
+                        {isPaid && !isRefundPending ? (
                           <>
                             <div 
                               className="qr-white-box"
@@ -965,6 +1142,101 @@ export default function MemberExperience({
                             >
                               <QrCode size={15} /> Phóng To QR Cổng
                             </button>
+                          </>
+                        ) : isRefundPending ? (
+                          <>
+                            <div style={{
+                              width: 60,
+                              height: 60,
+                              borderRadius: '50%',
+                              background: 'rgba(245, 158, 11, 0.14)',
+                              border: '1px solid rgba(245, 158, 11, 0.4)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: 'var(--spotlight)',
+                              marginBottom: 12
+                            }}>
+                              <Clock size={26} />
+                            </div>
+                            <div style={{ fontSize: '0.86rem', color: 'var(--spotlight)', fontWeight: 600, marginBottom: 6 }}>
+                              Chờ Hoàn Tiền
+                            </div>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                              QR tạm khóa trong khi chờ Kế toán xác nhận chuyển khoản
+                            </div>
+                          </>
+                        ) : isCheckedIn ? (
+                          <>
+                            <div style={{
+                              width: 60,
+                              height: 60,
+                              borderRadius: '50%',
+                              background: 'rgba(16, 185, 129, 0.14)',
+                              border: '1px solid rgba(16, 185, 129, 0.4)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: 'var(--limelight)',
+                              marginBottom: 12
+                            }}>
+                              <CheckCircle2 size={28} />
+                            </div>
+                            <div style={{ fontSize: '0.86rem', color: 'var(--limelight)', fontWeight: 600, marginBottom: 4 }}>
+                              Đã Check-in
+                            </div>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                              Vé đã sử dụng qua cổng
+                            </div>
+                          </>
+                        ) : isRefunded ? (
+                          <>
+                            <div style={{
+                              width: 60,
+                              height: 60,
+                              borderRadius: '50%',
+                              background: 'rgba(16, 185, 129, 0.14)',
+                              border: '1px solid rgba(16, 185, 129, 0.4)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: 'var(--limelight)',
+                              marginBottom: 12
+                            }}>
+                              <CheckCircle2 size={28} />
+                            </div>
+                            <div style={{ fontSize: '0.86rem', color: 'var(--limelight)', fontWeight: 600, marginBottom: 4 }}>
+                              Đã Hoàn Tiền
+                            </div>
+                            <div style={{ fontSize: '0.92rem', color: 'var(--text-headline)', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                              {Number(order.refundAmount || 0).toLocaleString('vi-VN')}{'\u00A0₫'}
+                            </div>
+                            <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                              Ghế đã nhả &amp; hủy hiệu lực QR
+                            </div>
+                          </>
+                        ) : isCancelled ? (
+                          <>
+                            <div style={{
+                              width: 56,
+                              height: 56,
+                              borderRadius: '50%',
+                              background: 'rgba(148, 163, 184, 0.12)',
+                              border: '1px solid var(--border-default)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: 'var(--text-muted)',
+                              marginBottom: 10
+                            }}>
+                              <X size={24} />
+                            </div>
+                            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                              Đã Hủy Giữ Chỗ
+                            </div>
+                            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                              Vé không còn hiệu lực
+                            </div>
                           </>
                         ) : (
                           <>
@@ -1192,6 +1464,16 @@ export default function MemberExperience({
           onSuccess={() => {
             loadOrders();
             setPaymentModalOrder(null);
+          }}
+        />
+      )}
+
+      {refundModalOrder && (
+        <TicketRefundRequestModal
+          order={refundModalOrder}
+          onClose={() => setRefundModalOrder(null)}
+          onSubmitted={() => {
+            loadOrders();
           }}
         />
       )}

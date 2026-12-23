@@ -6,6 +6,7 @@ const Event = require('../models/Event');
 const TicketTier = require('../models/TicketTier');
 const Order = require('../models/Order');
 const TicketLedger = require('../models/TicketLedger');
+const { Seat } = require('../models/Floorplan');
 const { enforceRole, recordAuditLog, ROLES } = require('../middleware/authGuard');
 const { getSeatHoldMinutes } = require('./systemConfig.service');
 const { ensureEventPricingConsistency } = require('./ticketTierSync.service');
@@ -253,9 +254,22 @@ async function processTicketRefund({ orderId, actor, reason = 'Khán giả yêu 
 
   // 1. Cập nhật trạng thái Order sang REFUNDED / Cancelled
   order.status = 'Cancelled';
+  order.refundStatus = 'REFUNDED';
+  order.refundPercent = refundPercent;
   order.refundAmount = refundAmount;
+  order.refundedAt = new Date();
   order.cancelledAt = new Date();
   await order.save();
+
+  // 1b. Giải phóng toàn bộ ghế của đơn về trạng thái trống 'available'
+  const allSeatIds = Array.isArray(order.seatIds) && order.seatIds.length > 0
+    ? order.seatIds
+    : (order.seatId ? [order.seatId] : []);
+  for (const sid of allSeatIds) {
+    await Seat.findByIdAndUpdate(sid, {
+      $set: { status: 'available', heldBy: null, heldUntil: null }
+    });
+  }
 
   // 2. Trả vé về kho TicketTier
   if (order.ticketTierId) {

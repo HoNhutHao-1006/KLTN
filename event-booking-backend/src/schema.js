@@ -50,6 +50,13 @@ const {
   adjustPublishedTicketPricing,
   ensureEventPricingConsistency
 } = require('./services/ticketTierSync.service');
+const {
+  previewTicketRefund,
+  createCustomerRefundRequest,
+  withdrawCustomerRefundRequest,
+  accountantProcessRefundRequest,
+  listTicketRefundRequests
+} = require('./services/ticketRefund.service');
 const supplierWorkflowService = require('./services/supplierWorkflow.service');
 const SupplierCatalogItem = require('./models/SupplierCatalogItem');
 const Category = require('./models/Category');
@@ -190,7 +197,9 @@ const typeDefs = `#graphql
   type User { id: ID!, username: String!, role: String!, status: String!, fullname: String, email: String, phone: String, token: String, avatar: String, gender: String, address: String, salary: Float, roleTitle: String, emailVerified: Boolean, bankName: String, bankAccount: String, organizationId: String, organizationName: String, companyName: String, taxCode: String, businessType: String, businessAddress: String, eInvoiceEmail: String, faceEnrolled: Boolean, faceEnrolledAt: String, faceApprovalStatus: String, faceConsentGiven: Boolean, faceApprovedBy: String, faceRejectionReason: String, createdAt: String, updatedAt: String }
   type Category { id: ID!, name: String! }
   type TicketTier { id: ID!, eventId: String!, tierName: String!, price: Float!, originalPrice: Float, discountPercent: Float, discountRule: String, totalQuantity: Int!, availableQuantity: Int!, reservedQuantity: Int, zone: String, salePhase: String }
-  type TicketOrder { id: ID!, memberId: String!, eventId: String!, ticketTierId: String!, quantity: Int!, totalAmount: Float!, status: String!, qrCode: String, holdExpiresAt: String, holdDurationSeconds: Int, remainingHoldSeconds: Int, seatId: String, seatLabel: String, zoneName: String, zoneColor: String, eventTitle: String, seatIds: [String], seatLabels: [String], createdAt: String }
+  type TicketOrder { id: ID!, memberId: String!, eventId: String!, ticketTierId: String!, quantity: Int!, totalAmount: Float!, status: String!, qrCode: String, holdExpiresAt: String, holdDurationSeconds: Int, remainingHoldSeconds: Int, seatId: String, seatLabel: String, zoneName: String, zoneColor: String, eventTitle: String, eventDate: String, seatIds: [String], seatLabels: [String], refundAmount: Float, refundPercent: Float, refundStatus: String, refundReason: String, refundAdminNote: String, refundBankReference: String, refundedAt: String, createdAt: String }
+  type TicketRefundPreview { orderId: ID!, eventTitle: String, eventDate: String, eligible: Boolean!, daysBeforeEvent: Int!, orderAmount: Float!, refundPercent: Float!, refundAmount: Float!, feeAmount: Float!, policyLabel: String!, suggestedBankName: String, suggestedBankAccount: String, suggestedAccountHolder: String }
+  type TicketRefundRequestItem { id: ID!, orderId: ID!, eventId: String, eventTitle: String, eventDate: String, memberId: String, memberName: String, memberEmail: String, zoneName: String, seatLabel: String, quantity: Int, orderAmount: Float!, refundPercent: Float!, amount: Float!, feeAmount: Float, daysBeforeEvent: Int, policyLabel: String, bankName: String, bankAccount: String, accountHolder: String, reason: String!, status: String!, bankReference: String, adminNote: String, processedByName: String, processedAt: String, createdAt: String }
   type SeatHoldHistoryItem { oldMinutes: Int!, newMinutes: Int!, changedByName: String, changedByRole: String, reason: String, changedAt: String }
   type SeatHoldConfig { seatHoldMinutes: Int!, seatHoldSeconds: Int!, minMinutes: Int!, maxMinutes: Int!, defaultMinutes: Int!, updatedByName: String, updatedByRole: String, reason: String, updatedAt: String, history: [SeatHoldHistoryItem!]! }
   type TicketVerifyInfo { id: ID!, status: String!, qrCode: String, eventTitle: String, eventDate: String, eventLocation: String, customerName: String, zoneName: String, seatLabel: String, quantity: Int, totalAmount: Float }
@@ -3908,6 +3917,8 @@ const typeDefs = `#graphql
     getTicketByCode(code: String!): TicketVerifyInfo
     getEventSeatMap(eventId: ID!): [SeatZoneInfo]
     getSeatHoldConfig: SeatHoldConfig!
+    getTicketRefundPreview(orderId: ID!): TicketRefundPreview!
+    getTicketRefundRequests(status: String, eventId: ID, memberId: ID): [TicketRefundRequestItem!]!
     getAllLocations(page: Int, limit: Int): [Location]
     getAllServices(page: Int, limit: Int): [ServiceItem]
     getAllDevices(page: Int, limit: Int): [DeviceItem]
@@ -4513,6 +4524,9 @@ const typeDefs = `#graphql
     holdMultipleSeats(memberId: String!, seatIds: [ID!]!): TicketOrder
     checkoutOrder(orderId: ID!): TicketOrder
     cancelOrder(orderId: ID!): Boolean
+    requestTicketRefund(orderId: ID!, bankName: String!, bankAccount: String!, accountHolder: String!, reason: String!): TicketRefundRequestItem!
+    withdrawTicketRefundRequest(orderId: ID!): Boolean!
+    processTicketRefundRequest(requestId: ID!, action: String!, bankReference: String, adminNote: String): TicketRefundRequestItem!
     submitRSVP(eventId: String!, name: String!, phone: String!, status: String!, dietary: String, plusOnes: Int, note: String): Guest
     verifyTicketCheckin(ticketId: ID!, otp: String): CheckinResult
     resendTicketEmail(orderId: ID!): Boolean
@@ -5008,7 +5022,19 @@ const resolvers = {
       if (!p.eventId) return '';
       const ev = await Event.findById(p.eventId);
       return ev ? ev.title : '';
-    }
+    },
+    eventDate: async (p) => {
+      if (!p.eventId) return '';
+      const ev = await Event.findById(p.eventId);
+      return ev ? (ev.date || '') : '';
+    },
+    refundAmount: (p) => Number(p.refundAmount || 0),
+    refundPercent: (p) => Number(p.refundPercent || 0),
+    refundStatus: (p) => p.refundStatus || (p.status === 'Cancelled' && Number(p.refundAmount) > 0 ? 'REFUNDED' : 'NONE'),
+    refundReason: (p) => p.refundReason || '',
+    refundAdminNote: (p) => p.refundAdminNote || '',
+    refundBankReference: (p) => p.refundBankReference || '',
+    refundedAt: (p) => p.refundedAt ? new Date(p.refundedAt).toISOString() : null
   },
   Guest: {
     id: (p) => p._id?.toString() || p.id,
@@ -6318,6 +6344,11 @@ const resolvers = {
     getEventGuests: async (_, { eventId }) => await Rsvp.find({ eventId }),
 
     getSeatHoldConfig: async () => await getSeatHoldConfig(),
+
+    getTicketRefundPreview: async (_, { orderId }) => await previewTicketRefund({ orderId }),
+
+    getTicketRefundRequests: async (_, { status, eventId, memberId }, context) =>
+      await listTicketRefundRequests({ status, eventId, memberId, actor: context?.user || null }),
 
     getEventSeatMap: async (_, { eventId }) => {
       // Đảm bảo đồng bộ giá 100% giữa bảng giá đăng bán (TicketTier / Plan) và phân khu ghế (SeatZone)
@@ -9198,18 +9229,65 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
       return order;
     },
 
+    requestTicketRefund: async (_, { orderId, bankName, bankAccount, accountHolder, reason }, context) => {
+      const created = await createCustomerRefundRequest({
+        orderId,
+        bankName,
+        bankAccount,
+        accountHolder,
+        reason,
+        actor: context?.user || null,
+        io: globalIo
+      });
+      const fullList = await listTicketRefundRequests({ actor: null });
+      return fullList.find(x => x.id === String(created._id)) || {
+        id: String(created._id),
+        orderId: String(created.orderId),
+        orderAmount: created.orderAmount,
+        refundPercent: created.refundPercent,
+        amount: created.amount,
+        reason: created.reason,
+        status: created.status
+      };
+    },
+
+    withdrawTicketRefundRequest: async (_, { orderId }, context) => {
+      return await withdrawCustomerRefundRequest({ orderId, actor: context?.user || null });
+    },
+
+    processTicketRefundRequest: async (_, { requestId, action, bankReference, adminNote }, context) => {
+      const processed = await accountantProcessRefundRequest({
+        requestId,
+        action,
+        bankReference,
+        adminNote,
+        actor: context?.user || null,
+        io: globalIo
+      });
+      const fullList = await listTicketRefundRequests({ actor: null });
+      return fullList.find(x => x.id === String(processed._id)) || {
+        id: String(processed._id),
+        orderId: String(processed.orderId),
+        orderAmount: processed.orderAmount,
+        refundPercent: processed.refundPercent,
+        amount: processed.amount,
+        reason: processed.reason,
+        status: processed.status
+      };
+    },
+
     cancelOrder: async (_, { orderId }) => {
       const order = await Order.findById(orderId);
       if (!order) throw new Error('Không tìm thấy đơn hàng.');
-      if (order.status === 'CheckedIn') throw new Error('Vé đã check-in, không thể hủy.');
-      if (order.status === 'Cancelled') throw new Error('Vé đã được hủy trước đó.');
-      
-      const wasPaid = order.status === 'Paid';
+      if (order.status === 'CheckedIn') throw new Error('Vé đã check-in vào cổng, không thể hủy.');
+      if (order.status === 'Cancelled') throw new Error('Đơn vé này đã được hủy trước đó.');
+      if (order.status === 'Paid') {
+        throw new Error('Vé đã thanh toán cần gửi "Yêu cầu hoàn vé" để áp dụng đúng chính sách hoàn tiền và chuyển Kế toán đối soát chi hoàn.');
+      }
+
       const wasHeld = order.status === 'Held';
-      const refundAmount = wasPaid ? order.totalAmount : 0;
-      
       order.status = 'Cancelled';
-      order.refundAmount = refundAmount;
+      order.refundAmount = 0;
       order.cancelledAt = new Date();
       await order.save();
       
@@ -9229,26 +9307,6 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
         await TicketTier.findByIdAndUpdate(order.ticketTierId, { $inc: incPatch });
       }
       
-      // Log refund info
-      if (wasPaid) {
-        const member = await User.findById(order.memberId);
-        console.log(`[Refund] 💰 Hoàn ${refundAmount.toLocaleString()}đ → ${member?.bankName || 'N/A'} - ${member?.bankAccount || 'N/A'} (${member?.fullname})`);
-        try {
-          await Transaction.create({
-            orderId: order._id,
-            memberId: order.memberId,
-            eventId: order.eventId,
-            amount: refundAmount,
-            currency: 'VND',
-            gateway: 'bank_transfer',
-            status: 'REFUNDED',
-            notes: `Hoàn tiền hủy đơn vé #${order._id.toString().slice(-6)}`
-          });
-        } catch (err) {
-          console.error('Error logging refund transaction:', err);
-        }
-      }
-
       // Đồng bộ sổ dòng tiền hoàn vé (mô hình B/C)
       await salesModelService.onOrderChanged(order);
       
@@ -9349,8 +9407,16 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
           const timeStr = o.checkinAt ? ` lúc ${new Date(o.checkinAt).toLocaleTimeString('vi-VN')}` : '';
           return { success: false, message: `Vé đã được check-in vào cổng trước đó${timeStr}. Không được sử dụng lại!` };
         }
+        if (o.refundStatus === 'PENDING') {
+          return { success: false, message: 'Vé đang trong quá trình chờ Kế toán xử lý hoàn tiền, tạm khóa quyền vào cổng!' };
+        }
         if (o.status === 'Cancelled') {
-          return { success: false, message: 'Vé này đã bị hủy hoặc hết hạn giữ chỗ.' };
+          return {
+            success: false,
+            message: o.refundStatus === 'REFUNDED' || Number(o.refundAmount) > 0
+              ? 'Vé này đã được hoàn tiền và hủy hiệu lực sử dụng!'
+              : 'Vé này đã bị hủy hoặc hết hạn giữ chỗ.'
+          };
         }
         if (o.status !== 'Paid') {
           return { success: false, message: 'Vé chưa hoàn tất thanh toán (Trạng thái: Chờ thanh toán).' };

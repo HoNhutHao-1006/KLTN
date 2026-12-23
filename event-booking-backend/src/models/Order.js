@@ -19,6 +19,16 @@ const orderSchema = new mongoose.Schema({
     checkinMethod: { type: String, enum: ['QR', 'FACE', 'MANUAL'], default: 'QR' },
     checkinAt: Date,
     refundAmount: { type: Number, default: 0 },
+    refundPercent: { type: Number, default: 0 },
+    refundStatus: {
+        type: String,
+        enum: ['NONE', 'PENDING', 'REFUNDED', 'REJECTED'],
+        default: 'NONE'
+    },
+    refundReason: { type: String, default: '' },
+    refundAdminNote: { type: String, default: '' },
+    refundBankReference: { type: String, default: '' },
+    refundedAt: { type: Date },
     cancelledAt: { type: Date }
 }, { timestamps: true });
 

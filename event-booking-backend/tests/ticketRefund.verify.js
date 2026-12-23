@@ -432,7 +432,103 @@ async function run() {
     assert.match(checkinAfterRefund.message, /hoàn tiền và hủy hiệu lực/i);
 
     console.log('[PASS] CA 6: Kế toán duyệt chi hoàn tiền -> nhả ghế, hồi kho vé, ghi âm LedgerEntry & TicketLedger, vô hiệu QR vĩnh viễn.');
-    console.log('=== TẤT CẢ 6/6 CA KIỂM THỬ HOÀN VÉ ĐỀU THÀNH CÔNG ===');
+
+    // ------------------------------------------------------------------
+    // CA 7: XỬ LÝ HOÀN VÉ HÀNG LOẠT THEO LÔ SỐ LƯỢNG LỚN & TIỀN LỚN (>= 20 TRIỆU VND)
+    // ------------------------------------------------------------------
+    const batchReqIds = [];
+    const batchSeatIds = [];
+    for (let i = 1; i <= 3; i += 1) {
+      const s = await Seat.create({
+        eventId: event10Days._id,
+        zoneId: zone10._id,
+        row: 'C',
+        number: i,
+        label: `C${i}`,
+        status: 'booked',
+        heldBy: member._id
+      });
+      batchSeatIds.push(s._id);
+      const ord = await Order.create({
+        memberId: member._id,
+        eventId: event10Days._id,
+        ticketTierId: tier10._id,
+        seatIds: [s._id],
+        quantity: 1,
+        totalAmount: 8000000, // 8 triệu / đơn -> 3 đơn = 24 triệu (>= ngưỡng lô lớn 20 triệu)
+        status: 'Paid',
+        qrCode: `LUMINA_BATCH_QR_${i}`
+      });
+      const r = await resolvers.Mutation.requestTicketRefund(
+        null,
+        {
+          orderId: String(ord._id),
+          bankName: 'Vietcombank',
+          bankAccount: `001100223344${i}`,
+          accountHolder: `KHACH HANG LO ${i}`,
+          reason: 'Hoàn vé theo lô giá trị lớn'
+        },
+        { user: member }
+      );
+      batchReqIds.push(r.id);
+    }
+
+    // Chặn vai trò khác ngoài Kế toán chạy lệnh chi lô
+    await assert.rejects(
+      () => resolvers.Mutation.batchProcessTicketRefundRequests(
+        null,
+        {
+          requestIds: batchReqIds,
+          action: 'APPROVE',
+          batchBankReference: 'UNC-FAKE'
+        },
+        { user: salesUser }
+      ),
+      /Kế toán/i
+    );
+
+    // Chặn duyệt lô không nhập Mã lô Ủy nhiệm chi
+    await assert.rejects(
+      () => resolvers.Mutation.batchProcessTicketRefundRequests(
+        null,
+        {
+          requestIds: batchReqIds,
+          action: 'APPROVE',
+          batchBankReference: ''
+        },
+        { user: accountant }
+      ),
+      /Ủy nhiệm chi|Mã giao dịch/i
+    );
+
+    const batchRes = await resolvers.Mutation.batchProcessTicketRefundRequests(
+      null,
+      {
+        requestIds: batchReqIds,
+        action: 'APPROVE',
+        batchBankReference: 'UNC-LO-20261223-01',
+        adminNote: 'Chi hoàn lô 3 đơn lớn qua Ủy nhiệm chi Vietcombank'
+      },
+      { user: accountant }
+    );
+    assert.strictEqual(batchRes.processedCount, 3);
+    assert.strictEqual(batchRes.skippedCount, 0);
+    assert.strictEqual(batchRes.totalAmount, 24000000);
+    assert.strictEqual(batchRes.isHighValueBatch, true);
+
+    const freedBatchSeats = await Seat.find({ _id: { $in: batchSeatIds } });
+    freedBatchSeats.forEach((s) => assert.strictEqual(s.status, 'available'));
+
+    const batchLedgers = await LedgerEntry.find({ thamChieu: /^UNC-LO-20261223-01-/ }).sort({ thamChieu: 1 });
+    assert.strictEqual(batchLedgers.length, 3);
+    assert.strictEqual(batchLedgers[0].thamChieu, 'UNC-LO-20261223-01-001');
+    assert.strictEqual(batchLedgers[2].thamChieu, 'UNC-LO-20261223-01-003');
+
+    const batchAudit = await AuditLog.findOne({ action: 'ACCOUNTANT_BATCH_CONFIRM_TICKET_REFUND', entityId: 'UNC-LO-20261223-01' });
+    assert.ok(batchAudit, 'Phải lưu nhật ký kiểm toán lô ACCOUNTANT_BATCH_CONFIRM_TICKET_REFUND');
+
+    console.log('[PASS] CA 7: Xử lý hoàn vé hàng loạt theo lô số lượng lớn & tiền lớn (24.000.000 ₫), tách mã tham chiếu -001..-003, nhả ghế & ghi AuditLog lô.');
+    console.log('=== TẤT CẢ 7/7 CA KIỂM THỬ HOÀN VÉ ĐỀU THÀNH CÔNG ===');
   } finally {
     await mongoose.disconnect();
     await mongod.stop();

@@ -55,6 +55,7 @@ const {
   createCustomerRefundRequest,
   withdrawCustomerRefundRequest,
   accountantProcessRefundRequest,
+  accountantBatchProcessRefundRequests,
   listTicketRefundRequests
 } = require('./services/ticketRefund.service');
 const supplierWorkflowService = require('./services/supplierWorkflow.service');
@@ -200,6 +201,7 @@ const typeDefs = `#graphql
   type TicketOrder { id: ID!, memberId: String!, eventId: String!, ticketTierId: String!, quantity: Int!, totalAmount: Float!, status: String!, qrCode: String, holdExpiresAt: String, holdDurationSeconds: Int, remainingHoldSeconds: Int, seatId: String, seatLabel: String, zoneName: String, zoneColor: String, eventTitle: String, eventDate: String, seatIds: [String], seatLabels: [String], refundAmount: Float, refundPercent: Float, refundStatus: String, refundReason: String, refundAdminNote: String, refundBankReference: String, refundedAt: String, createdAt: String }
   type TicketRefundPreview { orderId: ID!, eventTitle: String, eventDate: String, eligible: Boolean!, daysBeforeEvent: Int!, orderAmount: Float!, refundPercent: Float!, refundAmount: Float!, feeAmount: Float!, policyLabel: String!, suggestedBankName: String, suggestedBankAccount: String, suggestedAccountHolder: String }
   type TicketRefundRequestItem { id: ID!, orderId: ID!, eventId: String, eventTitle: String, eventDate: String, memberId: String, memberName: String, memberEmail: String, zoneName: String, seatLabel: String, quantity: Int, orderAmount: Float!, refundPercent: Float!, amount: Float!, feeAmount: Float, daysBeforeEvent: Int, policyLabel: String, bankName: String, bankAccount: String, accountHolder: String, reason: String!, status: String!, bankReference: String, adminNote: String, processedByName: String, processedAt: String, createdAt: String }
+  type TicketRefundBatchResult { batchReference: String, action: String!, requestedCount: Int!, processedCount: Int!, skippedCount: Int!, totalAmount: Float!, isHighValueBatch: Boolean!, processedIds: [ID!]!, errors: [String!]! }
   type SeatHoldHistoryItem { oldMinutes: Int!, newMinutes: Int!, changedByName: String, changedByRole: String, reason: String, changedAt: String }
   type SeatHoldConfig { seatHoldMinutes: Int!, seatHoldSeconds: Int!, minMinutes: Int!, maxMinutes: Int!, defaultMinutes: Int!, updatedByName: String, updatedByRole: String, reason: String, updatedAt: String, history: [SeatHoldHistoryItem!]! }
   type TicketVerifyInfo { id: ID!, status: String!, qrCode: String, eventTitle: String, eventDate: String, eventLocation: String, customerName: String, zoneName: String, seatLabel: String, quantity: Int, totalAmount: Float }
@@ -4527,6 +4529,7 @@ const typeDefs = `#graphql
     requestTicketRefund(orderId: ID!, bankName: String!, bankAccount: String!, accountHolder: String!, reason: String!): TicketRefundRequestItem!
     withdrawTicketRefundRequest(orderId: ID!): Boolean!
     processTicketRefundRequest(requestId: ID!, action: String!, bankReference: String, adminNote: String): TicketRefundRequestItem!
+    batchProcessTicketRefundRequests(requestIds: [ID!]!, action: String!, batchBankReference: String, adminNote: String): TicketRefundBatchResult!
     submitRSVP(eventId: String!, name: String!, phone: String!, status: String!, dietary: String, plusOnes: Int, note: String): Guest
     verifyTicketCheckin(ticketId: ID!, otp: String): CheckinResult
     resendTicketEmail(orderId: ID!): Boolean
@@ -9274,6 +9277,17 @@ Hay tra loi CHINH XAC theo format JSON sau (KHONG giai thich them, CHI tra ve JS
         reason: processed.reason,
         status: processed.status
       };
+    },
+
+    batchProcessTicketRefundRequests: async (_, { requestIds, action, batchBankReference, adminNote }, context) => {
+      return await accountantBatchProcessRefundRequests({
+        requestIds,
+        action,
+        batchBankReference,
+        adminNote,
+        actor: context?.user || null,
+        io: globalIo
+      });
     },
 
     cancelOrder: async (_, { orderId }) => {

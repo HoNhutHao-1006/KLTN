@@ -659,11 +659,142 @@ async function listTicketRefundRequests({ status = '', eventId = '', memberId = 
   });
 }
 
+const HIGH_VALUE_SINGLE_THRESHOLD = 5000000; // >= 5 triệu VND / đơn lẻ
+const HIGH_VALUE_BATCH_THRESHOLD = 20000000; // >= 20 triệu VND / lô chi hoàn
+
+/**
+ * KẾ TOÁN XỬ LÝ HOÀN VÉ HÀNG LOẠT THEO LÔ (BATCH PAYOUT / BATCH REJECT)
+ * Dùng khi sự kiện phát sinh số lượng lớn yêu cầu hoàn vé hoặc hoàn hàng loạt qua Ủy nhiệm chi lô ngân hàng.
+ */
+async function accountantBatchProcessRefundRequests({
+  requestIds,
+  action,
+  batchBankReference,
+  adminNote,
+  actor,
+  io
+}) {
+  const actorId = actor?.id || actor?._id;
+  let actorRole = normalizeRoleUpper(actor?.role);
+  let actorName = actor?.fullname || actor?.fullName || actor?.username || 'Kế toán';
+  let actorDoc = null;
+
+  if (actorId && mongoose.Types.ObjectId.isValid(String(actorId))) {
+    actorDoc = await User.findById(actorId).select('role fullname username').lean();
+    if (actorDoc) {
+      actorRole = normalizeRoleUpper(actorDoc.role) || actorRole;
+      actorName = actorDoc.fullname || actorDoc.username || actorName;
+    }
+  }
+
+  if (actorRole !== 'ACCOUNTANT') {
+    throw new Error('Từ chối truy cập: Chỉ vai trò Kế toán mới được phép duyệt chi lô hoàn tiền vé.');
+  }
+
+  const uniqueIds = Array.from(
+    new Set((Array.isArray(requestIds) ? requestIds : []).map(x => String(x || '').trim()).filter(Boolean))
+  );
+  if (uniqueIds.length === 0) {
+    throw new Error('Danh sách lô hoàn vé đang trống. Vui lòng chọn ít nhất 1 yêu cầu đang chờ chi hoàn.');
+  }
+
+  const normAction = String(action || '').trim().toUpperCase();
+  if (!['APPROVE', 'REJECT'].includes(normAction)) {
+    throw new Error('Hành động xử lý lô không hợp lệ (chỉ chấp nhận APPROVE hoặc REJECT).');
+  }
+
+  const pendingDocs = await RefundRequest.find({ _id: { $in: uniqueIds }, status: 'Pending' }).lean();
+  if (pendingDocs.length === 0) {
+    throw new Error('Không có yêu cầu nào ở trạng thái Chờ chi hoàn trong danh sách đã chọn.');
+  }
+
+  const plannedTotalAmount = pendingDocs.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+  const maxSingleAmount = pendingDocs.reduce((mx, d) => Math.max(mx, Number(d.amount || 0)), 0);
+  const isHighValueBatch =
+    plannedTotalAmount >= HIGH_VALUE_BATCH_THRESHOLD || maxSingleAmount >= HIGH_VALUE_SINGLE_THRESHOLD;
+
+  const cleanBatchRef = String(batchBankReference || '').trim();
+  if (normAction === 'APPROVE' && !cleanBatchRef) {
+    throw new Error('Duyệt chi theo lô bắt buộc nhập Mã lô Ủy nhiệm chi / Mã giao dịch ngân hàng để đối soát sổ cái.');
+  }
+  if (normAction === 'REJECT' && String(adminNote || '').trim().length < 5) {
+    throw new Error('Từ chối hoàn vé theo lô bắt buộc nhập rõ lý do phản hồi cho khách hàng (tối thiểu 5 ký tự).');
+  }
+
+  let processedCount = 0;
+  let skippedCount = 0;
+  let totalAmount = 0;
+  const processedIds = [];
+  const errors = [];
+
+  for (let i = 0; i < uniqueIds.length; i += 1) {
+    const reqId = uniqueIds[i];
+    const perItemBankRef =
+      normAction === 'APPROVE'
+        ? (uniqueIds.length === 1 ? cleanBatchRef : `${cleanBatchRef}-${String(i + 1).padStart(3, '0')}`)
+        : '';
+    try {
+      const doneDoc = await accountantProcessRefundRequest({
+        requestId: reqId,
+        action: normAction,
+        bankReference: perItemBankRef,
+        adminNote,
+        actor,
+        io
+      });
+      processedCount += 1;
+      processedIds.push(String(doneDoc._id));
+      if (normAction === 'APPROVE') {
+        totalAmount += Number(doneDoc.amount || 0);
+      }
+    } catch (err) {
+      skippedCount += 1;
+      errors.push(`#${reqId.slice(-6).toUpperCase()}: ${err.message}`);
+    }
+  }
+
+  try {
+    await AuditLog.create({
+      action: normAction === 'APPROVE' ? 'ACCOUNTANT_BATCH_CONFIRM_TICKET_REFUND' : 'ACCOUNTANT_BATCH_REJECT_TICKET_REFUND',
+      entityType: 'RefundBatch',
+      entityId: cleanBatchRef || `BATCH-${Date.now()}`,
+      performedBy: actorDoc?._id || (mongoose.Types.ObjectId.isValid(String(actorId)) ? actorId : undefined),
+      performerName: actorName,
+      performerRole: actorRole,
+      previousState: { requestedCount: uniqueIds.length },
+      newState: {
+        action: normAction,
+        processedCount,
+        skippedCount,
+        totalAmount,
+        batchReference: cleanBatchRef,
+        isHighValueBatch
+      },
+      reason: String(adminNote || '').trim() || `Xử lý lô hoàn vé (${processedCount}/${uniqueIds.length} đơn)`
+    });
+  } catch (_) {}
+
+  return {
+    batchReference: cleanBatchRef || '',
+    action: normAction,
+    requestedCount: uniqueIds.length,
+    processedCount,
+    skippedCount,
+    totalAmount,
+    isHighValueBatch,
+    processedIds,
+    errors
+  };
+}
+
 module.exports = {
+  HIGH_VALUE_SINGLE_THRESHOLD,
+  HIGH_VALUE_BATCH_THRESHOLD,
   calculateRefundPolicyForEvent,
   previewTicketRefund,
   createCustomerRefundRequest,
   withdrawCustomerRefundRequest,
   accountantProcessRefundRequest,
+  accountantBatchProcessRefundRequests,
   listTicketRefundRequests
 };

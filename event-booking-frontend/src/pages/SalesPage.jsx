@@ -109,14 +109,29 @@ export default function SalesPage({ view, currentUser }) {
     { name: 'Quốc Khánh 2/9', date: '02/09' }
   ];
 
-  const formatMoney = (v) => v != null ? Number(v).toLocaleString('vi-VN') + ' ₫' : '—';
+  const formatMoney = (v) => v != null ? `${Number(v).toLocaleString('vi-VN')}\u00A0₫` : '—';
   const formatDateTime = (dt) => {
     if (!dt) return '—';
     try {
       const d = new Date(dt);
       if (isNaN(d.getTime())) return dt;
-      return d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+      const time = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      const date = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      return `${time} · ${date}`;
     } catch { return dt; }
+  };
+  const splitDateTime = (dt) => {
+    if (!dt) return { date: '—', time: '' };
+    try {
+      const d = new Date(dt);
+      if (isNaN(d.getTime())) return { date: String(dt), time: '' };
+      return {
+        date: d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+        time: d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+      };
+    } catch {
+      return { date: String(dt), time: '' };
+    }
   };
 
   useEffect(() => {
@@ -649,21 +664,140 @@ export default function SalesPage({ view, currentUser }) {
 
   const statusBadge = (st) => {
     const map = {
-      'DRAFT': { label: 'Nháp', bg: 'rgba(156,163,175,0.15)', color: '#9CA3AF' },
-      'SCHEDULED': { label: 'Đã lên lịch', bg: 'rgba(59,130,246,0.15)', color: '#3B82F6' },
-      'DISPLAY_ONLY': { label: 'Đang hiển thị (Chưa mở bán)', bg: 'rgba(168,85,247,0.15)', color: '#64748B' },
-      'ON_SALE': { label: `Đang bán (Giữ chỗ ${seatHoldMinutes}p)`, bg: 'rgba(16,185,129,0.15)', color: '#10B981' },
-      'PAUSED': { label: 'Tạm dừng', bg: 'rgba(245,158,11,0.15)', color: '#F59E0B' },
-      'CLOSED': { label: 'Đã đóng bán', bg: 'rgba(239,68,68,0.15)', color: '#EF4444' },
-      'SOLD_OUT': { label: 'Đã hết vé', bg: 'rgba(220,38,38,0.2)', color: '#DC2626' }
+      DRAFT: { label: 'Bản nháp', dot: '#85858D', bg: 'rgba(237,237,238,0.06)', color: 'var(--text-secondary)' },
+      SCHEDULED: { label: 'Đã lên lịch', dot: '#5EA3E0', bg: 'rgba(94,163,224,0.12)', color: '#8EC5F5' },
+      DISPLAY_ONLY: { label: 'Chờ mở bán', dot: '#A1A1AA', bg: 'rgba(237,237,238,0.07)', color: 'var(--text-body)' },
+      ON_SALE: { label: 'Đang mở bán', dot: '#4CC38A', bg: 'rgba(76,195,138,0.12)', color: '#6BD4A2' },
+      PAUSED: { label: 'Tạm dừng', dot: '#E08A1E', bg: 'rgba(224,138,30,0.13)', color: '#E9A246' },
+      CLOSED: { label: 'Đã đóng', dot: '#EC6A6E', bg: 'rgba(229,72,77,0.12)', color: '#EC6A6E' },
+      SOLD_OUT: { label: 'Hết vé', dot: '#EC6A6E', bg: 'rgba(229,72,77,0.14)', color: '#EC6A6E' }
     };
-    const s = map[st] || { label: st, bg: 'rgba(255,255,255,0.1)', color: '#fff' };
+    const s = map[st] || { label: st, dot: '#A1A1AA', bg: 'rgba(237,237,238,0.07)', color: 'var(--text-body)' };
     return (
-      <span style={{ padding: '4px 10px', borderRadius: 8, background: s.bg, color: s.color, fontWeight: 600, fontSize: '0.78rem' }}>
+      <span style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '3px 9px',
+        borderRadius: 6,
+        background: s.bg,
+        color: s.color,
+        fontWeight: 500,
+        fontSize: '0.76rem',
+        whiteSpace: 'nowrap',
+        lineHeight: 1.4
+      }}>
+        <span style={{ width: 6, height: 6, borderRadius: '50%', background: s.dot, flexShrink: 0 }} />
         {s.label}
       </span>
     );
   };
+
+  const renderTierChips = (post) => {
+    const tiers = Array.isArray(post.priceTiers) && post.priceTiers.length > 0 ? post.priceTiers : null;
+    if (!tiers) {
+      return <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>{post.tierSummary}</div>;
+    }
+    return (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 6 }}>
+        {tiers.map((t, i) => {
+          const disc = Number(t.discountPercent || 0);
+          return (
+            <span
+              key={`${t.tierName}-${i}`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '2px 8px',
+                borderRadius: 5,
+                background: 'var(--raised)',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '0.75rem',
+                color: 'var(--text-secondary)',
+                whiteSpace: 'nowrap',
+                fontVariantNumeric: 'tabular-nums'
+              }}
+            >
+              <span style={{ color: 'var(--text-body)', fontWeight: 500 }}>{t.tierName}</span>
+              <span>·</span>
+              <span>{formatMoney(t.price)}</span>
+              {disc > 0 && (
+                <span style={{ color: 'var(--spotlight)', fontWeight: 600 }}>-{disc}%</span>
+              )}
+            </span>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const quietBtnStyle = {
+    height: 30,
+    padding: '0 10px',
+    borderRadius: 6,
+    border: '1px solid var(--border-default)',
+    background: 'var(--raised)',
+    color: 'var(--text-body)',
+    fontSize: '0.77rem',
+    fontWeight: 500,
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 5,
+    cursor: 'pointer',
+    whiteSpace: 'nowrap'
+  };
+
+  const renderRowActions = (p) => (
+    <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
+      <button
+        type="button"
+        style={{ ...quietBtnStyle, borderColor: 'rgba(224, 138, 30, 0.38)', color: 'var(--text-headline)' }}
+        onClick={() => setSelectedPostForPriceAdjust(p)}
+        title="Tăng giá, hạ giá hoặc áp dụng giảm giá phần trăm"
+      >
+        <Tag size={12} color="var(--spotlight)" /> Điều chỉnh giá
+      </button>
+      <button
+        type="button"
+        style={quietBtnStyle}
+        onClick={() => openEditModal(p)}
+        title="Chỉnh sửa bài đăng và khung giờ mở bán"
+      >
+        <Edit size={12} /> Sửa bài
+      </button>
+      {p.status === 'ON_SALE' && (
+        <button
+          type="button"
+          style={{ ...quietBtnStyle, background: 'transparent', color: 'var(--text-secondary)' }}
+          onClick={() => handleTogglePostStatus(p, 'PAUSED')}
+          title="Tạm dừng bán vé"
+        >
+          Tạm dừng
+        </button>
+      )}
+      {p.status === 'PAUSED' && (
+        <button
+          type="button"
+          style={{ ...quietBtnStyle, background: 'transparent', color: 'var(--limelight)' }}
+          onClick={() => handleTogglePostStatus(p, 'ON_SALE')}
+          title="Mở bán trở lại"
+        >
+          Mở lại
+        </button>
+      )}
+      {p.status !== 'CLOSED' && (
+        <button
+          type="button"
+          style={{ ...quietBtnStyle, padding: '0 8px', background: 'transparent', borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+          onClick={() => handleTogglePostStatus(p, 'CLOSED')}
+          title="Đóng bán vé sự kiện này"
+        >
+          Đóng
+        </button>
+      )}
+    </div>
+  );
 
   // Thao tác tạo đơn vé đoàn B2B
   const handleCreateBulkOrder = (e) => {
@@ -711,71 +845,78 @@ export default function SalesPage({ view, currentUser }) {
   return (
     <div className="curtain-reveal" style={{ paddingBottom: 40 }}>
       {/* ═══ TOP HEADER & ROLE NOTICE ═══ */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 20 }}>
         <div>
-          <h2 className="page-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Ticket color="var(--spotlight)" size={28} /> Cổng Nghiệp Vụ Nhân Viên Bán Vé
+          <h2 className="page-title" style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, letterSpacing: '-0.01em' }}>
+            {view === 'ticket-publish'
+              ? 'Đăng bài bán vé'
+              : view === 'ticket-management'
+                ? 'Quản lý vé & điều chỉnh giá'
+                : view === 'b2b-bulk-tickets'
+                  ? 'Bán vé đoàn doanh nghiệp'
+                  : 'Lịch đăng bán vé'}
           </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '6px 0 0' }}>
-            Phụ trách đăng bài bán vé, quản lý số liệu vé, lịch mở bán và xử lý bán vé đoàn B2B cho doanh nghiệp.
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.84rem', margin: '4px 0 0' }}>
+            Quản lý lịch mở bán, điều chỉnh giá niêm yết, khuyến mãi và theo dõi tồn kho vé theo thời gian thực · Thời gian giữ ghế: <strong style={{ color: 'var(--text-body)' }}>{seatHoldMinutes} phút</strong>
           </p>
         </div>
-        <button className="btn outline" onClick={loadData} style={{ padding: '8px 16px' }}>
-          <RefreshCw size={16} /> Làm mới
+        <button className="btn outline" onClick={loadData} style={{ height: 34, padding: '0 14px', fontSize: '0.82rem', borderRadius: 8 }}>
+          <RefreshCw size={14} className={loading ? 'spin' : ''} /> Làm mới
         </button>
       </div>
 
       {/* CẢNH BÁO TỰ ĐỘNG THÔNG MINH (THU GỌN GỌN GÀNG) */}
       {warnings.length > 0 && (
-        <div style={{ marginBottom: 20 }}>
-          <div 
-            style={{ 
-              padding: '12px 18px', 
-              borderRadius: 12, 
-              display: 'flex', 
-              alignItems: 'center', 
+        <div style={{ marginBottom: 16 }}>
+          <div
+            style={{
+              padding: '10px 14px',
+              borderRadius: 8,
+              display: 'flex',
+              alignItems: 'center',
               justifyContent: 'space-between',
-              background: 'rgba(239,68,68,0.12)', 
-              border: '1px solid #EF4444', 
-              fontSize: '0.88rem', 
-              color: '#fff',
+              background: 'var(--ground)',
+              border: '1px solid var(--border-default)',
+              borderLeft: '3px solid var(--spotlight)',
+              fontSize: '0.83rem',
+              color: 'var(--text-body)',
               flexWrap: 'wrap',
               gap: 10
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <AlertTriangle size={20} color="#EF4444" />
+              <AlertTriangle size={16} color="var(--spotlight)" />
               <div>
-                <strong>Cảnh Báo Lịch Mở Bán ({warnings.length} thông báo):</strong> Phát hiện các sự kiện đã duyệt cần lên lịch mở bán vé hoặc xung đột thời gian.
+                <strong style={{ color: 'var(--text-headline)' }}>{warnings.length} lưu ý lịch mở bán:</strong> Có sự kiện đã duyệt cần lên lịch bán vé hoặc trùng khung giờ mở bán.
               </div>
             </div>
-            <button 
-              className="btn outline" 
-              style={{ padding: '4px 12px', fontSize: '0.78rem', borderColor: '#EF4444', color: '#EF4444' }}
+            <button
+              type="button"
+              style={{ ...quietBtnStyle, height: 28, fontSize: '0.75rem' }}
               onClick={() => setShowAllWarnings(!showAllWarnings)}
             >
-              {showAllWarnings ? 'Thu gọn ▲' : `Xem chi tiết (${warnings.length}) ▼`}
+              {showAllWarnings ? 'Thu gọn' : `Xem chi tiết (${warnings.length})`}
             </button>
           </div>
 
           {showAllWarnings && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
               {warnings.map((w, idx) => (
-                <div 
-                  key={idx} 
-                  style={{ 
-                    padding: '10px 16px', 
-                    borderRadius: 8, 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    gap: 12,
-                    background: w.severity === 'HIGH' ? 'rgba(239,68,68,0.08)' : w.severity === 'WARNING' ? 'rgba(245,158,11,0.08)' : 'rgba(59,130,246,0.08)',
-                    border: `1px solid ${w.severity === 'HIGH' ? 'rgba(239,68,68,0.3)' : w.severity === 'WARNING' ? 'rgba(245,158,11,0.3)' : 'rgba(59,130,246,0.3)'}`,
-                    fontSize: '0.82rem',
-                    color: '#ddd'
+                <div
+                  key={idx}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: 8,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    background: 'var(--ground)',
+                    border: '1px solid var(--border-subtle)',
+                    fontSize: '0.81rem',
+                    color: 'var(--text-secondary)'
                   }}
                 >
-                  <AlertTriangle size={15} color={w.severity === 'HIGH' ? '#EF4444' : w.severity === 'WARNING' ? '#F59E0B' : '#3B82F6'} />
+                  <AlertTriangle size={14} color={w.severity === 'HIGH' ? 'var(--redlight)' : 'var(--spotlight)'} />
                   <div style={{ flex: 1 }}>{w.message}</div>
                 </div>
               ))}
@@ -786,15 +927,15 @@ export default function SalesPage({ view, currentUser }) {
 
       {/* ═══ NHẮC VIỆC TRƯỚC GIỜ MỞ BÁN ═══ */}
       {reminders.length > 0 && (
-        <div className="panel" style={{ padding: '14px 20px', marginBottom: 20, background: 'rgba(2, 132, 199, 0.05)', border: '1px solid rgba(2, 132, 199, 0.2)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: 'var(--daylight)', marginBottom: 6 }}>
-            <Bell size={16} /> Nhắc việc trước giờ mở bán:
-          </div>
-          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ padding: '10px 14px', marginBottom: 16, borderRadius: 8, background: 'var(--ground)', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', fontSize: '0.82rem' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600, color: 'var(--text-headline)', whiteSpace: 'nowrap' }}>
+            <Bell size={14} color="var(--daylight)" /> Sắp mở bán:
+          </span>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', color: 'var(--text-secondary)' }}>
             {reminders.map((r, i) => (
-              <div key={i} style={{ fontSize: '0.84rem', color: 'var(--text-body)' }}>
-                • <strong>{r.title}</strong> — {r.sub}
-              </div>
+              <span key={i}>
+                <strong style={{ color: 'var(--text-body)' }}>{r.title.replace('Nhắc việc mở bán: ', '')}</strong> ({r.timeStr})
+              </span>
             ))}
           </div>
         </div>
@@ -803,43 +944,53 @@ export default function SalesPage({ view, currentUser }) {
       {/* ═══ TAB 1: LỊCH ĐĂNG BÁN VÉ ═══ */}
       {(view === 'ticket-schedule' || view === 'dashboard') && (
         <div style={{ marginBottom: 32 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.15rem' }}>
-              <Calendar color="var(--spotlight)" size={22} /> Màn Hình Lịch Đăng Bán Vé
-            </h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+              Hiển thị <strong style={{ color: 'var(--text-headline)' }}>{filteredPosts.length}</strong> bài đăng bán vé
+            </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <select className="form-control" style={{ width: 180, fontSize: '0.85rem' }} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                <option value="ALL">-- Tất cả trạng thái --</option>
-                <option value="DRAFT">Nháp</option>
+              <select className="form-control" style={{ width: 176, height: 34, fontSize: '0.82rem', borderRadius: 8 }} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="DRAFT">Bản nháp</option>
                 <option value="SCHEDULED">Đã lên lịch</option>
-                <option value="DISPLAY_ONLY">Đang hiển thị</option>
-                <option value="ON_SALE">Đang bán</option>
+                <option value="DISPLAY_ONLY">Chờ mở bán</option>
+                <option value="ON_SALE">Đang mở bán</option>
                 <option value="PAUSED">Tạm dừng</option>
-                <option value="CLOSED">Đã đóng bán</option>
+                <option value="CLOSED">Đã đóng</option>
               </select>
-              
-              <div style={{ display: 'flex', border: '1px solid var(--border-subtle)', borderRadius: 8, overflow: 'hidden' }}>
-                <button 
-                  className={`btn ${scheduleViewMode === 'timeline' ? '' : 'outline'}`} 
-                  style={{ padding: '6px 12px', fontSize: '0.8rem', borderRadius: 0, display: 'flex', alignItems: 'center', gap: 5 }}
-                  onClick={() => setScheduleViewMode('timeline')}
-                >
-                  <Clock size={13} /> Bảng Biểu Thời Gian
-                </button>
-                <button 
-                  className={`btn ${scheduleViewMode === 'calendar' ? '' : 'outline'}`} 
-                  style={{ padding: '6px 12px', fontSize: '0.8rem', borderRadius: 0, display: 'flex', alignItems: 'center', gap: 5 }}
-                  onClick={() => setScheduleViewMode('calendar')}
-                >
-                  <BarChart2 size={13} /> Tiến Trình Lịch
-                </button>
-                <button 
-                  className={`btn ${scheduleViewMode === 'list' ? '' : 'outline'}`} 
-                  style={{ padding: '6px 12px', fontSize: '0.8rem', borderRadius: 0, display: 'flex', alignItems: 'center', gap: 5 }}
-                  onClick={() => setScheduleViewMode('list')}
-                >
-                  <FileText size={13} /> Danh Sách Gốc
-                </button>
+
+              <div style={{ display: 'inline-flex', padding: 3, background: 'var(--ground)', border: '1px solid var(--border-subtle)', borderRadius: 8, gap: 2 }}>
+                {[
+                  { id: 'list', label: 'Danh sách', icon: FileText },
+                  { id: 'timeline', label: 'Trục thời gian', icon: Clock },
+                  { id: 'calendar', label: 'Tiến trình', icon: BarChart2 }
+                ].map(tab => {
+                  const IconComp = tab.icon;
+                  const active = scheduleViewMode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setScheduleViewMode(tab.id)}
+                      style={{
+                        height: 28,
+                        padding: '0 10px',
+                        borderRadius: 6,
+                        border: 'none',
+                        background: active ? 'var(--raised)' : 'transparent',
+                        color: active ? 'var(--text-headline)' : 'var(--text-secondary)',
+                        fontWeight: active ? 500 : 400,
+                        fontSize: '0.78rem',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <IconComp size={13} /> {tab.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -847,166 +998,84 @@ export default function SalesPage({ view, currentUser }) {
           {/* DẠNG 1: BẢNG BIỂU THỜI GIAN TRỰC QUAN (TIMELINE SCHEDULE MATRIX) */}
           {scheduleViewMode === 'timeline' ? (
             <div className="placard" style={{ padding: 0, overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
-              <div style={{ padding: '16px 20px', background: 'rgba(255,255,255,0.03)', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.96rem', color: 'var(--text-headline)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Clock size={16} color="var(--spotlight)" /> Bảng Biểu Thời Gian Mở Bán &amp; Đóng Bán Vé Toàn Hệ Thống
-                  </div>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                    Theo dõi trục thời gian thực từ lúc mở bán đến đóng bán và ngày diễn D-Day
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: 14, fontSize: '0.78rem' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#10B981' }}>
-                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10B981' }} /> Đang mở bán
-                  </span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#F59E0B' }}>
-                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#F59E0B' }} /> Sắp mở bán
-                  </span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#EF4444' }}>
-                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#EF4444' }} /> Đã đóng bán
-                  </span>
-                </div>
-              </div>
-
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.83rem' }}>
                   <thead>
-                    <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)', background: 'rgba(0,0,0,0.2)' }}>
-                      <th style={{ padding: '12px 14px', width: '24%' }}>Sự Kiện &amp; Địa Điểm</th>
-                      <th style={{ padding: '12px 14px', width: '18%' }}>Thời Gian Mở - Đóng Bán</th>
-                      <th style={{ padding: '12px 14px', width: '28%' }}>Trục Tiến Trình Thời Gian</th>
-                      <th style={{ padding: '12px 14px', width: '16%' }}>Vé Đã Bán / Sức Chứa</th>
-                      <th style={{ padding: '12px 14px', textAlign: 'right', width: '14%' }}>Thao Tác</th>
+                    <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)', background: 'var(--table-header-bg)', fontSize: '0.77rem' }}>
+                      <th style={{ padding: '11px 16px', fontWeight: 500 }}>Sự kiện &amp; hạng vé</th>
+                      <th style={{ padding: '11px 14px', fontWeight: 500, whiteSpace: 'nowrap' }}>Khung giờ bán</th>
+                      <th style={{ padding: '11px 14px', fontWeight: 500, minWidth: 200 }}>Tiến độ mở bán</th>
+                      <th style={{ padding: '11px 14px', fontWeight: 500, whiteSpace: 'nowrap' }}>Đã bán / Tổng</th>
+                      <th style={{ padding: '11px 16px', fontWeight: 500, textAlign: 'right', whiteSpace: 'nowrap' }}>Thao tác</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {/* Danh sách các bài đã lên lịch */}
                     {filteredPosts.map(p => {
                       const pctSold = p.totalCapacity > 0 ? Math.round((p.soldQuantity / p.totalCapacity) * 100) : 0;
-                      const now = new Date();
-                      const start = p.saleStartDate ? new Date(p.saleStartDate) : null;
-                      const end = p.saleEndDate ? new Date(p.saleEndDate) : null;
                       const matchEvt = events.find(e => String(e.id) === String(p.eventId));
                       const eventDateStr = matchEvt?.date || 'Chưa định';
 
-                      let phaseStatus = 'ON_SALE';
-                      let phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600, fontSize: '0.75rem' }}>Đang mở bán</span>;
-                      
-                      if (p.status === 'PAUSED') {
-                        phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 600, fontSize: '0.75rem' }}>⏸️ tạm dừng</span>;
-                      } else if (p.status === 'CLOSED' || (end && now > end)) {
-                        phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(239,68,68,0.15)', color: '#EF4444', fontWeight: 600, fontSize: '0.75rem' }}>Đã đóng bán</span>;
-                      } else if (start && now < start) {
-                        const daysLeft = Math.ceil((start - now) / (1000 * 3600 * 24));
-                        phaseBadge = <span style={{ padding: '3px 8px', borderRadius: 6, background: 'rgba(2, 132, 199, 0.15)', color: 'var(--daylight)', fontWeight: 600, fontSize: '0.75rem' }}>Mở sau {daysLeft} ngày</span>;
-                      }
-
                       return (
-                        <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.01)' }}>
-                          <td style={{ padding: '14px' }}>
-                            <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{p.eventTitle}</div>
-                            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>{p.eventLocation || matchEvt?.location || 'Sân Vận Động Phú Thọ'}
+                        <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                          <td style={{ padding: '14px 16px', minWidth: 240 }}>
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.9rem', lineHeight: 1.35 }}>{p.eventTitle}</div>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                              {p.eventLocation || matchEvt?.location || 'Địa điểm đang cập nhật'} · Diễn ngày {eventDateStr}
                             </div>
-                            <div style={{ fontSize: '0.74rem', color: 'var(--spotlight)', marginTop: 2 }}>{p.tierSummary || 'Vé VIP, Vé GA'}
+                            {renderTierChips(p)}
+                          </td>
+
+                          <td style={{ padding: '14px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.78rem' }}>
+                              <div>
+                                <span style={{ color: 'var(--text-muted)', display: 'inline-block', width: 40 }}>Mở:</span>
+                                <span style={{ color: 'var(--text-body)', fontWeight: 500 }}>{formatDateTime(p.saleStartDate)}</span>
+                              </div>
+                              <div>
+                                <span style={{ color: 'var(--text-muted)', display: 'inline-block', width: 40 }}>Đóng:</span>
+                                <span style={{ color: 'var(--text-secondary)' }}>{formatDateTime(p.saleEndDate)}</span>
+                              </div>
                             </div>
                           </td>
 
                           <td style={{ padding: '14px' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: '0.78rem' }}>
-                              <div style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: 5 }}>
-                                <span style={{ fontWeight: 600 }}>Mở:</span> {formatDateTime(p.saleStartDate)}
-                              </div>
-                              <div style={{ color: '#EF4444', display: 'flex', alignItems: 'center', gap: 5 }}>
-                                <span style={{ fontWeight: 600 }}>Đóng:</span> {formatDateTime(p.saleEndDate)}
-                              </div>
-                              <div style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>Ngày diễn: <strong>{eventDateStr}</strong>
-                              </div>
-                            </div>
-                          </td>
-
-                          <td style={{ padding: '14px' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                {phaseBadge}
-                                <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                                  Giữ chỗ: {seatHoldMinutes} phút
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                                {statusBadge(p.status)}
+                                <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                                  Giữ ghế {seatHoldMinutes}p
                                 </span>
                               </div>
-
-                              {/* Trục thanh thời gian trực quan (Timeline Bar) */}
-                              <div style={{ position: 'relative', width: '100%', height: 12, background: 'rgba(255,255,255,0.06)', borderRadius: 6, overflow: 'hidden' }}>
-                                <div 
-                                  style={{ 
-                                    width: p.status === 'ON_SALE' ? '65%' : p.status === 'CLOSED' ? '100%' : '25%', 
-                                    height: '100%', 
-                                    background: p.status === 'ON_SALE' ? '#059669' : p.status === 'PAUSED' ? '#F59E0B' : p.status === 'CLOSED' ? '#6B7280' : '#0284C7',
-                                    borderRadius: 6 
-                                  }} 
+                              <div style={{ width: '100%', height: 6, background: 'var(--raised)', borderRadius: 3, overflow: 'hidden' }}>
+                                <div
+                                  style={{
+                                    width: p.status === 'ON_SALE' ? '65%' : p.status === 'CLOSED' ? '100%' : '25%',
+                                    height: '100%',
+                                    background: p.status === 'ON_SALE' ? 'var(--limelight)' : p.status === 'PAUSED' ? 'var(--spotlight)' : p.status === 'CLOSED' ? 'var(--text-disabled)' : 'var(--daylight)',
+                                    borderRadius: 3
+                                  }}
                                 />
                               </div>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                                <span>Mở bán</span>
-                                <span style={{ color: 'var(--daylight)', fontWeight: 600 }}>● HÔM NAY</span>
-                                <span>Đóng bán</span>
-                                <span>Ngày diễn</span>
-                              </div>
                             </div>
                           </td>
 
-                          <td style={{ padding: '14px' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 600 }}>
-                                <span>{p.soldQuantity.toLocaleString()} / {p.totalCapacity.toLocaleString()}</span>
-                                <span style={{ color: pctSold >= 80 ? '#10B981' : pctSold >= 50 ? '#5EA3E0' : '#F59E0B' }}>{pctSold}%</span>
-                              </div>
-                              <div style={{ width: '100%', height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 4, overflow: 'hidden' }}>
-                                <div style={{ width: `${pctSold}%`, height: '100%', background: '#059669', borderRadius: 4 }} />
-                              </div>
-                              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                                Giữ chỗ: {p.holdCount} | Đã hoàn: {p.refundCount}
-                              </div>
+                          <td style={{ padding: '14px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                              <span style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.86rem' }}>
+                                {Number(p.soldQuantity || 0).toLocaleString('vi-VN')} / {Number(p.totalCapacity || 0).toLocaleString('vi-VN')}
+                              </span>
+                              <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>({pctSold}%)</span>
+                            </div>
+                            <div style={{ width: 110, height: 4, background: 'var(--raised)', borderRadius: 2, overflow: 'hidden', margin: '5px 0 4px' }}>
+                              <div style={{ width: `${Math.min(100, pctSold)}%`, height: '100%', background: 'var(--limelight)' }} />
+                            </div>
+                            <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                              Giữ {p.holdCount} · Hoàn {p.refundCount}
                             </div>
                           </td>
 
-                          <td style={{ padding: '14px', textAlign: 'right' }}>
-                            <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                              <button 
-                                className="btn outline" 
-                                style={{ padding: '5px 10px', fontSize: '0.76rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)' }}
-                                onClick={() => setSelectedPostForPriceAdjust(p)}
-                                title="Tăng giá, hạ giá hoặc áp dụng % giảm giá cho các hạng vé đã đăng"
-                              >
-                                <Tag size={12} /> Đổi Giá / Giảm Giá
-                              </button>
-                              <button 
-                                className="btn outline" 
-                                style={{ padding: '5px 10px', fontSize: '0.76rem' }}
-                                onClick={() => openEditModal(p)}
-                                title="Sửa nội dung & ngày giờ mở / đóng bán"
-                              >
-                                <Edit size={12} /> Sửa Lịch
-                              </button>
-                              {p.status === 'ON_SALE' ? (
-                                <button 
-                                  className="btn outline" 
-                                  style={{ padding: '5px 8px', fontSize: '0.76rem', borderColor: '#F59E0B', color: '#F59E0B' }}
-                                  onClick={() => handleTogglePostStatus(p, 'PAUSED')}
-                                  title="Tạm dừng bán vé"
-                                >
-                                  <PauseCircle size={12} /> Tạm Dừng
-                                </button>
-                              ) : p.status === 'PAUSED' ? (
-                                <button 
-                                  className="btn outline" 
-                                  style={{ padding: '5px 8px', fontSize: '0.76rem', borderColor: '#10B981', color: '#10B981' }}
-                                  onClick={() => handleTogglePostStatus(p, 'ON_SALE')}
-                                  title="Mở lại bán vé"
-                                >
-                                  <PlayCircle size={12} /> Mở Lại
-                                </button>
-                              ) : null}
-                            </div>
+                          <td style={{ padding: '14px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                            {renderRowActions(p)}
                           </td>
                         </tr>
                       );
@@ -1014,38 +1083,32 @@ export default function SalesPage({ view, currentUser }) {
 
                     {/* Các sự kiện đã duyệt nhưng chưa có lịch mở bán */}
                     {events.filter(e => (e.status === 'Approved' || e.status === 'Locked') && !ticketPosts.some(p => String(p.eventId) === String(e.id))).map(e => (
-                      <tr key={`no-sched-${e.id}`} style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(245, 158, 11, 0.02)' }}>
-                        <td style={{ padding: '14px' }}>
-                          <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.92rem' }}>{e.title}</div>
-                          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>{e.location || 'Địa điểm đang cập nhật'}
+                      <tr key={`no-sched-${e.id}`} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <td style={{ padding: '14px 16px' }}>
+                          <div style={{ fontWeight: 600, color: 'var(--text-headline)', fontSize: '0.9rem' }}>{e.title}</div>
+                          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                            {e.location || 'Địa điểm đang cập nhật'} · Diễn ngày {e.date || 'Chưa định'}
                           </div>
-                          <span style={{ fontSize: '0.72rem', padding: '2px 6px', borderRadius: 4, background: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontWeight: 600 }}>
-                            Kế hoạch đã duyệt
+                        </td>
+                        <td style={{ padding: '14px', color: 'var(--text-muted)', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
+                          Chưa thiết lập lịch
+                        </td>
+                        <td style={{ padding: '14px' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 6, background: 'rgba(224,138,30,0.12)', color: '#E9A246', fontSize: '0.76rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                            Chờ lên lịch mở bán
                           </span>
                         </td>
-                        <td style={{ padding: '14px' }}>
-                          <span style={{ color: '#F59E0B', fontSize: '0.8rem', fontStyle: 'italic' }}>
-                            Chưa có lịch mở bán
-                          </span>
-                          <div style={{ color: 'var(--text-muted)', fontSize: '0.74rem', marginTop: 4 }}>Ngày diễn: <strong>{e.date || 'Chưa định'}</strong>
-                          </div>
+                        <td style={{ padding: '14px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+                          0 / {(Number(e.guestCount) || Number(e.venueCapacity) || 1000).toLocaleString('vi-VN')}
                         </td>
-                        <td style={{ padding: '14px' }}>
-                          <div style={{ padding: '8px 12px', borderRadius: 8, background: 'rgba(245, 158, 11, 0.08)', border: '1px dashed #F59E0B', fontSize: '0.78rem', color: '#F59E0B', display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <AlertTriangle size={14} /> Chờ nhân viên bán vé thiết lập giờ mở bán
-                          </div>
-                        </td>
-                        <td style={{ padding: '14px' }}>
-                          <div style={{ fontSize: '0.8rem', fontWeight: 600 }}>0 / {(Number(e.guestCount) || Number(e.venueCapacity) || 1000).toLocaleString()} vé</div>
-                          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Chưa mở cổng</div>
-                        </td>
-                        <td style={{ padding: '14px', textAlign: 'right' }}>
-                          <button 
+                        <td style={{ padding: '14px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <button
+                            type="button"
                             className="btn"
-                            style={{ padding: '6px 12px', fontSize: '0.78rem', background: '#2563EB', color: '#FFFFFF', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                            style={{ height: 30, padding: '0 12px', fontSize: '0.78rem', borderRadius: 6 }}
                             onClick={() => handleSelectEventForPublish(e.id)}
                           >
-                            <Zap size={13} /> Lên Lịch Bán
+                            Lên lịch bán vé
                           </button>
                         </td>
                       </tr>
@@ -1055,38 +1118,39 @@ export default function SalesPage({ view, currentUser }) {
               </div>
             </div>
           ) : scheduleViewMode === 'calendar' ? (
-            /* DẠNG 2: XEM TIẾN TRÌNH LỊCH (CALENDAR BARS) */
-            <div className="panel" style={{ padding: 20, marginBottom: 20 }}>
-              <div style={{ fontWeight: 600, marginBottom: 14, fontSize: '0.92rem', color: 'var(--text-headline)' }}>Biểu Đồ Tiến Trình Mở - Đóng Bán Vé Theo Sự Kiện:
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            /* DẠNG 2: XEM TIẾN TRÌNH LỊCH */
+            <div className="placard" style={{ padding: 18 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {filteredPosts.map(p => {
                   const pctSold = p.totalCapacity > 0 ? Math.round((p.soldQuantity / p.totalCapacity) * 100) : 0;
                   return (
-                    <div key={p.id} style={{ padding: 14, background: 'rgba(255,255,255,0.02)', borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <div key={p.id} style={{ padding: '14px 16px', background: 'var(--ground)', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
                         <div>
-                          <strong style={{ fontSize: '0.98rem' }}>{p.eventTitle}</strong>
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginLeft: 8 }}>({p.tierSummary})</span>
+                          <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-headline)' }}>{p.eventTitle}</div>
+                          {renderTierChips(p)}
                         </div>
-                        {statusBadge(p.status)}
-                      </div>
-                      
-                      {/* Timeline Bar */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                        <span>Đăng: {formatDateTime(p.publishDate)}</span>
-                        <ArrowRight size={14} />
-                        <span style={{ color: '#10B981', fontWeight: 600 }}>Mở bán: {formatDateTime(p.saleStartDate)}</span>
-                        <ArrowRight size={14} />
-                        <span style={{ color: '#EF4444' }}>Đóng bán: {formatDateTime(p.saleEndDate)}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          {statusBadge(p.status)}
+                          {renderRowActions(p)}
+                        </div>
                       </div>
 
-                      {/* Tiến độ bán vé */}
-                      <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div style={{ flex: 1, height: 8, background: 'rgba(255,255,255,0.08)', borderRadius: 4, overflow: 'hidden' }}>
-                          <div style={{ width: `${pctSold}%`, height: '100%', background: 'var(--spotlight)' }} />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.78rem', color: 'var(--text-secondary)', flexWrap: 'wrap', fontVariantNumeric: 'tabular-nums' }}>
+                        <span>Đăng: {formatDateTime(p.publishDate)}</span>
+                        <ArrowRight size={13} color="var(--text-muted)" />
+                        <span>Mở bán: <strong style={{ color: 'var(--text-body)' }}>{formatDateTime(p.saleStartDate)}</strong></span>
+                        <ArrowRight size={13} color="var(--text-muted)" />
+                        <span>Đóng bán: {formatDateTime(p.saleEndDate)}</span>
+                      </div>
+
+                      <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 12, fontVariantNumeric: 'tabular-nums' }}>
+                        <div style={{ flex: 1, height: 6, background: 'var(--raised)', borderRadius: 3, overflow: 'hidden' }}>
+                          <div style={{ width: `${Math.min(100, pctSold)}%`, height: '100%', background: 'var(--spotlight)' }} />
                         </div>
-                        <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>{p.soldQuantity}/{p.totalCapacity} vé ({pctSold}%)</span>
+                        <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                          {Number(p.soldQuantity || 0).toLocaleString('vi-VN')} / {Number(p.totalCapacity || 0).toLocaleString('vi-VN')} vé ({pctSold}%)
+                        </span>
                       </div>
                     </div>
                   );
@@ -1094,88 +1158,62 @@ export default function SalesPage({ view, currentUser }) {
               </div>
             </div>
           ) : (
-            /* DẠNG 3: BẢNG DANH SÁCH CHI TIẾT */
-            <div className="placard" style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
-                    <th style={{ padding: '12px 14px' }}>Sự Kiện &amp; Hạng Vé</th>
-                    <th style={{ padding: '12px 14px' }}>Ngày Đăng</th>
-                    <th style={{ padding: '12px 14px' }}>Giờ Mở Bán</th>
-                    <th style={{ padding: '12px 14px' }}>Giờ Đóng Bán</th>
-                    <th style={{ padding: '12px 14px' }}>Trạng Thái</th>
-                    <th style={{ padding: '12px 14px' }}>Đã Bán / Tổng</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'right' }}>Thao Tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredPosts.map(p => (
-                    <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <td style={{ padding: '14px' }}>
-                        <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{p.eventTitle}</div>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{p.tierSummary}</div>
-                      </td>
-                      <td style={{ padding: '14px', whiteSpace: 'nowrap' }}>{formatDateTime(p.publishDate)}</td>
-                      <td style={{ padding: '14px', whiteSpace: 'nowrap', color: '#10B981', fontWeight: 600 }}>{formatDateTime(p.saleStartDate)}</td>
-                      <td style={{ padding: '14px', whiteSpace: 'nowrap', color: '#EF4444' }}>{formatDateTime(p.saleEndDate)}</td>
-                      <td style={{ padding: '14px' }}>{statusBadge(p.status)}</td>
-                      <td style={{ padding: '14px' }}>
-                        <div style={{ fontWeight: 600 }}>{p.soldQuantity} / {p.totalCapacity}</div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Giữ: {p.holdCount} | Hoàn: {p.refundCount}</div>
-                      </td>
-                      <td style={{ padding: '14px', textAlign: 'right' }}>
-                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                          <button 
-                            className="btn outline" 
-                            style={{ padding: '5px 10px', fontSize: '0.78rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)' }}
-                            onClick={() => setSelectedPostForPriceAdjust(p)}
-                            title="Tăng giá, hạ giá hoặc áp dụng % giảm giá"
-                          >
-                            <Tag size={13} /> Đổi Giá / Giảm Giá
-                          </button>
-                          <button 
-                            className="btn outline" 
-                            style={{ padding: '5px 10px', fontSize: '0.78rem' }}
-                            onClick={() => openEditModal(p)}
-                            title="Sửa mốc lịch đăng/mở/đóng"
-                          >
-                            <Edit size={13} /> Sửa Lịch
-                          </button>
-                          
-                          {p.status === 'ON_SALE' ? (
-                            <button 
-                              className="btn outline" 
-                              style={{ padding: '5px 10px', fontSize: '0.78rem', borderColor: '#F59E0B', color: '#F59E0B' }}
-                              onClick={() => handleTogglePostStatus(p, 'PAUSED')}
-                            >
-                              <PauseCircle size={13} /> Tạm Dừng
-                            </button>
-                          ) : p.status === 'PAUSED' ? (
-                            <button 
-                              className="btn outline" 
-                              style={{ padding: '5px 10px', fontSize: '0.78rem', borderColor: '#10B981', color: '#10B981' }}
-                              onClick={() => handleTogglePostStatus(p, 'ON_SALE')}
-                            >
-                              <PlayCircle size={13} /> Mở Lại
-                            </button>
-                          ) : null}
-
-                          {p.status !== 'CLOSED' && (
-                            <button 
-                              className="btn outline" 
-                              style={{ padding: '5px 8px', fontSize: '0.78rem', borderColor: '#EF4444', color: '#EF4444' }}
-                              onClick={() => handleTogglePostStatus(p, 'CLOSED')}
-                              title="Đóng bán vé"
-                            >
-                              <XCircle size={13} /> Đóng
-                            </button>
-                          )}
-                        </div>
-                      </td>
+            /* DẠNG 3: BẢNG DANH SÁCH GỌN GÀNG */
+            <div className="placard" style={{ padding: 0, overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)', background: 'var(--table-header-bg)', fontSize: '0.77rem' }}>
+                      <th style={{ padding: '11px 16px', fontWeight: 500 }}>Sự kiện &amp; hạng vé</th>
+                      <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Ngày đăng</th>
+                      <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Mở bán</th>
+                      <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Đóng bán</th>
+                      <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Trạng thái</th>
+                      <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Đã bán / Tổng</th>
+                      <th style={{ padding: '11px 16px', fontWeight: 500, textAlign: 'right', whiteSpace: 'nowrap' }}>Thao tác</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {filteredPosts.map(p => {
+                      const pubDt = splitDateTime(p.publishDate);
+                      const startDt = splitDateTime(p.saleStartDate);
+                      const endDt = splitDateTime(p.saleEndDate);
+                      return (
+                        <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                          <td style={{ padding: '14px 16px', minWidth: 240 }}>
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)', lineHeight: 1.35 }}>{p.eventTitle}</div>
+                            {renderTierChips(p)}
+                          </td>
+                          <td style={{ padding: '14px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                            <div style={{ color: 'var(--text-body)', fontSize: '0.81rem' }}>{pubDt.date}</div>
+                            <div style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>{pubDt.time}</div>
+                          </td>
+                          <td style={{ padding: '14px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                            <div style={{ color: 'var(--text-headline)', fontWeight: 500, fontSize: '0.81rem' }}>{startDt.date}</div>
+                            <div style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>{startDt.time}</div>
+                          </td>
+                          <td style={{ padding: '14px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                            <div style={{ color: 'var(--text-body)', fontSize: '0.81rem' }}>{endDt.date}</div>
+                            <div style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>{endDt.time}</div>
+                          </td>
+                          <td style={{ padding: '14px 12px', whiteSpace: 'nowrap' }}>{statusBadge(p.status)}</td>
+                          <td style={{ padding: '14px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                            <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>
+                              {Number(p.soldQuantity || 0).toLocaleString('vi-VN')} / {Number(p.totalCapacity || 0).toLocaleString('vi-VN')}
+                            </div>
+                            <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                              Giữ {p.holdCount} · Hoàn {p.refundCount}
+                            </div>
+                          </td>
+                          <td style={{ padding: '14px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                            {renderRowActions(p)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
@@ -1284,109 +1322,72 @@ export default function SalesPage({ view, currentUser }) {
       {/* ═══ TAB 3: QUẢN LÝ VÉ & ĐIỀU CHỈNH ═══ */}
       {(view === 'ticket-management') && (
         <div className="curtain-reveal">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Ticket color="var(--spotlight)" size={22} /> Bảng Điều Khiển & Theo Dõi Kho Vé
-            </h3>
-            <button 
-              className="btn outline" 
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', fontSize: '0.82rem' }}
-              onClick={loadData}
-              disabled={loading}
-            >
-              <RefreshCw size={14} className={loading ? 'spin' : ''} />
-              {loading ? 'Đang cập nhật...' : 'Đồng Bộ Số Liệu Thực Tế'}
-            </button>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14, marginBottom: 20 }}>
+            {[
+              { label: 'Tổng vé đã bán', val: ticketPosts.reduce((s, p) => s + (p.soldQuantity || 0), 0), sub: 'Đơn đã thanh toán & xuất vé', color: 'var(--text-headline)' },
+              { label: `Đang giữ ghế (${seatHoldMinutes} phút)`, val: ticketPosts.reduce((s, p) => s + (p.holdCount || 0), 0), sub: 'Phiên chờ chuyển khoản', color: 'var(--daylight)' },
+              { label: 'Vé đã soát vào cổng', val: ticketPosts.reduce((s, p) => s + (p.scannedCount || 0), 0), sub: 'Quét QR tại hiện trường', color: 'var(--limelight)' },
+              { label: 'Vé đã hủy / hoàn', val: ticketPosts.reduce((s, p) => s + (p.refundCount || 0), 0), sub: 'Theo chính sách hoàn vé', color: 'var(--text-secondary)' }
+            ].map((m, i) => (
+              <div key={i} className="placard" style={{ padding: '16px 18px' }}>
+                <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)' }}>{m.label}</div>
+                <div style={{ fontSize: '1.65rem', fontWeight: 600, color: m.color, margin: '6px 0 4px', fontVariantNumeric: 'tabular-nums' }}>
+                  {Number(m.val || 0).toLocaleString('vi-VN')}
+                </div>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{m.sub}</div>
+              </div>
+            ))}
           </div>
 
-          <div className="grid-cards" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: 20 }}>
-            <div className="placard">
-              <div className="placard-phase-bar" style={{ background: 'var(--spotlight)' }} />
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Tổng Vé Đã Bán</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: 'var(--text-headline)', margin: '4px 0' }}>
-                {ticketPosts.reduce((s, p) => s + (p.soldQuantity || 0), 0).toLocaleString('vi-VN')}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Từ đơn hàng & vé đã kích hoạt</div>
-            </div>
-
-            <div className="placard">
-              <div className="placard-phase-bar" style={{ background: '#3B82F6' }} />
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Đang Giữ Chỗ ({seatHoldMinutes} Phút)</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#3B82F6', margin: '4px 0' }}>
-                {ticketPosts.reduce((s, p) => s + (p.holdCount || 0), 0).toLocaleString('vi-VN')}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Phiên thanh toán đang giữ chỗ</div>
-            </div>
-
-            <div className="placard">
-              <div className="placard-phase-bar" style={{ background: '#10B981' }} />
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Vé Đã Soát (Check-in)</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#10B981', margin: '4px 0' }}>
-                {ticketPosts.reduce((s, p) => s + (p.scannedCount || 0), 0).toLocaleString('vi-VN')}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Quét QR / Face ID hiện trường</div>
-            </div>
-
-            <div className="placard">
-              <div className="placard-phase-bar" style={{ background: '#EF4444' }} />
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Vé Đã Hoàn Trả</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 600, color: '#EF4444', margin: '4px 0' }}>
-                {ticketPosts.reduce((s, p) => s + (p.refundCount || 0), 0).toLocaleString('vi-VN')}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Đơn hủy theo quy định hoàn vé</div>
-            </div>
-          </div>
-
-          <div className="placard">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
-              <h4 style={{ margin: 0 }}>Danh Sách Vé &amp; Điều Chỉnh Giá / Khuyến Mãi</h4>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                Nhân viên Bán vé có thể tăng giá, hạ giá hoặc áp % giảm giá trực tiếp cho từng sự kiện đã đăng
+          <div className="placard" style={{ padding: 0, overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
+            <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-headline)' }}>Kho vé &amp; bảng giá theo sự kiện</div>
+              <span style={{ fontSize: '0.77rem', color: 'var(--text-muted)' }}>
+                Tăng giá, hạ giá niêm yết hoặc áp dụng giảm giá phần trăm trực tiếp cho từng sự kiện
               </span>
             </div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
-                  <th style={{ padding: 10 }}>Sự Kiện</th>
-                  <th style={{ padding: 10 }}>Hạng Vé &amp; Giá Hiện Hành</th>
-                  <th style={{ padding: 10 }}>Sức Chứa</th>
-                  <th style={{ padding: 10 }}>Đã Bán</th>
-                  <th style={{ padding: 10 }}>Còn Lại</th>
-                  <th style={{ padding: 10 }}>Tỷ Lệ Lấp Đầy</th>
-                  <th style={{ padding: 10, textAlign: 'right' }}>Điều Chỉnh Giá</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ticketPosts.map(p => {
-                  const rem = Math.max(0, p.totalCapacity - p.soldQuantity);
-                  const fillPct = p.totalCapacity > 0 ? Math.round((p.soldQuantity / p.totalCapacity) * 100) : 0;
-                  return (
-                    <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <td style={{ padding: 10, fontWeight: 600 }}>{p.eventTitle}</td>
-                      <td style={{ padding: 10 }}>{p.tierSummary}</td>
-                      <td style={{ padding: 10 }}>{Number(p.totalCapacity || 0).toLocaleString('vi-VN')}</td>
-                      <td style={{ padding: 10, color: '#10B981', fontWeight: 600 }}>{Number(p.soldQuantity || 0).toLocaleString('vi-VN')}</td>
-                      <td style={{ padding: 10, color: 'var(--daylight)' }}>{Number(rem).toLocaleString('vi-VN')}</td>
-                      <td style={{ padding: 10 }}>
-                        <span className={`badge ${fillPct >= 80 ? 'success' : fillPct >= 50 ? 'blue' : 'warning'}`}>
-                          {fillPct}%
-                        </span>
-                      </td>
-                      <td style={{ padding: 10, textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          className="btn outline"
-                          style={{ padding: '5px 12px', fontSize: '0.78rem', borderColor: 'var(--spotlight)', color: 'var(--spotlight)', fontWeight: 600 }}
-                          onClick={() => setSelectedPostForPriceAdjust(p)}
-                        >
-                          <Tag size={13} /> Tăng / Hạ / Giảm Giá
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)', background: 'var(--table-header-bg)', fontSize: '0.77rem' }}>
+                    <th style={{ padding: '11px 16px', fontWeight: 500 }}>Sự kiện</th>
+                    <th style={{ padding: '11px 12px', fontWeight: 500 }}>Hạng vé &amp; giá bán</th>
+                    <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Sức chứa</th>
+                    <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Đã bán</th>
+                    <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Còn lại</th>
+                    <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Lấp đầy</th>
+                    <th style={{ padding: '11px 16px', fontWeight: 500, textAlign: 'right', whiteSpace: 'nowrap' }}>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ticketPosts.map(p => {
+                    const rem = Math.max(0, p.totalCapacity - p.soldQuantity);
+                    const fillPct = p.totalCapacity > 0 ? Math.round((p.soldQuantity / p.totalCapacity) * 100) : 0;
+                    return (
+                      <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <td style={{ padding: '13px 16px', fontWeight: 600, color: 'var(--text-headline)' }}>{p.eventTitle}</td>
+                        <td style={{ padding: '13px 12px' }}>{renderTierChips(p)}</td>
+                        <td style={{ padding: '13px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{Number(p.totalCapacity || 0).toLocaleString('vi-VN')}</td>
+                        <td style={{ padding: '13px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'var(--limelight)', fontWeight: 600 }}>{Number(p.soldQuantity || 0).toLocaleString('vi-VN')}</td>
+                        <td style={{ padding: '13px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'var(--text-body)' }}>{Number(rem).toLocaleString('vi-VN')}</td>
+                        <td style={{ padding: '13px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                          <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{fillPct}%</span>
+                        </td>
+                        <td style={{ padding: '13px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <button
+                            type="button"
+                            style={{ ...quietBtnStyle, borderColor: 'rgba(224, 138, 30, 0.38)', color: 'var(--text-headline)' }}
+                            onClick={() => setSelectedPostForPriceAdjust(p)}
+                          >
+                            <Tag size={12} color="var(--spotlight)" /> Điều chỉnh giá
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1394,82 +1395,77 @@ export default function SalesPage({ view, currentUser }) {
       {/* ═══ TAB 4: BÁN VÉ ĐOÀN B2B ═══ */}
       {(view === 'b2b-bulk-tickets') && (
         <div className="curtain-reveal">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <div>
-              <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Users color="var(--spotlight)" size={22} /> Bán Vé Số Lượng Lớn & Vé Đoàn Doanh Nghiệp (B2B)
-              </h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', margin: '4px 0 0' }}>
-                Xử lý bán vé đoàn cho đối tác doanh nghiệp, áp dụng chính sách chiết khấu số lượng lớn.
-              </p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+              Danh sách đơn đặt vé đoàn doanh nghiệp và mức chiết khấu áp dụng
             </div>
-            <button className="btn" onClick={() => setShowBulkModal(true)} style={{ padding: '8px 16px' }}>
-              <PlusCircle size={16} /> Tạo Đơn Vé Đoàn Mới
+            <button className="btn" onClick={() => setShowBulkModal(true)} style={{ height: 34, padding: '0 14px', fontSize: '0.82rem', borderRadius: 8 }}>
+              <PlusCircle size={15} /> Tạo đơn vé đoàn
             </button>
           </div>
 
-          <div className="placard">
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
-                  <th style={{ padding: 10 }}>Mã Đơn</th>
-                  <th style={{ padding: 10 }}>Khách Hàng Doanh Nghiệp</th>
-                  <th style={{ padding: 10 }}>Sự Kiện & Hạng Vé</th>
-                  <th style={{ padding: 10 }}>Số Lượng</th>
-                  <th style={{ padding: 10 }}>Chiết Khấu</th>
-                  <th style={{ padding: 10 }}>Tổng Thanh Toán</th>
-                  <th style={{ padding: 10 }}>Trạng Thái</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bulkOrders.map(b => (
-                  <tr key={b.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: 10, fontWeight: 600, color: 'var(--spotlight)' }}>{b.id}</td>
-                    <td style={{ padding: 10, fontWeight: 600 }}>{b.clientName}</td>
-                    <td style={{ padding: 10 }}>
-                      <div>{b.eventName}</div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{b.tierName}</div>
-                    </td>
-                    <td style={{ padding: 10, fontWeight: 600 }}>{b.quantity} vé</td>
-                    <td style={{ padding: 10, color: '#10B981' }}>{b.discountPercent}%</td>
-                    <td style={{ padding: 10, fontWeight: 600, color: 'var(--daylight)' }}>{formatMoney(b.totalAmount)}</td>
-                    <td style={{ padding: 10 }}>
-                      <span className={`badge ${b.status === 'PAID' ? 'success' : 'warning'}`}>
-                        {b.status === 'PAID' ? 'Đã thanh toán' : 'Chờ thanh toán'}
-                      </span>
-                    </td>
+          <div className="placard" style={{ padding: 0, overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)', background: 'var(--table-header-bg)', fontSize: '0.77rem' }}>
+                    <th style={{ padding: '11px 16px', fontWeight: 500, whiteSpace: 'nowrap' }}>Mã đơn</th>
+                    <th style={{ padding: '11px 12px', fontWeight: 500 }}>Doanh nghiệp</th>
+                    <th style={{ padding: '11px 12px', fontWeight: 500 }}>Sự kiện &amp; hạng vé</th>
+                    <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Số lượng</th>
+                    <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Chiết khấu</th>
+                    <th style={{ padding: '11px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Tổng thanh toán</th>
+                    <th style={{ padding: '11px 16px', fontWeight: 500, whiteSpace: 'nowrap' }}>Trạng thái</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {bulkOrders.map(b => (
+                    <tr key={b.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                      <td style={{ padding: '13px 16px', fontWeight: 500, fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{b.id}</td>
+                      <td style={{ padding: '13px 12px', fontWeight: 600, color: 'var(--text-headline)' }}>{b.clientName}</td>
+                      <td style={{ padding: '13px 12px' }}>
+                        <div style={{ color: 'var(--text-body)' }}>{b.eventName}</div>
+                        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{b.tierName}</div>
+                      </td>
+                      <td style={{ padding: '13px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{b.quantity} vé</td>
+                      <td style={{ padding: '13px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'var(--spotlight)', fontWeight: 500 }}>-{b.discountPercent}%</td>
+                      <td style={{ padding: '13px 12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'var(--text-headline)' }}>{formatMoney(b.totalAmount)}</td>
+                      <td style={{ padding: '13px 16px', whiteSpace: 'nowrap' }}>
+                        {statusBadge(b.status === 'PAID' ? 'ON_SALE' : 'PAUSED')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           {/* Modal Tạo Vé Đoàn B2B */}
           {showBulkModal && (
             <div className="modal-overlay" onClick={() => setShowBulkModal(false)}>
-              <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 540, padding: 24 }}>
-                <h3 style={{ margin: '0 0 16px' }}>Tạo Đơn Đặt Vé Đoàn B2B</h3>
+              <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 520, padding: 24, borderRadius: 12 }}>
+                <h3 style={{ margin: '0 0 16px', fontSize: '1.08rem', fontWeight: 600 }}>Tạo đơn đặt vé đoàn doanh nghiệp</h3>
                 <form onSubmit={handleCreateBulkOrder}>
                   <div className="form-group" style={{ marginBottom: 12 }}>
-                    <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Tên Doanh Nghiệp / Khách Đoàn *</label>
-                    <input 
-                      className="form-control" 
-                      placeholder="VD: Tập đoàn Vingroup, Viettel Telecom..." 
-                      value={newBulk.clientName} 
-                      onChange={e => setNewBulk({ ...newBulk, clientName: e.target.value })} 
-                      required 
+                    <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Tên doanh nghiệp / khách đoàn *</label>
+                    <input
+                      className="form-control"
+                      placeholder="Ví dụ: Tập đoàn FPT, Viettel Telecom..."
+                      value={newBulk.clientName}
+                      onChange={e => setNewBulk({ ...newBulk, clientName: e.target.value })}
+                      required
                     />
                   </div>
 
                   <div className="form-group" style={{ marginBottom: 12 }}>
-                    <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Sự Kiện *</label>
-                    <select 
-                      className="form-control" 
-                      value={newBulk.eventId} 
-                      onChange={e => setNewBulk({ ...newBulk, eventId: e.target.value })} 
+                    <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Sự kiện *</label>
+                    <select
+                      className="form-control"
+                      value={newBulk.eventId}
+                      onChange={e => setNewBulk({ ...newBulk, eventId: e.target.value })}
                       required
                     >
-                      <option value="">-- Chọn sự kiện --</option>
+                      <option value="">Chọn sự kiện</option>
                       {events.filter(e => e.status === 'Approved').map(e => (
                         <option key={e.id} value={e.id}>{e.title}</option>
                       ))}
@@ -1478,43 +1474,43 @@ export default function SalesPage({ view, currentUser }) {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
                     <div className="form-group">
-                      <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Số Lượng Vé (Đoàn) *</label>
-                      <input 
-                        type="number" 
-                        min="10" 
-                        className="form-control" 
-                        value={newBulk.quantity} 
-                        onChange={e => setNewBulk({ ...newBulk, quantity: e.target.value })} 
-                        required 
+                      <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Số lượng vé (tối thiểu 10) *</label>
+                      <input
+                        type="number"
+                        min="10"
+                        className="form-control"
+                        value={newBulk.quantity}
+                        onChange={e => setNewBulk({ ...newBulk, quantity: e.target.value })}
+                        required
                       />
                     </div>
                     <div className="form-group">
-                      <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Đơn Giá Vé *</label>
-                      <input 
-                        type="number" 
-                        className="form-control" 
-                        value={newBulk.unitPrice} 
-                        onChange={e => setNewBulk({ ...newBulk, unitPrice: e.target.value })} 
-                        required 
+                      <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Đơn giá vé (₫) *</label>
+                      <input
+                        type="number"
+                        className="form-control"
+                        value={newBulk.unitPrice}
+                        onChange={e => setNewBulk({ ...newBulk, unitPrice: e.target.value })}
+                        required
                       />
                     </div>
                   </div>
 
-                  <div className="form-group" style={{ marginBottom: 16 }}>
-                    <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Chiết Khấu Vé Đoàn (%)</label>
-                    <input 
-                      type="number" 
-                      min="0" 
-                      max="50" 
-                      className="form-control" 
-                      value={newBulk.discountPercent} 
-                      onChange={e => setNewBulk({ ...newBulk, discountPercent: e.target.value })} 
+                  <div className="form-group" style={{ marginBottom: 18 }}>
+                    <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Chiết khấu vé đoàn (%)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="50"
+                      className="form-control"
+                      value={newBulk.discountPercent}
+                      onChange={e => setNewBulk({ ...newBulk, discountPercent: e.target.value })}
                     />
                   </div>
 
-                  <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-                    <button type="submit" className="btn">Xác Nhận Xuất Đơn</button>
-                    <button type="button" className="btn outline" onClick={() => setShowBulkModal(false)}>Hủy</button>
+                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                    <button type="button" className="btn outline" onClick={() => setShowBulkModal(false)} style={{ height: 34, padding: '0 14px', fontSize: '0.82rem', borderRadius: 8 }}>Hủy</button>
+                    <button type="submit" className="btn" style={{ height: 34, padding: '0 16px', fontSize: '0.82rem', borderRadius: 8 }}>Xuất đơn vé đoàn</button>
                   </div>
                 </form>
               </div>
@@ -1523,21 +1519,25 @@ export default function SalesPage({ view, currentUser }) {
         </div>
       )}
 
-      {/* ═══ NHẬT KÝ THAO TÁC BÁN VÉ (AUDIT LOG - QUẢN LÝ XEM ĐƯỢC) ═══ */}
-      <div className="placard" style={{ marginTop: 24 }}>
-        <h4 style={{ margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <History size={16} color="var(--spotlight)" /> Nhật Ký Kiểm Toán Mọi Thao Tác Bán Vé (Audit Trail)
-        </h4>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {/* ═══ NHẬT KÝ THAO TÁC BÁN VÉ (AUDIT LOG) ═══ */}
+      <div className="placard" style={{ marginTop: 20, padding: '16px 18px' }}>
+        <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-headline)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
+          <History size={15} color="var(--text-muted)" /> Nhật ký thao tác bán vé gần đây
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {auditLogs.slice(0, 5).map(l => (
-            <div key={l.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, fontSize: '0.82rem' }}>
-              <div>
-                <strong style={{ color: 'var(--spotlight)' }}>{l.actorName}</strong>: {l.action} cho <strong>"{l.target}"</strong>
-                <div style={{ color: 'var(--text-muted)', marginTop: 2 }}>
-                  Lý do: <em>"{l.reason}"</em> | Cũ: {l.oldValue} ➔ Mới: {l.newValue}
+            <div key={l.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, padding: '9px 12px', background: 'var(--ground)', border: '1px solid var(--border-subtle)', borderRadius: 8, fontSize: '0.8rem' }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ color: 'var(--text-body)' }}>
+                  <strong style={{ color: 'var(--text-headline)' }}>{l.actorName}</strong> · {l.action} — <strong style={{ color: 'var(--text-headline)' }}>{l.target}</strong>
+                </div>
+                <div style={{ color: 'var(--text-muted)', marginTop: 3, fontSize: '0.76rem' }}>
+                  Lý do: {l.reason} · {l.oldValue} → {l.newValue}
                 </div>
               </div>
-              <span style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{formatDateTime(l.timestamp)}</span>
+              <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap', fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' }}>
+                {formatDateTime(l.timestamp)}
+              </span>
             </div>
           ))}
         </div>
@@ -1628,21 +1628,22 @@ export default function SalesPage({ view, currentUser }) {
               onClick={e => e.stopPropagation()} 
               style={{ maxWidth: 1100, width: '96%', maxHeight: '90vh', overflowY: 'auto', padding: 28, borderRadius: 16 }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, paddingBottom: 12, borderBottom: '1px solid var(--border-default)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18, paddingBottom: 12, borderBottom: '1px solid var(--border-subtle)' }}>
                 <div>
-                  <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10, fontSize: '1.3rem', fontWeight: 600 }}>
-                    <Edit size={22} color="var(--spotlight)" /> Chỉnh Sửa Bài Đăng Bán Vé: "{selectedPostForEdit.eventTitle}"
+                  <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+                    Chỉnh sửa bài đăng bán vé — {selectedPostForEdit.eventTitle}
                   </h3>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                    Mã bài đăng: <code>{selectedPostForEdit.id}</code> • Đã bán: <strong>{selectedPostForEdit.soldQuantity} vé</strong> • Trạng thái: <strong>{selectedPostForEdit.status}</strong>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                    Mã bài đăng: <code style={{ fontFamily: 'var(--font-mono)' }}>{selectedPostForEdit.id}</code> · Đã bán: <strong>{Number(selectedPostForEdit.soldQuantity || 0).toLocaleString('vi-VN')} vé</strong>
                   </div>
                 </div>
-                <button 
-                  className="btn outline" 
-                  style={{ padding: '6px 14px', fontSize: '0.82rem' }}
+                <button
+                  type="button"
+                  className="btn outline"
+                  style={{ height: 32, padding: '0 12px', fontSize: '0.8rem', borderRadius: 8 }}
                   onClick={() => setSelectedPostForEdit(null)}
                 >
-                  ✕ Đóng
+                  Đóng
                 </button>
               </div>
 

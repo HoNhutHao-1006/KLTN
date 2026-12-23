@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Tag, TrendingUp, TrendingDown, Percent, Save, X, AlertCircle, RotateCcw } from 'lucide-react';
+import { X, AlertCircle, RotateCcw } from 'lucide-react';
 import { fetchGraphQL } from '../../api/axiosClient';
 
-const fmtVnd = (v) => Number(v || 0).toLocaleString('vi-VN') + ' ₫';
+const fmtVnd = (v) => `${Number(v || 0).toLocaleString('vi-VN')}\u00A0₫`;
 
 export default function TicketPriceAdjustmentModal({ post, event, onClose, onSaved }) {
   const sourceTiers = (event?.ticketTiers && event.ticketTiers.length > 0)
@@ -45,7 +45,6 @@ export default function TicketPriceAdjustmentModal({ post, event, onClose, onSav
     setRows(prev => prev.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   };
 
-  // Thao tác nhanh cho toàn bộ hạng vé: Tăng / Hạ giá niêm yết
   const applyBatchBaseChange = (factor = 1, delta = 0) => {
     setRows(prev =>
       prev.map(r => {
@@ -55,13 +54,12 @@ export default function TicketPriceAdjustmentModal({ post, event, onClose, onSav
     );
   };
 
-  // Thao tác nhanh cho toàn bộ hạng vé: Áp dụng % Giảm giá khuyến mãi
-  const applyBatchDiscount = (pct, labelText = '') => {
+  const applyBatchDiscount = (pct) => {
     setRows(prev =>
       prev.map(r => ({
         ...r,
         discountPercent: pct,
-        discountRule: pct > 0 ? (labelText || `Ưu đãi giảm ${pct}%`) : ''
+        discountRule: pct > 0 ? `Ưu đãi giảm ${pct}%` : ''
       }))
     );
   };
@@ -96,7 +94,7 @@ export default function TicketPriceAdjustmentModal({ post, event, onClose, onSav
     }
 
     if (!reason.trim() || reason.trim().length < 5) {
-      setErrorMsg('Vui lòng nhập lý do điều chỉnh giá / chương trình giảm giá (tối thiểu 5 ký tự) để lưu nhật ký kiểm toán.');
+      setErrorMsg('Vui lòng nhập lý do điều chỉnh giá (tối thiểu 5 ký tự) để lưu nhật ký kiểm toán.');
       return;
     }
 
@@ -168,116 +166,111 @@ export default function TicketPriceAdjustmentModal({ post, event, onClose, onSav
     }
   };
 
+  const chipBtn = {
+    height: 28,
+    padding: '0 10px',
+    borderRadius: 6,
+    border: '1px solid var(--border-default)',
+    background: 'var(--raised)',
+    color: 'var(--text-body)',
+    fontSize: '0.76rem',
+    fontWeight: 500,
+    cursor: 'pointer',
+    whiteSpace: 'nowrap'
+  };
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div
         className="modal-content"
         onClick={e => e.stopPropagation()}
-        style={{ maxWidth: 980, width: '96%', maxHeight: '90vh', overflowY: 'auto', padding: 26, borderRadius: 16 }}
+        style={{ maxWidth: 940, width: '95%', maxHeight: '90vh', overflowY: 'auto', padding: 24, borderRadius: 12 }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingBottom: 14, marginBottom: 18, borderBottom: '1px solid var(--border-subtle)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, paddingBottom: 14, marginBottom: 16, borderBottom: '1px solid var(--border-subtle)' }}>
           <div>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.22rem', fontWeight: 600 }}>
-              <Tag size={20} color="var(--spotlight)" /> Điều Chỉnh Giá Bán &amp; Giảm Giá Vé: "{event?.title || post?.eventTitle}"
+            <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 600, color: 'var(--text-headline)' }}>
+              Điều chỉnh giá vé — {event?.title || post?.eventTitle}
             </h3>
-            <p style={{ margin: '4px 0 0', fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
-              Tăng giá, hạ giá niêm yết hoặc áp dụng % giảm giá khuyến mãi. Giá mới đồng bộ tức thời ra thẻ sự kiện ngoài trang chủ, sơ đồ ghế 2D/3D và mã VietQR (các vé khách đã mua trước đó vẫn giữ nguyên giá cũ).
+            <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+              Tăng giá, hạ giá niêm yết hoặc áp dụng giảm giá phần trăm. Giá mới đồng bộ ngay sang trang sự kiện, sơ đồ ghế và thanh toán VietQR.
             </p>
           </div>
-          <button type="button" className="btn outline" onClick={onClose} style={{ padding: '6px 12px' }}>
-            <X size={16} /> Đóng
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Đóng"
+            style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4 }}
+          >
+            <X size={18} />
           </button>
         </div>
 
         {errorMsg && (
           <div style={{
-            padding: '10px 14px',
+            padding: '10px 12px',
             borderRadius: 8,
-            marginBottom: 16,
+            marginBottom: 14,
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            background: 'rgba(239, 68, 68, 0.12)',
-            border: '1px solid rgba(239, 68, 68, 0.45)',
-            color: '#EF4444',
-            fontSize: '0.84rem',
-            fontWeight: 500
+            background: 'var(--status-danger-bg)',
+            border: '1px solid rgba(229, 72, 77, 0.35)',
+            color: 'var(--status-danger-text)',
+            fontSize: '0.82rem'
           }}>
-            <AlertCircle size={16} />
+            <AlertCircle size={15} />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        {/* Thanh thao tác nhanh: Tăng giá / Hạ giá / Khuyến mãi % */}
+        {/* Thao tác hàng loạt gọn gàng */}
         <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
           gap: 12,
-          marginBottom: 18,
-          padding: 14,
-          borderRadius: 12,
+          marginBottom: 16,
+          padding: '10px 14px',
+          borderRadius: 8,
           background: 'var(--ground)',
           border: '1px solid var(--border-subtle)'
         }}>
-          <div>
-            <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
-              <TrendingUp size={14} color="#10B981" /> Tăng / Hạ giá niêm yết nhanh (toàn bộ hạng vé):
-            </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <button type="button" className="btn outline" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={() => applyBatchBaseChange(0.9, 0)}>
-                <TrendingDown size={12} /> Hạ 10%
-              </button>
-              <button type="button" className="btn outline" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={() => applyBatchBaseChange(1, -50000)}>
-                -50.000 ₫
-              </button>
-              <button type="button" className="btn outline" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={() => applyBatchBaseChange(1, 50000)}>
-                +50.000 ₫
-              </button>
-              <button type="button" className="btn outline" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={() => applyBatchBaseChange(1.1, 0)}>
-                <TrendingUp size={12} /> Tăng 10%
-              </button>
-              <button type="button" className="btn outline" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={() => applyBatchBaseChange(1.2, 0)}>
-                <TrendingUp size={12} /> Tăng 20%
-              </button>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', marginRight: 4 }}>Giá niêm yết:</span>
+            <button type="button" style={chipBtn} onClick={() => applyBatchBaseChange(0.9, 0)}>Hạ 10%</button>
+            <button type="button" style={chipBtn} onClick={() => applyBatchBaseChange(1, -50000)}>-50.000 ₫</button>
+            <button type="button" style={chipBtn} onClick={() => applyBatchBaseChange(1, 50000)}>+50.000 ₫</button>
+            <button type="button" style={chipBtn} onClick={() => applyBatchBaseChange(1.1, 0)}>Tăng 10%</button>
+            <button type="button" style={chipBtn} onClick={() => applyBatchBaseChange(1.2, 0)}>Tăng 20%</button>
           </div>
 
-          <div>
-            <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
-              <Percent size={14} color="var(--spotlight)" /> Áp dụng % Giảm giá khuyến mãi (gạch giá gốc):
-            </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {[0, 10, 15, 20, 30, 50].map(pct => (
-                <button
-                  key={pct}
-                  type="button"
-                  className="btn outline"
-                  style={{
-                    padding: '4px 10px',
-                    fontSize: '0.76rem',
-                    borderColor: pct > 0 ? 'rgba(245, 158, 11, 0.45)' : undefined,
-                    color: pct > 0 ? 'var(--spotlight)' : undefined
-                  }}
-                  onClick={() => applyBatchDiscount(pct)}
-                >
-                  {pct === 0 ? 'Bỏ giảm (0%)' : `-${pct}%`}
-                </button>
-              ))}
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', marginRight: 4 }}>Khuyến mãi:</span>
+            {[0, 10, 15, 20, 30, 50].map(pct => (
+              <button
+                key={pct}
+                type="button"
+                style={chipBtn}
+                onClick={() => applyBatchDiscount(pct)}
+              >
+                {pct === 0 ? '0%' : `-${pct}%`}
+              </button>
+            ))}
           </div>
         </div>
 
         <form onSubmit={handleSave}>
-          <div style={{ overflowX: 'auto', marginBottom: 16 }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+          <div style={{ overflowX: 'auto', marginBottom: 16, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.83rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
-                  <th style={{ padding: '10px 8px' }}>Hạng Vé</th>
-                  <th style={{ padding: '10px 8px' }}>Giá Trước Đó</th>
-                  <th style={{ padding: '10px 8px' }}>Giá Niêm Yết (Tăng / Hạ)</th>
-                  <th style={{ padding: '10px 8px' }}>Giảm Giá (%)</th>
-                  <th style={{ padding: '10px 8px' }}>Nhãn Ưu Đãi</th>
-                  <th style={{ padding: '10px 8px' }}>Giá Bán Thực Tế Mới</th>
+                <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)', background: 'var(--table-header-bg)', fontSize: '0.76rem' }}>
+                  <th style={{ padding: '10px 12px', fontWeight: 500 }}>Hạng vé</th>
+                  <th style={{ padding: '10px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Giá hiện tại</th>
+                  <th style={{ padding: '10px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Giá niêm yết (₫)</th>
+                  <th style={{ padding: '10px 12px', fontWeight: 500, whiteSpace: 'nowrap' }}>Giảm (%)</th>
+                  <th style={{ padding: '10px 12px', fontWeight: 500 }}>Ghi chú ưu đãi</th>
+                  <th style={{ padding: '10px 12px', fontWeight: 500, textAlign: 'right', whiteSpace: 'nowrap' }}>Giá bán mới</th>
                 </tr>
               </thead>
               <tbody>
@@ -286,27 +279,25 @@ export default function TicketPriceAdjustmentModal({ post, event, onClose, onSav
                   const diff = eff - r.prevEffectivePrice;
                   return (
                     <tr key={r.key} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <td style={{ padding: '10px 8px' }}>
+                      <td style={{ padding: '12px' }}>
                         <div style={{ fontWeight: 600, color: 'var(--text-headline)' }}>{r.tierName}</div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Sức chứa: {r.quantity.toLocaleString('vi-VN')} vé</div>
+                        <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>{r.quantity.toLocaleString('vi-VN')} vé</div>
                       </td>
 
-                      <td style={{ padding: '10px 8px', fontVariantNumeric: 'tabular-nums', color: 'var(--text-secondary)' }}>
+                      <td style={{ padding: '12px', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'var(--text-secondary)' }}>
                         {fmtVnd(r.prevEffectivePrice)}
                         {r.prevDiscount > 0 && (
-                          <div style={{ fontSize: '0.72rem', color: 'var(--spotlight)' }}>
-                            (Gốc {fmtVnd(r.prevBasePrice)} • -{r.prevDiscount}%)
+                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                            Gốc {fmtVnd(r.prevBasePrice)} (-{r.prevDiscount}%)
                           </div>
                         )}
                       </td>
 
-                      <td style={{ padding: '10px 8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <td style={{ padding: '12px', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <button
                             type="button"
-                            className="btn outline"
-                            style={{ padding: '4px 7px', fontSize: '0.75rem' }}
-                            title="Hạ 20.000 ₫"
+                            style={{ ...chipBtn, padding: '0 7px' }}
                             onClick={() => updateRow(idx, { basePrice: Math.max(1000, Number(r.basePrice || 0) - 20000) })}
                           >
                             -20k
@@ -315,49 +306,39 @@ export default function TicketPriceAdjustmentModal({ post, event, onClose, onSav
                             type="number"
                             min={1}
                             className="form-control"
-                            style={{ width: 125, padding: '5px 8px', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+                            style={{ width: 120, height: 30, padding: '0 8px', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}
                             value={r.basePrice}
                             onChange={e => updateRow(idx, { basePrice: e.target.value === '' ? 0 : Number(e.target.value) })}
                           />
                           <button
                             type="button"
-                            className="btn outline"
-                            style={{ padding: '4px 7px', fontSize: '0.75rem' }}
-                            title="Tăng 20.000 ₫"
+                            style={{ ...chipBtn, padding: '0 7px' }}
                             onClick={() => updateRow(idx, { basePrice: Number(r.basePrice || 0) + 20000 })}
                           >
                             +20k
                           </button>
                         </div>
                         {Number(r.basePrice) > 0 && Number(r.basePrice) < 1000 && (
-                          <button
-                            type="button"
-                            onClick={() => updateRow(idx, { basePrice: Number(r.basePrice) * 1000 })}
-                            style={{
-                              marginTop: 4,
-                              padding: '2px 6px',
-                              borderRadius: 4,
-                              border: '1px solid #D97706',
-                              background: 'rgba(245, 158, 11, 0.14)',
-                              color: '#F59E0B',
-                              fontSize: '0.7rem',
-                              fontWeight: 600,
-                              cursor: 'pointer'
-                            }}
-                          >
-                            Đặt thành {fmtVnd(Number(r.basePrice) * 1000)}?
-                          </button>
+                          <div style={{ marginTop: 4 }}>
+                            <button
+                              type="button"
+                              onClick={() => updateRow(idx, { basePrice: Number(r.basePrice) * 1000 })}
+                              style={{ ...chipBtn, height: 24, fontSize: '0.7rem', color: 'var(--spotlight)' }}
+                            >
+                              Đặt thành {fmtVnd(Number(r.basePrice) * 1000)}
+                            </button>
+                          </div>
                         )}
                       </td>
 
-                      <td style={{ padding: '10px 8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                      <td style={{ padding: '12px', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <input
                             type="number"
                             min={0}
                             max={90}
                             className="form-control"
-                            style={{ width: 74, padding: '5px 8px', textAlign: 'center', fontWeight: 600 }}
+                            style={{ width: 64, height: 30, padding: '0 6px', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}
                             value={r.discountPercent}
                             onChange={e => {
                               const val = e.target.value === '' ? 0 : Math.min(90, Math.max(0, Number(e.target.value)));
@@ -367,34 +348,34 @@ export default function TicketPriceAdjustmentModal({ post, event, onClose, onSav
                               });
                             }}
                           />
-                          <span style={{ color: 'var(--text-muted)' }}>%</span>
+                          <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>%</span>
                         </div>
                       </td>
 
-                      <td style={{ padding: '10px 8px' }}>
+                      <td style={{ padding: '12px' }}>
                         <input
                           type="text"
                           className="form-control"
-                          style={{ width: 145, padding: '5px 8px', fontSize: '0.8rem' }}
-                          placeholder={r.discountPercent > 0 ? `Giảm ${r.discountPercent}%` : ' Không giảm giá'}
+                          style={{ minWidth: 140, height: 30, padding: '0 8px', fontSize: '0.8rem' }}
+                          placeholder={r.discountPercent > 0 ? `Giảm ${r.discountPercent}%` : '—'}
                           value={r.discountRule}
                           disabled={!r.discountPercent}
                           onChange={e => updateRow(idx, { discountRule: e.target.value })}
                         />
                       </td>
 
-                      <td style={{ padding: '10px 8px', fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '12px', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                         {r.discountPercent > 0 && (
-                          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textDecoration: 'line-through' }}>
+                          <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', textDecoration: 'line-through' }}>
                             {fmtVnd(r.basePrice)}
                           </div>
                         )}
-                        <div style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--spotlight)' }}>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-headline)' }}>
                           {fmtVnd(eff)}
                         </div>
                         {diff !== 0 && (
-                          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: diff > 0 ? '#10B981' : '#38BDF8' }}>
-                            {diff > 0 ? `▲ Tăng +${fmtVnd(diff)}` : `▼ Giảm ${fmtVnd(Math.abs(diff))}`}
+                          <div style={{ fontSize: '0.72rem', color: diff > 0 ? 'var(--limelight)' : 'var(--spotlight)' }}>
+                            {diff > 0 ? `+${fmtVnd(diff)}` : `-${fmtVnd(Math.abs(diff))}`}
                           </div>
                         )}
                       </td>
@@ -405,14 +386,15 @@ export default function TicketPriceAdjustmentModal({ post, event, onClose, onSav
             </table>
           </div>
 
-          <div className="form-group" style={{ marginBottom: 16 }}>
-            <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-headline)', display: 'block', marginBottom: 6 }}>
-              Lý do điều chỉnh giá / chương trình ưu đãi * (ghi vào Nhật ký kiểm toán)
+          <div className="form-group" style={{ marginBottom: 18 }}>
+            <label style={{ fontSize: '0.81rem', fontWeight: 500, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>
+              Lý do điều chỉnh giá (lưu nhật ký kiểm toán) *
             </label>
             <input
               type="text"
               className="form-control"
-              placeholder="VD: Tăng giá giai đoạn vé chính thức / Giảm giá 20% kích cầu tuần cuối..."
+              style={{ height: 36, fontSize: '0.84rem' }}
+              placeholder="Ví dụ: Chuyển sang giá vé tiêu chuẩn sau đợt mở bán sớm / Giảm giá 20% tuần cuối..."
               value={reason}
               onChange={e => setReason(e.target.value)}
               required
@@ -420,15 +402,15 @@ export default function TicketPriceAdjustmentModal({ post, event, onClose, onSav
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="btn outline" onClick={handleReset} disabled={saving}>
-              <RotateCcw size={15} /> Hoàn tác về giá hiện tại
+            <button type="button" className="btn outline" onClick={handleReset} disabled={saving} style={{ height: 34, padding: '0 12px', fontSize: '0.82rem', borderRadius: 8 }}>
+              <RotateCcw size={14} /> Khôi phục
             </button>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" className="btn outline" onClick={onClose} disabled={saving}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="btn outline" onClick={onClose} disabled={saving} style={{ height: 34, padding: '0 14px', fontSize: '0.82rem', borderRadius: 8 }}>
                 Hủy
               </button>
-              <button type="submit" className="btn" disabled={saving} style={{ fontWeight: 600, padding: '8px 20px' }}>
-                <Save size={15} /> {saving ? 'Đang đồng bộ giá...' : 'Xác nhận Cập nhật Giá Vé'}
+              <button type="submit" className="btn" disabled={saving} style={{ height: 34, padding: '0 16px', fontSize: '0.83rem', borderRadius: 8 }}>
+                {saving ? 'Đang lưu...' : 'Lưu giá vé mới'}
               </button>
             </div>
           </div>
